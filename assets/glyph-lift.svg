@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="58" viewBox="0 0 56 58" overflow="visible" preserveAspectRatio="xMidYMid meet"><g stroke="#171717" stroke-width="2.5" stroke-linecap="butt" stroke-linejoin="round" fill="none">
+<path d="M5 28 L25 28 L25 50 L5 50 Z"/>
+<path d="M15 28 L15 35 M15 43 L15 50"/>
+<path d="M5 39 L11 39 M19 39 L25 39"/>
+<path d="M25 39 L34 39 L34 13 L44 13"/>
+<path d="M39 8 L44 13 L39 18"/>
+<path d="M45 5 L51 5 L51 21 L45 21"/>
+<circle cx="15" cy="39" r="2.6" fill="#171717" stroke="none"/>
+</g></svg>
+

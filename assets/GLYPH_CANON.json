@@ -1,0 +1,291 @@
+{
+  "version": "LOTS47-VISUAL-CANON-2026-12-22-v1",
+  "approval": "Marc Craig: Glyphs are perfect make them canon and make sure these are the ones used for THE WHITE ROOM.",
+  "scope": "Visual identity only. Existing token names, ordering, semantics, archived encounters, Lean claims and underlying machine behaviour are unchanged.",
+  "stroke_width": 2.5,
+  "viewBox": "0 0 56 58",
+  "glyphs": [
+    {
+      "index": 1,
+      "token": "MARK",
+      "asset": "assets/glyph-mark.svg",
+      "sha256": "0eec82e5fefc9484dedeb2ce2ca54d4fca8a0e223618a7255d37b4404fb08a2b"
+    },
+    {
+      "index": 2,
+      "token": "REST",
+      "asset": "assets/glyph-rest.svg",
+      "sha256": "f1c2481ed777d0bb287a408be52b42e29bcb88a66770e38771276e3557779176"
+    },
+    {
+      "index": 3,
+      "token": "CROSS",
+      "asset": "assets/glyph-cross.svg",
+      "sha256": "ca8626d3e84dfb60694c496d8db7336a11d6e592108dc352a48e979546b4a471"
+    },
+    {
+      "index": 4,
+      "token": "RECODE",
+      "asset": "assets/glyph-recode.svg",
+      "sha256": "559d8cfaa694a090d1dfa6ce99393d1ce62f4fc59b6cb8d64f0c70689737c471"
+    },
+    {
+      "index": 5,
+      "token": "SKIN",
+      "asset": "assets/glyph-skin.svg",
+      "sha256": "cf6ccf79a7b59411e089d4decf0941dd41ee2ff6d3271f180ae7cfa3878ae56a"
+    },
+    {
+      "index": 6,
+      "token": "BLOCK",
+      "asset": "assets/glyph-block.svg",
+      "sha256": "df54fcaef62339c90fa7a4215a32456aaaaf7add802a563c912bbbe6b18faf5e"
+    },
+    {
+      "index": 7,
+      "token": "SURVIVE",
+      "asset": "assets/glyph-survive.svg",
+      "sha256": "71dcf980fec932049379bc4217224f1d1d8f1703f54635895721437fd446f8df"
+    },
+    {
+      "index": 8,
+      "token": "SEPARATE",
+      "asset": "assets/glyph-separate.svg",
+      "sha256": "ef8dc35088410252190cc3d825d307b7006147e4611f386f10e613b3811a7fa0"
+    },
+    {
+      "index": 9,
+      "token": "EXPEL",
+      "asset": "assets/glyph-expel.svg",
+      "sha256": "4efdbe80f3412f29b1640e3db8e59c217799d24376e74b112d7fdb28c890bc00"
+    },
+    {
+      "index": 10,
+      "token": "DEBT",
+      "asset": "assets/glyph-debt.svg",
+      "sha256": "3f1fd2ca9a8e931a7aee500ded098e9c01bb225df7dac1b1e3b5a2743a4143bb"
+    },
+    {
+      "index": 11,
+      "token": "SHADE",
+      "asset": "assets/glyph-shade.svg",
+      "sha256": "16b837c8f1ce339d2aa817ecf7cea17513ded8cbc2375c8ed618923be21cab8c"
+    },
+    {
+      "index": 12,
+      "token": "WEAVE",
+      "asset": "assets/glyph-weave.svg",
+      "sha256": "bfba73ccbf9360828ea7ef4b6d4e9e2823bdafe5e35be600792f4c3911e304dc"
+    },
+    {
+      "index": 13,
+      "token": "DROP",
+      "asset": "assets/glyph-drop.svg",
+      "sha256": "fa513e4929d67f9f2d7b59f2896033ef85335512b8b0a4447205eabc42167a1c"
+    },
+    {
+      "index": 14,
+      "token": "SUBSIDY",
+      "asset": "assets/glyph-subsidy.svg",
+      "sha256": "6cfb73a995da8223b9497c2eda2c890f128b4520708a86f29af831995901a87e"
+    },
+    {
+      "index": 15,
+      "token": "COVER",
+      "asset": "assets/glyph-cover.svg",
+      "sha256": "d5513b9d215f9925aa8d5a74a33e9b3bf03fb81306cc3fea46c3d77187e3e823"
+    },
+    {
+      "index": 16,
+      "token": "BRAID",
+      "asset": "assets/glyph-braid.svg",
+      "sha256": "4a9f0760634bfed2130c4e2639d62cf92dc48a0eb23cfba0c8b158f7db1dd03c"
+    },
+    {
+      "index": 17,
+      "token": "TRIAD",
+      "asset": "assets/glyph-triad.svg",
+      "sha256": "33a507ecebc5871cab20ea1b50d36603174875d41a53de0002660035c1fa8bf6"
+    },
+    {
+      "index": 18,
+      "token": "HOLLOW",
+      "asset": "assets/glyph-hollow.svg",
+      "sha256": "3de949c1212e507c99143b11d6bf6fc20118553b38f87fa8e24df1a92ccfb722"
+    },
+    {
+      "index": 19,
+      "token": "ORDER",
+      "asset": "assets/glyph-order.svg",
+      "sha256": "59c1873e270042a55b94a5bd4dcf730ce2ae7b64dc3ea263e425474e87c61863"
+    },
+    {
+      "index": 20,
+      "token": "SCAR",
+      "asset": "assets/glyph-scar.svg",
+      "sha256": "439ad09a7ce8e6e6aa405c2d5cf8e512dc7bb27a0b365a04942434d7f3693759"
+    },
+    {
+      "index": 21,
+      "token": "SEAM",
+      "asset": "assets/glyph-seam.svg",
+      "sha256": "889055150afa4f140eeec87d20ff26e541a3c0f7fb1e559e6e2b76463bbbd1ed"
+    },
+    {
+      "index": 22,
+      "token": "TILT",
+      "asset": "assets/glyph-tilt.svg",
+      "sha256": "6356df4ba7b75dd36109e44a92f2e39e9c627bddecb9dba8f3e092d0b4f96d84"
+    },
+    {
+      "index": 23,
+      "token": "GAP",
+      "asset": "assets/glyph-gap.svg",
+      "sha256": "6fff1c3add433d3c3ea5c65cc7ca773ba885ae9901a614d2db07c3a8129dedea"
+    },
+    {
+      "index": 24,
+      "token": "CROWN",
+      "asset": "assets/glyph-crown.svg",
+      "sha256": "29a19f921cb50ebacb3c39191582b85148a81f3f577968fe0343fd9946b24e27"
+    },
+    {
+      "index": 25,
+      "token": "LATCH",
+      "asset": "assets/glyph-latch.svg",
+      "sha256": "a61b7ce8cbadf33a97b2d4f0a1bafb877ea11617355ad35cf5104ed91efb8219"
+    },
+    {
+      "index": 26,
+      "token": "TALLY",
+      "asset": "assets/glyph-tally.svg",
+      "sha256": "993b700f0416c47b25071c8dc82116a89912ba925860c23355e1bf43b0d99dee"
+    },
+    {
+      "index": 27,
+      "token": "SUTURE",
+      "asset": "assets/glyph-suture.svg",
+      "sha256": "ff22b57740d9a6c664219e01ff0045ee9ff13ef11719dc5709dcce307b71391f"
+    },
+    {
+      "index": 28,
+      "token": "FOLD",
+      "asset": "assets/glyph-fold.svg",
+      "sha256": "6eabb12aae37583a6c75aee1cf0d27f6f92808a4cfe5d8dbf31ebc8cdf0f081b"
+    },
+    {
+      "index": 29,
+      "token": "PORT",
+      "asset": "assets/glyph-port.svg",
+      "sha256": "98427816aded7af0cd065d9eff918c754cc95e3a5c8be6ca5e2ab37e689b83cf"
+    },
+    {
+      "index": 30,
+      "token": "HORIZON",
+      "asset": "assets/glyph-horizon.svg",
+      "sha256": "c5605af90863ea51dec0a72a42e9aae9a27dc4079765247d3a887c74ac3f50e6"
+    },
+    {
+      "index": 31,
+      "token": "FORK",
+      "asset": "assets/glyph-fork.svg",
+      "sha256": "8024d6803275b8aae8bcf59a0b8a4a125bfd63a96b627a1974ad380530fe9d00"
+    },
+    {
+      "index": 32,
+      "token": "THRESHOLD",
+      "asset": "assets/glyph-threshold.svg",
+      "sha256": "57dca8245a3068b5d86207d42ae51d82fc5b9666907579bf80849855d111ec5e"
+    },
+    {
+      "index": 33,
+      "token": "DOORWAY",
+      "asset": "assets/glyph-doorway.svg",
+      "sha256": "fe5eff7f17e4b4ec9771329cfefb11d3db3035cb93b69c6e13a4ad2aebc46a77"
+    },
+    {
+      "index": 34,
+      "token": "PERSPECTIVE",
+      "asset": "assets/glyph-perspective.svg",
+      "sha256": "13ea8de5edcc6743dd8a46b586e217ae983b2ae48eac4119e347f67db95d2935"
+    },
+    {
+      "index": 35,
+      "token": "PORT / REFUSE",
+      "asset": "assets/glyph-port-refuse.svg",
+      "sha256": "00fe6c5dd61dc8ccde3e8d600e83c1978dcd95a9e182d4f09c4b7a9e2ffc5272"
+    },
+    {
+      "index": 36,
+      "token": "PENUMBRA",
+      "asset": "assets/glyph-penumbra.svg",
+      "sha256": "1bf161d02af4a8684697b72cae4adcc0bf0d27b237ce1845a8ef8ec604a01e38"
+    },
+    {
+      "index": 37,
+      "token": "CROSS-SHADOW",
+      "asset": "assets/glyph-cross-shadow.svg",
+      "sha256": "e392ebf6d452cfbd1ef008f5874ead86079d8409ab91cf313efa82511b92aef7"
+    },
+    {
+      "index": 38,
+      "token": "ACT",
+      "asset": "assets/glyph-act.svg",
+      "sha256": "fbf42ad38e92035dad2c40942c772db551e61a9e27d9162bed03e3971a8041b9"
+    },
+    {
+      "index": 39,
+      "token": "GATHER",
+      "asset": "assets/glyph-gather.svg",
+      "sha256": "950c5518ec5e7285df547a62d0d31b7428fe8ff711f7e99df5ff945b49264f99"
+    },
+    {
+      "index": 40,
+      "token": "CAPACITY",
+      "asset": "assets/glyph-capacity.svg",
+      "sha256": "11c3edf6bfce913f38a4e4aad1c9fb10578f40e291c6ae343bcf46573c2bc9df"
+    },
+    {
+      "index": 41,
+      "token": "WINDOW",
+      "asset": "assets/glyph-window.svg",
+      "sha256": "ab66dd9301f8adbbc172ed56e230e16ee97332266cd3a3d2146391c784232100"
+    },
+    {
+      "index": 42,
+      "token": "NAND",
+      "asset": "assets/glyph-nand.svg",
+      "sha256": "43461ad941ede05eea672a858ca27e8953101f3d72ff19a0155eac17ef507825"
+    },
+    {
+      "index": 43,
+      "token": "CHOICE-COST",
+      "asset": "assets/glyph-choice-cost.svg",
+      "sha256": "09ac7b8184c8e0acfee9d3a1765c9ac9e2d3be140954db42d7583e44e39b5d06"
+    },
+    {
+      "index": 44,
+      "token": "LIFT",
+      "asset": "assets/glyph-lift.svg",
+      "sha256": "a69316b65e094e734729a416562dbcc1749d43b2b467d94b7da11884c616e24d"
+    },
+    {
+      "index": 45,
+      "token": "PLAN",
+      "asset": "assets/glyph-plan.svg",
+      "sha256": "a1a528dbfcc87abe079a6ee55f4c0a6786fe35226851cd76c86f00d8c804777f"
+    },
+    {
+      "index": 46,
+      "token": "PRUNE",
+      "asset": "assets/glyph-prune.svg",
+      "sha256": "340de1c7ebf3634ad2760e99ae48fbebfbb15085ff616ed7731e2d52d6d157ff"
+    },
+    {
+      "index": 47,
+      "token": "REGRET",
+      "asset": "assets/glyph-regret.svg",
+      "sha256": "a4169878599272febf450762f97c487e8bf13689d5526820978da4100366cffb"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+/* Keep the guide in reach without taking space away from the drawing. */
+body>.mast,body>header:has(#stageGlyphs){position:sticky;top:0;z-index:6;background:white}
+.mast .mobileGlyphs{display:none}
+[data-glyph-book]{position:relative;white-space:nowrap}
+[data-glyph-book].hasPins:after{position:absolute;content:"";bottom:2px;left:calc(50% - 2px);width:4px;height:4px;background:currentColor;border-radius:50%}
+.gl-book,.gl-inline,.gl-note{text-align:left;color:#111;letter-spacing:-.01em}
+.gl-card,.gl-inline{display:grid;grid-template-columns:80px 1fr;gap:20px;padding:21px 0 17px;background:#fff;border-top:1px solid #ccc;border-bottom:1px solid #ccc;align-items:start}
+.gl-card{position:sticky;top:0;z-index:2}
+#sheet .gl-card{top:var(--gl-offset,83px)}
+.gl-icon{display:flex;flex-direction:column;align-items:center}
+.gl-card img,.gl-inline img{display:block;width:100%;max-width:80px;height:auto}
+.gl-name{font-size:clamp(19px,4vw,25px);font-weight:550;letter-spacing:-.045em;line-height:1.1;overflow-wrap:anywhere}
+.gl-meaning{display:block;font-size:16px;font-weight:400;line-height:1.38;letter-spacing:-.01em;margin:7px 0 5px;text-wrap:pretty}
+.gl-note button{font-size:14px;font-weight:500;min-height:40px;text-decoration:underline;text-underline-offset:4px;margin-right:14px;border:0;padding:0;letter-spacing:-.015em}
+.gl-note button:last-child{margin-right:0}
+.gl-count{font:400 12px/1.35 monospace;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px;color:#525252}
+.gl-icon .gl-count{margin:10px 0 0;white-space:nowrap}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(89px,1fr));gap:6px;padding-bottom:35px}
+.gl-strip{display:flex;gap:6px;overflow:auto;padding:4px}
+.gl-small,.gl-tile,button[data-sequence]{position:relative;flex:none;padding:10px 3px;min-height:56px;border-radius:4px;align-items:center;justify-content:center;background:#fff;color:#111}
+.gl-small{width:60px}
+.gl-strip img,.gl-grid img{width:42px;height:auto}
+.gl-tile{display:flex;flex-direction:column;gap:7px;justify-content:flex-start;text-align:center;font-size:12px;letter-spacing:-.01em;font-weight:500;min-width:0;overflow-wrap:anywhere;scroll-margin-top:330px}
+.gl-grid .gl-saved:before{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:#111}
+.gl-book [aria-pressed=true],button[data-sequence][aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #111;background:#fafafa}
+.gl-tile:hover,.gl-small:hover,button[data-sequence]:hover{background:#f3f3f3}
+#sheet .gl-inline{margin:12px 0 20px}
+#sheet button[data-sequence]{padding:6px 4px;display:flex;gap:6px;min-height:64px}
+#body>.gl-note{margin:0 0 20px}
+#body>.gl-note .gl-meaning{font-size:18px}
+@media(max-width:760px),(max-aspect-ratio:4/5){.mast .mobileGlyphs{display:flex;font-size:.94rem}}
+@media(max-width:850px),(max-aspect-ratio:9/10){.series .mast .mobileGlyphs{display:flex}}
+@media(max-width:510px){
+ body>.mast,.series .mast,body>header:has(#stageGlyphs){gap:11px}
+ .mast #home,.series .mast #home{font-size:21px;gap:5px}
+ .mast #emblem,.series .mast #emblem{width:25px;height:30px}
+ .mast .mobileGlyphs,.mast .mobileStory,#stageGlyphs{font-size:14px}
+ .mast #sound,.series .mast #sound,header:has(#stageGlyphs) #sound{min-width:0;padding:0 10px;gap:5px;font-size:13px}
+ .mast #sound svg,header:has(#stageGlyphs) #sound svg{display:none}
+ #sheet .gl-card,.gl-inline,.gl-card{grid-template-columns:55px 1fr;gap:14px;padding:14px 0 9px}
+ .gl-meaning{font-size:16px}
+ .gl-note button{margin-right:12px}
+ .gl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gl-count{letter-spacing:0}
+ .gl-name{font-size:20px}
+}
+@media(max-width:389px){
+ .mast .mobileStory,.series .mast .mobileStory{display:none}
+ body>header:has(#stageGlyphs){gap:9px}
+ body>header:has(#stageGlyphs) .brand svg{display:none}
+}
+@media(max-width:350px){.mast #emblem{display:none}body>header:has(#stageGlyphs){gap:7px}header:has(#stageGlyphs) #sound{padding:0 8px}#stageGlyphs{font-size:13px}}
+@media(max-height:520px){
+ #sheet .gl-card,.gl-card{position:relative;top:auto}
+ body>.mast,body>header:has(#stageGlyphs){position:relative}
+}

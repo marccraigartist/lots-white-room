@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="58" viewBox="0 0 56 58" overflow="visible" preserveAspectRatio="xMidYMid meet"><g stroke="#171717" stroke-width="2.5" stroke-linecap="butt" stroke-linejoin="round" fill="none">
+<path d="M8 18 L28 7 L47 18 L47 37"/>
+<path d="M8 18 L8 40 L28 51 L39 45"/>
+<path d="M28 29 L50 49 L54 43"/>
+<path d="M50 49 L41 50"/>
+<circle cx="28" cy="29" r="2.6" fill="#171717" stroke="none"/>
+</g></svg>
+

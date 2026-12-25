@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="58" viewBox="0 0 56 58" overflow="visible" preserveAspectRatio="xMidYMid meet"><g stroke="#171717" stroke-width="2.5" stroke-linecap="butt" stroke-linejoin="round" fill="none">
+<path d="M8 18 L28 7 L48 18 L48 40 L28 51 L8 40 Z"/>
+<path d="M10 29 H23"/>
+<path d="M33 29 H46"/>
+<path d="M28 14 V24"/>
+<path d="M28 34 V44"/>
+<path d="M18 20 L23 24"/>
+<path d="M33 34 L38 38"/>
+<circle cx="28" cy="29" r="2.6" fill="#171717" stroke="none"/>
+</g></svg>
+

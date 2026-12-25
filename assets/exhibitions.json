@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "first_release_utc": "2026-12-23",
+  "daily": [
+    {
+      "id": "day-2026-12-22",
+      "name": "Universe \u00b7 2026-12-23",
+      "release_utc": "2026-12-23",
+      "file": "assets/recordings/day-2026-12-22.json",
+      "sha256": "bdff9d30b54f2286af5169ebf3ea62fcd9957bd63c194b56fb79f1d1c9ba6d16",
+      "ledger_head": "18a8f6747adda03631f9944b95d0d41e2448d34a1a94e63dfe63330742e7c5aa"
+    },
+    {
+      "id": "day-2026-12-23",
+      "name": "Universe \u00b7 2026-12-24",
+      "release_utc": "2026-12-24",
+      "file": "assets/recordings/day-2026-12-23.json",
+      "sha256": "37e3cb6c9b4ccbb2c5aad569be0a74e4413d1d361810e3953db3234c29d1ec48",
+      "ledger_head": "f503128a317005a12125b24764c05ff6abfc8c0bb004973394c521a4b81e03dc"
+    },
+    {
+      "file": "assets/recordings/day-2026-12-24-multi.json",
+      "id": "day-2026-12-24",
+      "kind": "multi-room",
+      "ledger_head": "60a00ebe4664e06914926c972fadb841b47e231792ca8e9c168927a7609c702b",
+      "name": "The White Rooms \u00b7 Chapter 1",
+      "release_utc": "2026-12-25",
+      "sha256": "5e9fa45e16823270e61dd98eaf16577e97c39fe976c20a9fb3614027cf94a894"
+    }
+  ],
+  "archives": []
+}

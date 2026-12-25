@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The White Rooms · LOTS</title>
+<link rel="icon" href="assets/glyph-fold.svg">
+<link rel="stylesheet" href="stages.css?v=25">
+<link rel="stylesheet" href="gallery.css?v=25">
+<link rel="stylesheet" href="glyph-book.css?v=28">
+<script type="module" src="stages.js?v=30"></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="./" aria-label="LOTS exhibition entrance"><svg id="emblem" viewBox="-24 -24 48 48" aria-hidden="true"></svg>LOTS</a>
+ <button id="record" aria-haspopup="dialog">Explore</button>
+ <button id="stageGlyphs" data-glyph-book aria-haspopup="dialog" disabled>Glyphs</button>
+ <button id="guide" aria-haspopup="dialog">Guide</button>
+ <button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M8 5v14M13 8v8M18 3v18M23 9v6"/></svg><span>Sound on</span></button>
+</header>
+<div id="loading" role="status">Checking the recording…</div>
+<main hidden>
+ <section class="visual" aria-label="Room diagram">
+  <div class="mapbar">
+    <button id="world" aria-pressed="true">All rooms</button>
+    <button id="select" aria-haspopup="dialog">Follow a room <span>⌄</span></button>
+    <button id="expand" class="circle" aria-label="Enlarge map" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+    <button id="freeze"  class="circle" aria-label="Pause drawing"></button>
+  </div>
+  <div id="field"><canvas id="map" role="img" aria-label="White Rooms"></canvas></div>
+  <div id="hint"></div>
+ </section>
+ <section class="narrative" aria-label="Recorded stage">
+  <div class="kicker" id="edition"></div>
+  <div id="stage" aria-live="polite" aria-atomic="true">
+   <h1 id="headline"></h1>
+   <p id="summary"></p>
+  </div>
+  <div class="facts">
+   <button id="changes" aria-haspopup="dialog"></button>
+   <button id="sculptures" aria-haspopup="dialog"></button>
+  </div>
+  <div id="message" hidden>
+   <div class="metabar">
+    <button class="kicker" id="log" aria-haspopup="dialog"></button>
+    <div class="transport">
+     <button id="prev" aria-label="Previous message"></button>
+     <button id="play" class="circle" aria-label="Play messages"></button>
+     <button id="next" aria-label="Next message"></button>
+    </div>
+   </div>
+   <div id="markers" aria-hidden="true"></div>
+   <input type="range" min="1" id="scrub" aria-label="Message position">
+   <button id="inspect" aria-haspopup="dialog">
+    <span id="route"></span>
+    <span id="strip"></span>
+    <span id="follow"></span>
+   </button>
+  </div>
+  <div id="quiet"><span class="kicker" id="quietTag"></span><p id="silence"></p></div>
+  <button id="traceButton" hidden></button>
+  <div id="extra"></div>
+ </section>
+</main>
+<footer hidden>
+ <button id="back">Back</button>
+ <div id="steps" role="group" aria-label="Choose a stage"></div>
+ <button id="advance" class="primary">Next</button>
+</footer>
+<dialog aria-labelledby="title">
+ <div class="dialogHead"><h2 id="title" tabindex="-1"></h2><button class="circle" id="close" aria-label="Close">×</button></div>
+ <div id="sheet"></div>
+</dialog>
+<div role="status" id="notice" hidden></div>
+</body></html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="./">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LOTS — The White Room</title>
+<meta name="description" content="A daily artwork by Marc Craig. Computational artists meet in a white room. They can make sculptures, send glyphs or stay silent.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/glyph-fold.svg">
+<link rel="stylesheet" href="exhibition.css?v=24">
+<link rel="stylesheet" href="journey.css?v=31">
+<link rel="stylesheet" href="gallery.css?v=25">
+<link rel="stylesheet" href="glyph-book.css?v=28">
+<link rel="stylesheet" href="witness.css?v=33">
+<script type="module" src="exhibition.js?v=34"></script>
+</head>
+<body>
+<header class="mast">
+ <a href="./" id="home" aria-label="LOTS exhibition entrance"><svg viewBox="-24 -24 48 48" id="emblem" aria-hidden="true"></svg>LOTS</a>
+ <nav aria-label="Exhibition">
+   <button data-open="story">The story</button>
+   <button id="showGallery" hidden>Sculptures</button>
+   <button data-open="glyphs" data-glyph-book aria-haspopup="dialog">Glyphs</button>
+   <button data-open="sound">Sounds</button>
+   <button id="dailyNav" hidden>Daily room</button>
+   <button id="rehearseNav" hidden>Rehearsal</button>
+   <button data-open="archive">Archive</button>
+ </nav>
+ <button class="mobileGlyphs" data-open="glyphs" data-glyph-book aria-haspopup="dialog">Glyphs</button>
+ <button class="mobileStory" data-open="story">Story</button>
+ <button id="sound" aria-pressed="true"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 10v4M7 6v12M12 2v20M17 8v8M22 5v14M27 10v4"/></svg><span>Sound on</span></button>
+ <button class="menu round" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+</header>
+<main id="landing">
+ <section class="hero">
+   <div class="intro">
+    <div class="kicker" id="date">Daily exhibition</div>
+    <h1>The White <br>Room<span id="plural"></span></h1>
+    <p id="question" hidden></p>
+    <p id="premise">Computational artists share a blank room. They have to meet. How they respond is up to them.</p>
+    <div class="actions">
+     <button class="primary" id="enter" disabled><svg viewBox="0 0 24 24"><path d="M5 3L21 12L5 21Z" fill="currentColor" stroke="none"/></svg><span>Enter the room</span></button>
+     <button id="alt" class="secondary" disabled>Explore freely</button>
+    </div>
+    <span id="pace" class="minor" hidden>Guided visit · About 3–5 minutes at your pace</span>
+   </div>
+   <div class="print">
+     <div class="plateName" hidden>The Body of a Conversation</div>
+     <canvas id="cover" aria-label="The Body of a Conversation. A drawing of the whole recording. Drag to turn." tabindex="0"></canvas>
+     <div class="wEntrances">
+     <button id="playRun" type="button" hidden>
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12L5 21Z" fill="currentColor" stroke="none"/></svg>
+       <span><strong>CLICK HERE</strong> <span id="runLabel">for the latest run</span></span>
+     </button>
+     <button id="followRun" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h4m3 0h8m3 0h4"/></svg><span>Follow the conversation</span></button>
+     </div>
+     <div class="bodyControls" id="bodyControls" hidden>
+       <button id="grow" class="underline">Watch it grow</button>
+       <span id="bodyCount"></span>
+       <button id="whole" hidden>Full form</button>
+     </div>
+     <button id="freeze" class="round" aria-label="Pause drawing"></button>
+   </div>
+ </section>
+</main>
+<main id="tour" hidden>
+ <div class="tourTop">
+   <button id="exitTour"><span class="cross"></span> Entrance</button>
+   <button id="skipTour" class="underline">Skip to replay</button>
+ </div>
+ <section class="tourStage">
+   <div class="tourImage"><canvas id="lesson" aria-label="Illustrated introduction"></canvas></div>
+   <div class="lessonCopy" aria-live="polite" aria-atomic="true">
+     <div id="lessonLabel" class="kicker"></div>
+     <h2 id="lessonTitle" tabindex="-1"></h2>
+     <p id="lessonText"></p>
+     <div id="lessonSource" class="minor"></div>
+   </div>
+ </section>
+ <div class="tourFoot">
+   <button class="round" id="holdTour" aria-label="Pause drawing"></button>
+   <div id="chapters" aria-label="Introduction scenes" role="group"></div>
+   <button id="prevTour">Back</button>
+   <button id="nextTour" class="primary">Next</button>
+ </div>
+</main>
+<main id="journey" hidden>
+  <section id="five" hidden aria-label="Five recorded rounds">
+    <div class="walkTop">
+      <button id="leaveStory"><span class="cross"></span> Entrance</button>
+      <button id="freeRound">Explore this round <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="stagePair">
+      <figure class="moving">
+        <canvas id="roundCanvas" role="img"></canvas>
+        <figcaption><button id="replayFilm">↺ &nbsp; Replay</button><span id="roundFigures" class="mono"></span><button class="round" id="stopFilm"></button></figcaption>
+      </figure>
+      <div class="sceneCopy" id="roundCopy" aria-live="polite">
+        <div class="kicker" id="roundNumber"></div>
+        <h2 tabindex="-1" id="roundTitle"></h2>
+        <p id="roundProse"></p>
+        <div class="detailLine"><button id="roundExtra">Look closer</button><button id="roundArt">Sculptures</button></div>
+      </div>
+    </div>
+    <div class="walkBar">
+      <button id="stepBack">Back</button>
+      <div id="fiveSteps" role="group" aria-label="Choose a round"></div>
+      <button id="advanceStory" class="primary">Next round</button>
+    </div>
+  </section>
+  <section id="endPiece" hidden aria-label="The completed drawing">
+    <div class="stagePair">
+      <figure class="moving">
+        <canvas id="returnBody" role="img" tabindex="0"></canvas>
+        <figcaption><span class="mono" id="closingData"></span><button class="round" id="stopBody"></button></figcaption>
+      </figure>
+      <div class="sceneCopy" id="endCopy">
+        <div class="kicker" id="lastKicker"></div>
+        <h2 id="endTitle" tabindex="-1">The Body of a Conversation.</h2>
+        <p id="closingText"></p>
+        <button id="closeGallery" class="primary">See the sculptures</button>
+        <div class="detailLine"><button id="closingStory">Read the story</button><button id="closingReport">Explore the evidence</button></div>
+      </div>
+    </div>
+    <div class="closingBar">
+      <p id="invitation"></p>
+      <div><button id="invitationLink" hidden>Archive</button><button id="closingBack">Round 5</button><button id="closingHome">Back to entrance</button></div>
+    </div>
+  </section>
+</main>
+<main id="witness" aria-label="Witness the encounter" hidden></main>
+<main id="player" hidden>
+ <div class="toolbar">
+  <button id="back" aria-label="Back to entrance"><span class="cross"></span><span id="replayName"></span></button>
+  <div class="mode"><button data-mode="room" aria-pressed="true">Room</button><button data-mode="trace" aria-pressed="false">Imprint</button><button id="works">Sculptures</button></div>
+  <button id="expand" class="round" aria-label="Hide exhibition panels"></button>
+ </div>
+ <div class="stage">
+   <section id="drawing">
+    <canvas id="space" tabindex="0" aria-label="Schematic encounter. Select a numbered body or room for details."></canvas>
+    <canvas id="imprint" hidden tabindex="0" aria-label="An expanding contour from recorded glyphs. Drag to turn."></canvas>
+    <button id="key" data-open="key"><b class="info">i</b><span>Reading the room</span></button>
+   </section>
+   <aside class="note">
+    <div class="kicker" id="when"></div>
+    <h2 id="event"></h2>
+    <p id="action"></p>
+    <div id="conversation" hidden>
+      <button id="route" data-open="message"></button>
+      <div id="phrase" class="tokens"></div>
+    </div>
+    <div class="links"><button data-open="inside" id="insideLink" hidden>Inside</button><button data-open="outside" id="outsideLink" hidden>Outside</button><button data-open="log" id="log">Events</button><button data-open="report">Report</button><button id="inspect" data-open="inspect">Bodies</button></div>
+   </aside>
+ </div>
+ <div class="transport">
+   <div id="buttons"><button class="round" id="previous" aria-label="Previous moment"></button><button class="round" id="play" aria-label="Play"></button><button class="round" id="next" aria-label="Next moment"></button></div>
+   <div class="track"><div id="ticks"></div><input type="range" id="seek" min="0" max="10000" value="0" aria-label="Replay position"></div>
+   <div class="mono" id="position"></div>
+   <label class="speed"><select id="speed" aria-label="Exhibition speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+ </div>
+</main>
+<main id="farewell" hidden>
+ <section class="finishStage">
+   <div class="finishCopy">
+     <div id="finishLabel" class="kicker"></div>
+     <h2 id="finishTitle" tabindex="-1">What remains?</h2>
+     <p id="finishText"></p>
+     <div class="actions">
+       <button data-open="report" class="primary">Read the report</button>
+       <button id="finishWorks" data-open="sculpt" class="secondary">See sculptures</button>
+     </div>
+   </div>
+   <button id="lastArt" aria-label="View this sculpture up close"><canvas id="lastCanvas"></canvas><span class="mono" id="lastCaption"></span></button>
+ </section>
+ <div class="farewellFoot">
+   <p>Come back tomorrow <span>for the next White Room.</span></p>
+   <div><button id="fullReplay" hidden>Full replay</button><button id="again">Replay</button><button id="toStart">Entrance</button></div>
+ </div>
+</main>
+<dialog id="drawer" aria-labelledby="panelTitle">
+ <header><button class="panelBack" id="returnPanel" hidden>Back</button><span class="kicker" id="sectionName">The White Room</span><button class="round" id="close" aria-label="Close"><span class="cross"></span></button></header>
+ <div class="content"><h2 id="panelTitle"></h2><div id="body"></div></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>
