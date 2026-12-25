@@ -1,4 +1,4 @@
-import {witnessScore} from './witness-score.js?v=32'
+import {witnessScore} from './witness-score.js?v=35'
 import {field,loadPrints} from './witness-art.js?v=32'
 import {reduce} from './etching.js?v=24'
 import {cue} from './effects.js?v=27'

@@ -1,6 +1,6 @@
 // Curate the selected five stages in memory. Every evidence pointer belongs to
 // that projection. Never read a previous episode to fill a gap in this one.
-import {isCreation,isOut,asName} from './stage-data.js?v=23'
+import {isCreation,isOut,asName} from './stage-data.js?v=35'
 const byArt=m=>m.actor.startsWith('Artwork ')
 const qty=(n,noun,plural=noun+'s')=>n+' '+(n===1?noun:plural)
 const word=n=>['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||String(n)

@@ -1,6 +1,8 @@
 // The exhibition has its own clock. Snapshots are never interpolated into new decisions.
 // Within one snapshot we read messages in array order, using the whole settled geometry.
 export const today=()=>new Date().toISOString().slice(0,10)
+export const released=(item,now=new Date())=>!!item&&/^\d{4}-\d{2}-\d{2}$/.test(item.release_utc)&&item.release_utc<=now.toISOString().slice(0,10)&&(!item.release_at_utc||(/^\d{4}-\d{2}-\d{2}T18:00:00Z$/.test(item.release_at_utc)&&item.release_at_utc.slice(0,10)===item.release_utc&&Date.parse(item.release_at_utc)<=now.getTime()))
+export const independent=d=>d?.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER'&&d.native_opening_mode===1&&Number.isInteger(d.universe)&&d.universe>=2
 export const research={kind:'multi-room',research:true,file:'assets/foam11-exhibition.json',sha256:'dc569a050906f60bf5be7c380b1433a7fe70db6bec3d5059597e9ca2b782c622'}
 export async function json(file){
  const r=await fetch(file,{cache:'no-cache'});if(!r.ok)throw Error('File unavailable');return r.json()
@@ -44,12 +46,17 @@ function checkLocal(data,canon){
  }
 }
 export async function openRecord(item,canon){
- if(!item||(!item.research&&(!/^\d{4}-\d{2}-\d{2}$/.test(item.release_utc)||item.release_utc>today()||!item.ledger_head||!/^assets\/recordings\/[a-z0-9-]+\.json$/.test(item.file))))throw Error('Unavailable edition')
+ if(!item||(!item.research&&(!released(item)||!item.ledger_head||!/^assets\/recordings\/[a-z0-9-]+\.json$/.test(item.file))))throw Error('Unavailable edition')
  const r=await fetch(item.file,{cache:'no-cache'});if(!r.ok)throw Error('Unavailable recording')
  const bytes=await r.arrayBuffer(),hash=await crypto.subtle.digest('SHA-256',bytes)
  if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==item.sha256)throw Error('Checksum mismatch')
  const data=JSON.parse(new TextDecoder().decode(bytes))
- if(!item.research&&(data.id!==item.id||data.release_utc!==item.release_utc||data.ledger_head!==item.ledger_head||data.complete!==true))throw Error('Recording mismatch')
+ if(!item.research&&(data.id!==item.id||data.ledger_head!==item.ledger_head||data.complete!==true))throw Error('Recording mismatch')
+ if(item.independent){
+   if(!independent(data)||data.chapter!==undefined||data.date!==item.recorded_utc||data.universe!==item.universe||data.verification?.status!=='PASS'||data.verification.head!==data.ledger_head||data.compulsory_encounters!==720||data.quota_goal!==720||data.nativeBodies!==144||data.frames?.length!==7||item.kind!=='multi-room')throw Error('Independent recording mismatch')
+   // Display-only metadata after verifying immutable projection bytes.
+   data.release_utc=item.release_utc
+ }else if(!item.research&&(independent(data)||data.release_utc!==item.release_utc))throw Error('Recording mismatch')
  const multi=item.kind==='multi-room'
  if(multi && !item.research && !(data.verification||data.report?.verification))throw Error('Missing verification')
  const frames=multi?data.frames:data.batches

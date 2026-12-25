@@ -1,6 +1,6 @@
 import {size,reduce} from './etching.js'
 import {mesh,ribbon} from './space.js?v=19'
-import {isArrival,isOut} from './stage-data.js?v=22'
+import {isArrival,isOut} from './stage-data.js?v=35'
 const {cos,sin,PI,min,max,hypot}=Math,T=PI*2
 const polar=(centre,d,t)=>({x:centre.x+d*sin(t),y:centre.y-d*cos(t)})
 const mix=(a,b,v)=>a+(b-a)*v

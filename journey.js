@@ -13,7 +13,8 @@ const button=(label,fn,style='')=>{
 export function journey({show,highlights:cards,canon,work,icon,sound,exit,intro,panel,route,explore}){
   const root=$('journey'),world=$('roundCanvas'),end=$('returnBody')
   const close=show.stages.at(-1),first=show.stages[0]
-  const finalDay=show.data.chapter===8
+  const independent=show.data.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER'
+  const finalDay=show.data.chapter===8||(independent&&show.data.date==='2026-12-31')
   let current=1,paused=reduce.matches,held=false,painting=null,picture=null,timer,lastTouch
   const goHome=()=>exit()
   function stopAudio(){clearTimeout(timer)}
@@ -56,7 +57,7 @@ export function journey({show,highlights:cards,canon,work,icon,sound,exit,intro,
     if(picture){picture.destroy();picture=null}
     if(!painting)painting=etching(end)
     painting.shape(work.sample(1))
-    txt('lastKicker',show.dress?'Private preview   /   Five rounds':'Chapter '+show.data.chapter+' of 8   /   Five rounds')
+    txt('lastKicker',show.dress?'Private preview   /   Five rounds':independent?'Universe '+show.data.universe+'   /   Five rounds':(show.data.chapter===1?'Universe 1':'Chapter '+show.data.chapter)+'   /   Five rounds')
     const n=first.frame.rooms.length,m=close.frame.rooms.length
     txt('closingText',(work.total?'Every sign sent in all five rounds shaped this drawing. ':'The five rounds passed without a new sign. ')+
       (n===m?count(m,'room')+' at the start and the close. ':n+' rooms became '+m+'. ')+count(close.art,'sculpture')+' remained.')
@@ -64,7 +65,8 @@ export function journey({show,highlights:cards,canon,work,icon,sound,exit,intro,
     end.setAttribute('aria-label','The finished drawing from all five rounds. '+$('closingData').textContent+'. Drag to turn.')
     const invitation=$('invitation')
     const old=!show.dress&&show.data.release_utc<new Date().toISOString().slice(0,10)
-    if(finalDay)invitation.textContent='The eighth chapter closes the series. Revisit it in the archive.'
+    if(finalDay)invitation.textContent='The final universe closes the series. Revisit it in the archive.'
+    else if(independent||show.data.chapter===1)invitation.textContent='This universe has ended. Return for the next independent universe at 18:00 GMT.'
     else if(show.dress)invitation.textContent='Come back on Christmas Day for the opening chapter.'
     else if(old)invitation.textContent='The story continues in the archive.'
     else invitation.textContent='The rooms remain. Come back tomorrow to see what happens next.'

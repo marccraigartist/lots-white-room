@@ -1,7 +1,7 @@
 // A schematic reading of the checked stage. No pixels, timings or coordinates
 // from this viewer enter the experiment. The clock never moves between stages.
 import {size,reduce} from './etching.js?v=25'
-import {layout} from './stage-art.js?v=29'
+import {layout} from './stage-art.js?v=35'
 import {mesh} from './space.js?v=19'
 const {sin,cos,PI,min,max,hypot}=Math,T=PI*2
 const mix=(a,b,f)=>a+(b-a)*f

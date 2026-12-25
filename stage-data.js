@@ -1,4 +1,4 @@
-import {openRecord, research, today, json} from './score.js?v=19'
+import {openRecord, research, today, json, released, independent} from './score.js?v=35'
 export const pad=n=>String(n).padStart(2,'0')
 const check=(flag,reason)=>{if(!flag)throw Error(reason)}
 const token=x=>x.actor+'|'+x.from+'|'+JSON.stringify(x.glyphs)
@@ -74,7 +74,7 @@ export function timeline(d,mode,canon){
  if(partial)check(msgs.length===83&&tail.length===20&&stages[1].added.length===11,'Evidence counts')
  if(historical)check(msgs.length===106&&incoming.length===28,'Rehearsal mismatch')
  return {mode,historical,partial,dress,stages,tail,allRooms:frames.at(-1).rooms,changes,first,data:d,
-    title:historical?'FOAM 11 · Six-room rehearsal':partial?'12-room rehearsal · Interrupted':dress?'The White Rooms · Preview':'Chapter '+d.chapter+' of 8',
+    title:historical?'FOAM 11 · Six-room rehearsal':partial?'12-room rehearsal · Interrupted':dress?'The White Rooms · Preview':independent(d)?'Universe '+d.universe+' · Independent run':'Chapter '+d.chapter+' of 8',
     unit:historical?'Stage':'Round'}
 }
 export async function pinned(path,sha){
@@ -90,7 +90,7 @@ export async function readShow(query,canon){
  const edition=query.get('edition')||'12',date=query.get('date')
  if(date!==null){
    const list=await json('assets/exhibitions.json')
-   const e=list.daily.find(v=>v.kind==='multi-room'&&v.release_utc===date&&date<=today())
+   const e=list.daily.find(v=>v.kind==='multi-room'&&v.release_utc===date&&released(v))
    check(e&&!e.research,'No released chapter')
    return timeline((await openRecord(e,canon)).data,'daily',canon)
  }

@@ -1,10 +1,10 @@
 import {glyphBook,explainSequence} from './glyph-book.js?v=28'
-import {json} from './score.js?v=19'
-import {completeDress,readShow,pad,isCreation,inScope,isArrival,isOut,kind,asName,describe} from './stage-data.js?v=23'
-import {canvasShow,localRoute} from './stage-art.js?v=30'
+import {json} from './score.js?v=35'
+import {completeDress,readShow,pad,isCreation,inScope,isArrival,isOut,kind,asName,describe} from './stage-data.js?v=35'
+import {canvasShow,localRoute} from './stage-art.js?v=35'
 import {reduce} from './etching.js'
 import {openGallery} from './gallery.js?v=25'
-import {highlights} from './highlights.js?v=25'
+import {highlights} from './highlights.js?v=35'
 import {soundButton,cue} from './effects.js?v=27'
 const $=id=>document.getElementById(id), one=k=>document.querySelector(k)
 const el=(tag,copy,css)=>{const x=document.createElement(tag);if(copy!=null)x.textContent=copy;if(css)x.className=css;return x}
@@ -438,7 +438,7 @@ function report(){
   say(qty(show.stages[0].frame.rooms.length,'room')+' became '+end.frame.rooms.length+'. '+qty(end.art,'sculpture')+' remained at the last recorded stop.'),
   head('How the signs travelled'),say(qty(local(sends).length,'message')+' stayed inside a room. There were '+qty(cross.length,'outward send')+' and '+qty(copies,'arrival')+'. A single sign can travel through several doors.'),
   say('The dots show room populations at each stop. The positions, rhythm and drawing are exhibition choices. Message numbers preserve the recorded order within a step.','note'))
- if(show.dress||show.data.chapter){
+ if(show.dress||show.data.chapter||show.data.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER'){
    const routes=cross.flatMap(m=>m.doors)
    const count=type=>routes.filter(d=>d.status===type).length
    sheet.append(say(qty(count('blocked'),'route')+' blocked. '+qty(count('pending'),'copy','copies')+' still waiting at the close. A crossing stays inside this network. No door leads to the Outside Outside.'))
@@ -456,14 +456,14 @@ function report(){
  for(const t of show.stages.slice(1))sheet.append(line(label(t.no)+' · '+qty(t.frame.rooms.length,'room'),qty(t.sends.length,'send')+' · '+qty(t.arrivals.length,'arrival')+' · '+qty(t.art,'sculpture'),()=>jump(t.no,null)))
  if(show.partial)sheet.append(line('Arrivals after round one','Review the copies that entered before the stop.',()=>openList(show.tail,true)))
  sheet.append(line('Return to the opening','Start again from the whole network.',()=>jump(0,null)),line('The exhibition','Return to the drawing or open the archive.',recordings))
- if(show.data.chapter!==8)sheet.append(say('Come back tomorrow to see the next verified chapter.','note'))
+ if(show.data.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER'){if(show.data.date!=='2026-12-31')sheet.append(say('The next independent recording is due at 18:00 GMT tomorrow, subject to verification.','note'))}else if(show.data.chapter===1)sheet.append(say('The next independent recording is due at 18:00 GMT, subject to verification.','note'))
 }
 function recordings(){
- const home=show?.dress?'./?preview=12':show?.data?.chapter?'./?date='+show.data.release_utc:'./'
+ const home=show?.dress?'./?preview=12':(show?.data?.chapter||show?.data?.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER')?'./?date='+show.data.release_utc:'./'
  open('The exhibition',line('The Body of a Conversation','See the whole drawing or watch it grow.',home),line('Archive','Find a day in the series.','./?archive=1'),line('Sound guide','Listen to the sounds of the doors and glyphs.',home+(home.includes('?')?'&':'?')+'sounds=1'))
  if(cards.length)sheet.append(line('Guided visit','One highlight per round.',toVisit(Math.max(s.no,1))),line('See the ending','View the completed drawing.',toVisit('end')))
  if(show?.historical)sheet.append(line('Continuous replay','Watch FOAM 11 on a single timeline.','./?edition=foam11&watch=1'))
- if(show?.data?.chapter)sheet.append(line('Continuous replay','Watch this chapter on a single timeline.','./?date='+show.data.release_utc+'&watch=1'))
+ if(show?.data?.chapter||show?.data?.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER')sheet.append(line('Continuous replay','Watch this recording on a single timeline.','./?date='+show.data.release_utc+'&watch=1'))
 }
 function guide(){
  open('How to look',say('Choose a numbered room or stay with the whole network. Use the four corners to enlarge the map. Press Next when you are ready. The view keeps your chosen room, even if it has yet to open.'),
@@ -512,7 +512,7 @@ try{
    const ob=new ResizeObserver(offset);ob.observe(head);offset();cleanup=()=>ob.disconnect()
  }
  show=await readShow(query,canon)
- if(show.dress||show.data.chapter){
+ if(show.dress||show.data.chapter||show.data.scope==='INDEPENDENT_OPENING_NOT_SEASON_CHAPTER'){
    cards=highlights(show)
    const back=query.get('return')
    if(/^(?:[1-5]|end)$/.test(back||'')){

@@ -44,7 +44,7 @@ export function scenes(r){
 // The introduction illustrates possibilities. It never appends to the replay.
 export function introduction(r,canon,icon,finish,exit,short=false,startAt=0,sound){
  const {list,art,first,opening}=scenes(r)
- const guided=!!(r.item.dress||r.data.chapter)
+ const guided=!!(r.item.dress||r.data.chapter||r.item.independent)
  if(guided){
    list[0][1]='This is one LOTS. It is a digital artist, a small program that can send a sign, make something or stay quiet.'
    list[1][1]='Twelve LOTS start in each White Room. They share the same space. There is no speaking order.'

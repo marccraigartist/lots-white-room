@@ -1,19 +1,19 @@
-import {modeBar,witnessView} from './witness.js?v=32'
+import {modeBar,witnessView} from './witness.js?v=35'
 import {glyphBook,pinNote} from './glyph-book.js?v=28'
-import {journey} from './journey.js?v=29'
-import {highlights} from './highlights.js?v=25'
+import {journey} from './journey.js?v=35'
+import {highlights} from './highlights.js?v=35'
 import {openGallery} from './gallery.js?v=25'
-import {completeDress,readShow,timeline} from './stage-data.js?v=23'
-import {arrange} from './score.js?v=19'
+import {completeDress,readShow,timeline} from './stage-data.js?v=35'
+import {arrange} from './score.js?v=35'
 import {growth} from './growth.js'
 import {reduce} from './etching.js?v=24'
 import {bindRunEntrance,runLabel} from './run-entrance.js?v=34'
 import {makeCover} from './cover.js?v=24'
-import {research,openRecord,today,json,minuteCut} from './score.js?v=19'
+import {research,openRecord,today,json,minuteCut,released,independent} from './score.js?v=35'
 import {cue,soundButton} from './effects.js?v=27'
 import {sculptureViewer} from './sculptures.js'
 import {spaceView} from './space.js?v=19'
-import {introduction} from './visit.js?v=25'
+import {introduction} from './visit.js?v=35'
 const $=id=>document.getElementById(id)
 const pad=n=>String(n).padStart(2,'0'), fmt=day=>new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 const qty=(n,word,plural=word+'s')=>n+' '+(n===1?word:plural)
@@ -173,7 +173,7 @@ function evidence(){
 function numRound(n){return String(n).padStart(2,'0')+'   /   '}
 
 function setEdition(r){
- show=r.item.dress||r.data.chapter?timeline(r.data,r.item.dress?'dress':'daily',canon):null
+ show=r.item.dress||r.data.chapter||independent(r.data)?timeline(r.data,r.item.dress?'dress':'daily',canon):null
  highs=show?highlights(show):[]
  $('showGallery').hidden=!artStage()
  $('pace').hidden=$('question').hidden=document.querySelector('.plateName').hidden=!show
@@ -190,7 +190,7 @@ function setEdition(r){
  $('plural').textContent=n>1?'s':''
  $('premise').textContent=item.research&&!item.dress?'Twelve rooms. Twelve artists in each. Explore the Christmas plan, then watch the earlier six-room recording.':(num===10?'Ten':num===60?'Sixty':num)+' digital artists called LOTS share '+(n===1?'one white room.':(n===6?'six':n)+' connected rooms.')+' They must meet. They can sculpt, send signs or stay silent.'
  if(multi&&data.chapter){
-   $('date').textContent=fmt(item.release_utc)+'   /   Chapter '+data.chapter+' of 8'
+   $('date').textContent=fmt(item.release_utc)+'   /   '+(data.chapter===1?'Universe 1 · Original opening':'Chapter '+data.chapter)
    $('premise').textContent=data.chapter===1?'Twelve rooms. Twelve artists in each. They must meet five times. What they make, or whether they answer, is up to them.':'Yesterday’s rooms carry on. Watch '+num+' LOTS meet again in '+n+' rooms. They can make art, send signs and change the doors.'
  }
  $('enter').disabled=false;$('enter').querySelector('span').textContent='Begin visit'
@@ -200,16 +200,17 @@ function setEdition(r){
  $('rehearseNav').hidden=true
  $('dailyNav').onclick=()=>location.assign('./?date='+today())
  $('alt').onclick=item.research?()=>{sound.start('room');enter(0,true,true)}:multi?()=>{sound.start('room');enter()}:()=>rehearse(true)
- if(multi&&!item.research&&data.chapter){
+ if(multi&&!item.research&&(data.chapter||independent(data))){
     $('alt').textContent=item.release_utc===today()?'Today’s White Rooms':'Explore the rooms'
     $('alt').onclick=()=>location.assign(stagesURL())
  }
  const work=wholeWork=cover.set(r,canon)
  launchRun(!!show,runLabel(item,catalog),$('runLabel'))
  $('followRun').hidden=followBar.hidden=!show
- if(multi&&(item.dress||data.chapter)){
+ if(multi&&(item.dress||data.chapter||independent(data))){
    $('question').textContent=data.chapter>1?'What happens when the same 144 digital artists meet again?':'What happens when 144 digital artists are left alone together?'
    const when=item.dress?'':item.release_utc===today()?' yesterday':' on '+fmt(data.date)
+   if(independent(data))$('date').textContent=fmt(item.release_utc)+'   /   Universe '+data.universe+(item.release_utc===today()?' · Independent run':' · Archive replay')
    const count=work.total.toLocaleString('en-GB')
    $('premise').textContent='They began in '+n+' rooms. '+(work.total
      ?'This sculpture traces '+(work.total===1?'the only message': 'all '+count+' messages')+' sent'+when+' over five rounds.'
@@ -259,10 +260,10 @@ async function init(){
  const demo=p.get('test')==='1'||document.body.dataset.edition==='rehearsal'||page==='rehearsal'||p.get('edition')==='foam11',date=p.get('date')||today()
  try{
   const [cat,art,atlas]=await Promise.all([json('assets/exhibitions.json').catch(()=>({daily:[]})),json('assets/GLYPH_CANON.json'),json('assets/glyph-atlas.json').catch(()=>({}))])
-  catalog=cat.daily.filter(e=>e.release_utc<=today()).sort((a,b)=>b.release_utc.localeCompare(a.release_utc))
+  catalog=cat.daily.filter(e=>released(e)).sort((a,b)=>b.release_utc.localeCompare(a.release_utc))
   canon=Object.fromEntries(art.glyphs.map(g=>[g.token,{...g,asset:atlas[g.token]?'data:image/svg+xml;base64,'+atlas[g.token]:g.asset}]))
   const preview=!p.has('date')&&(p.get('preview')==='12'||firstVisit&&p.get('test')==='1'||!demo&&date==='2026-12-24'&&!p.has('watch')&&page!=='universe')
-  const entry=demo||preview?research:catalog.find(e=>e.release_utc===date)
+  const entry=demo||preview?research:catalog.find(e=>e.release_utc===date)||(!p.has('date')?catalog.find(e=>e.kind==='multi-room')||catalog[0]:null)
   if(!entry||(page==='universe'&&entry.kind!=='multi-room'))throw Error('No edition')
   let r
   if(preview){
@@ -271,6 +272,9 @@ async function init(){
     r={data:d,multi:true,frames:d.frames,item:{research:true,dress:true},...arrange(d,true)}
   }else r=await openRecord(entry,canon)
   setEdition(r)
+  if(!demo&&!preview&&!p.has('date')&&entry.release_utc!==today())setInterval(async()=>{
+    try{if(!$('landing').hidden&&!drawer.open&&(await json('assets/exhibitions.json')).daily.some(e=>e.release_utc===today()&&released(e)))location.reload()}catch{}
+  },60000)
   if(p.get('silent')==='1')sound.direct()
   if(show&&p.get('view')==='witness'&&!drawer.open){
     openWitness(Number(p.get('round')),true,p.get('auto')==='1',p.get('room'))
@@ -301,7 +305,7 @@ async function init(){
   }
   console.warn(err.message)
   if(!demo&&!p.has('date')&&!catalog.some(e=>e.release_utc===today()))setInterval(async()=>{
-    try{if((await json('assets/exhibitions.json')).daily.some(e=>e.release_utc===today()))location.reload()}catch{}
+    try{if((await json('assets/exhibitions.json')).daily.some(e=>e.release_utc===today()&&released(e)))location.reload()}catch{}
   },60000)
  }
  const nested=record?.multi&&record.data.changes.find(a=>a.action==='NEST'&&a.target===p.get('nest'))
@@ -334,11 +338,14 @@ function at(e){
  if(e.kind==='end')return 'End of replay'
  if(e.local)return 'Room '+e.local.from+' · Inside'
  if(e.outNumber)return 'Outward · '+e.outNumber+' / '+record.outside.length
+ if(record.multi&&independent(record.data)){
+   return !e.i?'Universe '+record.data.universe+' · Opening':e.i===1?'Registration':'Round '+(e.i-1)+' / 5'
+ }
  if(record.multi&&record.data.chapter){
    const ch=record.data.chapter
-   if(!e.i)return 'Chapter '+ch+' · Opening'
-   if(ch===1&&e.i===1)return 'Chapter 1 · Arrival'
-   return 'Chapter '+ch+' · Round '+(e.i-(ch===1?1:0))+' / 5'
+   if(!e.i)return (ch===1?'Universe 1':'Chapter '+ch)+' · Opening'
+   if(ch===1&&e.i===1)return 'Universe 1 · Arrival'
+   return (ch===1?'Universe 1':'Chapter '+ch)+' · Round '+(e.i-(ch===1?1:0))+' / 5'
  }
  if(e.ch)return 'Chapter '+e.ch.chapter
  return record.multi?'Snapshot '+(e.i+1)+' / '+record.frames.length:'Chapter '+e.f.chapter+(Number.isFinite(e.f.second)?'  /  '+time(e.f.second)+' recorded':'')
@@ -651,9 +658,9 @@ function renderPanel(key,arg){
   if(!series.length)add(p('The archive opens on Christmas Day with the five rounds recorded on Christmas Eve.'))
   else add(p('Choose a day to see the drawing and the five rounds that formed it. Dates are the days the LOTS met.'))
   for(const c of series){
-   const day=new Date(Date.parse(c.release_utc+'T00:00:00Z')-86400000).toISOString().slice(0,10)
+   const day=c.recorded_utc||new Date(Date.parse(c.release_utc+'T00:00:00Z')-86400000).toISOString().slice(0,10)
    const occasion={'2026-12-24':'Christmas Eve','2026-12-25':'Christmas Day','2026-12-26':'Boxing Day','2026-12-31':'New Year’s Eve'}[day]
-   add(row(occasion||fmt(day),'Recorded '+fmt(day)+' · Shown '+fmt(c.release_utc),replayURL(c)))
+   add(row(occasion||fmt(day),'Recorded '+fmt(day)+' · Shown '+fmt(c.release_utc)+(c.release_at_utc?' at 18:00 GMT':'')+(c.independent?' · Independent universe':''),replayURL(c)))
   }
  }else if(key==='glyphs'){
    setTitle('The 47 glyphs','LOTS · Alphabet')
@@ -662,7 +669,7 @@ function renderPanel(key,arg){
  }else if(key==='glyph'){
    setTitle(arg,'Glyph '+pad(canon[arg].index)+' / 47')
    const image=glyph(arg);image.className='primeGlyph';add(image,pinNote(arg))
-   if(r?.multi&&(r.item.dress||r.data.chapter)){
+   if(r?.multi&&(r.item.dress||r.data.chapter||independent(r.data))){
      const hits=show.stages.slice(1).flatMap(s=>s.sends.filter(m=>m.glyphs.includes(arg)))
      add(p(hits.length?qty(hits.length,'original message')+' contained this sign across all five rounds. Select one to see it in its room.':'No sender used this sign in these rounds.'))
      for(const m of hits){
@@ -825,7 +832,8 @@ function report(){
  const {multi,frames,data:d,item,events,messages}=record
  setTitle(item.research&&!item.dress?'The Inheritance of Shadows':multi?'A changing world':'What happened?',item.dress?'Private preview · Five rounds':item.research?'FOAM 11 · Research replay':fmt(item.release_utc))
  if(multi){
-  if(d.chapter)add(h('Chapter '+d.chapter+' of 8'),p(d.chapter===1?'The series begins with 12 LOTS in each of twelve rooms. Every room connects to its two neighbours.':'The opening comes from the last verified state of the previous chapter. The same LOTS return with their rooms and sculptures.'),p('There are five rounds. Attendance is required. A LOTS may choose to take no action. Each boundary decides separately whether a sign can reach the next room.'))
+  if(independent(d))add(h('Independent universe '+d.universe),p('A fresh opening under the same template. This is not a continuation of the previous world.'))
+  if(d.chapter)add(h(d.chapter===1?'Universe 1 · Original opening':'Chapter '+d.chapter),p(d.chapter===1?'The series begins with 12 LOTS in each of twelve rooms. Every room connects to its two neighbours.':'The opening comes from the last verified state of the previous chapter. The same LOTS return with their rooms and sculptures.'),p('There are five rounds. Attendance is required. A LOTS may choose to take no action. Each boundary decides separately whether a sign can reach the next room.'))
   add(p('The recording opens with '+d.nativeBodies+' LOTS across '+qty(frames[0].rooms.length,'room')+'. By the close, there were '+qty(frames.at(-1).rooms.length,'room')+'.'))
   add(p((Number.isFinite(d.nativeMessages)?'The experiment logged '+qty(d.nativeMessages+(d.artworkMessages||0),'transmission')+'. ':'')+'The viewer traces '+qty(messages.length,'delivered copy','delivered copies')+'. One transmission can reach more than one room.'))
   add(p(qty(d.changes.length,'architectural change')+' took effect. The last snapshot holds '+qty(frames.at(-1).rooms.reduce((s,a)=>s+a.works,0),'sculpture')+' and '+qty(frames.at(-1).controllers,'artwork controller')+'. A controller lets an artwork take actions of its own under the rules.'))
@@ -942,8 +950,9 @@ function story(version){
    b.setAttribute('aria-pressed',String(choice===version));tabs.append(b)
  }
  add(tabs)
- if(r.item.dress||r.data.chapter){
+ if(r.item.dress||r.data.chapter||independent(r.data)){
    const last=r.frames.at(-1),n=last.rooms.length,art=last.rooms.reduce((a,b)=>a+b.works,0)
+   if(independent(r.data))add(p('A new, independent universe under the same opening conditions. The previous universe is preserved in the archive.'))
    if(!walk&&!tour)add(row('Guided visit','Five moments, one from each round.',()=>{closePanel();begin()}))
    if(simple){
      add(p(r.data.chapter>1?'The same 144 artists meet again. The rooms, signs and sculptures they left behind are still here. Everyone has to come. Nobody has to answer.':'Twelve rooms form a ring. Twelve little artists start in each. They have to turn up five times. They decide whether to make a shape, send a sign or stay quiet.'))
@@ -987,7 +996,7 @@ function story(version){
    add(p(capital(words(bodies))+' little artists live inside a computer. We call them LOTS. '+(multi?'They start in '+words(opening)+' white rooms. Each big number is a room. The little dots are the artists.':'They share one white room. Each artist has a number.')),
        h('Do they have to say hello?'),
        p('No. They have to meet, but they can make a shape, send a sign or stay quiet.'))
-   if(multi&&r.data.chapter)add(p('There are five rounds. Everyone has to turn up each time. What they do next is up to them.'))
+   if(multi&&(r.data.chapter||independent(r.data)))add(p('There are five rounds. Everyone has to turn up each time. What they do next is up to them.'))
    if(multi)add(p('One artist can make a new room and move into it. The new room stays linked to the old one. A sculpture can even help decide which signs get through.'))
    if(r.internal.length)add(h('Inside'),p('One artist can send signs to another in the same room, or to everyone there.'),row('Read a room’s messages',qty(r.internal.length,'local message'),()=>panel('inside')))
    if(multi){
@@ -1084,7 +1093,7 @@ function finale(){
  $('fullReplay').hidden=!cut
  $('finishLabel').textContent=item.dress?'Private preview · Five rounds':item.research?(cut?'One-minute highlights   /   FOAM 11':'Six-room rehearsal   /   FOAM 11'):fmt(item.release_utc)
  const invitation=document.querySelector('.farewellFoot p')
- invitation.textContent=item.release_utc==='2027-01-01'?'The final chapter. Revisit the eight days in the Archive.':'Come back tomorrow for the next White Room.'
+ invitation.textContent=item.release_utc==='2027-01-01'?'The final universe. Revisit the eight dates in the Archive.':'The next verified universe is due at 18:00 GMT.'
  if(item.release_utc==='2027-01-01'){
    $('toStart').textContent='Archive';$('toStart').onclick=()=>panel('archive')
  }else{$('toStart').textContent='Entrance';$('toStart').onclick=exit}
