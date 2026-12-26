@@ -26,6 +26,19 @@
       "name": "The White Rooms \u00b7 Chapter 1",
       "release_utc": "2026-12-25",
       "sha256": "5e9fa45e16823270e61dd98eaf16577e97c39fe976c20a9fb3614027cf94a894"
+    },
+    {
+      "id": "universe-02-2026-12-25",
+      "kind": "multi-room",
+      "independent": true,
+      "universe": 2,
+      "recorded_utc": "2026-12-25",
+      "release_utc": "2026-12-26",
+      "release_at_utc": "2026-12-26T18:00:00Z",
+      "name": "The White Rooms \u00b7 Universe 2",
+      "file": "assets/recordings/universe-02-2026-12-25.json",
+      "sha256": "d6ff5c77794ba3ce53d3a523179e7028f9cb56186a09d42c90b651673bf7eb03",
+      "ledger_head": "69dee6863737e4c1be23c3186701c86ee8e42a6c83e0f583e2d2e4c89d2c5511"
     }
   ],
   "archives": []
