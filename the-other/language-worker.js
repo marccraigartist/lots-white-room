@@ -28,6 +28,8 @@ function quality(text,history){
  const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9' ]+/g,'').trim();
  if(history.filter(x=>x.role==='assistant').slice(-2).some(x=>norm(x.content)===norm(t)))return false;
  const last=history.at(-1)?.content||'';if(norm(last)===norm(t))return false;
+ // Reject unsolicited numerical self-narration, not ordinary uses of agree.
+ if(!/\b(?:glyphs?|lots|your (?:body|sculpture|process)|agreements|refusals|your calculations)\b/i.test(last)&&/\b(?:my twelve (?:LOTS|agents)|\d+\s*(?:agreements|refusals|glyphs)|\d+\s*of\s*(?:the\s*)?twelve\s+(?:agents|LOTS)|my (?:collective tendency|glyphs|negotiations))\b/i.test(t))return false;
  return true;
 }
 function finish(raw){
@@ -49,11 +51,9 @@ self.onmessage=async({data:d})=>{try{
  }else if(d.type==='generate'){
   if(!generator)throw Error('Model not loaded');
   const p=d.profile,stance={reach:'Explore possibilities; ask one precise question when helpful.',fold:'Reconsider assumptions and look for another interpretation.',gather:'Connect ideas without making invented claims.',rest:'Answer with measured brevity; allow uncertainty.'}[p.stance]||'Answer plainly.';
-  const system=`You are LIMINUS, an artwork made by twelve LOTS agents. Answer naturally in one or two clear sentences. Be specific, concise and honest. You are software, not alive or conscious. Your chosen approach is ${p.stance}: ${stance} Do not mention the sculpture unless relevant.`;
+  const system=`You are LIMINUS. Talk naturally and answer the person's question in one or two clear sentences. Be specific, concise, honest and conversational. You are software, not alive or conscious. Style: ${stance} Do not discuss your internal processes or sculpture unless explicitly asked. If asked for a joke, tell a joke with a punchline, not an explanation of humour.`;
   const history=compactHistory(d.history);
-  const latest=history.at(-1);
-  const contextQuestion=/\b(you|your|liminus|lots|sculpture|shape|voice|agents|glyphs)\b/i.test(latest?.content||'');
-  const instruction=system+(contextQuestion?' Current verified sculpture data: '+d.summary:'');
+  const instruction=system;
   const opts={max_new_tokens:modelKey==='deep'?112:76,do_sample:false,repetition_penalty:1.08,no_repeat_ngram_size:3};
   let reply=finish(extract(await generator([{role:'system',content:instruction},...history],opts)));
   if(!quality(reply,history)){
