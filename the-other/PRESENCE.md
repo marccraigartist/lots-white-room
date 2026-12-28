@@ -1,4 +1,4 @@
-# LIMINUS — Presence architecture 4.0
+# LIMINUS — Presence architecture 4.1
 
 A public, browser-native LOTS47 artwork by Marc Craig / Liminus Street.
 
@@ -13,9 +13,12 @@ A public, browser-native LOTS47 artwork by Marc Craig / Liminus Street.
 ## Cost boundary
 Static GitHub Pages hosting on the existing public repo. No paid API, secret keys, backend compute service, new subscriptions or paid runner introduced. Optional model downloads use network bandwidth and device resources; users should opt in on Wi-Fi. Device and browser support vary. The existing ChatGPT subscription is a development tool, not a requirement for visiting LIMINUS.
 
+## 4.1 — conversation before generation
+The host recognizes accounts of a person's day, acknowledgement, literal replay, mishearing repair and follow-up questions about a selected action. Twelve LOTS rank multiple relevant observations or creative proposals; the selected action is held only for the encounter. The number-pattern action calculates three exact steps through ACT with the same independent rational check as ordinary arithmetic. The optional language worker uses a shorter prompt history and stricter structural checks; an additional host gate checks minimum useful length, function words, repetition, capitalization and topic connection. Two consecutive rejected generations pause that worker until explicitly re-enabled. These tests are heuristic; occasional valid short or unusual phrasing may be refused, and a plausible answer is not proof of accuracy.
+
 ## Reproducible checks
-Run from the repository: `node the-other/test-presence.cjs`.
-Tests cover conversational arithmetic wrappers, equality corrections, exact follow-ups, session fact recall, context-disabled behavior, language proposal acceptance/rejection with fixtures, diverse LOTS initiative, and all 47 glyph self-tests. Model-inference and device voice acoustics are **not** validated by fixture tests. Existing core and simulated UI regression tests also passed during development. Browser/device integration needs live verification.
+Run from the repository: `node the-other/test-presence.cjs` and `node the-other/test-conversation.cjs`.
+Tests cover conversational arithmetic wrappers, equality corrections, exact follow-ups, session fact recall, context-disabled behavior, language proposal acceptance/rejection with fixtures, diverse LOTS initiative, and all 47 glyph self-tests. The conversation fixtures also test experience acknowledgement, repeated playback, maths compliments, action follow-through, rejected incoherent model outputs, and context-off replay. Model-inference and device voice acoustics are **not** validated by fixture tests. Existing core and simulated UI regression tests also passed during development. Browser/device integration needs live verification.
 
 ## Research scope
 This release is not a new foundation model. It uses real canonical browser operations and twelve independently seeded finite decision policies, not twelve large language models. Personality is temporary adaptive decision state; there is no evidence of consciousness. The 47-glyph register and runtime are unchanged. No fresh Lean proof is claimed.

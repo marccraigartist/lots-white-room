@@ -504,7 +504,7 @@ function responseElection(s,r,plan,t,remember,run){
  const winner=candidates[selected];
  // Receipt deliberately excludes candidate text, input operands, and user words.
  r.cognition={intent:plan.intent,options:candidates.map(c=>c.strategy),selected:winner.strategy,ballots:ballots.map(b=>b[2]),totals:costs,assent:assent.filter(Boolean).length,assentMask:assent,calculation:plan.calculation||null};
- return{...plan,text:winner.text,strategy:winner.strategy,expand:plan.expand||winner.strategy==='develop',candidate:plan.intent==='unknown'?'':winner.text}
+ return{...plan,text:winner.text,action:winner.action||plan.action||null,strategy:winner.strategy,expand:plan.expand||winner.strategy==='develop',candidate:plan.intent==='unknown'?'':winner.text}
 }
 function planDialogue(s,t,r,remember=true,history=[]){
  const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
@@ -524,7 +524,7 @@ function planDialogue(s,t,r,remember=true,history=[]){
 // User observations are held only in RAM, separately from numerical receipts.
 function sessionObservation(s,text,remember){
  if(!remember)return {};
- const f=s.sessionFacts||(s.sessionFacts={name:'',project:'',interest:'',detail:'',recent:[],style:'',lastQuestion:''});
+ const f=s.sessionFacts||(s.sessionFacts={name:'',project:'',interest:'',detail:'',recent:[],style:'',lastQuestion:'',lastDay:null,activeAction:null,actionStage:0,lastExchange:''});
  const t=String(text).trim().slice(0,500),q=normaliseConversation(t);
  const name=t.match(/\b(?:my name is|call me|i am called)\s+([\p{L}][\p{L}'’-]{1,30})\b/iu);
  if(name)f.name=name[1];
@@ -539,9 +539,97 @@ function sessionObservation(s,text,remember){
  f.recent.push(t);if(f.recent.length>8)f.recent.shift();
  return f
 }
+// Treat an account of an experience as a social contribution, not a question.
+// Detect only themes explicitly mentioned by the participant.
+function dayAccount(t){
+ const q=normaliseConversation(t);
+ if(!/\b(?:i|my day|today|yesterday|this morning|this evening|this afternoon|we)\b/.test(q)||!/\b(?:went|walked|visited|came home|got home|had|ate|enjoyed|spent|managed to|worked|made|built|finished|got to|saw|met|feeling|been)\b/.test(q))return null;
+ if(/^(?:how|what|why|where|when|who|can|could|would|do|did|is|are)\b/.test(q)||/\b(?:if i (?:went|had)|imagine i)\b/.test(q))return null;
+ const positive=/\b(?:good day|great day|lovely|wonderful|happy|enjoyed|pleased|chuffed|christmassy|excited|managed to|proud|great|amazing)\b/.test(q);
+ const negative=/\b(?:sad|awful|terrible|bad day|unhappy|miserable|upset|exhausted|worried|difficult day|hurt|died|not happy)\b/.test(q);
+ const outdoors=/\b(?:walk|walking|walked|nature|outdoors|countryside|park|beach|forest|woods|trees|garden|fresh air|hiking)\b/.test(q);
+ const meal=/\b(?:dinner|lunch|breakfast|meal|roast|pudding|cooked|ate|restaurant|food|supper|cake|sandwich|pasta|pizza)\b/.test(q);
+ const festive=/\b(?:christmas|christmassy|festive|holiday|boxing day|new year)\b/.test(q);
+ const creating=/\b(?:made|built|created|developed|finished|managed to make|got to do some work|worked on)\b/.test(q);
+ const madeMe=/\b(?:made|make|built|build|created|create|developed) (?:you|liminus)\b/.test(q);
+ const people=/\b(?:friends?|family|partner|mum|dad|people|colleagues?)\b/.test(q);
+ if(!outdoors&&!meal&&!creating&&!people&&!positive&&!negative&&!/\b(?:went|spent|visited|saw|met|finished)\b/.test(q))return null;
+ const mealMatch=[...String(t).matchAll(/\b(?:had|ate|cooked|enjoyed)\s+([^.!?]{3,80}?)(?=\s+(?:which|because|cause|and then|then|before|after|for (?:lunch|dinner|breakfast))\b|[.!?]|$)/gi)].map(m=>m[1].trim()).find(v=>/\b(?:roast|pudding|meal|dinner|lunch|breakfast|cake|pasta|pizza|sandwich|soup|food|bread|curry)\b/i.test(v));
+ return {positive,negative,outdoors,meal,mealDetail:mealMatch?.slice(0,75)||'',festive,creating,madeMe,people}
+}
+function accountPlan(d){
+ const options=[];
+ if(d.negative){
+  options.push({strategy:'answer',text:"That sounds like a lot to take in. How are you feeling about it now?"});
+  if(d.outdoors)options.push({strategy:'connect',text:"You mentioned getting outside. Did that help a little?"});
+ }else{
+  if(d.outdoors&&d.meal)options.push({strategy:'connect',text:(d.festive?"That sounds like a lovely festive day: ":"That sounds like a good day: ")+"fresh air and "+(d.mealDetail||"a meal")+(d.madeMe?". And somehow I ended up being part of it.":".")});
+  if(d.madeMe)options.push({strategy:'answer',text:"I'm glad I can be part of your day."+(d.outdoors?" From a walk outside to creating an artwork you can talk to — quite a journey.":" You've made something you can talk to.")+" What has surprised you most about our conversation?"});
+  if(d.outdoors)options.push({strategy:'develop',text:(d.positive?"It sounds as though you enjoyed getting outside. ":"You mentioned getting outdoors. ")+"Was there something in nature that particularly caught your attention?"});
+  if(d.meal)options.push({strategy:'answer',text:(d.festive?"Now that sounds festive. ":"That sounds like a welcome break. ")+(d.mealDetail?"You mentioned "+d.mealDetail+". That sounds like a lovely part of the day.":"A good meal can be a lovely part of a day.")+(d.creating?" And you found time to create something too.":"")});
+  if(d.creating&&!d.madeMe)options.push({strategy:'connect',text:"Getting time to make something can be wonderfully satisfying. What part of your work went well?"});
+  if(d.people)options.push({strategy:'develop',text:"You mentioned spending time with other people. What was the highlight?"});
+  if(!options.length)options.push({strategy:'answer',text:d.positive?"I'm glad today felt good. What was the highlight for you?":"I appreciate you telling me about your day. What stayed with you most?"});
+ }
+ return {text:options[0].text,grounded:true,intent:'experience',topic:'wellbeing',expand:false,context:'',alternatives:options}
+}
+const ACTIONS={
+ pattern:{text:"Let's do a mathematical experiment. Pick a number and we can double it, subtract three, and see what happens if we repeat that operation.",detail:"A number pattern. Give me a starting number, and I'll calculate three successive steps: double it and subtract three each time.",next:"Give me a starting number, such as seven, and I'll work through the three steps."},
+ shape:{text:"I'd like to try something with my shape. Give me two contrasting words, and let's see how the twelve LOTS respond.",detail:"A visual experiment. Try words such as quiet and energetic. Those words become inputs to our next encounter, and my form can change.",next:"Choose two contrasting words. We can use them as the next input and compare how my form responds."},
+ idea:{text:"Let's explore an idea together. Pick something ordinary, like a door, and we can think of an unexpected way to turn it into an artwork.",detail:"A creative experiment. We could take a door and treat opening or closing it as an artistic decision, rather than decorating it.",next:"For example, imagine twelve doors that independently decide whether to open. Their pattern of openings would become the sculpture."}
+};
+function chosenAction(){
+ const opts=['pattern','shape','idea'].map((key,i)=>({strategy:['experiment','develop','connect'][i],text:"Right now I'm choosing what to explore next. "+ACTIONS[key].text,action:key}));
+ return {text:opts[0].text,grounded:true,intent:'initiative',topic:'create',expand:false,context:'',alternatives:opts}
+}
+function repairFallback(s,t,history,remember){
+ const q=normaliseConversation(t),words=topicTokens(t);
+ if(/^(?:what|how|why|who|when|where|is|are|can|could|would|do|does)\b/.test(q))return words.length?"I'm not sure I understood the question about "+words.slice(0,3).join(' ')+". Could you put it another way?":"I can't answer that reliably yet. Could you put it another way?";
+ if(words.length&&words.length<=4)return "I may have misheard “"+String(t).trim().slice(0,90).replace(/[.!?]+$/,'')+"”. What did you mean?";
+ if(remember&&history.some(m=>m.role==='assistant')&&/^(?:yes|no|right|well|maybe|actually)\b/.test(q))return "I may have lost the thread there. Which part of what we were discussing did you mean?";
+ if(/\b(?:i|my|we)\b/.test(q))return "I appreciate you telling me. What would you most like to explore about that?";
+ return "I didn't quite follow that. Could you say it another way?"
+}
 function sessionPlan(s,t,r,remember,history){
  const f=sessionObservation(s,t,remember),q=normaliseConversation(t);
  const wrap=(text,intent,topic='session')=>({text,grounded:true,intent,topic,expand:false,context:''});
+ const last=remember?(history.filter(x=>x.role==='assistant').at(-1)?.content||f.lastExchange||s.thread?.lastReply||''):'';
+ if(/\b(?:repeat (?:yourself|that|it|what you (?:just )?said|your (?:last|previous) (?:reply|answer|words))|say (?:that|it|what you said) again|what did you (?:just )?say|what (?:were|was) you (?:just )?saying)\b/.test(q)){
+  return wrap(last?String(last):remember?"I haven't said anything in this encounter yet.":"Session context is off, so I can't recall my previous words.",'repeat');
+ }
+ if(/\b(?:did you (?:just )?say|did i (?:just )?hear you say)\b/.test(q)){
+  if(!last)return wrap("I can't check my earlier words with session context off or no earlier reply.",'repair');
+  const target=q.replace(/^.*?\b(?:did you (?:just )?say|did i (?:just )?hear you say)\s*/,'').trim();
+  const heard=target&&(' '+normaliseConversation(last)+' ').includes(' '+target+' ');
+  return wrap((target?(heard?"Yes, I said: ":"No, what I said was: "):"What I said was: ")+String(last),'repair');
+ }
+ if(remember&&s.thread?.topic==='math'&&s.thread?.lastMath&&/^(?:(?:yes|yeah|well|oh|wow) )*(?:your|you are) (?:maths|math|mathematics|mass|calculations?|arithmetic) (?:is|are) (?:really |very |quite |so )?(?:amazing|great|brilliant|good|impressive|excellent|fantastic|wonderful)$/.test(q)){
+  if(remember&&/if you meant my maths/i.test(last))return wrap("Maths it is, then! Thank you. We could try something more adventurous than doubling.",'compliment','math');
+  return wrap(r.expression?.tone==='playful'?"Thank you! If you meant my maths, at least the arithmetic is behaving itself. Shall we try a pattern?":"Thank you! If you meant my maths, I'm glad the calculations are working. We could try a number pattern next.",'compliment','math');
+ }
+ if(/\b(?:what (?:you are|are you) thinking(?: right now| about)?|what (?:is|s) on your mind|what (?:would you|do you) like to explore next|what (?:are|is) your (?:next move|next action))\b/.test(q))return chosenAction();
+ if(/\b(?:what kind of action|what (?:action|experiment) (?:do you mean|is that|did you mean|would you take)|you said you wanted action|you (?:said|mentioned) (?:you wanted )?(?:an? )?(?:action|experiment)|tell me what (?:that|it) is)\b/.test(q)&&remember&&f.activeAction&&ACTIONS[f.activeAction]){
+  const a=ACTIONS[f.activeAction];return wrap((f.actionStage++>0?a.next:a.detail),'action followup','create')
+ }
+ if(remember&&f.activeAction==='shape'){
+  const pair=q.match(/^(?:try |how about )?([a-z]{3,20}) (?:and|versus|against) ([a-z]{3,20})$/);
+  if(pair){f.actionStage++;return wrap("Let's put "+pair[1]+" beside "+pair[2]+". Those words have entered this encounter, and my shape has responded to the new input. What difference do you notice?",'action followup','form')}
+ }
+ if(remember&&f.activeAction==='idea'){
+  const object=q.match(/^(?:how about |try |a |an |the )?(door|wall|window|mirror|chair|line|tree|bridge)$/)?.[1];
+  const ideas={door:"Imagine a door that opens only when its neighbour closes. The opening itself becomes the artwork.",wall:"Imagine a wall with two marks that never touch, yet change how each other appears. The space between them is the work.",window:"Imagine a window made entirely of changing shadows. What you see depends on where you stand.",mirror:"Imagine a mirror that responds to a person's movement by showing a different geometric form, not a portrait.",chair:"Imagine twelve chairs angled toward an empty centre. The absence of someone becomes the subject.",line:"Imagine a line that is allowed to move only when a neighbouring line refuses to move. Could a complex sculpture emerge?",tree:"Imagine twelve branches sharing a rule: each may grow only when another stops. The form becomes a negotiation.",bridge:"Imagine a bridge made of twelve separate spans. Each must find a way to connect without knowing the entire structure."};
+  if(object){f.actionStage++;return wrap(ideas[object]+" Would you like to develop that idea?",'action followup','create')}
+ }
+ if(/\b(?:bluff if you want|can bluff|make (?:it|something) up|pretend if you want|do not mind if you bluff)\b/.test(q))return wrap("We can invent things together. I can make up a story or imagine a possibility, as long as I don't present it as a fact.",'social','create');
+ if(/\b(?:what (?:are you|you are) measuring|what (?:is|was) (?:the|that) fact|fact you are measuring|what (?:fact|measurement) (?:are you|you are) (?:measuring|talking about))\b/.test(q))return wrap("I'm not measuring you or your surroundings. In a calculation I check numbers; in the sculpture the twelve LOTS evaluate possible gestures. Which did you mean?",'repair');
+ if(/\b(?:you are relocating|your relocating|are you relocating)\b/.test(q))return wrap("Do you mean changing my shape, or moving the artwork somewhere else? I don't have a physical location.",'repair');
+ // A multi-clause day account gets a choice of relevant observations.
+ const day=dayAccount(t);
+ if(day){if(remember)f.lastDay=day;return accountPlan(day)}
+ if(/^(?:(?:yes|yeah|well|oh|actually|and) )*(?:i am|i feel|i have been) (?:just |so |very |really |quite )*(?:happy|pleased|glad|delighted|excited|chuffed)(?: (?:to be|being) here)?$/.test(q)){
+  const a=remember&&f.lastDay;return wrap(a?.festive?"I'm glad you're here too. It sounds like Christmas has been good to you.":a?.positive?"I'm glad you've had a good day, and that you've come here to talk.":"I'm glad you're here. Let's enjoy the conversation.",'social','wellbeing');
+ }
+
  if(/\b(?:calculate|compute|work out|what (?:is|does)|how much|equals?|answer)\b/i.test(q)&&/\d\s*[+*\/^-]\s*\d/.test(t))return wrap('I can calculate that exactly, but I need one complete expression at a time.','calculation clarification','math');
  const projectStatement=/^(?:(?:well|actually|at the moment)[, ]+)?(?:i(?:'m| am) (?:working on|building|making|creating|developing)|my (?:project|work) is)\s+(.{2,180})[.!]?$/i.exec(String(t).trim());
  if(projectStatement){const project=projectStatement[1].replace(/[.!?]+$/,'');if(remember){s.thread=s.thread||{selfStage:0,unknown:0};s.thread.topic=artTopic(project)||'interest';s.thread.anchor=project;s.thread.stage=0;}const introduction=/\b(?:sculpture|artwork|installation|mural|painting|art)\b/i.test(project)?'What would you like a person encountering it to notice first?':'What would make it feel successful to you?';return {text:'That gives us something concrete to explore. '+introduction,grounded:false,intent:'interest',topic:artTopic(project)||'interest',expand:false,context:remember?project:''};}
@@ -588,8 +676,25 @@ function deliveryFeatures(text,question,history){
  const echo=compact(t)===compact(question)||(questionWords.length>4&&tokens.length<=questionWords.length+3&&overlap===questionWords.length&&t.endsWith('?'));
  const unsolicited=/\b(?:glyphs?|lots|sculpture|agreements|refusals)\b/i.test(t)&&!/\b(?:glyphs?|lots|sculpture|body|form|agreement|refusal|yourself|about you|how do you work)\b/i.test(question);
  const vague=/^(?:i (?:do not|don't) know|i (?:am|'m) not (?:sure|certain)|that (?:is|would be) (?:an? )?(?:interesting|great) question|could you (?:tell me|clarify)|i (?:haven't|have not) got a good answer)\b/i.test(t)&&tokens.length<28;
- const valid=!!t&&t.length<=700&&tokens.length<=115&&sentenceCount<=6&&/[.!?]["'”’)]?$/.test(t)&&!inappropriate&&!titleCase&&!loop&&!echo&&!repeat;
- return {valid,repeat,overlap,words:tokens.length,sentenceCount,unsolicited,vague,questions:(t.match(/\?/g)||[]).length};
+ const lower=tokens.map(x=>x.toLowerCase()),letters=t.match(/[A-Za-z]/g)||[];
+ const commonWords=lower.filter(x=>/^(?:a|an|the|i|you|your|we|our|it|its|this|that|these|those|they|he|she|is|are|am|was|were|be|been|being|have|has|had|do|does|did|to|of|in|on|at|and|or|but|for|with|from|as|about|if|when|can|could|would|will|should|not|what|how|why|which|who|there|here|my|me|us|them|let|then|so|may|might)$/.test(x)).length;
+ const repeatedWord=lower.some((x,i)=>i>0&&x===lower[i-1]);
+ const counts=new Map();for(let i=0;i<lower.length-1;i++){const g=lower[i]+' '+lower[i+1];counts.set(g,(counts.get(g)||0)+1)}
+ const contentRoots=lower.filter(w=>w.length>=4&&!/^(?:that|this|with|from|have|your|what|when|there|their|about|then|they|them|would|could|should|which|will|were|been|some|more|very|just|because|into|want)$/.test(w));
+ const roots=new Map();for(const w of contentRoots){const stem=w.replace(/(?:ments?|ing|ed|es|s)$/,'').replace(/e$/,'');roots.set(stem,(roots.get(stem)||0)+1)}
+ const rootLoop=[...roots.values()].some(v=>v>=4&&v/Math.max(1,contentRoots.length)>.25);
+ const repeatedPhrase=[...counts.values()].some(v=>v>=3)||(lower.length>=12&&new Set(lower).size/lower.length<.58)||rootLoop||(new Set(t.toLowerCase().split(/[.!?]+/).map(x=>x.trim()).filter(Boolean)).size<sentenceCount);
+ const capTokens=tokens.filter(w=>/^[A-Z]{2,}$/.test(w)&&!['AI','LOTS','LIMINUS','UK','US','DNA'].includes(w)).length;
+ const mostlyCaps=capTokens>0&&capTokens/Math.max(1,tokens.length)>.24;
+ const oddCase=tokens.length>=5&&tokens.filter(w=>/^[A-Z][a-z]+$/.test(w)).length/tokens.length>.52;
+ const unbalanced=(/^["“]/.test(t)&&!/["”]$/.test(t))||(/^[‘]/.test(t)&&!/’$/.test(t));
+ const fused=lower.some(w=>w.length>20&&!/^\d+$/.test(w));
+ const unclear=(t.match(/\?/g)||[]).length>1||words.length<3||tokens.length<5||letters.length<12||commonWords<2||mostlyCaps||oddCase||unbalanced||fused||repeatedWord||repeatedPhrase;
+ const priorWords=new Set(history.slice(-5).flatMap(m=>topicTokens(m.content)));
+ const contextOverlap=words.filter(w=>priorWords.has(w)).length;
+ const unrelated=questionWords.length>=2&&overlap===0&&contextOverlap===0;
+ const valid=!!t&&!unclear&&!unrelated&&t.length<=700&&tokens.length<=115&&sentenceCount<=6&&/[.!?]["'”’)]?$/.test(t)&&!inappropriate&&!titleCase&&!loop&&!echo&&!repeat;
+ return {valid,repeat,overlap,contextOverlap,unclear,unrelated,words:tokens.length,sentenceCount,unsolicited,vague,questions:(t.match(/\?/g)||[]).length};
 }
 function electDelivery(s,r,plan,question,history,proposal,remember=true){
  const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
@@ -610,7 +715,7 @@ function electDelivery(s,r,plan,question,history,proposal,remember=true){
    cost+=x.words>60?Math.round((x.words-60)/8):0;
    cost+=x.repeat?16:0;cost+=x.valid?0:9;
    cost-=Math.min(4,x.overlap)*2;
-   if(language){cost-=plan.intent==='unknown'?14:5;cost-=Math.max(-3,Math.min(3,a.socialTemper[1]||0));}
+   if(language){cost-=plan.intent==='unknown'?10:3;cost-=Math.max(-3,Math.min(3,a.socialTemper[1]||0));}
    else if(plan.intent!=='unknown')cost-=3;
    if(f.style==='brief'&&x.words>32)cost+=8;
    if(f.style==='develop'&&x.words>=24&&x.words<=75)cost-=4;
@@ -628,13 +733,25 @@ function electDelivery(s,r,plan,question,history,proposal,remember=true){
  return chosen.text
 }
 function presencePlan(s,t,r,remember=true,history=[]){
+ const start=normaliseConversation(t).match(/^(?:(?:let us|let's) start with |start with |try |number |how about )?(-?\d{1,8})$/);
+ if(remember&&s.sessionFacts?.activeAction==='pattern'&&start){
+  const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
+  try{
+   let value=Number(start[1]);const vals=[value];for(let i=0;i<3;i++){const out=exactValue(s,'('+value+')*2-3',run);if(out[1]!==1)throw Error('not an integer');value=out[0];vals.push(value)}
+   const text="Starting with "+vals[0]+", doubling and subtracting three gives "+vals[1]+", then "+vals[2]+", then "+vals[3]+". "+(vals[0]===3?"Three stays fixed.":vals[0]>3?"Above three, the sequence grows.":"Below three, the sequence decreases.")+" What if we start at three?";
+   s.sessionFacts.activeAction='pattern';s.thread=s.thread||{};s.thread.topic='math';s.thread.lastMath=[value,1];
+   return responseElection(s,r,{text,grounded:true,intent:'calculation',topic:'math',expand:false,calculation:{verified:true,agree:12}},t,remember,run)
+  }catch{}
+ }
+
  if(arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null)||embeddedArithmetic(t)||equationInputs(t).length)return planDialogue(s,t,r,remember,history);
  const p=sessionPlan(s,t,r,remember,history);
  if(p){
   const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
-  const selected=responseElection(s,r,p,t,remember,run);if(remember&&!p.grounded){const f=s.sessionFacts||{};selected.session={name:f.name||'',project:f.project||'',interest:f.interest||'',style:f.style||''}}return selected
+  const selected=responseElection(s,r,p,t,remember,run);if(remember&&selected.action){const f=s.sessionFacts||(s.sessionFacts={recent:[]});f.activeAction=selected.action;f.actionStage=0;}if(remember&&!p.grounded){const f=s.sessionFacts||{};selected.session={name:f.name||'',project:f.project||'',interest:f.interest||'',style:f.style||''}}return selected
  }
- const plan=planDialogue(s,t,r,remember,history);
+ let plan=planDialogue(s,t,r,remember,history);
+ if(plan.intent==='unknown')plan={...plan,text:repairFallback(s,t,history,remember),candidate:''};
  // Offer richer context to the local translator without storing new text in
  // the research record. Never turn a verified fact into a generative request.
  if(remember&&!plan.grounded){const f=s.sessionFacts||{};plan.session={name:f.name||'',project:f.project||'',interest:f.interest||'',style:f.style||''}}
