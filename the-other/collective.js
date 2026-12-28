@@ -68,7 +68,7 @@ function exactQuestion(t){
  || /\b(?:are you (?:alive|conscious|sentient|human|a real person)|do you have consciousness)\b/.test(q)
  || /\b(?:how do you work|how (?:does|do) (?:your|the) (?:lots|glyphs?|body|sculpture|geometry|voice)|what are the glyphs|how many (?:glyphs|lots|agreements|refusals)|show (?:me )?(?:your|the) (?:decisions|calculations|metrics|glyphs)|explain (?:your|the) (?:body|sculpture|geometry|personality|voice|glyphs|lots)|(?:what|how) (?:is|are|was|were) your (?:body|sculpture|geometry|voice|personality|preferences)|your voice (?:chosen|selected)|which voice|what voice do you)\b/.test(q)
  || /\b(?:change|move|grow|fold|open|expand|reshape) your (?:shape|body|form|sculpture)\b/.test(q)
- || /\b(?:hands.free|(?:switch|turn) on.{0,24}voice|enable.{0,24}voice|connect(?:ed)? to all of (?:me|you))\b/.test(q);
+ || /\b(?:cannot hear (?:you|your voice)|can't hear (?:you|your voice)|no sound|voice (?:isn't|is not|not) working|hands.free|(?:switch|turn) on.{0,24}voice|enable.{0,24}voice|connect(?:ed)? to all of (?:me|you))\b/.test(q);
 }
 function humour(s,t,r){
  const bank=[
@@ -130,8 +130,9 @@ function dialogue(s,t,r,remember=true){
  if(/^(?:bye|goodbye|see you|goodnight|good night)[!.\s]*$/.test(q))return 'Goodbye. Thank you for the conversation.';
  if(/\b(?:stop talking|be quiet|give me (?:a moment|some space))\b/.test(q))return 'Of course.';
  // True self-description and numbers are available when the person explicitly asks.
- if(/\b(?:switch on|turn on|enable|where|how).{0,35}\b(?:voice|microphone|hands.free)\b/.test(q))return 'Tap the microphone to speak. Enable natural voice for a less robotic sound, or use Replay to hear me again.';
- if(/\b(?:your voice|which voice|what voice do you|sound like)\b/.test(q)&&exactQuestion(q))return `My voice is ${s.voice.name}, a synthetic British timbre selected when I began. My delivery varies during the conversation.`;
+ if(/\b(?:cannot hear (?:you|your voice)|can't hear (?:you|your voice)|no sound|voice (?:isn't|is not|not) working)\b/.test(q))return 'Switch Voice off and on again. I will speak a short greeting first. Check your media volume, or use Replay in the menu.';
+ if(/\b(?:switch on|turn on|enable|where|how).{0,35}\b(?:voice|microphone|hands.free)\b/.test(q))return 'Switch Voice on. I will speak first, then listen. You can replay my last answer from the menu.';
+ if(/\b(?:your voice|which voice|what voice do you|sound like)\b/.test(q)&&exactQuestion(q))return s.voicePlayback?.mode==='device'?`I am using the best available device voice, ${s.voicePlayback.name}. My pace and inflection change with the conversation.`:`My optional neural timbre is ${s.voice.name}, selected by the twelve LOTS. My delivery varies during the conversation.`;
  if(/\bconnect(?:ed)? to all of (?:me|you)\b/.test(q))return 'I mean you, the person speaking to me here.';
  if(/\b(?:are you (?:alive|conscious|sentient|human|a real person)|do you have consciousness)\b/.test(q))return 'I am software, not a living person. There is no evidence that I am conscious.';
  if(/^(?:who are you|what are you|what(?:'s| is) your name|tell me about yourself|introduce yourself)[.!?\s]*$/.test(q))return `I am ${s.name}, a sculpture you can speak to. My form changes as we converse.`;
