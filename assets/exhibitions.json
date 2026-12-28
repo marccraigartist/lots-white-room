@@ -52,6 +52,19 @@
       "file": "assets/recordings/universe-03-2026-12-26.json",
       "sha256": "7e4ab51408817c7cb99257c7d2118f623b6dda5fb2443207661e54c121f4a69f",
       "ledger_head": "7b77dd7b0c3ed89837ba2208cbb240caa6777d1cc72224201d4ba3b7b90f0057"
+    },
+    {
+      "id": "universe-04-2026-12-27",
+      "kind": "multi-room",
+      "independent": true,
+      "universe": 4,
+      "recorded_utc": "2026-12-27",
+      "release_utc": "2026-12-28",
+      "release_at_utc": "2026-12-28T18:00:00Z",
+      "name": "The White Rooms \u00b7 Universe 4",
+      "file": "assets/recordings/universe-04-2026-12-27.json",
+      "sha256": "0ea0d57005c6be08539796ea568d6731f67bef743e87ff8f169b6c4145318338",
+      "ledger_head": "9e7d73cec2052ef3c45724c783d41f67fe63bb85dafcf82b4c25dc793fb99bd3"
     }
   ],
   "archives": []
