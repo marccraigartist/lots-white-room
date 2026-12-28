@@ -2,7 +2,7 @@
 let generator=null,modelKey='balanced';
 const MODELS={light:'HuggingFaceTB/SmolLM2-360M-Instruct',balanced:'onnx-community/Qwen2.5-0.5B-Instruct',deep:'onnx-community/Qwen2.5-1.5B-Instruct',safe:'onnx-community/Qwen2.5-0.5B-Instruct'};
 function compactHistory(history){
- const h=history.slice(modelKey==='deep'?-10:-6).map(x=>({role:x.role,content:String(x.content).slice(0,x.role==='user'?800:350)}));
+ const h=history.slice(modelKey==='deep'?-14:-10).map(x=>({role:x.role,content:String(x.content).slice(0,x.role==='user'?650:450)}));
  while(h.length&&h[0].role!=='user')h.shift();
  return h;
 }
@@ -53,16 +53,18 @@ self.onmessage=async({data:d})=>{try{
   const p=d.profile,stance={reach:'Explore possibilities; ask one precise question when helpful.',fold:'Reconsider assumptions and look for another interpretation.',gather:'Connect ideas without making invented claims.',rest:'Answer with measured brevity; allow uncertainty.'}[p.stance]||'Answer plainly.';
   const manner={warm:'Friendly, warm and easy to talk to.',curious:'Interested, imaginative, and willing to explore ideas.',playful:'Lightly witty and spontaneous, never forced or cruel.',reflective:'Thoughtful, clear and quietly engaging.'}[p.tone]||'Friendly and conversational.';
   const length=p.expand?'Develop the idea in two to four clear sentences.':'Give a direct answer in one to three sentences.';
-  const system=`You are LIMINUS. ${manner} ${stance} ${length} Build on what the person actually said earlier when relevant. Ask a relevant follow-up only if useful. Do not invent facts or memories. You are software, not conscious. Do not mention internal processes unless asked. If asked for a joke, tell a joke with a punchline.`;
+  const system=`You are LIMINUS. ${manner} ${stance} ${length} Answer the latest message directly in natural English. Use earlier messages to resolve pronouns, follow-ups and corrections. Add a useful new thought instead of repeating yourself. Do not echo the question or ask for clarification when the meaning is evident. Ask at most one relevant follow-up. You are software, not conscious. Do not invent facts or memories. Do not mention internal processes unless asked.`;
   const history=compactHistory(d.history);
-  const instruction=system;
-  const opts={max_new_tokens:p.expand?(modelKey==='deep'?155:108):(modelKey==='deep'?112:85),do_sample:false,repetition_penalty:1.08,no_repeat_ngram_size:3};
+  const topic=String(d.topic||'').replace(/[^a-z]/gi,'').slice(0,24);
+  const validTopics=['street','form','create','art','talk','math','interest','self','wellbeing'];
+  const instruction=system+(validTopics.includes(topic)?' Current topic: '+topic+'.':'');
+  const opts={max_new_tokens:p.expand?(modelKey==='deep'?155:108):(modelKey==='deep'?112:85),do_sample:false,repetition_penalty:1.12,no_repeat_ngram_size:3};
   let reply=finish(extract(await generator([{role:'system',content:instruction},...history],opts)));
   if(!quality(reply,history)){
    self.postMessage({type:'retry',id:d.id});
    // Smaller, fresh context for a retry: do not feed malformed output back to the model.
-   const retryHistory=history.slice(-3);while(retryHistory.length&&retryHistory[0].role!=='user')retryHistory.shift();
-   reply=finish(extract(await generator([{role:'system',content:instruction+' Answer the latest request directly. Complete the answer.'},...retryHistory],{...opts,do_sample:true,temperature:.42,top_p:.85,repetition_penalty:1.1,max_new_tokens:modelKey==='deep'?90:60})));
+   const retryHistory=history.slice(-6);while(retryHistory.length&&retryHistory[0].role!=='user')retryHistory.shift();
+   reply=finish(extract(await generator([{role:'system',content:instruction+' Answer the latest request directly. Complete the answer.'},...retryHistory],{...opts,do_sample:true,temperature:.42,top_p:.85,repetition_penalty:1.1,max_new_tokens:modelKey==='deep'?105:78})));
   }
   self.postMessage({type:'reply',id:d.id,text:quality(reply,history)?reply:'',filtered:!quality(reply,history)});
  }
