@@ -94,7 +94,7 @@ function setStatus(s,label){status=s;$('signal').dataset.state=s;$('stateText').
 function addTurn(who,text){const d=document.createElement('div');d.className='turn '+who;const l=document.createElement('span');l.className='who';l.textContent=who==='you'?'You':state.name;const p=document.createElement('p');p.textContent=text;d.append(l,p);$('log').append(d);while($('log').children.length>40)$('log').firstElementChild.remove();$('log').scrollTop=$('log').scrollHeight}
 function showReceipt(r){const p=personalitySummary(state);$('number').textContent=String(state.turn+1).padStart(2,'0');$('trace').textContent=JSON.stringify({seed:state.seed,encounter:state.turn,activeGlyphs:Object.keys(state.used),last:{...r,calls:r.calls.slice(0,16)}},null,2);$('descriptor').textContent=`12 LOTS · ${r.agreement}/12 agreements · ${Object.keys(state.used).length} glyphs used`;const m=$('personality');m.replaceChildren();for(const [label,value] of [['Reach',p.reach],['Fold',p.fold],['Gather',p.gather],['Rest',p.rest]]){const el=document.createElement('span');el.className='metric';el.textContent=label+' ';const b=document.createElement('strong');b.textContent=value+'%';el.append(b);m.append(el)}const character=document.createElement('span');character.className='metric';character.textContent='This turn: '+p.stance+' · Tone: '+p.tone+' · Voice: '+p.voice+' · '+p.pace.toFixed(2)+'×';m.append(character);const socialTotal=p.social.reduce((a,b)=>a+b,0)||1;for(const [i,label] of ['Warm','Curious','Playful','Reflective'].entries()){const el=document.createElement('span');el.className='metric';el.textContent=label+' '+Math.round(100*p.social[i]/socialTotal)+'%';m.append(el)}document.querySelectorAll('.glyph-tile').forEach(el=>el.classList.toggle('used',!!state.used[el.dataset.glyph]));$('glyphSummary').textContent=`47-glyph working register · ${selfTests.passed}/47 passed · ${Object.keys(state.used).length} used`;}
 function updateBusy(){const isBusy=processing||listening||startingMic;$('send').disabled=isBusy;$('message').disabled=processing;$('quick').querySelectorAll('button').forEach(b=>b.disabled=isBusy);$('mic').disabled=processing||startingMic;$('mic').classList.toggle('active',listening);$('mic').setAttribute('aria-label',listening?'Stop microphone':'Speak using microphone')}
-let speechSerial=0,voiceWorker=null,voiceState='off',voiceTimer=null,audioCtx=null,audioSource=null;
+let speechSerial=0,voiceWorker=null,voiceState='off',voiceBackend='',voiceTimer=null,audioCtx=null,audioSource=null;
 function unlockAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!audioCtx)audioCtx=new AC();if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
 function stopSpeech(){speechSerial++;clearTimeout(voiceTimer);if(audioSource){try{audioSource.stop();audioSource.disconnect()}catch{}audioSource=null}if('speechSynthesis'in window)speechSynthesis.cancel();if(status==='speaking')setStatus('idle')}
 function finishSpeech(serial){if(serial!==speechSerial)return;setStatus('idle');if(handsFree&&voiceOn)setTimeout(()=>{if(handsFree&&serial===speechSerial)startMic()},330)}
@@ -110,7 +110,7 @@ function setVoiceState(m,text){voiceState=m;$('voiceStatus').textContent=text;$(
 function stopVoiceModel(reason='Device voice available · neural voice optional'){clearTimeout(voiceLoadTimer);if(voiceWorker)voiceWorker.terminate();voiceWorker=null;setVoiceState('off',reason)}
 function speak(text,force=false){
  if(!voiceOn&&!force)return false;stopSpeech();const serial=speechSerial;
- if(voiceState==='ready'&&voiceWorker&&audioCtx){const vw=voiceWorker;setStatus('speaking','Preparing voice');vw.postMessage({type:'speak',id:serial,text,voice:state.voice.id,speed:personalitySummary(state).pace});voiceTimer=setTimeout(()=>{if(serial===speechSerial){stopVoiceModel('Neural voice timed out · device voice');deviceSpeak(text,serial)}},45000);return true}
+ if(voiceState==='ready'&&voiceWorker&&audioCtx){const vw=voiceWorker;setStatus('speaking','Preparing voice');vw.postMessage({type:'speak',id:serial,text,voice:state.voice.id,speed:personalitySummary(state).pace});voiceTimer=setTimeout(()=>{if(serial===speechSerial){stopVoiceModel('Neural voice timed out · device voice');deviceSpeak(text,serial)}},voiceBackend==='webgpu'?45000:75000);return true}
  return deviceSpeak(text,serial)
 }
 let setup=null,setupTimer=null,setupOffered=false,voiceLoadTimer=null;
@@ -127,15 +127,15 @@ function startVoiceModel(preapproved=false){
  unlockAudio();
  if(voiceWorker)return;
  if(!audioCtx){setVoiceState('off','Audio playback unsupported.');advanceVoiceSetup();return}
- if(!preapproved&&!confirm('Download the free Kokoro natural voice model? Around 100 MB plus runtime files. Speech is synthesized locally and no audio is saved.'))return;
+ if(!preapproved&&!confirm('Download the free Kokoro natural voice model? Around 100 MB (CPU) or 330 MB (WebGPU), plus runtime files. Speech is synthesized locally and no audio is saved.'))return;
  setVoiceState('loading','Preparing neural voice…');
- try{const vw=new Worker('voice-worker.js?v=2',{type:'module'});voiceWorker=vw;
+ try{const vw=new Worker('voice-worker.js?v=3',{type:'module'});voiceWorker=vw;
  const failed=reason=>{clearTimeout(voiceLoadTimer);const wasPreparing=voiceState==='loading';stopVoiceModel(reason);if(wasPreparing)advanceVoiceSetup()};
  voiceLoadTimer=setTimeout(()=>{if(voiceWorker===vw&&voiceState==='loading')failed('Voice download timed out · device voice')},180000);
  vw.onmessage=async e=>{if(voiceWorker!==vw)return;const d=e.data;
  if(d.type==='progress'){$('voiceStatus').textContent='Downloading '+d.text;if(setup)setStatus('preparing','Preparing natural voice · '+d.text)}
- if(d.type==='ready'){clearTimeout(voiceLoadTimer);setVoiceState('ready','Natural voice ready · '+state.voice.name);if(setup){advanceVoiceSetup()}else if(voiceOn&&!listening&&!startingMic&&!processing)speak(lastReply)}
- if(d.type==='audio'&&d.id===speechSerial){try{const buf=await audioCtx.decodeAudioData(await d.blob.arrayBuffer());if(d.id!==speechSerial||voiceWorker!==vw)return;if(audioCtx.state!=='running')await audioCtx.resume();if(d.id!==speechSerial||voiceWorker!==vw)return;const src=audioCtx.createBufferSource();audioSource=src;src.buffer=buf;src.connect(audioCtx.destination);src.onended=()=>{if(audioSource===src){audioSource=null;finishSpeech(d.id)}};clearTimeout(voiceTimer);setStatus('speaking');src.start()}catch(err){if(d.id===speechSerial){clearTimeout(voiceTimer);failed('Neural playback unavailable · device voice');deviceSpeak(lastReply,d.id)}}}
+ if(d.type==='ready'){clearTimeout(voiceLoadTimer);voiceBackend=d.device||'wasm';setVoiceState('ready','Natural voice ready · '+state.voice.name+' ('+voiceBackend+')');if(setup){advanceVoiceSetup()}else if(voiceOn&&!listening&&!startingMic&&!processing)speak(lastReply)}
+ if(d.type==='audio'&&d.id===speechSerial){setStatus('speaking','Starting playback');try{const buf=await audioCtx.decodeAudioData(await d.blob.arrayBuffer());if(d.id!==speechSerial||voiceWorker!==vw)return;if(audioCtx.state!=='running')await audioCtx.resume();if(d.id!==speechSerial||voiceWorker!==vw)return;const src=audioCtx.createBufferSource();audioSource=src;src.buffer=buf;src.connect(audioCtx.destination);src.onended=()=>{if(audioSource===src){audioSource=null;finishSpeech(d.id)}};clearTimeout(voiceTimer);setStatus('speaking');src.start()}catch(err){if(d.id===speechSerial){clearTimeout(voiceTimer);failed('Neural playback unavailable · device voice');deviceSpeak(lastReply,d.id)}}}
  if(d.type==='failure'&&(d.id===undefined||d.id===speechSerial)){clearTimeout(voiceTimer);failed('Natural voice unavailable · device voice');$('voiceStatus').title=d.text;if(d.id===speechSerial)deviceSpeak(lastReply,d.id)}
  };
  vw.onerror=()=>{if(voiceWorker!==vw)return;const serial=speechSerial,wasSpeaking=status==='speaking';clearTimeout(voiceTimer);failed('Natural voice unavailable · device voice');if(wasSpeaking)deviceSpeak(lastReply,serial)};vw.postMessage({type:'load'});
@@ -151,7 +151,7 @@ function turnVoiceOn(){
  if(!setupOffered&&(modelState==='off'||voiceState==='off')){
   setupOffered=true;
   const needModel=modelState==='off',needVoice=voiceState==='off';
-  const download=(needModel&&needVoice)?'about 650 MB':needModel?'about 500 MB':'about 100 MB';
+  const download=(needModel&&needVoice)?'about 650–850 MB':needModel?'about 500 MB':'about 100–330 MB';
   if(confirm('Prepare local conversation and natural speech? A one-time model download ('+download+' plus runtime files) uses Wi-Fi, with no AI API charges. Choose Cancel for basic conversation using the device voice.')){
    setup={model:needModel,voice:needVoice,triedVoice:false};
    if(needModel){setStatus('preparing','Preparing conversation');startModel('balanced',true);return}
