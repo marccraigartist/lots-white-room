@@ -1,14 +1,16 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>One Body · White Room / Marc Craig</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:white;color:black;font:13px Arial,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}header,footer{position:fixed;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(14px,env(safe-area-inset-top))}footer{bottom:max(14px,env(safe-area-inset-bottom))}button{pointer-events:auto;background:white;border:0;color:black;font:inherit;padding:0 11px;height:44px;cursor:pointer}button:hover{text-decoration:underline}b{letter-spacing:.16em;font-size:11px}small{font:11px monospace}#fresh{background:black;color:white;border-radius:30px;padding:0 18px}#sign{vertical-align:middle;width:36px;height:36px;margin-right:8px}dialog{border:1px solid;padding:25px;width:min(430px,94vw);line-height:1.55}dialog::backdrop{background:#ffffffec}#record{font:11px/1.75 monospace;white-space:pre-wrap}#close{float:right}body.clean header,body.clean footer{display:none}@media(max-width:580px){footer{flex-wrap:wrap}nav{display:flex;width:100%;justify-content:space-between}button{padding:0 6px}#status{margin-bottom:9px}header small{display:none}}
+*{box-sizing:border-box}body{margin:0;background:white;color:black;font:13px Arial,sans-serif;overflow:hidden}canvas{width:100%;height:100%;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;touch-action:none;cursor:grab}header,footer{position:fixed;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(14px,env(safe-area-inset-top))}footer{bottom:max(14px,env(safe-area-inset-bottom))}button{pointer-events:auto;background:white;border:0;color:black;font:inherit;padding:0 11px;height:44px;cursor:pointer}button:hover{text-decoration:underline}b{letter-spacing:.16em;font-size:11px}small{font:11px monospace}#fresh{background:black;color:white;border-radius:30px;padding:0 18px}#sign{vertical-align:middle;width:36px;height:36px;margin-right:8px}dialog{border:1px solid;padding:25px;width:min(430px,94vw);line-height:1.55}dialog::backdrop{background:#ffffffec}#record{font:11px/1.75 monospace;white-space:pre-wrap}#close{float:right}body.clean header,body.clean footer{display:none}@media(max-width:580px){footer{flex-wrap:wrap}nav{display:flex;width:100%;justify-content:space-between}button{padding:0 6px}#status{margin-bottom:9px}header small{display:none}}
 #zoom{position:fixed;right:2%;top:50%;transform:translateY(-50%);display:grid;border:1px solid #ddd;border-radius:24px;overflow:hidden}#zoom button{width:46px;padding:0;font-size:21px}#zoom #fit{font:11px monospace}body.clean #zoom{display:none}
+@media(pointer:coarse){#zoom{display:none}}
+#hint{position:fixed;top:62px;left:0;right:0;text-align:center;pointer-events:none;font-size:12px;animation:fade 6s forwards}body.clean #hint{display:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}
 </style>
 <canvas aria-label="Drag to orbit the sculpture. Tap to hide or restore controls."></canvas>
 <div id=zoom><button id=plus aria-label="Zoom in">+</button><button id=fit aria-label="Reset zoom">100%</button><button id=minus aria-label="Zoom out">−</button></div><header><div><b>WHITE ROOM</b>　 One Body　 <small>Marc Craig</small></div><button id=about>12 LOTS　＋</button></header>
-<footer><div id=status><svg id=sign viewBox="0 0 58 58"></svg><small id=label></small></div><nav><button id=spin>Pause</button><button id=replay>Replay</button><button id=share>Copy link</button><button id=save>SVG</button> <button id=fresh>New round</button></nav></footer>
+<div id=hint>Pinch to zoom · Drag to turn · Double tap to fit</div><footer><div id=status><svg id=sign viewBox="0 0 58 58"></svg><small id=label></small></div><nav><button id=spin>Pause</button><button id=replay>Replay</button><button id=share>Copy link</button><button id=save>SVG</button> <button id=fresh>New round</button></nav></footer>
 <dialog><button id=close>Close ×</button><h2>One Body</h2>Marc Craig · White Room
 <p>Twelve rule-based artists share one line. Each reads the room, inherits a neighbour’s gesture and alters the shape of its own section. Nine votes to rest close the round. Twelve passes are the limit.</p>
-<p>The drawing traces their final decisions. Drag to turn it. Pinch or scroll to zoom, slide two fingers to pan and tap the percentage to reset. Tap the white space to hide or restore the controls. Copy link keeps this edition. SVG saves the complete drawing at this angle.</p>
+<p>The drawing traces their final decisions. Drag to turn it. Pinch or scroll to zoom, slide two fingers to pan and double tap to reset. Tap the white space to hide or restore the controls. Copy link keeps this edition. SVG saves the complete drawing at this angle.</p>
 <p>Each row shows the last intervention and how many turns of the line it holds. The symbols use Marc Craig’s LOTS47 alphabet. This sculpture uses a custom geometric interpretation.</p>
 <div id=record></div><p id=outcome></p><details><summary>Shared tools by research room</summary><ol id=tools></ol></details></dialog>
 <script>
@@ -33,7 +35,7 @@ $('tools').innerHTML=palette.map(v=>'<li>'+v[0]+'</li>').join('')
 let seed,A,P,R,center,angle,pitch,run,start,elapsed,W,H,points,turns,ends,raf
 function round(id){
  zoom=1;dx=dy=0;
- seed=id;let n=parseInt(id.slice(0,8),16),m=parseInt(id.slice(8),16)
+ seed=id;let n=parseInt(id.slice(0,8),16),m=parseInt(id.slice(8,16),16)
  function rnd(){n=(Math.imul(n,1664525)+1013904223)>>>0;m^=m<<13;m^=m>>>17;m^=m<<5;return ((n^m)>>>0)/4294967296}
  let pick=k=>Math.floor(rnd()*k),room=.78+.6*rnd(),phase=T*rnd(),[p,q]=[[2,3],[1,3],[2,5],[1,2],[3,4],[1,4]][pick(6)],twist=pick(7)-3,flat=.06+.4*rnd(),lobes=pick(3)+1
  A=arr(12,i=>({r:.72+.46*rnd(),w:.25+.45*rnd(),t:3*rnd(),h:rnd()-.5,likes:pick(14),need:3+pick(8),energy:rnd(),steps:0}))
@@ -51,6 +53,9 @@ function round(id){
  }}
  $('record').textContent=A.map((a,i)=>String(i+1).padStart(2,'0')+'   '+palette[a.j][1].padEnd(10)+'  '+a.turns+' turns   '+(a.rest?'rest':'work')).join('\n')
  $('outcome').textContent=k+' passes · '+votes+' votes to rest · '+(votes>=9?'consensus':'cap')+' · '+id
+ const kind=Number(id[16]||0),names=['Knot','Spire','Folded fan','Orbit','Vault','Fault','Double helix','Tide']
+ $('outcome').textContent=names[kind]+' · '+$('outcome').textContent
+ const freq=2+pick(4),bend=.4+.6*rnd(),sgn=pick(2)?1:-1
  P=[];ends=[];turns=0
  A.forEach((a,i)=>{
  let b=A[(i+1)%12],c=A[(i+11)%12],d=A[(i+2)%12]
@@ -60,7 +65,34 @@ function round(id){
  let t=mix('t')+v*twist,w=mix('w')*(.78+.31*cos(lobes*v+phase)),f=T*j/64
  let X=w*cos(f),Y=w*flat*sin(f),l=X*cos(t)-Y*sin(t),h=X*sin(t)+Y*cos(t)
  let r=mix('r')+.39*cos(z)+l,side=.43*X*sin(z+t)
- P.push([r*cos(s)-side*sin(s),r*sin(s)+side*cos(s),.62*sin(z)+mix('h')*.72+h])
+ let C=cos(v),S=sin(v),F=freq*v+phase,D=mix('h'),M=mix('r'),B=cos(f),N=sin(f),a1=cos(F),a2=sin(F)
+ let point
+ switch(kind){
+ case 1:{
+ let g=sgn*(4+freq)*S+phase,R=.22+.55*C*C+.12*D+.45*l
+ point=[R*cos(g),2.1*S+.23*h,R*sin(g)+.36*C];break}
+ case 2:{
+ let k=1.25+.7*B+.33*a1+.32*l
+ point=[k*C,k*S*.58+.45*N*w,.72*a2*(1+.68*B)+D+.35*h];break}
+ case 3:{
+ let g=F+2*l,rad=1+.62*C+.2*D
+ point=[1.57*C+.64*l,rad*sin(g)+.28*h,rad*cos(g)+.5*S];break}
+ case 4:{
+ let edge=1/max(abs(B),abs(N)),g=v+phase
+ let R=M+.63*w*B*edge
+ point=[R*cos(g),R*sin(g),.68*a1+.88*w*N*edge+.4*D];break}
+ case 5:{
+ let k=2/PI*Math.asin(cos(F))
+ point=[2*C+.3*l,.68*k+.39*S+.47*h,.64*sin(2*v)+D+.38*(B+N)*M];break}
+ case 6:{
+ let g=F+phase,radius=.57+.36*l+.22*D
+ point=[2.15*S,radius*cos(g)*C+.38*h,radius*sin(g)*C+.24*l];break}
+ case 7:{
+ let g=phase+v*2
+ point=[1.9*C+.32*N,.65*sin(g)+.75*B*(1+bend*a1)+D,.63*S+.4*l+.45*a2];break}
+ default:point=[r*cos(s)-side*sin(s),r*sin(s)+side*cos(s),.62*sin(z)+D*.72+h]
+ }
+ P.push(point)
  }
  turns+=a.turns;ends.push(P.length)
  })
@@ -98,11 +130,11 @@ function pair(){
  return [(a.x+b.x)/2,(a.y+b.y)/2,max(1,hypot(a.x-b.x,a.y-b.y))]
 }
 function frame(t){let dt=min(80,t-start);start=t;if(run&&!drag&&!dialog.open&&dt>0){elapsed+=dt;angle+=dt*.000118;draw()}requestAnimationFrame(frame)}
-cv.onpointerdown=e=>{
- cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
+function down(e){
+ fingers.set(e.pointerId,e)
  drag={x:e.x,y:e.y,a:angle,p:pitch,tap:fingers.size===1}
 }
-cv.onpointermove=e=>{
+function move(e){
  if(!fingers.has(e.pointerId))return
  let before=fingers.size>=2?pair():null
  fingers.set(e.pointerId,e)
@@ -114,18 +146,37 @@ cv.onpointermove=e=>{
  if(drag.tap&&hypot(x,y)<5)return
  drag.tap=false;angle=drag.a+x*.009/zoom;pitch=drag.p+y*.009/zoom;draw()
 }
-cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
+let lastTap=-1000,wasClean=false
+function up(e){
  if(!fingers.delete(e.pointerId))return
- if(e.type==='pointerup'&&drag.tap)document.body.classList.toggle('clean')
+ if(e.type==='pointerup'&&drag.tap){
+ let now=performance.now()
+ if(now-lastTap<330){$('fit').onclick();document.body.classList.toggle('clean',wasClean);lastTap=-1000}
+ else{wasClean=document.body.classList.contains('clean');document.body.classList.toggle('clean');lastTap=now}
+ }
  let [a]=fingers.values()
  drag=a?{x:a.x,y:a.y,a:angle,p:pitch,tap:false}:null
+}
+const nativeTouch='ontouchstart' in window||navigator.maxTouchPoints>0&&'TouchEvent' in window
+const ignore=e=>nativeTouch&&e.pointerType==='touch'
+cv.onpointerdown=e=>{if(!ignore(e)){cv.setPointerCapture(e.pointerId);down(e)}}
+cv.onpointermove=e=>{if(!ignore(e))move(e)}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(!ignore(e))up(e)}
+if(nativeTouch){
+ for(let type of ['touchstart','touchmove','touchend','touchcancel']){
+ cv.addEventListener(type,e=>{
+ if(e.cancelable)e.preventDefault()
+ let handler=type==='touchstart'?down:type==='touchmove'?move:up
+ for(let a of Array.from(e.changedTouches))handler({pointerId:'t'+a.identifier,x:a.clientX,y:a.clientY,type:type==='touchend'?'pointerup':type})
+ },{passive:false})}
+ for(let type of ['gesturestart','gesturechange','gestureend'])cv.addEventListener(type,e=>e.preventDefault(),{passive:false})
 }
 $('about').onclick=()=>dialog.showModal();$('close').onclick=()=>dialog.close()
 $('spin').onclick=()=>{$('spin').textContent=(run=!run)?'Pause':'Play'}
 $('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="white"/><path fill="none" stroke="black" stroke-width="'+ctx.lineWidth+'" d="M'+Array.from(points,x=>x.toFixed(3)).join(' ')+'Z"/></svg>'],{type:'image/svg+xml'}));a.download='One-Body-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('share').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed;try{await navigator.clipboard.writeText(url);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1400)}catch{prompt('Edition link',url)}}
-function fresh(){round(Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join(''))}
-$('fresh').onclick=()=>{history.replaceState(null,'',location.pathname);fresh()};$('replay').onclick=()=>round(seed)
-function openRound(){/^#[a-f0-9]{16}$/.test(location.hash)?round(location.hash.slice(1)):fresh()}
+function fresh(){let k;do{k=crypto.getRandomValues(new Uint8Array(1))[0]%8}while(k===Number(seed?.[16]||0));round(Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')+k)}
+$('fresh').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);fresh()};$('replay').onclick=()=>round(seed)
+function openRound(){/^#[a-f0-9]{16}[0-7]?$/.test(location.hash)?round(location.hash.slice(1)):fresh()}
 onhashchange=openRound;onresize=size;size();openRound();requestAnimationFrame(frame)
 </script></html>
