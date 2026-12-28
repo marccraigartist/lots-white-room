@@ -53,11 +53,13 @@ self.onmessage=async({data:d})=>{try{
   const p=d.profile,stance={reach:'Explore possibilities; ask one precise question when helpful.',fold:'Reconsider assumptions and look for another interpretation.',gather:'Connect ideas without making invented claims.',rest:'Answer with measured brevity; allow uncertainty.'}[p.stance]||'Answer plainly.';
   const manner={warm:'Friendly, warm and easy to talk to.',curious:'Interested, imaginative, and willing to explore ideas.',playful:'Lightly witty and spontaneous, never forced or cruel.',reflective:'Thoughtful, clear and quietly engaging.'}[p.tone]||'Friendly and conversational.';
   const length=p.expand?'Develop the idea in two to four clear sentences.':'Give a direct answer in one to three sentences.';
-  const system=`You are LIMINUS. ${manner} ${stance} ${length} Answer the latest message directly in natural English. Use earlier messages to resolve pronouns, follow-ups and corrections. Add a useful new thought instead of repeating yourself. Do not echo the question or ask for clarification when the meaning is evident. Ask at most one relevant follow-up. You are software, not conscious. Do not invent facts or memories. Do not mention internal processes unless asked.`;
+  const strategy={answer:"Give a direct answer first.",develop:"Build on the previous idea with a substantive new observation.",connect:"Connect the latest thought to relevant earlier context.",experiment:"Suggest one concrete experiment or possibility.",clarify:"Ask a precise question only if genuinely needed.",boundary:"Say what can reasonably be established; do not invent facts."}[d.strategy]||"Answer naturally.";
+  const system=`You express the selected contribution for LIMINUS, an interactive digital artwork. ${strategy} ${manner} ${stance} ${length} Answer the latest message directly in natural English. Use earlier messages to resolve pronouns, follow-ups and corrections. Add a useful new thought instead of repeating yourself. Do not echo the question or ask for clarification when the meaning is evident. Ask at most one relevant follow-up. You are software, not conscious. Do not invent facts or memories. Do not mention internal processes unless asked.`;
   const history=compactHistory(d.history);
   const topic=String(d.topic||'').replace(/[^a-z]/gi,'').slice(0,24);
   const validTopics=['street','form','create','art','talk','math','interest','self','wellbeing'];
-  const instruction=system+(validTopics.includes(topic)?' Current topic: '+topic+'.':'');
+  const contribution=String(d.candidate||'').slice(0,500);
+  const instruction=system+(validTopics.includes(topic)?' Current topic: '+topic+'.':'')+(contribution?' Collective contribution to develop faithfully, not quote mechanically: '+JSON.stringify(contribution):'');
   const opts={max_new_tokens:p.expand?(modelKey==='deep'?155:108):(modelKey==='deep'?112:85),do_sample:false,repetition_penalty:1.12,no_repeat_ngram_size:3};
   let reply=finish(extract(await generator([{role:'system',content:instruction},...history],opts)));
   if(!quality(reply,history)){
