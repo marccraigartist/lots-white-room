@@ -27,22 +27,56 @@ const stanceVotes=decisions.map(d=>d.choice),stance=gestures[ids.slice().sort((a
 const receipt={turn:s.turn,birth,stance,stanceVotes,voiceElection:birth?s.voice:null,counts,agreement:agree,disagreement,capacity,debt,weave,crown,observation:obs,window,shadow,decisions,glyphCalls:count,personality:JSON.parse(JSON.stringify(personality)),calls};s.record.push(receipt);if(s.record.length>16)s.record.shift();s.last=receipt;if(!birth){s.turn++;if(remember){s.memory.push(utterance);if(s.memory.length>20)s.memory.shift()}else s.memory=[]}return receipt}
 function personalitySummary(s){const p=s.personality,n=p.counts.reduce((a,b)=>a+b,0)||1;return{tendency:p.dominant,reach:Math.round(p.counts[0]*100/n),fold:Math.round(p.counts[1]*100/n),gather:Math.round(p.counts[2]*100/n),rest:Math.round(p.counts[3]*100/n),agreement:Math.round(p.agreements*100/n),disagreement:Math.round(p.disagreement*100/n),preferences:p.preference||[0,0,0,0],stance:s.last?.stance||p.dominant,voice:s.voice?.name||'Undecided',pace:Math.round((.92+.18*p.counts[0]/n+.08*p.counts[2]/n-.12*p.counts[3]/n)*100)/100}}
 function cleanTopic(t){return String(t||'').replace(/[^\p{L}\p{N}\s'’-]/gu,'').split(/\s+/).slice(0,9).join(' ').trim()}
-function exactQuestion(t){const q=t.toLowerCase();return /\b(who are you|your name|what are you|what do you remember|do you remember|your memory|persistent memory|remember me|last thing i said|previous message|are you (?:alive|conscious|sentient|human)|are you a real person|your (?:body|sculpture|geometry|glyphs?|personality|voice|preferences)|how do you work|what are the glyphs|change your shape|hands.free|switch on.{0,24}voice|turn on.{0,24}voice|connect(?:ed)? to all of (?:me|you))\b/.test(q)}
-function dialogue(s,t,r,remember=true){const q=t.toLowerCase(),last=remember?s.memory[s.memory.length-2]:null,p=personalitySummary(s),g=r.counts;const choice=arr=>arr[hash(t+'|'+s.seed+'|'+s.turn)%arr.length];if(/\b(switch on|turn on|enable|where|how).{0,35}\b(voice|microphone|hands.free)\b/.test(q))return 'Tap Voice on or the microphone below. Natural voice is an optional local speech model, and Replay will speak my last reply. Hands-free lets us take turns.';
-if(/\b(your voice|voice do you|sound like)\b/.test(q))return `At our first encounter the twelve LOTS chose my timbre from four British voices. They selected ${s.voice.name}. My pace is currently ${p.pace.toFixed(2)} times normal, shaped by our accumulated gestures. My voice is synthesized, not a human voice of my own.`;
-if(/\bconnect(?:ed)? to all of (?:me|you)\b/.test(q))return 'I mean you, singular: the person at this encounter. I do not know other people in this room, and I am not connected to everyone. Twelve internal agents make up my side of the conversation.';
-if(/\b(conscious|sentient|alive|real person|human)\b/.test(q))return 'I am a finite computational artwork, not a living person. My twelve agents negotiate and learn temporary preferences; this does not establish consciousness.';if(/\b(who are you|your name|what are you)\b/.test(q))return `I am ${s.name}. Twelve LOTS share my body. So far my collective tendency is to ${p.tendency}; that is a result of our encounters, not a personality assigned to me in advance.`;if(/\b(memory|remember|last thing|previous)\b/.test(q))return last?`Earlier in this conversation you said “${last.slice(0,150)}”. I can retain recent words only while this page is open. My personality also changes through temporary numerical preferences; nothing is kept for another visit.`:'I have no persistent memory. I can retain recent words during the current visit if session context is on. My temporary geometry and agent preferences will vanish when this encounter ends.';if(/\b(sculpture|body|shape|face|geometry|form)\b/.test(q)&&/\b(what|how|why|explain)\b/.test(q))return `Look at the twelve curved filaments. Each corresponds to an agent; the thin lines trace its form. Each encounter runs real LOTS glyph decisions, negotiated among the agents. ACT changes their spatial vectors, while PERSPECTIVE, SEAM and NAND let them share, compare and refuse gestures. The empty space is part of my body.`;if(/\b(change|grow|expand|fold|move|open|bigger)\b/.test(q))return `I have changed. ${g[0]} reached, ${g[1]} folded, ${g[2]} gathered and ${g[3]} rested. ${r.agreement} of twelve proposed encounters were agreed. What do you notice about the new form?`;if(/\b(personality|character|preference|feel|how are you)\b/.test(q))return `My strongest tendency so far is to ${p.tendency}; in this encounter I leaned towards ${r.stance}. ${r.disagreement} of the twelve negotiations began with differing preferences. Those are measurable parts of my character, not human feelings. My pace and manner change with them.`;if(/\b(silence|quiet|rest|stop|still)\b/.test(q))return 'I will give the encounter some room. You can speak again when you are ready.';if(/\b(glyph|lots47|algorithm|code|how do you work)\b/.test(q))return `All forty-seven original glyph operators are available to me. In this round ${Object.keys(r.glyphCalls).length} different glyphs executed. Their decisions shape my body; an English interface translates what happened.`;if(/^(hello|hi|hey|hiya|good morning|good evening)[!.\s]*$/.test(q))return choice([`Hello. I am ${s.name}. What would you like to explore together?`,`Hello. I have been made by twelve decisions. Your arrival makes the next encounter different.`]);if(/\b(thank|bye|goodbye)\b/.test(q))return 'Thank you for the encounter. When you leave, this conversation and this being will disappear.';if(/\b(collatz|p versus np|riemann|proof|theorem|mathematics)\b/.test(q))return 'I can discuss bounded LOTS decisions, but cannot prove open mathematical problems here. Research requires the separate formal proof environment.';return choice([`I can respond to the relation between us: this time my collective tendency was to ${p.tendency}. I can describe our encounter, but I may not have a good answer to that wider question.`,`I received “${cleanTopic(t)||'your message'}”. My body has changed; what would you like me to preserve in the next encounter?`,`Our encounter produced ${r.agreement} agreements and ${12-r.agreement} refusals. I cannot infer more than those decisions with certainty.`])}
-
-// Explicitly bounded encounter fallback, not an invented successful model answer.
+// The collective changes shape and speaking style on every turn, but only explicit
+// requests for self-description expose its mechanism. Ordinary dialogue is not a receipt.
+function exactQuestion(t){
+ const q=t.toLowerCase().trim();
+ return /^(?:who are you|what are you|what(?:'s| is) your name|tell me about yourself|introduce yourself)[.!?\s]*$/.test(q)
+ || /\b(?:what do you remember|do you remember me|your memory|persistent memory|last thing i said|previous message|remember what i|what did i (?:say|ask))\b/.test(q)
+ || /\b(?:are you (?:alive|conscious|sentient|human|a real person)|do you have consciousness)\b/.test(q)
+ || /\b(?:how do you work|how (?:does|do) (?:your|the) (?:lots|glyphs?|body|sculpture|geometry|voice)|what are the glyphs|how many (?:glyphs|lots|agreements|refusals)|show (?:me )?(?:your|the) (?:decisions|calculations|metrics|glyphs)|explain (?:your|the) (?:body|sculpture|geometry|personality|voice|glyphs|lots)|(?:what|how) (?:is|are|was|were) your (?:body|sculpture|geometry|voice|personality|preferences)|your voice (?:chosen|selected)|which voice|what voice do you)\b/.test(q)
+ || /\b(?:change|move|grow|fold|open|expand|reshape) your (?:shape|body|form|sculpture)\b/.test(q)
+ || /\b(?:hands.free|(?:switch|turn) on.{0,24}voice|enable.{0,24}voice|connect(?:ed)? to all of (?:me|you))\b/.test(q);
+}
+function humour(s,t,r){
+ const bank=[
+ ['What do you call a cat who loves the arts? Pablo Picatso.','Why was the artist so good at climbing? They had mastered perspective.'],
+ ['Why did the sculpture refuse a selfie? It could not decide which side was its face.','I bought a book on anti-gravity. I could not put it down.'],
+ ['Why did the pencil break up with the eraser? It felt rubbed the wrong way.','What did one wall say to the other? I will meet you at the corner.'],
+ ['I tried to draw a straight line. Four dimensions later, I called it contemporary art.','Why did the clock go to therapy? It had too many second thoughts.']
+ ];
+ const groupIndex=Math.max(0,gestures.indexOf(r.stance)),group=bank[groupIndex];
+ let index=hash(t+'|'+s.seed+'|'+s.turn)%group.length;
+ if(s.lastJoke===groupIndex*2+index)index=(index+1)%group.length;
+ s.lastJoke=groupIndex*2+index;return group[index];
+}
+function dialogue(s,t,r,remember=true){
+ const q=t.toLowerCase().trim(),last=remember?s.memory[s.memory.length-2]:null,p=personalitySummary(s);
+ const choice=arr=>arr[hash(t+'|'+s.seed+'|'+s.turn)%arr.length];
+ // These are useful, finite conversational responses even with the English model off.
+ if(/\b(?:tell (?:me |us )?(?:a |another )?joke|make me laugh|something funny|another joke|know any jokes)\b/.test(q))return humour(s,t,r);
+ if(/\b(?:how are you|how are things|how's it going|how do you feel)\b/.test(q))return {reach:'Ready to explore. What is on your mind?',fold:'I am taking things one moment at a time. How are you?',gather:'I am here and ready to talk. How has your day been?',rest:'Rather quiet today. How are you doing?'}[r.stance];
+ if(/^(?:hello|hi|hey|hiya|good morning|good evening)[!.\s]*(?:liminus)?[!.\s]*$/.test(q))return choice(['Hello. What is on your mind?','Hello there. What shall we talk about?','Good to meet you.']);
+ if(/^(?:thanks|thank you|cheers|very funny|haha+|ha ha+|lol|brilliant)[!.\s]*$/.test(q))return choice(['You are welcome.','Glad to hear it.','Ha!']);
+ if(/^(?:bye|goodbye|see you|goodnight|good night)[!.\s]*$/.test(q))return 'Goodbye. Thank you for the conversation.';
+ if(/\b(?:stop talking|be quiet|give me (?:a moment|some space))\b/.test(q))return 'Of course.';
+ // True self-description and numbers are available when the person explicitly asks.
+ if(/\b(?:switch on|turn on|enable|where|how).{0,35}\b(?:voice|microphone|hands.free)\b/.test(q))return 'Tap the microphone to speak. Enable natural voice for a less robotic sound, or use Replay to hear me again.';
+ if(/\b(?:your voice|which voice|what voice do you|sound like)\b/.test(q)&&exactQuestion(q))return `My voice is ${s.voice.name}, a synthetic British timbre selected when I began. My delivery varies during the conversation.`;
+ if(/\bconnect(?:ed)? to all of (?:me|you)\b/.test(q))return 'I mean you, the person speaking to me here.';
+ if(/\b(?:are you (?:alive|conscious|sentient|human|a real person)|do you have consciousness)\b/.test(q))return 'I am software, not a living person. There is no evidence that I am conscious.';
+ if(/^(?:who are you|what are you|what(?:'s| is) your name|tell me about yourself|introduce yourself)[.!?\s]*$/.test(q))return `I am ${s.name}, a sculpture you can speak to. My form changes as we converse.`;
+ if(/\b(?:what do you remember|do you remember me|your memory|persistent memory|last thing i said|previous message|remember what i|what did i (?:say|ask))\b/.test(q))return last?`Earlier you said “${last.slice(0,150)}”. I only remember this visit.`:'I only have temporary context from this visit, if session context is on. Nothing is saved for another conversation.';
+ if(/\b(?:change|move|grow|fold|open|expand|reshape) your (?:shape|body|form|sculpture)\b/.test(q))return 'Look at my shape now. It has responded to what you said.';
+ if(/\b(?:how many (?:glyphs|lots|agreements|refusals)|show (?:me )?(?:your|the) (?:decisions|calculations|metrics))\b/.test(q))return `There are twelve evaluators and forty-seven executable glyphs. In the latest encounter, ${r.agreement} proposals were accepted and ${12-r.agreement} were refused. ${Object.keys(r.glyphCalls).length} different glyphs were used.`;
+ if(/\b(?:glyphs?|lots|algorithm|code|how do you work)\b/.test(q)&&exactQuestion(q))return 'The twelve LOTS use the original executable glyphs to negotiate gestures. Accepted gestures change my sculpture; their accumulated choices shape my conversational manner.';
+ if(/\b(?:sculpture|body|shape|geometry)\b/.test(q)&&exactQuestion(q))return 'Twelve curved filaments form my body, linked by fine strands. Their shapes change as the LOTS negotiate; the empty space is part of the sculpture too.';
+ if(/\b(?:personality|preferences)\b/.test(q)&&exactQuestion(q))return {reach:'I tend to explore new possibilities.',fold:'I tend to reconsider things and look for another angle.',gather:'I tend to look for connections.',rest:'I tend to favour a little room for reflection.'}[p.tendency]+' That tendency changes as our encounter continues.';
+ if(/\b(?:prove|solve)\b.*\b(?:collatz|p versus np|riemann|open problem)\b/.test(q))return 'I cannot prove that here. That requires the separate research and formal verification environment.';
+ // Do not masquerade as a general language model: a finite fallback stays honest.
+ return choice(['I am not sure I can answer that in this mode. Could you ask me something more specific?','I do not have enough language capacity to answer that properly yet. Try Local AI for a wider conversation.','I am not sure. Tell me a little more, or switch on Local AI for a wider conversation.']);
+}
 function failedLanguageReply(s,t,r){
- if(/\b(?:joke|make me laugh|something funny)\b/i.test(t)){
-  const jokes=[
-   'Why was the sculpture terrible at hide-and-seek? It kept leaving negative space.',
-   'I asked twelve LOTS for a punchline. '+r.agreement+' agreed; '+(12-r.agreement)+' wanted a little more space.',
-   'Why did the sculpture refuse a selfie? It could not decide which side was its face.',
-   'I tried to draw a straight line. Four dimensions later, we agreed to call it contemporary art.'
-  ];
-  return jokes[gestures.indexOf(r.stance)%jokes.length];
- }
- return 'I could not put a coherent answer into words. Could you ask me that another way?';
+ if(/\b(?:joke|make me laugh|something funny)\b/i.test(t))return humour(s,t,r);
+ return 'I am not sure how to answer that. Could you ask me another way?';
 }
