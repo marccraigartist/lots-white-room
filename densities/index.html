@@ -1,0 +1,250 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Densities · White Room / Marc Craig</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:black;font:13px Arial,sans-serif;overflow:hidden}canvas{width:100%;height:100%;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;touch-action:none;cursor:grab}header,footer{position:fixed;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(14px,env(safe-area-inset-top))}footer{bottom:max(14px,env(safe-area-inset-bottom))}button{pointer-events:auto;background:white;border:0;color:black;font:inherit;padding:0 11px;height:44px;cursor:pointer}button:hover{text-decoration:underline}b{letter-spacing:.16em;font-size:11px}small{font:11px monospace}#fresh{background:black;color:white;border-radius:30px;padding:0 18px}#sign{vertical-align:middle;width:36px;height:36px;margin-right:8px}dialog{border:1px solid;padding:25px;width:min(430px,94vw);line-height:1.55}dialog::backdrop{background:#ffffffec}#record{font:11px/1.75 monospace;white-space:pre-wrap}#close{float:right}body.clean header,body.clean footer{display:none}@media(max-width:580px){footer{flex-wrap:wrap}nav{display:flex;width:100%;justify-content:space-between}button{padding:0 6px}#status{margin-bottom:9px}header small{display:none}}
+#zoom{position:fixed;right:2%;top:50%;transform:translateY(-50%);display:grid;border:1px solid #ddd;border-radius:24px;overflow:hidden}#zoom button{width:46px;padding:0;font-size:21px}#zoom #fit{font:11px monospace}body.clean #zoom{display:none}
+@media(pointer:coarse){#zoom{display:none}}
+#hint{position:fixed;top:62px;left:0;right:0;text-align:center;pointer-events:none;font-size:12px;animation:fade 6s forwards}body.clean #hint{display:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}
+button:disabled{display:none}@media(max-width:470px){nav button{font-size:12px;padding:0 3px}#fresh{padding:0 9px}header b{font-size:9px}}@media(max-width:520px){header b{display:none}}dialog{overflow-wrap:anywhere}#modes{position:fixed;top:65px;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #bbb;padding:3px;border-radius:32px;background:white}#modes button{height:37px;border-radius:24px;font-size:12px}#modes .on{background:black;color:white}body.clean #modes{display:none}#hint{top:117px}@media(max-width:400px){#modes button{font-size:11px;padding:0 6px}}#modes{display:none}#hint{top:64px}#choose{position:fixed;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}#choose div{margin:0 auto 5px;border:1px solid #ccc;background:white;border-radius:22px;padding:2px;width:fit-content}#choose button{height:33px;border-radius:19px;font-size:12px}#levels button{min-width:68px;font:12px monospace}#choose [aria-pressed=true]{background:black;color:white}body.clean #choose{display:none}#hint{top:151px}@media(max-height:530px){#choose{top:50px;display:flex}#choose div{margin:0 3px}#hint{display:none}}@media(max-width:380px){#choose button{font-size:11px;padding:0 5px}}</style>
+<canvas aria-label="Drag to orbit the sculpture. Tap to hide or restore controls."></canvas>
+<div id=zoom><button id=plus aria-label="Zoom in">+</button><button id=fit aria-label="Reset zoom">100%</button><button id=minus aria-label="Zoom out">−</button></div><header><div><b>WHITE ROOM</b>　 Densities　 <small>Marc Craig</small></div><button id=about>12 LOTS　＋</button></header>
+<div id=choose><div id=types><button id=direct>Direct control</button><button id=line>Continuous line</button><button id=free>Free LOTS</button></div><div id=levels><button id=n100>100</button><button id=n1000>1,000</button><button id=n10000>10,000</button></div></div><div id=hint>Pinch to zoom · Drag to turn · Double tap to fit</div><footer><div id=status><svg id=sign viewBox="0 0 58 58"></svg><small id=label>Loading 10,000 gestures…</small></div><nav><button id=spin>Play</button><button id=replay>Replay</button><button id=share>Copy link</button><button id=save>End</button> <button id=fresh>Fit</button></nav></footer>
+<dialog><button id=close>Close ×</button><h2>Densities</h2><p>Marc Craig · White Room</p><p>Each count reveals the opening gestures of the same work in that mode. The host overrides stop votes. Each artist can decline a mark. Direct control arranges the recorded Free LOTS movements along a programmed winding path. Continuous line uses its own run, with every gesture starting at the last endpoint. Free LOTS can break and reconnect.</p><p>In Free LOTS, the largest connected piece contains 86 of the first 100 strokes, 904 of 1,000 and 8,899 of 10,000. Connections use exact endpoints. The programme often favours earlier endpoints.</p><p id=record></p><p>Pinch to zoom, slide two fingers to pan, drag to orbit. Double tap to fit. Tap once for a clear view.</p></dialog><script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),dialog=document.querySelector('dialog'),{sin,cos,PI,abs,min,max,hypot}=Math,T=2*PI,arr=(n,f)=>Array.from({length:n},(_,i)=>f(i))
+const bit=(m,i)=>(m>>i)&1,rot=(m,k)=>((m<<k)|(m>>>(8-k)))&255
+const xor=(a,b)=>a^b
+const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),mul=(a,k)=>a.map(v=>v*k),unit=a=>mul(a,1/(hypot(...a)||1)),cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d]
+// A truth table is ordered 00, 01, 10, 11. Extend it continuously on [-1,1]^2.
+function gate(t,a,b){
+ let p=(1+a)*.5,q=(1+b)*.5
+ return 2*((1-p)*((1-q)*bit(t,0)+q*bit(t,1))+p*((1-q)*bit(t,2)+q*bit(t,3)))-1
+}
+function compose([a,b,c],x,y){return gate(c,gate(a,x,y),gate(b,y,x))}
+function profile(j,x,k){
+ let b=arr(12,i=>bit(x,i%8)),at=i=>b[(i+12)%12],r=arr(12,i=>at(i)),sum=a=>a.reduce((s,v)=>s+v,0)
+ switch(j){
+ case 0:return arr(6,i=>3*((x+i)%7)/18)
+ case 1:return arr(12,i=>bit(x,0)?+(i===x%12):1)
+ case 2:return r.map((v,i)=>(at(i-1)+at(i+1)+(i%2?0:at(0)))/3)
+ case 3:return Array.from('000100010101',Number)
+ case 4:return arr(102,i=>i===51?1-at(i):at(i))
+ case 5:return r.map((v,i)=>xor(xor(v,at(i+1)),at(i+5)))
+ case 6:{let a=arr(16,i=>+(i===x%8||i===8+(x>>4)%8));return a.map((v,i)=>v||a[(i+4)%16]*a[(i&12)+((i+1)%4)])}
+ case 7:return r.map((v,i)=>+([i<=6,i>=6||i===0,i>=7][k%3]))
+ case 8:{let a=arr(12,()=>0);for(let i=0;i<12;i++)if(at(i))for(let h of [0,1,5])a[(i+h)%12]++;return a.map(v=>v/3)}
+ case 9:return r.map((v,i)=>(r.filter((w,h)=>w===v&&at(h-1)===at(i-1)&&at(h+1)===at(i+1)).length-1)/11)
+ case 10:{let hole=r.findIndex((v,i)=>!v&&at(i-1)&&at(i+1));return r.map((v,i)=>i===hole?1:v*.25)}
+ case 11:{let d=0;return r.map(v=>{d=(d+1+2*v)%12;return d/11})}
+ case 12:return r.map((v,i)=>sum(arr(5,h=>at(i+h)))/5)
+ case 13:return r.map((v,i)=>v||at(i+((i+k)%2?-1:1)))
+ }}
+let seed,A,P,angle,pitch,run,start,elapsed,W,H,points,turns,ends,trace
+function expression(code,x,f,field,math){
+ let n=f*field.length,j=Math.floor(n),t=n-j
+ let r=field[j%field.length]*(1-t)+field[(j+1)%field.length]*t
+ let values=[sin(T*f),cos(T*f),1-4*abs(f-.5),r*2-1,sin(2*T*f),cos(2*T*f),x/127.5-1,0]
+ return code.map(([a,op,b,gain],axis)=>{
+ let v=values[a],w=values[b],y=[v+w,v-w,v*w,abs(v)-w,min(v,w),max(v,w)][op]
+ return (y*.42+.85*compose(math[axis],v,w))*gain/8
+ })
+}
+function curve(program,action,tool,pass){
+ let field=profile(tool,action,pass)
+ let cache=new Map();return f=>{if(!cache.has(f))cache.set(f,expression(program.axes,action,f,field,program.math));return cache.get(f)}
+}
+let gl=cv.getContext('webgl2',{antialias:true,alpha:true}),ctx=gl?null:cv.getContext('2d'),xyz,stops=[],times=[],bounds=[],gpu,scale,offX,offY,rows,loaded=false
+angle=.53;pitch=.48;elapsed=1e8;run=false
+function upload(){
+ if(!gl)return
+ if(buffer){gl.deleteBuffer(buffer);gl.deleteBuffer(indexBuffer);gl.deleteProgram(gl.getParameter(gl.CURRENT_PROGRAM))}
+ let prog=gl.createProgram()
+ function attach(type,src){
+ let shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader)
+ if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+ gl.attachShader(prog,shader)
+ }
+ attach(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 p;
+ uniform vec4 a,b;
+ void main(){gl_Position=vec4(dot(a.xyz,p)+a.w,dot(b.xyz,p)+b.w,0.,1.);}`)
+ attach(gl.FRAGMENT_SHADER,`#version 300 es
+ precision mediump float;
+ out vec4 color;
+ void main(){color=vec4(0.,0.,0.,1.);}`)
+ gl.linkProgram(prog);gl.useProgram(prog)
+ gpu=['a','b'].map(n=>gl.getUniformLocation(prog,n))
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer=gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,xyz,gl.STATIC_DRAW)
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
+ let idx=new Uint32Array(xyz.length/3+stops.length),n=0,i=0
+ for(let end of stops){while(i<end)idx[n++]=i++;idx[n++]=0xffffffff}
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer=gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW)
+ gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT)
+}
+function size(){
+ W=innerWidth;H=innerHeight
+ let dpi=min(2.5,devicePixelRatio)
+ cv.width=W*dpi;cv.height=H*dpi
+ if(gl)gl.viewport(0,0,cv.width,cv.height);else ctx.setTransform(dpi,0,0,dpi,0,0)
+ if(loaded)draw()
+}
+function draw(){
+ if(!loaded)return
+ let x=cos(angle),y=sin(angle),c=cos(pitch),s=sin(pitch)
+ rows=[[x,-y,0],[-y*c,-x*c,s]]
+ let L=Infinity,U=-L,B=L,D=U
+ for(let [a,b,h] of bounds){
+ let u=a*x-b*y,v=h*s-(a*y+b*x)*c
+ L=min(L,u);U=max(U,u);B=min(B,v);D=max(D,v)
+ }
+ scale=min(W*.94/(U-L),max(90,H-(W<581?270:230))/(D-B))*zoom
+ offX=W/2+dx-scale*(L+U)/2;offY=H/2+(W<581?19:41)+dy-scale*(B+D)/2
+ let k=0;while(k<times.length&&times[k]<=elapsed/(limit===100?170:limit===1000?85:22))k++
+ $('label').textContent=k===limit?'Complete · '+limit.toLocaleString('en-GB')+' gestures':k.toLocaleString('en-GB')+' / '+limit.toLocaleString('en-GB')
+ $('fit').textContent=Math.round(zoom*100)+'%'
+ if(!k)return
+ if(gl){
+ gl.clear(gl.COLOR_BUFFER_BIT)
+ gl.uniform4f(gpu[0],2*x*scale/W,-2*y*scale/W,0,2*offX/W-1)
+ gl.uniform4f(gpu[1],2*y*c*scale/H,2*x*c*scale/H,-2*s*scale/H,1-2*offY/H)
+ gl.drawElements(gl.LINE_STRIP,stops[k-1]+k,gl.UNSIGNED_INT,0)
+ }else{
+ ctx.clearRect(0,0,W,H);ctx.lineWidth=.5
+ for(let i=0;i<k;i++){
+ ctx.beginPath()
+ for(let j=(stops[i-1]||0)*3;j<stops[i]*3;j+=3){
+ let a=xyz[j],b=xyz[j+1],h=xyz[j+2]
+ ctx.lineTo(offX+scale*(a*x-b*y),offY+scale*(h*s-(a*y+b*x)*c))
+ }
+ ctx.stroke()
+ }
+ }
+}
+let mode,limit,version=0,cache={},buffer,indexBuffer
+const modes=['direct','line','free'],levels=[100,1000,10000]
+function select(m,n){
+ if(location.hash!=='#'+m+'-'+n) location.hash=m+'-'+n
+}
+function read(){
+ let match=/^#(direct|free|line)-(100|1000|10000)$/.exec(location.hash)
+ mode=match?match[1]:'free';limit=match?+match[2]:10000
+ modes.forEach(m=>{$(m).onclick=()=>select(m,limit);$(m).setAttribute('aria-pressed',m===mode)})
+ levels.forEach(n=>{$('n'+n).onclick=()=>select(mode,n);$('n'+n).setAttribute('aria-pressed',n===limit)})
+ run=false;loaded=false;$('spin').textContent='Play';$('label').textContent='Loading '+limit.toLocaleString('en-GB')+' gestures…'
+ if(gl)gl.clear(gl.COLOR_BUFFER_BIT);else ctx.clearRect(0,0,W,H)
+ let v=++version
+ load(v).catch(e=>{if(v===version)$('label').textContent='Refresh to retry';console.error(e)})
+}
+async function getData(key){
+
+ let parts=await Promise.all(arr(5,async i=>{
+ let r=await fetch((key==='line'?'':'../ten-thousand/')+'part'+i+'.txt')
+ if(!r.ok)throw Error('Data unavailable')
+ return r.text()
+ }))
+ let raw=Uint8Array.from(atob(parts.join('')),v=>v.charCodeAt(0))
+ let edition=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ return edition.gestures
+}
+async function load(v){
+ let key=mode==='line'?'line':'free'
+ let all=await (cache[key]??=getData(key))
+ if(v!==version)return
+ let log=all.slice(0,limit)
+ stops=[];times=[];bounds=[];elapsed=1e8;zoom=1;dx=dy=0
+
+ if(log.length!==limit)throw Error('Incomplete edition')
+ $('record').textContent=log.at(-1).pass+' passes · '+limit.toLocaleString('en-GB')+' gestures\n\n'+arr(12,i=>'LOTS '+String(i+1).padStart(2,'0')+'     '+log.filter(l=>l.artist===i+1).length).join('\n')
+ xyz=new Float32Array(3*log.reduce((t,l)=>t+80*l.cycles+1,0))
+ let n=0
+ for(let [i,l] of log.entries()){
+ let N=80*l.cycles,sample=curve(l.code,l.action,l.tool,l.pass-1)
+ let offsets=arr(80,j=>{
+ let [x,y,z]=sample(j/80)
+ return mul(add(add(mul(l.u,x),l.v,y),l.d,z),l.width)
+ })
+ if(mode==='direct'){
+ const anchor=t=>{let a=t*T/100,b=a*Math.sqrt(10),c=2+.72*cos(b)+.22*sin(a*7)
+ return [c*cos(2*a),c*sin(2*a),sin(b)+.38*sin(5*a)]}
+ let a=anchor(i),b=anchor(i+1)
+ for(let j=0;j<=N;j++){
+ let t=j/N,w=sin(PI*t),off=offsets[j%80]
+ for(let h=0;h<3;h++)xyz[n++]=j===N?b[h]:a[h]+(b[h]-a[h])*t+off[h]*w
+ }
+ bounds.push(a,b);stops.push(n/3);times.push(i);continue
+ }
+ for(let j=0;j<=N;j++){
+ let t=j/N,w=sin(PI*t),off=offsets[j%80]
+ for(let h=0;h<3;h++)xyz[n++]=j===N?l.to[h]:l.from[h]+(l.to[h]-l.from[h])*t+off[h]*w
+ }
+ bounds.push(l.from,l.to);stops.push(n/3);times.push(l.slot)
+ }
+ upload();loaded=true;size();start=performance.now()
+}
+let drag,zoom=1,dx=0,dy=0
+const fingers=new Map()
+function magnify(z,x=W/2,y=H/2,mx=0,my=0){
+ let next=max(.25,min(100,z)),ratio=next/zoom
+ dx=(dx-x+W/2)*ratio+x-W/2+mx
+ dy=(dy-y+H/2)*ratio+y-H/2+my
+ zoom=next;draw()
+}
+$('plus').onclick=()=>magnify(zoom*1.25)
+$('minus').onclick=()=>magnify(zoom/1.25)
+$('fit').onclick=()=>{zoom=1;angle=.53;pitch=.48;dx=dy=0;draw()}
+cv.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-max(-200,min(200,e.deltaY*(e.deltaMode?16:1)))*.0025),e.clientX,e.clientY)}
+function pair(){
+ let [a,b]=fingers.values()
+ return [(a.x+b.x)/2,(a.y+b.y)/2,max(1,hypot(a.x-b.x,a.y-b.y))]
+}
+function frame(t){let dt=min(80,t-start);start=t;if(loaded&&run&&!drag&&!dialog.open&&dt>0){elapsed+=dt;angle+=dt*.000055;draw()}requestAnimationFrame(frame)}
+function down(e){
+ fingers.set(e.pointerId,e)
+ drag={x:e.x,y:e.y,a:angle,p:pitch,tap:fingers.size===1}
+}
+function move(e){
+ if(!fingers.has(e.pointerId))return
+ let before=fingers.size>=2?pair():null
+ fingers.set(e.pointerId,e)
+ if(before){
+  let [x,y,d]=before,[u,v,r]=pair()
+  magnify(zoom*r/d,x,y,u-x,v-y);return
+ }
+ let x=e.x-drag.x,y=e.y-drag.y
+ if(drag.tap&&hypot(x,y)<5)return
+ drag.tap=false;angle=drag.a+x*.009/zoom;pitch=drag.p+y*.009/zoom;draw()
+}
+let lastTap=-1000,wasClean=false
+function up(e){
+ if(!fingers.delete(e.pointerId))return
+ if(e.type==='pointerup'&&drag.tap){
+ let now=performance.now()
+ if(now-lastTap<330){$('fit').onclick();document.body.classList.toggle('clean',wasClean);lastTap=-1000}
+ else{wasClean=document.body.classList.contains('clean');document.body.classList.toggle('clean');lastTap=now}
+ }
+ let [a]=fingers.values()
+ drag=a?{x:a.x,y:a.y,a:angle,p:pitch,tap:false}:null
+}
+const nativeTouch='ontouchstart' in window||navigator.maxTouchPoints>0&&'TouchEvent' in window
+const ignore=e=>nativeTouch&&e.pointerType==='touch'
+cv.onpointerdown=e=>{if(!ignore(e)){cv.setPointerCapture(e.pointerId);down(e)}}
+cv.onpointermove=e=>{if(!ignore(e))move(e)}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(!ignore(e))up(e)}
+if(nativeTouch){
+ for(let type of ['touchstart','touchmove','touchend','touchcancel']){
+ cv.addEventListener(type,e=>{
+ if(e.cancelable)e.preventDefault()
+ let handler=type==='touchstart'?down:type==='touchmove'?move:up
+ for(let a of Array.from(e.changedTouches))handler({pointerId:'t'+a.identifier,x:a.clientX,y:a.clientY,type:type==='touchend'?'pointerup':type})
+ },{passive:false})}
+ for(let type of ['gesturestart','gesturechange','gestureend'])cv.addEventListener(type,e=>e.preventDefault(),{passive:false})
+}
+$('about').onclick=()=>dialog.showModal();$('close').onclick=()=>dialog.close()
+$('spin').onclick=()=>{$('spin').textContent=(run=!run)?'Pause':'Play'}
+$('save').onclick=()=>{elapsed=1e8;run=false;$('spin').textContent='Play';draw()}
+$('share').onclick=async()=>{let url=location.href;try{await navigator.clipboard.writeText(url);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1400)}catch{prompt('Edition link',url)}}
+
+$('fresh').onclick=$('fit').onclick
+$('replay').onclick=()=>{elapsed=0;run=true;start=performance.now();$('spin').textContent='Pause';draw()}
+onresize=size;size()
+if(gl){cv.onwebglcontextlost=e=>e.preventDefault();cv.onwebglcontextrestored=()=>{upload();size()}}
+onhashchange=read;read();requestAnimationFrame(frame)
+</script></html>
