@@ -161,7 +161,7 @@ function selfIntent(q){
  if(/\b(?:what (?:do you do|you do|are you doing)|what (?:is|is your) (?:your )?purpose|why (?:do you exist|were you made)|what (?:can you|you can) do|what were you (?:made|created) for)\b/.test(q))return 'purpose';
  return '';
 }
-function exactQuestion(t){const q=normaliseConversation(t);return !!selfIntent(q)||legacyExactQuestion(t)||legacyExactQuestion(q);}
+function exactQuestion(t){const q=normaliseConversation(t);return !!selfIntent(q)||legacyExactQuestion(t)||legacyExactQuestion(q)||arithmeticInput(t,null)!==null;}
 const SELF_DETAILS=[
  "I'm LIMINUS, a digital sculpture you can have a conversation with. Twelve LOTS work together to create the shape you see. As we talk, their decisions change both my form and my manner of speaking.",
  "Think of me as twelve different perspectives sharing one body. Each has its own preferences and can accept or refuse a proposal. What you see is the outcome of their negotiations, rather than a portrait of a human.",
@@ -184,7 +184,7 @@ function topicDevelopment(thread,key){
  thread.topic=key;thread.stage=n+1;
  return list[n%list.length]
 }
-function planDialogue(s,t,r,remember=true,history=[]){
+function draftDialogue(s,t,r,remember=true,history=[]){
  const q=normaliseConversation(t),tone=r.expression?.tone||'warm';
  const thread=remember?(s.thread||(s.thread={topic:'',stage:0,selfStage:0,unknown:0,lastReply:'',anchor:''})):{topic:'',stage:0,selfStage:0,unknown:0,lastReply:'',anchor:''};
  const priorTopic=thread.topic;
@@ -253,7 +253,160 @@ function planDialogue(s,t,r,remember=true,history=[]){
  if(a&&!continuation)return result(a,false,priorTopic,'social');
  // No invented knowledge or claim of unrestricted intelligence without a loaded model.
  const n=thread.unknown++;
- const replies=["I don't have a reliable answer to that yet. What aspect of it interests you most?","I may be missing the point. I can explore the idea with you, but I don't want to make up an answer.","I'm still limited in what I can answer without the wider language model. Let's approach it from a different angle."];
+ const replies=["That question needs a wider body of knowledge than I have here.","I can explore the idea with you, but I cannot establish that as a fact.","That is beyond what I can settle in this encounter."];
  return result(replies[Math.min(n,replies.length-1)],false,key||priorTopic,'unknown');
 }
 function dialogue(s,t,r,remember=true){return planDialogue(s,t,r,remember).text}
+
+// COGNITION — the host recognises a bounded class of tasks and proposes
+// possible contributions. Independent LOTS rank these using the original R1
+// glyphs. No English model may alter the exact computation route.
+const numberUnits={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function spokenNumber(words){
+ let total=0,part=0;for(const w of words.split(/[-\s]+/)){
+  if(w==='and')continue;
+  if(w==='hundred'){part=(part||1)*100;continue}
+  if(w==='thousand'){total+=(part||1)*1000;part=0;continue}
+  if(w==='million'){total+=(part||1)*1000000;part=0;continue}
+  if(!Object.hasOwn(numberUnits,w))throw Error('unrecognised number');part+=numberUnits[w]
+ }return String(total+part)
+}
+function arithmeticInput(text,previous){
+ let q=String(text).toLowerCase().replace(/[’‘]/g,"'").trim().replace(/[?!]+$/,'').replace(/\.$/,'').trim();
+ q=q.replace(/^(?:hey liminus[, ]*|liminus[, ]*)/,'').replace(/^(?:(?:can|could|would) you (?:please )?(?:tell me |work out |calculate |compute |solve )?|please |tell me |i(?:'d| would) like to know )+/,'').replace(/^(?:what(?:'s| is| does)|how much is|how much does|calculate|compute|work out|solve)\s+/,'').replace(/\s+(?:please|equal|equals|equal to|make|come to|and explain(?: why)?|for me)$/,'').replace(/\s*=\s*$/,'').trim();
+ // Spoken numerals, operators and well-formed arithmetic only; never eval.
+ const ns=Object.keys(numberUnits).concat(['hundred','thousand','million']);
+ const num='(?:'+ns.join('|')+')';
+ q=q.replace(/\b(hundred|thousand|million) and (?=[a-z])/g,'$1 ');
+ const pattern=new RegExp('\\b'+num+'(?:[ -]+'+num+')*\\b','g');
+ q=q.replace(pattern,m=>spokenNumber(m));
+ q=q.replace(/\b(\d+) point ((?:\d\s*)+)\b/g,(_,a,b)=>a+'.'+b.replace(/\s/g,''));
+ q=q.replace(/\b(?:negative|minus)\s+(?=\d)/g,x=>x.startsWith('negative')?'-':x);
+ 
+ q=q.replace(/\b(?:multiplied by|times|multiply by)\b|[×·]/g,'*').replace(/\b(?:divided by|over|divide by)\b|÷/g,'/').replace(/\bplus\b/g,'+').replace(/\bminus\b|[−–]/g,'-').replace(/\bto the power of\b/g,'^').replace(/\bx\b|(?<=\d)x(?=\d)/g,'*').replace(/\b(\d+) squared\b/g,'($1)^2').replace(/\b(\d+) cubed\b/g,'($1)^3');
+ if(previous){
+  let m=q.match(/^add\s+(.+?)\s+to (?:that|the (?:answer|result)|it)$/);if(m)q='('+previous[0]+'/'+previous[1]+')+('+m[1]+')';
+  else if((m=q.match(/^subtract\s+(.+?)\s+from (?:that|the (?:answer|result)|it)$/)))q='('+previous[0]+'/'+previous[1]+')-('+m[1]+')';
+  else if((m=q.match(/^(?:and |then |what about )?([+*/^])\s*(.+)$/)))q='('+previous[0]+'/'+previous[1]+')'+m[1]+m[2];
+  else if((m=q.match(/^(?:and |then )?(?:that|it|the (?:answer|result))\s*([+*/^-])\s*(.+)$/)))q='('+previous[0]+'/'+previous[1]+')'+m[1]+m[2];
+ }
+ q=q.replace(/^add\s+(.+?)\s+(?:and|to)\s+(.+)$/,'($1)+($2)').replace(/^subtract\s+(.+?)\s+from\s+(.+)$/,'($2)-($1)').replace(/^multiply\s+(.+?)\s+by\s+(.+)$/,'($1)*($2)').replace(/^divide\s+(.+?)\s+by\s+(.+)$/,'($1)/($2)');
+ q=q.replace(/\s+/g,'');
+ if(q.length>160||!/[+*/^\-]/.test(q)||!/^[-+*/^().\d]+$/.test(q)||!/[0-9]/.test(q))return null;
+ // Require a binary operator (a bare signed number is not a question).
+ if(!/\d\s*[+*/^\-]|\)[+*/^\-]/.test(q))return null;
+ return q
+}
+function arithmeticTree(q){
+ const t=q.match(/(?:\d+(?:\.\d+)?|\.\d+)|[()+*/^\-]/g)||[];if(t.join('')!==q||t.length>64)throw Error('expression');
+ let i=0;
+ function atom(){const x=t[i++];if(x==='('){const a=sum();if(t[i++]!==')')throw Error('parentheses');return a}if(!x||!/^\d*\.?\d+$/.test(x))throw Error('number');return {n:x}}
+ function power(){let a=atom();if(t[i]==='^'){i++;a={op:'^',a,b:unary()}}return a}
+ function unary(){if(t[i]==='-'){i++;return{op:'-',a:{n:'0'},b:unary()}}if(t[i]==='+'){i++;return unary()}return power()}
+ function product(){let a=unary();while(t[i]==='*'||t[i]==='/'){const op=t[i++];a={op,a,b:unary()}}return a}
+ function sum(){let a=product();while(t[i]==='+'||t[i]==='-'){const op=t[i++];a={op,a,b:product()}}return a}
+ const tree=sum();if(i!==t.length)throw Error('expression');return tree
+}
+function rational(n,d=1n){
+ if(d===0n)throw Error('division by zero');if(d<0n){n=-n;d=-d}
+ let a=n<0n?-n:n,b=d;while(b)[a,b]=[b,a%b];return[n/a,d/a]
+}
+function decimalRational(x){const a=x.split('.');return rational(BigInt(a.join('')),10n**BigInt(a[1]?.length||0))}
+function safePair(p){if(p.some(x=>x>BigInt(Number.MAX_SAFE_INTEGER)||x< -BigInt(Number.MAX_SAFE_INTEGER)))throw Error('safe range');return p.map(Number)}
+function inversePair(p){if(p[0]===0)throw Error('division by zero');return p[0]>0?[p[1],p[0]]:[-p[1],-p[0]]}
+function computeACT(tree,run,reverse){
+ if(tree.n!==undefined)return safePair(decimalRational(tree.n));
+ const a=computeACT(tree.a,run,reverse),b=computeACT(tree.b,run,reverse);
+ switch(tree.op){
+  case '+':return run('ACT',[[1,1]],reverse?[b,a]:[a,b])[0];
+  case '-':return run('ACT',[[1,-1]],[a,b])[0];
+  case '*':return reverse?run('ACT',[[b]],[a])[0]:run('ACT',[[a]],[b])[0];
+  case '/':return run('ACT',[[inversePair(b)]],[a])[0];
+  case '^':{if(b[1]!==1||Math.abs(b[0])>12)throw Error('exponent range');let v=[1,1],x=b[0]<0?inversePair(a):a;for(let j=0;j<Math.abs(b[0]);j++)v=run('ACT',[[x]],[v])[0];return v}
+ }
+}
+function checkedRational(n,d=1n){const p=rational(n,d);safePair(p);return p}
+function computeReference(tree){
+ if(tree.n!==undefined){const p=decimalRational(tree.n);safePair(p);return p}
+ const [a,b]=computeReference(tree.a),[c,d]=computeReference(tree.b);
+ switch(tree.op){
+  case '+':return checkedRational(a*d+c*b,b*d);
+  case '-':return checkedRational(a*d-c*b,b*d);
+  case '*':return checkedRational(a*c,b*d);
+  case '/':return checkedRational(a*d,b*c);
+  case '^':if(d!==1n||c>12n||c< -12n)throw Error('exponent range');return c<0n?checkedRational(b**(-c),a**(-c)):checkedRational(a**c,b**c);
+ }
+}
+function calculation(s,t,r,remember,run){
+ const q=arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null);if(q===null)return null;
+ try{
+  const tree=arithmeticTree(q),reference=safePair(computeReference(tree));
+  const results=s.agents.map(a=>computeACT(tree,run,(a.i%2)===1));
+  const equal=run('SKIN',results.map(v=>v[0]===reference[0]&&v[1]===reference[1]));
+  if(!equal.every(Boolean))throw Error('disagreement');
+  const [n,d]=reference,label=d===1?String(n):n+'/'+d;
+  // Only the result needed for the next explicit mathematical follow-up is
+  // retained in the live thread. No operands/results enter numerical export.
+  if(remember){s.thread=s.thread||{};s.thread.lastMath=reference;s.thread.lastMathExpression=q;s.thread.topic='math';s.thread.stage=0;s.thread.selfStage=s.thread.selfStage||0;s.thread.unknown=0}
+  const display=q.replace(/\*/g,' times ').replace(/\//g,' divided by ').replace(/\+/g,' plus ').replace(/-/g,' minus ').replace(/\^/g,' to the power of ').replace(/\s+/g,' ').trim();
+  return {text:display+' is '+label+'.',grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:true,agree:equal.filter(Boolean).length},alternatives:[{strategy:'answer',text:display+' is '+label+'.'},{strategy:'develop',text:'The answer is '+label+'. '+(d===1?'Exactly.':'That is the exact fraction.')} ]}
+ }catch(e){
+  const error=String(e?.message||e);
+  return {text:/division by zero/.test(error)?"Division by zero is undefined.":/range/.test(error)?"That goes beyond my safe calculation range. I won't give you an unreliable number.":"That expression needs a little clarification before I can calculate it.",grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:false,agree:0}}
+ }
+}
+const APPROACHES=['answer','develop','connect','experiment','clarify','boundary'];
+const EXPERIMENTS={
+ street:"Try drawing two versions of the same wall: one made for the place, the other made without knowing where it will be. What changes when the context becomes part of the work?",
+ form:"Try leaving the centre empty and letting twelve lines approach it from different directions. Then turn the form; see whether the void becomes as recognisable as the lines.",
+ create:"Try allowing only one kind of gesture, then change one rule at a time. The surprise is in what the restriction makes possible.",
+ art:"Try making two identical marks in radically different places. Their physical form stays the same, but their relationship to the viewer changes.",
+ talk:"Try returning to an earlier idea from a different angle. A conversation can change direction without losing its history.",
+ math:"One way to explore a pattern is to test the smallest examples, then look for the first exception. That tells us what needs to be proved."
+};
+function responseElection(s,r,plan,t,remember,run){
+ const q=normaliseConversation(t),cue=r.expression?.cue||{},primary=plan.intent==='unknown'?'boundary':plan.intent==='followup'?'develop':plan.intent==='interest'?'connect':'answer';
+ const candidates=plan.alternatives?.slice()||[{strategy:primary,text:plan.text}];
+ const creative=!plan.grounded&&!!EXPERIMENTS[plan.topic]&&/\b(?:suggest|idea|ideas|experiment|try|imagine|what if|how could we make)\b/.test(q);
+ // These alternatives are distinct contributions, not just different tone labels.
+ // Only produce alternatives when there is actual topic evidence.
+ if(!plan.grounded&&plan.intent!=='unknown'&&THREAD_TOPICS[plan.topic]&&['topic','followup','interest'].includes(plan.intent)){
+  const extra=THREAD_TOPICS[plan.topic][(((remember?s.thread?.stage:0)||0)+1)%3];
+  if(primary!=='develop'&&!plan.text.includes(extra))candidates.push({strategy:'develop',text:plan.text+' '+extra});
+  if(creative||/\b(?:idea|ideas|make|create|making|experiment|try|imagine|could|what if)\b/.test(q))candidates.push({strategy:'experiment',text:EXPERIMENTS[plan.topic]})
+ }
+ // For unknown topics the model, if present, may formulate an answer under
+ // the elected agenda, but the offline fallback never invents a fact.
+ if(plan.intent==='unknown'){
+  candidates.push({strategy:'answer',text:plan.text});
+  if(cue.expand||cue.shared)candidates.push({strategy:'develop',text:plan.text});
+ }
+ const ids=run('MARK',candidates.map((_,i)=>i)),approachBias={answer:cue.question?6:2,develop:plan.expand?11:2,connect:cue.shared?7:3,experiment:creative?14:/\b(?:idea|try|imagine|experiment|create)\b/.test(q)?7:1,clarify:1,boundary:plan.intent==='unknown'?2:0};
+ const ballots=s.agents.map(a=>{
+  const pref=a.responsePref||(a.responsePref=Array(APPROACHES.length).fill(0));
+  const rr=rand(hash(a.privateSeed+'|contribution|'+s.turn+'|'+(remember?plan.topic:'')));
+  const natural=[['experiment','develop'],['answer','clarify'],['connect','develop'],['answer','boundary']][a.gesture]||[];
+  const costs=candidates.map(c=>{const j=APPROACHES.indexOf(c.strategy);return Math.max(0,Math.round(20+rr()*6-(approachBias[c.strategy]||0)-pref[j]*.6-(natural.includes(c.strategy)?4:0)-(c.strategy===primary?3:0)))});
+  return run('PERSPECTIVE',ids,costs,a.i)
+ });
+ // ACT computes the aggregate exactly; the HORIZONs record each independent
+ // evaluator's near-optimal menu. The least-cost aggregate is the chosen agenda.
+ const costs=candidates.map((_,i)=>run('ACT',[Array(s.agents.length).fill(1)],ballots.map(b=>b[2][i]))[0][0]);
+ const menus=ballots.map(b=>run('HORIZON',b[2],6)[1].map((v,i)=>v===null?-1:i).filter(i=>i>=0));
+ const order=ids.slice().sort((a,b)=>costs[a]-costs[b]||menus.filter(x=>x.includes(b)).length-menus.filter(x=>x.includes(a)).length||hash(s.seed+'|'+s.turn+'|'+a)-hash(s.seed+'|'+s.turn+'|'+b));
+ const selected=order[0],assent=run('SKIN',menus.map(m=>m.includes(selected)));
+ for(const [i,a] of s.agents.entries()){const own=ballots[i][2].indexOf(Math.min(...ballots[i][2]));const j=APPROACHES.indexOf(candidates[own].strategy);a.responsePref=a.responsePref.map((v,k)=>clamp(Math.round(v*.85)+(k===j?1:0)+(k===APPROACHES.indexOf(candidates[selected].strategy)&&assent[i]?1:0),0,7))}
+ const winner=candidates[selected];
+ // Receipt deliberately excludes candidate text, input operands, and user words.
+ r.cognition={intent:plan.intent,options:candidates.map(c=>c.strategy),selected:winner.strategy,ballots:ballots.map(b=>b[2]),totals:costs,assent:assent.filter(Boolean).length,assentMask:assent,calculation:plan.calculation||null};
+ return{...plan,text:winner.text,strategy:winner.strategy,expand:plan.expand||winner.strategy==='develop',candidate:plan.intent==='unknown'?'':winner.text}
+}
+function planDialogue(s,t,r,remember=true,history=[]){
+ const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
+ const exact=calculation(s,t,r,remember,run);
+ const q=normaliseConversation(t);
+ const last=remember&&s.thread?.topic==='math'&&s.thread?.lastMath;
+ const explain=last&&/^(?:how did you (?:calculate|work out|get|do) (?:that|it|the answer)|how so|why is that|explain (?:that|the calculation)|show (?:me )?(?:your|the) working)$/.test(q)?{text:"I used exact fractions and the normal order of operations: powers first, then multiplication and division, then addition and subtraction. All twelve LOTS returned "+(last[1]===1?last[0]:last.join('/'))+".",grounded:true,topic:'math',intent:'calculation explanation',expand:true,context:''}:null;
+ const plan=exact||explain||draftDialogue(s,t,r,remember,history);
+ return responseElection(s,r,plan,t,remember,run)
+}
