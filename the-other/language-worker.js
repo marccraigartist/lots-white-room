@@ -20,13 +20,14 @@ function quality(text,history){
  const titleWords=caseWords.filter(w=>/^[A-Z][a-z]+$/.test(w)).length;
  const caps=caseWords.filter(w=>/^[A-Z]{3,}$/.test(w)&&!['LOTS','LIMINUS','AI','UK'].includes(w)).length;
  if(caseWords.length>18&&(titleWords/caseWords.length>.40||caps/caseWords.length>.12))return false;
+ if(caseWords.length>=7&&(titleWords/caseWords.length>.56||caps/caseWords.length>.30))return false;
  if(words.length>28&&new Set(words).size/words.length<.48)return false;
  const grams=new Map();for(let i=0;i<words.length-1;i++){const gram=words.slice(i,i+2).join(' ');grams.set(gram,(grams.get(gram)||0)+1)}
  if([...grams.values()].some(n=>n>=4))return false;
  const trigrams=new Set();for(let i=0;i<words.length-2;i++){const g=words.slice(i,i+3).join(' ');if(trigrams.has(g)&&words.length>22)return false;trigrams.add(g)}
  if(/([^.!?\n]{220,})/.test(t))return false;
  const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9' ]+/g,'').trim();
- if(history.filter(x=>x.role==='assistant').slice(-2).some(x=>norm(x.content)===norm(t)))return false;
+ if(history.filter(x=>x.role==='assistant').slice(-3).some(x=>{const previous=norm(x.content);if(previous===norm(t))return true;const a=new Set(previous.split(/\s+/)),b=new Set(norm(t).split(/\s+/));return a.size>=6&&b.size>=6&&[...a].filter(w=>b.has(w)).length/Math.max(a.size,b.size)>.82}))return false;
  const last=history.at(-1)?.content||'';if(norm(last)===norm(t))return false;
  // Reject unsolicited numerical self-narration, not ordinary uses of agree.
  if(!/\b(?:glyphs?|lots|your (?:body|sculpture|process)|agreements|refusals|your calculations)\b/i.test(last)&&/\b(?:my twelve (?:LOTS|agents)|\d+\s*(?:agreements|refusals|glyphs)|\d+\s*of\s*(?:the\s*)?twelve\s+(?:agents|LOTS)|my (?:collective tendency|glyphs|negotiations))\b/i.test(t))return false;
