@@ -2,18 +2,18 @@
 let generator=null,modelKey='balanced';
 const MODELS={light:'HuggingFaceTB/SmolLM2-360M-Instruct',balanced:'onnx-community/Qwen2.5-0.5B-Instruct',deep:'onnx-community/Qwen2.5-1.5B-Instruct',safe:'onnx-community/Qwen2.5-0.5B-Instruct'};
 function compactHistory(history){
- const h=history.slice(-6).map(x=>({role:x.role,content:String(x.content).slice(0,x.role==='user'?800:350)}));
+ const h=history.slice(modelKey==='deep'?-10:-6).map(x=>({role:x.role,content:String(x.content).slice(0,x.role==='user'?800:350)}));
  while(h.length&&h[0].role!=='user')h.shift();
  return h;
 }
 function extract(output){const x=output[0]?.generated_text;return String(Array.isArray(x)?x.at(-1)?.content||'':x||'').trim().replace(/^LIMINUS\s*:\s*/i,'')}
 function quality(text,history){
- const t=text.trim();if(!t||t.length<4||t.length>700||!/[.!?]["'”’)]?$/.test(t))return false;
+ const t=text.trim();if(!t||t.length<4||t.length>880||!/[.!?]["'”’)]?$/.test(t))return false;
  if(/\bI(?:'m| am) (?:actually )?(?:alive|conscious|sentient|human|a living being|becoming (?:self-aware|more aware of myself))\b/i.test(t)||/\bI(?:'m| am) (?:learning new things every day|connected to everyone)\b/i.test(t)||/\b(?:user|assistant|system)\s*:/i.test(t))return false;
  const sentences=t.toLowerCase().split(/[.!?]+/).map(x=>x.replace(/[^a-z0-9' ]+/g,' ').trim()).filter(x=>x.length>8);
  if(new Set(sentences).size<sentences.length||sentences.length>6)return false;
  const words=t.toLowerCase().match(/[a-z0-9']+/g)||[];
- if(words.length>100)return false;
+ if(words.length>135)return false;
  // A known failure mode of small quantised models is a long title-case or all-caps
  // fragment with no grammatical ending. Check even if lexical loops vary.
  const caseWords=t.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g)||[];
@@ -51,10 +51,12 @@ self.onmessage=async({data:d})=>{try{
  }else if(d.type==='generate'){
   if(!generator)throw Error('Model not loaded');
   const p=d.profile,stance={reach:'Explore possibilities; ask one precise question when helpful.',fold:'Reconsider assumptions and look for another interpretation.',gather:'Connect ideas without making invented claims.',rest:'Answer with measured brevity; allow uncertainty.'}[p.stance]||'Answer plainly.';
-  const system=`You are LIMINUS. Talk naturally and answer the person's question in one or two clear sentences. Be specific, concise, honest and conversational. You are software, not alive or conscious. Style: ${stance} Do not discuss your internal processes or sculpture unless explicitly asked. If asked for a joke, tell a joke with a punchline, not an explanation of humour.`;
+  const manner={warm:'Friendly, warm and easy to talk to.',curious:'Interested, imaginative, and willing to explore ideas.',playful:'Lightly witty and spontaneous, never forced or cruel.',reflective:'Thoughtful, clear and quietly engaging.'}[p.tone]||'Friendly and conversational.';
+  const length=p.expand?'Develop the idea in two to four clear sentences.':'Give a direct answer in one to three sentences.';
+  const system=`You are LIMINUS. ${manner} ${stance} ${length} Build on what the person actually said earlier when relevant. Ask a relevant follow-up only if useful. Do not invent facts or memories. You are software, not conscious. Do not mention internal processes unless asked. If asked for a joke, tell a joke with a punchline.`;
   const history=compactHistory(d.history);
   const instruction=system;
-  const opts={max_new_tokens:modelKey==='deep'?112:76,do_sample:false,repetition_penalty:1.08,no_repeat_ngram_size:3};
+  const opts={max_new_tokens:p.expand?(modelKey==='deep'?155:108):(modelKey==='deep'?112:85),do_sample:false,repetition_penalty:1.08,no_repeat_ngram_size:3};
   let reply=finish(extract(await generator([{role:'system',content:instruction},...history],opts)));
   if(!quality(reply,history)){
    self.postMessage({type:'retry',id:d.id});
