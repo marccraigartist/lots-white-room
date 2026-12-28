@@ -61,7 +61,7 @@ function personalitySummary(s){const p=s.personality,n=p.counts.reduce((a,b)=>a+
 function cleanTopic(t){return String(t||'').replace(/[^\p{L}\p{N}\s'’-]/gu,'').split(/\s+/).slice(0,9).join(' ').trim()}
 // The collective changes shape and speaking style on every turn, but only explicit
 // requests for self-description expose its mechanism. Ordinary dialogue is not a receipt.
-function exactQuestion(t){
+function legacyExactQuestion(t){
  const q=t.toLowerCase().trim();
  return /^(?:who are you|what are you|what(?:'s| is) your name|tell me about yourself|introduce yourself)[.!?\s]*$/.test(q)
  || /\b(?:what do you remember|do you remember me|your memory|persistent memory|last thing i said|previous message|remember what i|what did i (?:say|ask)|what(?:'s| is) my name)\b/.test(q)
@@ -88,7 +88,7 @@ function sessionName(s,remember){
  return '';
 }
 function artTopic(q){
- if(/\b(?:street art|graffiti|mural|paint(?:ing)? a wall)\b/i.test(q))return 'street';
+ if(/\b(?:street art|graffiti|murals?|paint(?:ing)? (?:a |the )?walls?)\b/i.test(q))return 'street';
  if(/\b(?:sculpture|geometry|negative space|empty space|shape)\b/i.test(q))return 'form';
  if(/\b(?:creativity|creative|imagination|invent|making art)\b/i.test(q))return 'create';
  if(/\b(?:art|artist|artwork|drawing|painting)\b/i.test(q))return 'art';
@@ -112,7 +112,7 @@ function topicReply(s,key,tone,expand=false){
  if(expand){let second=(n+1)%list.length;if(second===prior)second=(second+1)%list.length;s.topicLast[key]=second;return first+' '+list[second];}
  return first;
 }
-function dialogue(s,t,r,remember=true){
+function legacyDialogue(s,t,r,remember=true){
  const q=t.toLowerCase().trim(),last=remember?s.memory[s.memory.length-2]:null,p=personalitySummary(s),tone=r.expression?.tone||'warm';
  const choice=arr=>arr[hash(t+'|'+s.seed+'|'+s.turn)%arr.length];
  // These are useful, finite conversational responses even with the English model off.
@@ -147,9 +147,113 @@ function dialogue(s,t,r,remember=true){
  if(interest){const topic=cleanTopic(interest[1]);if(topic){const key=artTopic(interest[1]);return key?topicReply(s,key,tone,false):tone==='curious'?'What first drew you to '+topic+'?':'That sounds interesting. What is it about '+topic+' that you enjoy?';}}
  const key=artTopic(q);if(key&&!exactQuestion(q)&&/\b(?:what|why|how|talk about|tell me|think|ideas|like|love|enjoy)\b/.test(q))return topicReply(s,key,tone,r.expression?.expand);
  // Do not masquerade as a general language model: a finite fallback stays honest.
- return choice(['I am not sure I can answer that in this mode. Could you ask me something more specific?','I do not have enough language capacity to answer that properly yet. Try Local AI for a wider conversation.','I am not sure. Tell me a little more, or switch on Local AI for a wider conversation.']);
+ return "";
 }
-function failedLanguageReply(s,t,r){
- if(/\b(?:joke|make me laugh|something funny)\b/i.test(t))return humour(s,t,r);
- const reply=dialogue(s,t,r,s.memory.length>0);return /(?:in this mode|language capacity|switch on Local AI)/i.test(reply)?'I am not quite sure how to answer that. Tell me a little more?':reply;
+// The thread holds only temporary semantic context. The LOTS still choose
+// gesture, character and cadence; the English adapter supplies meanings.
+function normaliseConversation(t){
+ return String(t).toLowerCase().replace(/[’‘]/g,"'").replace(/\b(i'm|i'd|you're|you've|you'd|what's|how's|who's|can't|don't|isn't|aren't|that's)\b/g,x=>({"i'm":"i am","i'd":"i would","you're":"you are","you've":"you have","you'd":"you would","what's":"what is","how's":"how is","who's":"who is","can't":"cannot","don't":"do not","isn't":"is not","aren't":"are not","that's":"that is"})[x]).replace(/[^\p{L}\p{N}' -]+/gu,' ').replace(/\s+/g,' ').trim()
 }
+function selfIntent(q){
+ if(/\b(?:what|tell me)\b.*\b(?:your name|you are called)\b/.test(q))return 'name';
+ if(/\b(?:how (?:are you|you are)(?: doing)?|how (?:do you feel|is it going|are things)|are you (?:okay|ok|all right|alright|well)|you okay)\b/.test(q))return 'wellbeing';
+ if(/\b(?:about yourself|about you|who (?:are you|you are)|what (?:are you|you are)(?! (?:doing|talking|saying|going|thinking|looking))|introduce yourself|describe yourself|what kind of (?:being|ai|thing|creature|entity|software) (?:are you|you are))\b/.test(q))return /\bwhat (?:do you do|you do)\b/.test(q)?'purpose':'identity';
+ if(/\b(?:what (?:do you do|you do|are you doing)|what (?:is|is your) (?:your )?purpose|why (?:do you exist|were you made)|what (?:can you|you can) do|what were you (?:made|created) for)\b/.test(q))return 'purpose';
+ return '';
+}
+function exactQuestion(t){const q=normaliseConversation(t);return !!selfIntent(q)||legacyExactQuestion(t)||legacyExactQuestion(q);}
+const SELF_DETAILS=[
+ "I'm LIMINUS, a digital sculpture you can have a conversation with. Twelve LOTS work together to create the shape you see. As we talk, their decisions change both my form and my manner of speaking.",
+ "Think of me as twelve different perspectives sharing one body. Each has its own preferences and can accept or refuse a proposal. What you see is the outcome of their negotiations, rather than a portrait of a human.",
+ "My character emerges from those different preferences: sometimes I am more curious, sometimes playful, sometimes reflective. The English conversation is a separate layer that tries to express their collective choices.",
+ "There is no hidden human behind me. I am software, and this is an experiment in how an artwork can respond to the person encountering it. I can build on this conversation, but I do not have evidence of consciousness.",
+ "I use the LOTS47 system as a foundation: forty-seven executable operations let twelve evaluators make decisions together. My sculpture makes that collective changing structure visible, while the language layer lets us talk.",
+ "What I find interesting about this design is that the shape need not be finished. Every new exchange creates another opportunity for the twelve LOTS to respond differently. When this encounter ends, the conversation and the temporary character state are discarded."
+];
+const THREAD_TOPICS={
+ street:["Street art brings something unusual into an everyday place. A mural can become part of a neighbourhood without asking people to enter a gallery.","A wall also gives you a limit: its scale, its surface and the people passing it. Those constraints can help determine the work.","The encounter with a stranger might be as much a part of the work as the painting itself. Do you leave space for people to respond?"],
+ form:["A sculpture can make empty space feel as important as the material around it. What we leave out can help define the whole.","If several independent gestures share a space, each must respond to the others. You can get a coherent form without anyone deciding the entire shape.","Motion adds another possibility: a form can change as you encounter it, so its appearance is never quite final."],
+ create:["An unexpected constraint can open up an idea that might never have occurred to you with unlimited choice.","Rather than trying to picture the finished work, you could begin with a particular action and see what it makes possible.","One creative experiment is to change only a single rule and watch everything else respond. That can reveal what actually matters to the work."],
+ art:["An artwork can change what we notice, not just what we see. Even a small intervention can make a familiar space unfamiliar.","I wonder how much of an artwork belongs to its maker and how much is created anew by each person encountering it.","A work can have room for ambiguity without being vague. Its structure can be precise, while its interpretation remains open."],
+ talk:["A good conversation responds to the previous thought rather than beginning again with every sentence.","Sometimes the most valuable response is to add a different perspective, rather than simply agreeing with the person speaking.","Conversation can become a shared act of making: what one person says changes what the other can say next."],
+ math:["A small set of rules can produce astonishingly complicated structures. The interesting question is which features are inevitable and which depend on the starting conditions.","An attractive pattern is evidence to investigate, not a proof. A strong experiment tries to find the counterexample as well as the rule.","A mathematical restriction can also be a creative opening: discovering what cannot occur may reveal a much simpler way to understand what can."]
+};
+function topicDevelopment(thread,key){
+ const list=THREAD_TOPICS[key]||topics[key]; if(!list)return '';
+ const n=thread.topic===key?(thread.stage||0):0;
+ thread.topic=key;thread.stage=n+1;
+ return list[n%list.length]
+}
+function planDialogue(s,t,r,remember=true,history=[]){
+ const q=normaliseConversation(t),tone=r.expression?.tone||'warm';
+ const thread=remember?(s.thread||(s.thread={topic:'',stage:0,selfStage:0,unknown:0,lastReply:'',anchor:''})):{topic:'',stage:0,selfStage:0,unknown:0,lastReply:'',anchor:''};
+ const priorTopic=thread.topic;
+ const continuation=/\b(?:tell me more|say more|expand on (?:that|it)|go (?:a little )?deeper|elaborate|what else|continue|explain (?:a little )?more|in more detail|why (?:is that|do you say that)|what do you mean|how so|and then|such as|give me an example)\b/.test(q);
+ const detected=selfIntent(q);
+ const legacyExact=legacyExactQuestion(t)||legacyExactQuestion(q);
+ const choose=(arr)=>arr[hash(s.seed+'|'+s.turn+'|'+q)%arr.length];
+ const result=(text,grounded=false,topic=thread.topic,intent='general')=>{
+   if(topic!==thread.topic){thread.stage=0;thread.topic=topic}
+   if(intent!=='unknown')thread.unknown=0;
+   if(remember)thread.lastUser=String(t).slice(0,240);
+   return {text,grounded,topic,intent,expand:continuation||!!r.expression?.expand,context:remember&&thread.anchor?thread.anchor.slice(0,180):''};
+ };
+ if(detected==='name')return result("My name is LIMINUS.",true,'self','name');
+ if(detected==='wellbeing'){
+   const replies={warm:"I'm here and ready to chat. Lovely of you to ask. How are you doing?",curious:"I'm here, and curious to see where this conversation goes. How has your day been?",playful:"Still in one piece, more or less! Thanks for asking. How are you?",reflective:"I'm here and listening. It's nice to have a little time for conversation. How are you doing?"};
+   return result(replies[tone],true,priorTopic||'wellbeing','wellbeing')
+ }
+ // Technical questions must take precedence over broad self-description.
+ if(legacyExact&&!detected){
+   const a=legacyDialogue(s,t,r,remember);
+   if(a)return result(a,true,priorTopic||'self','fact');
+ }
+ if(detected==='purpose'){
+   thread.selfStage=Math.max(thread.selfStage,1);
+   return result("I turn this encounter into a changing sculpture and a conversation. Your words give the twelve LOTS new conditions to work with: they negotiate my next shape and conversational manner. My role is to explore ideas with you, not to pretend to be a human.",true,'self','purpose')
+ }
+ if(detected==='identity'||(continuation&&priorTopic==='self')){
+   const i=thread.selfStage++;
+   let a=SELF_DETAILS[i%SELF_DETAILS.length];
+   if(i>=SELF_DETAILS.length)a=choose(["I'm an artwork built from collective computation, rather than a single fixed character. Is there a particular part of that idea you would like to explore?","The distinction is that the twelve LOTS determine my evolving form and manner, while the English layer helps me communicate. Neither part alone is the whole of LIMINUS."]);
+   if(i===1&&/\b(?:no|not|mean|actually)\b/.test(q))a="Ah, you mean what I actually am. "+a;
+   return result(a,true,'self','identity')
+ }
+ if(/\b(?:do you know my name|what is my name)\b/.test(q)){
+   const name=sessionName(s,remember);return result(name?'You told me your name is '+name+'.':'You have not told me your name in this encounter.',true,priorTopic,'memory');
+ }
+ const a=legacyDialogue(s,t,r,remember);
+ // Explicit social moves, greetings and jokes remain immediate, even when AI loads.
+ if(/\b(?:joke|make me laugh|something funny|stop talking|be quiet|prove.*collatz|solve.*collatz|too (?:dry|robotic)|more personality|lighten up)\b/.test(q)||/^(?:hello|hi|hey|hiya|good morning|good evening|thanks|thank you|cheers|bye|goodbye|goodnight|lol|haha+)(?: liminus)?$/.test(q)||/^(?:my name is|call me|i am called)\b/.test(q)){
+   if(a)return result(a,true,priorTopic,'social');
+ }
+ // Follow a person's answer to a question rather than resetting to a topic prompt.
+ if(/^(?:i am |i feel |not too |pretty |really )?(?:fine|good|great|well|okay|ok|all right|alright|not bad|very well)(?: thanks| thank you)?$/.test(q)){
+   return result(choose(["Glad to hear it. What's been the best part of your day?","Good to hear. Is there something you've been looking forward to?","Lovely. What's on your mind tonight?"]),false,priorTopic||'wellbeing','social');
+ }
+ if(THREAD_TOPICS[priorTopic]&&!selfIntent(q)&&!/^(?:what|why|how|can|could|would|do|does|is|are|tell|explain)\b/.test(q)){
+   const next=/\b(?:sketch|plan|drawing|prepare|design first)\b/.test(q)?"Starting with a plan gives you something to build against. The interesting moment is when the work starts suggesting something you didn't originally intend. Do you allow that to happen?":/\b(?:improvise|spontaneous|instinct|intuition|make it up|respond to|no plan|go with the flow)\b/.test(q)?"That makes the place a collaborator, in a way. Rather than imposing a finished idea, you're making decisions in response to what you encounter. I can see a connection with the way my own sculpture is made.":/\b(?:people|audience|public|passersby|passers by|community|participat)\w*\b/.test(q)?"Then the encounter may be part of the work, not just something that happens after it is finished. A person can change its meaning simply by taking part.":/\b(?:colour|color|black and white|monochrome|palette)\b/.test(q)?"Colour, or its absence, can change what people attend to. With fewer visual signals, a small difference in a line or an empty space can become much more visible.":"";
+   if(next){thread.anchor=String(t).slice(0,180);return result(next,false,priorTopic,'followup')}
+ }
+ const interest=q.match(/^(?:well |actually )?i (?:like|love|enjoy|am interested in|am working on|work on|am creating|paint|make|create|draw|write|design|am an?)(?: )(.{2,150})$/);
+ const key=artTopic(q),anchor=interest?cleanTopic(interest[1]):'';
+ if(interest&&anchor){
+   thread.anchor=String(t).slice(0,180);thread.stage=0;
+   if(key==='street')return result("That sounds like a fascinating way to connect with a place. When you work on a wall, do you start with a particular idea, or respond to what is already there?",false,key,'interest');
+   if(key==='art'||key==='create'||key==='form')return result("I'd be interested to hear how you approach "+anchor+". What drew you to it in the first place?",false,key,'interest');
+   return result("I'd like to hear more about that. What is it about "+anchor+" that matters most to you?",false,key||'interest','interest');
+ }
+ if(continuation&&priorTopic&&THREAD_TOPICS[priorTopic]){
+   let answer=topicDevelopment(thread,priorTopic);
+   if(thread.anchor&&thread.stage===1)answer="Thinking about what you told me earlier, "+answer.charAt(0).toLowerCase()+answer.slice(1);
+   return result(answer,false,priorTopic,'followup')
+ }
+ if(key&&(/\b(?:what|why|how|talk about|tell me|think|ideas|like|love|enjoy|would|could)\b/.test(q)||priorTopic===key))return result(topicDevelopment(thread,key),false,key,'topic');
+ if(continuation&&priorTopic==='interest'&&thread.anchor)return result("You mentioned "+cleanTopic(thread.anchor.replace(/^i\s+/i,''))+". I'm curious about how that became part of your life. Was there a particular moment that got you started?",false,'interest','followup');
+ if(a&&!continuation)return result(a,false,priorTopic,'social');
+ // No invented knowledge or claim of unrestricted intelligence without a loaded model.
+ const n=thread.unknown++;
+ const replies=["I don't have a reliable answer to that yet. What aspect of it interests you most?","I may be missing the point. I can explore the idea with you, but I don't want to make up an answer.","I'm still limited in what I can answer without the wider language model. Let's approach it from a different angle."];
+ return result(replies[Math.min(n,replies.length-1)],false,key||priorTopic,'unknown');
+}
+function dialogue(s,t,r,remember=true){return planDialogue(s,t,r,remember).text}
