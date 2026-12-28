@@ -312,11 +312,13 @@ function spokenNumber(words){
 }
 function arithmeticInput(text,previous){
  let q=String(text).toLowerCase().replace(/[’‘]/g,"'").trim().replace(/[?!]+$/,'').replace(/\.$/,'').trim();if(q.length>2000)return null;
+ // Speech dictation commonly prefixes an expression with conversational assent.
+ q=q.replace(/^(?:(?:oh|ah|aha|well done|good job|great|brilliant|lovely|thank you|thanks|yes|yeah|and|then|okay|ok|right|so|try|was|well|now|what about|how about)[,!:; .]+)+/i,'');
  // Peel conversational wrappers repeatedly, keeping the actual expression.
  // The remaining input must still match the strict arithmetic grammar.
- for(let i=0;i<5;i++){
+ for(let i=0;i<10;i++){
   const before=q;
-  q=q.replace(/^(?:hey liminus|liminus|well|okay|ok|right|so|come on|actually|look|please|now|i mean|i said|i am asking|i'm asking|it is|it's|that is|that's|literally|just|simply|only)[, ]+/,'')
+  q=q.replace(/^(?:hey liminus|liminus|well done|good job|oh|ah|yeah|yes|and|then|try|was|what about|how about|well|okay|ok|right|so|come on|actually|look|please|now|i mean|i said|i am asking|i'm asking|it is|it's|that is|that's|literally|just|simply|only)[, ]+/,'')
    .replace(/^(?:can|could|would|will) you (?:please )?/,'')
    .replace(/^(?:tell me|i(?:'d| would) like to know|i want to know|what(?:'s| is| does| would)|how much (?:is|does|would)|how many (?:is|are|would)|work out|calculate|compute|solve|evaluate|find)\s+/,'')
    .replace(/^(?:the (?:sum|total) of|add together|sum of)\s+/,'add ')
@@ -356,6 +358,49 @@ function arithmeticInput(text,previous){
  // Require a binary operator (a bare signed number is not a question).
  if(!/\d\s*[+*/^\-]|\)[+*/^\-]/.test(q))return null;
  return q
+}
+// A second, deliberately narrow route for dictation containing a complete
+// symbolic expression inside an explicit calculation request. No evaluation of
+// prose, arbitrary code, or ambiguous lists of expressions.
+function embeddedArithmetic(text){
+ const q=String(text).toLowerCase().replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-');
+ if(q.length>1000||!/\b(?:what(?:'s| is| does| would)|how much|calculate|work out|compute|solve|add|subtract|multiply|divide|equals?|answer|result|i said|i mean|try)\b/.test(q))return null;
+ if(/\b(?:not|except|rather than|painted|drawn|written|example of|quote|never)\b/.test(q)||q.includes('='))return null;
+ const matches=[...q.matchAll(/(?<![\w.])(?:\(?\s*-?\d+(?:\.\d+)?\s*\)?)(?:\s*[+*/^\-]\s*\(?\s*-?\d+(?:\.\d+)?\s*\)?)+(?![\w.])/g)].map(m=>m[0].trim().replace(/\s+/g,''));
+ const unique=[...new Set(matches)];
+ if(unique.length!==1)return null;
+ try{arithmeticTree(unique[0]);return unique[0]}catch{return null}
+}
+function equationInputs(text){
+ // Only explicit equations with a numeric RHS are admitted; repeated
+ // transcriptions and corrections are deduplicated. A claim is verified,
+ // not silently agreed to.
+ let q=String(text).toLowerCase().replace(/\b(?:equals|equal to|equal)\b/g,'=').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-');
+ if(q.length>1000||!q.includes('=')||/\b(?:quote|paint|draw|write|design|symbol|symbolism)\b/.test(q))return [];
+ const found=[...q.matchAll(/(?<![\w.])((?:\(?\s*-?\d+(?:\.\d+)?\s*\)?)(?:\s*[+*/^\-]\s*\(?\s*-?\d+(?:\.\d+)?\s*\)?)+)\s*=\s*(-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?)(?![\w.])/g)];
+ const seen=new Set(),out=[];
+ for(const m of found){const a=m[1].replace(/\s+/g,''),b=m[2].replace(/\s+/g,'');if(seen.has(a+'='+b))continue;try{arithmeticTree(a);arithmeticTree(b);out.push([a,b]);seen.add(a+'='+b)}catch{}}
+ return out.length<=5?out:[];
+}
+function mathDisplay(q){return q.replace(/\*/g,' times ').replace(/\//g,' divided by ').replace(/\+/g,' plus ').replace(/-/g,' minus ').replace(/\^/g,' to the power of ').replace(/\s+/g,' ').trim()}
+function exactValue(s,expression,run){
+ const tree=arithmeticTree(expression),reference=safePair(computeReference(tree));
+ const results=s.agents.map(a=>computeACT(tree,run,(a.i%2)===1));
+ const equal=run('SKIN',results.map(v=>v[0]===reference[0]&&v[1]===reference[1]));
+ if(!equal.every(Boolean))throw Error('disagreement');
+ return reference
+}
+function labelRational(p){return p[1]===1?String(p[0]):p.join('/')}
+function verifyEquations(s,t,remember,run){
+ const inputs=equationInputs(t);if(!inputs.length)return null;
+ try{
+  const rows=inputs.map(([a,b])=>{const x=exactValue(s,a,run),y=exactValue(s,b,run);return {expression:a,result:x,claim:y,true:x[0]===y[0]&&x[1]===y[1]}});
+  const correct=rows.every(x=>x.true),last=rows.at(-1);
+  if(remember){s.thread=s.thread||{};Object.assign(s.thread,{topic:'math',lastMath:last.result,lastMathExpression:last.expression,lastMathRepeat:0,stage:0,unknown:0,selfStage:s.thread.selfStage||0})}
+  let answer=rows.map(x=>mathDisplay(x.expression)+' is '+labelRational(x.result)+(x.true?'':', not '+labelRational(x.claim))).join('; ')+'.';
+  answer=(rows.length===1?(correct?'Yes. ':'Not quite. '):'To be precise: ')+answer;
+  return {text:answer,grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:true,agree:12,claimsCorrect:correct,equations:rows.length}};
+ }catch(e){return {text:/division by zero/.test(String(e))?'Division by zero is undefined.':'I cannot verify that expression safely.',grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:false,agree:0}}}
 }
 function arithmeticTree(q){
  const t=q.match(/(?:\d+(?:\.\d+)?|\.\d+)|[()+*/^\-]/g)||[];if(t.join('')!==q||t.length>64)throw Error('expression');
@@ -398,20 +443,18 @@ function computeReference(tree){
  }
 }
 function calculation(s,t,r,remember,run){
- const q=arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null);if(q===null)return null;
+ const equation=verifyEquations(s,t,remember,run);if(equation)return equation;
+ const q=arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null)||embeddedArithmetic(t);if(q===null)return null;
  try{
-  const tree=arithmeticTree(q),reference=safePair(computeReference(tree));
-  const results=s.agents.map(a=>computeACT(tree,run,(a.i%2)===1));
-  const equal=run('SKIN',results.map(v=>v[0]===reference[0]&&v[1]===reference[1]));
-  if(!equal.every(Boolean))throw Error('disagreement');
+  const reference=exactValue(s,q,run);
   const [n,d]=reference,label=d===1?String(n):n+'/'+d;
   const repeated=remember&&s.thread?.topic==='math'&&s.thread?.lastMathExpression===q?(s.thread.lastMathRepeat||0)+1:0;
   // Only the result needed for the next explicit mathematical follow-up is
   // retained in the live thread. No operands/results enter numerical export.
   if(remember){s.thread=s.thread||{};s.thread.lastMath=reference;s.thread.lastMathExpression=q;s.thread.lastMathRepeat=repeated;s.thread.topic='math';s.thread.stage=0;s.thread.selfStage=s.thread.selfStage||0;s.thread.unknown=0}
-  const display=q.replace(/\*/g,' times ').replace(/\//g,' divided by ').replace(/\+/g,' plus ').replace(/-/g,' minus ').replace(/\^/g,' to the power of ').replace(/\s+/g,' ').trim();
+  const display=mathDisplay(q);
   const direct=repeated===1?'Exactly. '+display+' is '+label+'.':repeated>1?'You would get '+label+'. '+display+' is '+label+'.':display+' is '+label+'.';
-  return {text:direct,grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:true,agree:equal.filter(Boolean).length},alternatives:[{strategy:'answer',text:direct},{strategy:'develop',text:'The answer is '+label+'. '+(d===1?'Exactly.':'That is the exact fraction.')} ]}
+  return {text:direct,grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:true,agree:12},alternatives:[{strategy:'answer',text:direct},{strategy:'develop',text:display+' is '+label+'.'+(d===1?'':' That is the exact fraction.')} ]}
  }catch(e){
   const error=String(e?.message||e);
   return {text:/division by zero/.test(error)?"Division by zero is undefined.":/range/.test(error)?"That goes beyond my safe calculation range. I won't give you an unreliable number.":"That expression needs a little clarification before I can calculate it.",grounded:true,topic:'math',intent:'calculation',expand:false,context:'',calculation:{verified:false,agree:0}}
@@ -475,4 +518,125 @@ function planDialogue(s,t,r,remember=true,history=[]){
  const elected=responseElection(s,r,plan,t,remember,run);
  if(remember&&s.thread&&elected.intent==='initiative'){s.thread.awaiting=elected.strategy;s.thread.awaitingTurn=s.turn}
  return elected
+}
+
+// PRESENCE — dialogue is a subsidiary service, not the final decision-maker.
+// User observations are held only in RAM, separately from numerical receipts.
+function sessionObservation(s,text,remember){
+ if(!remember)return {};
+ const f=s.sessionFacts||(s.sessionFacts={name:'',project:'',interest:'',detail:'',recent:[],style:'',lastQuestion:''});
+ const t=String(text).trim().slice(0,500),q=normaliseConversation(t);
+ const name=t.match(/\b(?:my name is|call me|i am called)\s+([\p{L}][\p{L}'’-]{1,30})\b/iu);
+ if(name)f.name=name[1];
+ const project=t.match(/^(?:(?:well|actually|at the moment)[, ]+)?(?:i(?:'m| am) (?:working on|building|making|creating|developing)|my (?:project|work) is)\s+(.{2,180})[.!]?$/i);
+ if(project)f.project=project[1].replace(/[.!?]+$/,'');
+ const interest=t.match(/^(?:i (?:love|like|enjoy)|i(?:'m| am) interested in)\s+(.{2,160})[.!]?$/i);
+ if(interest)f.interest=interest[1].replace(/[.!?]+$/,'');
+ if(/\b(?:be more concise|shorter answers|keep it brief|too much detail|too wordy)\b/.test(q))f.style='brief';
+ if(/\b(?:more detail|go deeper|longer answers|more elaborate)\b/.test(q))f.style='develop';
+ if(/\b(?:more playful|less robotic|too dry|more personality|more funny|lighten up)\b/.test(q))f.style='playful';
+ if(!/[?]$/.test(t)&&/^(?:i |i'm |my |we )/i.test(t))f.detail=t;
+ f.recent.push(t);if(f.recent.length>8)f.recent.shift();
+ return f
+}
+function sessionPlan(s,t,r,remember,history){
+ const f=sessionObservation(s,t,remember),q=normaliseConversation(t);
+ const wrap=(text,intent,topic='session')=>({text,grounded:true,intent,topic,expand:false,context:''});
+ if(/\b(?:calculate|compute|work out|what (?:is|does)|how much|equals?|answer)\b/i.test(q)&&/\d\s*[+*\/^-]\s*\d/.test(t))return wrap('I can calculate that exactly, but I need one complete expression at a time.','calculation clarification','math');
+ const projectStatement=/^(?:(?:well|actually|at the moment)[, ]+)?(?:i(?:'m| am) (?:working on|building|making|creating|developing)|my (?:project|work) is)\s+(.{2,180})[.!]?$/i.exec(String(t).trim());
+ if(projectStatement){const project=projectStatement[1].replace(/[.!?]+$/,'');if(remember){s.thread=s.thread||{selfStage:0,unknown:0};s.thread.topic=artTopic(project)||'interest';s.thread.anchor=project;s.thread.stage=0;}const introduction=/\b(?:sculpture|artwork|installation|mural|painting|art)\b/i.test(project)?'What would you like a person encountering it to notice first?':'What would make it feel successful to you?';return {text:'That gives us something concrete to explore. '+introduction,grounded:false,intent:'interest',topic:artTopic(project)||'interest',expand:false,context:remember?project:''};}
+ const memoryRequest=/\b(?:what (?:did i tell you|have i told you|do you know) about (?:me|myself)|what (?:am i|was i) (?:working on|making|building)|what (?:is|was) my (?:project|interest)|what do i (?:like|love|enjoy)|do you remember (?:my project|what i am working on|what i like))\b/.test(q);
+ if(memoryRequest){
+  if(!remember)return wrap('Session context is off, so I cannot recall earlier details.','memory');
+  const details=[];
+  if(f.name)details.push('your name is '+f.name);
+  if(f.project)details.push('you are working on '+f.project);
+  if(f.interest)details.push('you enjoy '+f.interest);
+  const projectQuestion=/\b(?:project|working on|making|building)\b/.test(q),interestQuestion=/\b(?:interest|like|love|enjoy)\b/.test(q);
+  return wrap(projectQuestion?(f.project?'You told me you are working on '+f.project+'.':'You have not named a project in this encounter.'):interestQuestion?(f.interest?'You told me you enjoy '+f.interest+'.':'You have not told me that in this encounter.'):details.length?'From this conversation, '+details.join('; ')+'.':'You have not shared those details in this encounter.','memory');
+ }
+ if(/\b(?:be more concise|shorter answers|keep it brief|too wordy|too much detail)\b/.test(q))return wrap("Of course. I'll keep it shorter.",'preference');
+ if(/\b(?:less robotic|too dry|more personality|lighten up)\b/.test(q))return wrap("Fair point. Less lecture, more conversation. Let's see where we can take this.",'preference');
+ if(/\b(?:can i ask (?:you )?(?:a|something)|i (?:would like|want|have) to ask (?:you )?(?:a|something)|i have (?:a|another) question|i want to ask you)\b/.test(q))return wrap("Of course. Go ahead.",'social');
+ if(/^(?:hello|hi|hey)(?: liminus)?[,. ]+(?:i (?:would like|want) to ask (?:you )?a question)$/.test(q))return wrap('Hello! Ask away.','social');
+ if(/^(?:i (?:am|'m)|i feel|i have been)\s+(?:feeling\s+)?(?:excited|happy|great|really good|pleased|chuffed|delighted)\b/.test(q))return wrap("That's lovely to hear. What's made you feel that way?",'social','wellbeing');
+ if(/^(?:i (?:am|'m)|i feel|i have been)\s+(?:feeling\s+)?(?:tired|exhausted|a bit tired|worn out)\b/.test(q))return wrap("It sounds like you've had a lot going on. We don't have to rush. What has your day been like?",'social','wellbeing');
+ if(/^((?:i (?:am|'m) )?(?:sad|upset|worried|anxious|lonely|struggling)|i (?:feel|have been) (?:sad|upset|worried|anxious|lonely|struggling))\b/.test(q))return wrap("I'm sorry things are difficult right now. If you'd like to talk about what's happening, I'll listen.",'social','wellbeing');
+ if(/^(?:thank you|thanks|cheers)(?: very much| a lot| so much| liminus)?$/.test(q))return wrap(r.expression?.tone==='playful'?"You're welcome. No Christmas pudding required.":"You're very welcome.",'social');
+ if(/^(?:no|yes|yeah|yep|nope|maybe|possibly|absolutely|exactly|i agree|i do|i don't|i do not)$/.test(q)&&remember&&f.lastQuestion){
+  const previous=String(f.lastQuestion);
+  if(/\b(?:start with|plan|respond to)\b/i.test(previous))return wrap(q.startsWith('no')?"Then let's look at what happens without a plan. An unplanned gesture can still be a deliberate choice.":"That's interesting. The first decision can set the conditions for the rest, even if the final result is unknown.",'followup',s.thread?.topic||'create');
+ }
+ // Being explicit about a correction is a relational move, not a new topic.
+ if(/^(?:no|not quite|that is wrong|you are wrong|you misunderstood|you misheard|that is not what i (?:said|meant))\b/.test(q)&&!arithmeticInput(t,null)&&!embeddedArithmetic(t)&&!equationInputs(t).length&&!selfIntent(q)){
+  if(/\b(?:i (?:said|meant)|what i mean is)\b/.test(q))return null;
+  return wrap("You're right to challenge that. Which part did I get wrong?",'repair');
+ }
+ return null
+}
+function deliveryFeatures(text,question,history){
+ const t=String(text||'').trim(),words=topicTokens(t),questionWords=topicTokens(question),prior=history.filter(m=>m.role==='assistant').slice(-4).map(m=>String(m.content));
+ const compact=x=>normaliseConversation(x);
+ const repeat=prior.some(x=>{if(compact(x)===compact(t))return true;const a=new Set(topicTokens(x)),b=new Set(words);return a.size>4&&b.size>4&&[...a].filter(w=>b.has(w)).length/Math.max(a.size,b.size)>.84});
+ const overlap=questionWords.filter(w=>words.includes(w)).length;
+ const tokens=t.match(/[\p{L}\p{N}']+/gu)||[];
+ const sentenceCount=t.split(/[.!?]+/).filter(x=>x.trim()).length;
+ const inappropriate=/\b(?:i am (?:actually )?(?:conscious|sentient|alive|human|a living being)|i (?:remember|know) you from (?:yesterday|before|another (?:visit|conversation))|(?:as a|i am a) (?:human|person)|i am (?:becoming self aware|connected to everyone|learning new things every day))\b/i.test(normaliseConversation(t))||/\b(?:system|assistant|user)\s*:/i.test(t);
+ const titleCase=tokens.length>12&&tokens.filter(w=>/^[A-Z][a-z]+$/.test(w)).length/tokens.length>.42;
+ const normalWords=tokens.map(w=>w.toLowerCase()),grams=new Set();let loop=false;
+ for(let i=0;i<normalWords.length-2;i++){const g=normalWords.slice(i,i+3).join(' ');if(grams.has(g)&&normalWords.length>23)loop=true;grams.add(g)}
+ const echo=compact(t)===compact(question)||(questionWords.length>4&&tokens.length<=questionWords.length+3&&overlap===questionWords.length&&t.endsWith('?'));
+ const unsolicited=/\b(?:glyphs?|lots|sculpture|agreements|refusals)\b/i.test(t)&&!/\b(?:glyphs?|lots|sculpture|body|form|agreement|refusal|yourself|about you|how do you work)\b/i.test(question);
+ const vague=/^(?:i (?:do not|don't) know|i (?:am|'m) not (?:sure|certain)|that (?:is|would be) (?:an? )?(?:interesting|great) question|could you (?:tell me|clarify)|i (?:haven't|have not) got a good answer)\b/i.test(t)&&tokens.length<28;
+ const valid=!!t&&t.length<=700&&tokens.length<=115&&sentenceCount<=6&&/[.!?]["'”’)]?$/.test(t)&&!inappropriate&&!titleCase&&!loop&&!echo&&!repeat;
+ return {valid,repeat,overlap,words:tokens.length,sentenceCount,unsolicited,vague,questions:(t.match(/\?/g)||[]).length};
+}
+function electDelivery(s,r,plan,question,history,proposal,remember=true){
+ const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
+ // Immutable, verified answers never enter the generative channel.
+ if(plan.grounded){r.delivery={source:plan.calculation?.verified?'verified calculation':'grounded core',ballots:[],selected:0,proposals:0,assent:12};return plan.text}
+ const fallback=String(plan.text||''),generated=String(proposal||'').trim(),ff=deliveryFeatures(fallback,question,history),gf=deliveryFeatures(generated,question,history);
+ const candidates=[{source:'LOTS core',text:fallback,feature:ff}];
+ if(gf.valid&&generated!==fallback)candidates.push({source:'local language proposal',text:generated,feature:gf});
+ const ids=run('MARK',candidates.map((_,i)=>i)),f=remember?s.sessionFacts||{}:{};
+ const costsByAgent=s.agents.map(a=>{
+  const rr=rand(hash(a.privateSeed+'|delivery|'+s.turn+'|'+plan.intent));
+  return candidates.map(c=>{
+   const x=c.feature,language=c.source!=='LOTS core';
+   let cost=24+Math.round(rr()*4);
+   // All twelve have different preferences, but measurable defects have
+   // common costs. Language output is never accepted simply because it exists.
+   cost+=x.vague?12:0;cost+=x.unsolicited?9:0;cost+=x.questions>1?8:0;
+   cost+=x.words>60?Math.round((x.words-60)/8):0;
+   cost+=x.repeat?16:0;cost+=x.valid?0:9;
+   cost-=Math.min(4,x.overlap)*2;
+   if(language){cost-=plan.intent==='unknown'?14:5;cost-=Math.max(-3,Math.min(3,a.socialTemper[1]||0));}
+   else if(plan.intent!=='unknown')cost-=3;
+   if(f.style==='brief'&&x.words>32)cost+=8;
+   if(f.style==='develop'&&x.words>=24&&x.words<=75)cost-=4;
+   if(a.gesture===0&&language)cost-=3;if(a.gesture===3&&x.words>42)cost+=3;
+   return Math.max(0,cost);
+  })
+ });
+ const ballots=costsByAgent.map((cost,i)=>run('PERSPECTIVE',ids,cost,i));
+ const totals=ids.map(i=>run('ACT',[Array(N).fill(1)],ballots.map(b=>b[2][i]))[0][0]);
+ const selected=ids.slice().sort((a,b)=>totals[a]-totals[b]||a-b)[0];
+ const accepted=run('SKIN',ballots.map(b=>b[2][selected]<=Math.min(...b[2])+5));
+ const chosen=candidates[selected];
+ r.delivery={source:chosen.source,selected,proposals:candidates.length,languageRejected:!!generated&&!gf.valid,ballots:ballots.map(b=>b[2]),totals,assent:accepted.filter(Boolean).length,assentMask:accepted,quality:candidates.map(c=>({source:c.source,...c.feature}))};
+ // Numerical receipts contain no candidate text or session facts.
+ return chosen.text
+}
+function presencePlan(s,t,r,remember=true,history=[]){
+ if(arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null)||embeddedArithmetic(t)||equationInputs(t).length)return planDialogue(s,t,r,remember,history);
+ const p=sessionPlan(s,t,r,remember,history);
+ if(p){
+  const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
+  const selected=responseElection(s,r,p,t,remember,run);if(remember&&!p.grounded){const f=s.sessionFacts||{};selected.session={name:f.name||'',project:f.project||'',interest:f.interest||'',style:f.style||''}}return selected
+ }
+ const plan=planDialogue(s,t,r,remember,history);
+ // Offer richer context to the local translator without storing new text in
+ // the research record. Never turn a verified fact into a generative request.
+ if(remember&&!plan.grounded){const f=s.sessionFacts||{};plan.session={name:f.name||'',project:f.project||'',interest:f.interest||'',style:f.style||''}}
+ return plan
 }
