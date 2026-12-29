@@ -19,3 +19,8 @@ e.modeHybrid.click();e.message.value='2+2';e.form.handlers.submit({preventDefaul
 e.message.value='MARK one zero one.';e.form.handlers.submit({preventDefault(){}});assert(c.LOTSBeing.getState().last.native.verified===12);
 e.context.click();assert(!c.LOTSBeing.getState().nativeSession);e.modeEnglish.click();e.message.value='Can we talk about my day?';e.form.handlers.submit({preventDefault(){}});assert(e.log.children.at(-1).children[1].textContent.includes('Tell me about your day'));
 console.log('PASS: homepage controls, 47 glyph tiles, native no-download, hybrid actual trace, voice-style input, context clearing, social fix.');
+// A clear unsupported question is not a speech failure; expose optional local AI
+// only as a user-initiated download. Hybrid English traces are collapsible.
+e.modeHybrid.click();e.message.value='What is the capital of Chile?';e.form.handlers.submit({preventDefault(){}});assert.equal(e.widerAI.hidden,false);assert.equal(workers.length,0);assert(!/misheard/.test(e.log.children.at(-1).children[1].textContent));assert.equal(e.log.children.at(-1).children[2].tag,'details');
+e.widerAI.click();assert.equal(workers.length,1);assert.equal(workers[0].sent[0].type,'load');workers[0].emit({type:'ready',device:'webgpu'});assert.equal(e.widerAI.hidden,true);
+e.message.value='Tell me how you function';e.form.handlers.submit({preventDefault(){}});assert.equal(workers[0].sent.length,1);assert(/twelve LOTS47/.test(e.log.children.at(-1).children[1].textContent));console.log('PASS: explicit optional local-model control; grounded self-knowledge bypasses model; compact Hybrid trace.');

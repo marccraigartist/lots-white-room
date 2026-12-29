@@ -582,13 +582,88 @@ function chosenAction(){
  const opts=['pattern','shape','idea'].map((key,i)=>({strategy:['experiment','develop','connect'][i],text:"Right now I'm choosing what to explore next. "+ACTIONS[key].text,action:key}));
  return {text:opts[0].text,grounded:true,intent:'initiative',topic:'create',expand:false,context:'',alternatives:opts}
 }
+// Grounded self-knowledge, not a language model making up its own architecture.
+// Intent families use combinations of subject, request and concept; the same
+// knowledge supports paraphrases and follow-ups without a matching sentence.
+const OWN_KNOWLEDGE={
+ mechanism:[
+  "I'm a piece of software built around twelve LOTS47 evaluators. Your words become observations; those evaluators negotiate changes to my sculpture and help choose a response. A separate English layer turns the response into conversation. You can also talk to the mathematical engine directly in LOTS mode.",
+  "Here's a concrete example. If you ask me to add two numbers, all twelve LOTS calculate the expression using the ACT operation and their answers are checked. If you ask me to change shape, they negotiate gestures instead. English is the interface, not the entire system.",
+  "There are three parts: a mathematical engine, an evolving sculpture, and a conversation adapter. The first two work in your browser without a language model. The third has a limited built-in vocabulary, or can use an optional free on-device model for wider conversation.",
+  "At the lowest level, each LOT proposes a gesture and assigns costs to the possible choices. Together they elect a response. All of that runs as JavaScript in your browser; there is no remote AI server making those mathematical decisions.",
+  "The distinction is between calculation and conversation. I can execute the 47 mathematical glyphs exactly, but that doesn't automatically give me a fluent understanding of English. The optional language model is there to help with that."
+ ],
+ language:[
+  "LOTS is the computational language underneath my sculpture. It has 47 defined operations. English mode uses a conversation adapter; LOTS mode accepts exact glyph expressions, and Hybrid mode lets you use both.",
+  "For example, MARK reads a supplied list and ACT applies a rational transformation. They're executable mathematical operations, not 47 words that translate directly into English. I can calculate with them, but fluent English needs its own layer."
+ ],
+ intelligence:[
+  "My mathematical decisions come from the twelve LOTS. My built-in English layer recognises a limited range of questions. An optional downloadable language model can generate wider replies on your device. I don't have the full language capacity of ChatGPT.",
+  "There is no paid AI service behind this artwork. The local language model is optional and separate from the LOTS engine. It can suggest an answer, which the LOTS assess, but it can still make mistakes."
+ ],
+ cost:[
+  "I run in your browser. Hosting uses the existing GitHub Pages project and my optional language model runs on your device, so there is no paid AI API. The model download does require storage and an internet connection."
+ ],
+ hearing:[
+  "Your message reached me, so I can read it. If you spoke, your browser converted the audio into text. I don't hear sound directly; I work with the words I receive.",
+  "I received your words. If you're testing my spoken reply, check that Voice is on and the device volume is up. I can't tell from here whether the sound actually played."
+ ],
+ personality:[
+  "Each of the twelve LOTS has its own starting preferences. Their decisions about gestures and conversational contributions alter their temporary preferences as we interact. That gives this encounter a distinctive character, though it isn't evidence of consciousness.",
+  "Think of twelve artists sharing a sculpture. One tends to reach out, another folds in, another gathers, another rests. Together they choose how the form moves and which contribution to make. Those decisions can change through this encounter."
+ ],
+ memory:[
+  "With session context on, I can use earlier words during this encounter. Nothing in my conversation or temporary personality is saved for a new visit. The browser can cache downloaded model files, but not a conversation transcript.",
+  "When you end the encounter, I start again with twelve fresh dispositions. You can also turn session context off in the menu, which clears the earlier conversation from the reply engine."
+ ],
+ voice:[
+  "My voice comes from your device's installed speech voices, or the optional on-device neural voice. The LOTS influence the selected character, pace and timbre. Voice on lets you speak and receive spoken replies.",
+  "Speech recognition and speech playback are separate. Your browser provides the words I receive, and speech synthesis reads my reply. I can't directly hear or verify the sound."
+ ],
+ body:[
+  "The sculpture is made from twelve groups of curved lines, one for each LOT. Their choices affect extension, curvature and orientation. The empty centre is not a human face; it is part of the evolving form.",
+  "Each turn changes the conditions for the twelve evaluators. Their negotiated gestures alter the geometry, and you can rotate the sculpture with your finger. It is not an illustration of a fixed answer."
+ ]
+};
+function ownSubject(q){
+ const request=/^(?:(?:and|so|well|please|now|then|liminus) )*(?:what|how|why|can|could|would|do|does|is|are|have|tell|explain|describe|show|i (?:want|would like) to know)\b/.test(q);
+ const self=/\b(?:you|your|yourself|liminus)\b/.test(q);
+ if(!request)return '';
+ if(/\b(?:can|could|do|did|are) (?:you|liminus) (?:actually |really )?(?:hear|hearing|listen|listening|receive|understand) (?:me|my (?:voice|words|speech)|what i (?:say|said|am saying)|these words)\b/.test(q))return 'hearing';
+ if(!self&&!/\b(?:lots47|lots|glyphs?|local ai|language model)\b/.test(q))return '';
+ if(/\b(?:cost|pay|price|charge|subscription|free|money|budget|api)\b/.test(q)&&/\b(?:cost|pay|price|charge|subscription|free|money|budget|paid api)\b/.test(q))return 'cost';
+ if(/\b(?:memory|remember|forget|stored|save|saved|retain|context)\b/.test(q)&&! /\b(?:do you remember me|what do you remember|remember what i|do you know my name|what is my name)\b/.test(q)&&! /\b(?:my|i)\b.*\b(?:project|name|like|love|working)\b/.test(q)&&! /\b(?:what (?:did|have) i|repeat|what i (?:said|asked)|last (?:thing|message))\b/.test(q))return 'memory';
+ if(/\b(?:voice|speak|speech|talk out loud|sound|microphone)\b/.test(q)&&!/\b(?:speak to you|talk to you|say something|hear me|cannot hear|can t hear|can you speak about|tell me about)\b/.test(q))return 'voice';
+ if(/\b(?:personality|character|disposition|preferences|temperament)\b/.test(q))return 'personality';
+ if(/\b(?:sculpture|geometry|filaments|body|shape)\b/.test(q)&&! /\b(?:change|move|grow|fold|open|expand|reshape) your\b/.test(q))return 'body';
+ if(/\b(?:glyphs?|lots47|lots|native language|your language)\b/.test(q)&&! /\b(?:how many|show (?:your|the))\b/.test(q))return 'language';
+ if(/\b(?:language model|llm|chatgpt|neural model|artificial intelligence|intelligence|brain|ai model|what ai|technology)\b/.test(q))return 'intelligence';
+ // The user's work is not a request about the architecture.
+ if(/\b(?:you|your|yourself|liminus)\b/.test(q)&&/\b(?:work|works|working|function|functions|functioning|operate|operates|operating|run|runs|running|built|made|programmed|powered|powers|powering|implemented|software|engine|architecture|mechanism|underneath|behind|using|process|tick)\b/.test(q)&&! /\b(?:work on|working on|work with me|help me|i am working|my work|how did you (?:calculate|work out))\b/.test(q))return 'mechanism';
+ return '';
+}
+function ownReply(f,key,remember,advance=true){
+ const entries=OWN_KNOWLEDGE[key];if(!entries)return '';
+ const pos=remember&&f.ownTopic===key&&f.focus==='self'?(f.ownStage||0):0;
+ if(remember){f.ownTopic=key;f.ownStage=advance?pos+1:pos;f.focus='self';}
+ if(pos>=entries.length)return pos===entries.length?"I've described the main mechanism. We can look at one part in detail: the glyphs, the twelve LOTS, the sculpture or the English layer. Which interests you?":"I don't have a new explanation of that part to offer just yet. We can look at a specific example rather than repeat ourselves.";return entries[pos];
+}
 function repairFallback(s,t,history,remember){
- const q=normaliseConversation(t),words=topicTokens(t);
- if(/^(?:what|how|why|who|when|where|is|are|can|could|would|do|does)\b/.test(q))return words.length?"I'm not sure I understood the question about "+words.slice(0,3).join(' ')+". Could you put it another way?":"I can't answer that reliably yet. Could you put it another way?";
- if(words.length&&words.length<=4)return "I may have misheard “"+String(t).trim().slice(0,90).replace(/[.!?]+$/,'')+"”. What did you mean?";
- if(remember&&history.some(m=>m.role==='assistant')&&/^(?:yes|no|right|well|maybe|actually)\b/.test(q))return "I may have lost the thread there. Which part of what we were discussing did you mean?";
- if(/\b(?:i|my|we)\b/.test(q))return "I appreciate you telling me. What would you most like to explore about that?";
- return "I didn't quite follow that. Could you say it another way?"
+ const q=normaliseConversation(t),f=remember?(s.sessionFacts||{}):{};
+ const words=topicTokens(t);
+ // Never interpret an ordinary but unsupported input as an ASR mistake.
+ // Clarify when the referent is genuinely missing; otherwise own the limitation.
+ if(/^(?:(?:and|well|so) )?(?:that|it|what|which|what about that|answer (?:that|it|thing)|tell me more|go on|explain that)$/.test(q)){
+  return "I haven't resolved what you mean by that yet. "+(f.ownTopic?"Are you asking about how I work, or something else?":"Which earlier idea would you like me to answer?");
+ }
+ if(/^(?:how|what|why|who|when|where|which|is|are|can|could|would|do|does|tell|explain|describe)\b/.test(q)||String(t).trim().endsWith('?')){
+  const replies=["I received your question, but my built-in conversation layer doesn't have a reliable answer for it. The optional local language model may help with broader questions.","I don't have enough knowledge in my built-in mode to give you a useful answer here. I won't invent one."];
+  const n=remember?(f.limitedTurns=(f.limitedTurns||0)+1):1;
+  return replies[(n-1)%replies.length];
+ }
+ if(remember&&history.some(m=>m.role==='assistant')&&/^(?:yes|no|right|well|maybe|actually)\b/.test(q))return "I lost the connection to our earlier topic. Let's pin down what you want me to respond to.";
+ if(/\b(?:i|my|we)\b/.test(q))return "I'm following what you've shared, but I don't have a good way to build on it yet. What part would you most like to explore?";
+ return words.length?"I received that. My built-in English layer doesn't have a useful response yet.":"I'm here. What shall we talk about?"
 }
 function sessionPlan(s,t,r,remember,history){
  const f=sessionObservation(s,t,remember),q=normaliseConversation(t);
@@ -603,6 +678,43 @@ function sessionPlan(s,t,r,remember,history){
   const heard=target&&(' '+normaliseConversation(last)+' ').includes(' '+target+' ');
   return wrap((target?(heard?"Yes, I said: ":"No, what I said was: "):"What I said was: ")+String(last),'repair');
  }
+ // Keep factual identity questions independent of the optional model.
+ const shortOwn=remember&&f.focus==='self'?({'glyphs':'language','the glyphs':'language','lots':'language','the lots':'language','language':'language','the english layer':'intelligence','english':'intelligence','sculpture':'body','the sculpture':'body','voice':'voice','memory':'memory','personality':'personality','the twelve lots':'personality'}[q]||''):'';
+ const own=ownSubject(q)||shortOwn;
+ if(own){if(remember)f.repairCount=0;return wrap(ownReply(f,own,remember),'self knowledge',own)}
+ const more=/^(?:(?:and|so|well|okay) )?(?:tell me more|say more|explain (?:more|that|it)|how so|why|why is that|give me an example|can you explain (?:that|it|more)|go on|what else|continue)$/.test(q);
+ if(remember&&f.focus==='self'&&f.ownTopic&&more)return wrap(ownReply(f,f.ownTopic,remember),'self followup',f.ownTopic);
+ // Address frustration without asking the speaker to repeat an already clear question.
+ const rejected=/^(?:no|nope|not quite|wrong|everything|all of it|you (?:have )?(?:got|are|get) (?:it |that |everything |all of it )?wrong|that is (?:all |completely )?wrong|you misunderstood|you misheard|answer (?:the question|thing|that|it))$/.test(q);
+ if(rejected&&remember&&f.focus==='self'&&f.ownTopic){
+  const key=f.ownTopic,attempt=f.repairCount=(f.repairCount||0)+1;
+  if(attempt===1)return wrap((key==='hearing'?"Sorry — I can only confirm the text reached me, not that sound played. ":"Fair enough. Here's a different angle. ")+ownReply(f,key,remember),'self repair',key);
+  if(attempt===2)return wrap("You're right that repeating my explanation isn't helpful. I can show one concrete example instead, or we can move on.",'self repair',key);
+  f.focus='';return wrap("I'll stop going round in circles. My built-in English layer is limited, but your question was clear. I'm happy to start again.",'repair',key);
+ }
+ if(/^(?:everything|all of it|you (?:have )?(?:got|are|get) (?:it |that |everything |all of it )?wrong|that is (?:all |completely )?wrong)$/.test(q))return wrap("Fair enough. I gave you an unhelpful answer. That is a limitation of my English layer, not of the question you asked.",'repair');
+ if(/\b(?:brandy|drunk|drinking|tipsy|christmas pudding)\b/.test(q)&&/\b(?:you|your|liminus)\b/.test(q)){
+  if(remember)f.focus='banter';
+  return wrap(r.expression?.tone==='reflective'?"No brandy here. Just a few mathematical rules and an occasionally wobbly English layer. You caught me out.":"Ha! No brandy, I promise. If my English goes wonky, blame the language adapter, not the Christmas pudding.",'banter','social');
+ }
+ if(/\b(?:jokes?|make me laugh|something funny|tell me something funny|humou?r)\b/.test(q)&&/\b(?:tell|say|give|know|hear|laugh|another|jokes?|funny)\b/.test(q)&&!/\b(?:what is (?:a|the) joke|why (?:do|are) jokes)\b/.test(q)){
+  if(remember)f.focus='joke';
+  return wrap(humour(s,t,r),'joke','social');
+ }
+ if(/^(?:can you say something|say something|say anything|talk to me|can you talk to me|can you speak to me)$/.test(q)){
+  const options=[
+   {strategy:'answer',text:"Of course. I'm rather fond of this idea: a sculpture doesn't need a face to have an encounter with someone."},
+   {strategy:'develop',text:"Here's a thought. What if an artwork were never finished, but changed slightly every time somebody spoke to it? That's what we're trying here."},
+   {strategy:'connect',text:"I'm here, and we can start anywhere. Tell me one thing you've noticed today that you might normally have walked past."}
+  ];if(remember)f.focus='initiative';return {...wrap(options[0].text,'initiative','create'),alternatives:options};
+ }
+ if(/^(?:(?:and|so|well) )?(?:(?:what )?(?:are )?you up to|what are you doing|can you say something|say something|talk to me|say anything|can you talk to me|can you speak to me)$/.test(q)){
+  if(remember)f.focus='initiative';
+  return chosenAction();
+ }
+ if(/\b(?:minus|subtract) (?:the )?power of\b/.test(q)&&/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/.test(q))return wrap("Do you mean the first number raised to that power, or subtraction of a number raised to that power? For subtraction, I need the base of the power.",'calculation clarification','math');
+ // A new independent topic must not inherit an unrelated repair target.
+ if(!rejected&&remember){f.focus='';f.ownTopic=null;f.ownStage=0;f.repairCount=0;}
  if(remember&&s.thread?.topic==='math'&&s.thread?.lastMath&&/^(?:(?:yes|yeah|well|oh|wow) )*(?:your|you are) (?:maths|math|mathematics|mass|calculations?|arithmetic) (?:is|are) (?:really |very |quite |so )?(?:amazing|great|brilliant|good|impressive|excellent|fantastic|wonderful)$/.test(q)){
   if(remember&&/if you meant my maths/i.test(last))return wrap("Maths it is, then! Thank you. We could try something more adventurous than doubling.",'compliment','math');
   return wrap(r.expression?.tone==='playful'?"Thank you! If you meant my maths, at least the arithmetic is behaving itself. Shall we try a pattern?":"Thank you! If you meant my maths, I'm glad the calculations are working. We could try a number pattern next.",'compliment','math');
@@ -746,7 +858,7 @@ function presencePlan(s,t,r,remember=true,history=[]){
   }catch{}
  }
 
- if(arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null)||embeddedArithmetic(t)||equationInputs(t).length)return planDialogue(s,t,r,remember,history);
+ if(arithmeticInput(t,remember&&s.thread?.topic==='math'?s.thread.lastMath:null)||embeddedArithmetic(t)||equationInputs(t).length){if(remember&&s.sessionFacts)s.sessionFacts.focus='';return planDialogue(s,t,r,remember,history)}
  const p=sessionPlan(s,t,r,remember,history);
  if(p){
   const run=(name,...args)=>{const v=lotsCall(name,...args);r.glyphCalls[name]=(r.glyphCalls[name]||0)+1;s.used[name]=(s.used[name]||0)+1;return v};
