@@ -623,6 +623,8 @@ function sessionPlan(s,t,r,remember,history){
  if(/\b(?:bluff if you want|can bluff|make (?:it|something) up|pretend if you want|do not mind if you bluff)\b/.test(q))return wrap("We can invent things together. I can make up a story or imagine a possibility, as long as I don't present it as a fact.",'social','create');
  if(/\b(?:what (?:are you|you are) measuring|what (?:is|was) (?:the|that) fact|fact you are measuring|what (?:fact|measurement) (?:are you|you are) (?:measuring|talking about))\b/.test(q))return wrap("I'm not measuring you or your surroundings. In a calculation I check numbers; in the sculpture the twelve LOTS evaluate possible gestures. Which did you mean?",'repair');
  if(/\b(?:you are relocating|your relocating|are you relocating)\b/.test(q))return wrap("Do you mean changing my shape, or moving the artwork somewhere else? I don't have a physical location.",'repair');
+ if(/^(?:can|could|may) (?:we|i) talk about my day$|^i (?:want|wanted|would like) to talk about my day(?: is that possible)?$/.test(q))return wrap("Of course. Tell me about your day — was there a moment that stood out?",'social','day');
+ if(/\bwhat am i doing right now (?:to you )?as i speak(?: these words)?\b/.test(q))return wrap("You're giving me input. If you're speaking, the browser turns your words into text. The twelve LOTS then negotiate a change in my sculpture and help choose a reply. That is our encounter.",'identity','form');
  // A multi-clause day account gets a choice of relevant observations.
  const day=dayAccount(t);
  if(day){if(remember)f.lastDay=day;return accountPlan(day)}
@@ -756,4 +758,76 @@ function presencePlan(s,t,r,remember=true,history=[]){
  // the research record. Never turn a verified fact into a generative request.
  if(remember&&!plan.grounded){const f=s.sessionFacts||{};plan.session={name:f.name||'',project:f.project||'',interest:f.interest||'',style:f.style||''}}
  return plan
+}
+
+// Native LOTS conversation: R1 expressions, not invented English-to-glyph meanings.
+// All input operations and elected replies are executed by the canonical evaluator.
+const nativeKey=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const nativeNames=new Map(LOTS_CATALOG.map(g=>[nativeKey(g.name),g]));
+const nativeClone=x=>JSON.parse(JSON.stringify(x));
+const nativeFormat=(name,args)=>name+'('+args.map(x=>JSON.stringify(x)).join(', ')+')';
+function nativeExample(s,g){
+ const marks=s.agents.map(a=>a.gesture),mask=marks.map(()=>true),ids=marks.map((_,i)=>i);
+ const live={MARK:[marks],REST:[N],SKIN:[mask],WINDOW:[mask,marks],GATHER:[mask,marks,ids],NAND:[mask,mask],CROSS:[marks,ids]};
+ if(g.name==='CAPACITY')live.CAPACITY=[lotsCall('GATHER',mask,marks,ids)];
+ return Object.hasOwn(live,g.name)?{args:live[g.name],source:'Current sculpture operands'}:{args:nativeClone(g.case.args),source:'Canonical example operands'};
+}
+function nativeLooks(t){const q=t.trim().replace(/^(?:lots\s*:\s*|run\s+)/i,'');return nativeNames.has(nativeKey(q.split('(')[0]))||/^lots\s*:/i.test(t)||/^(?:mark|rest)\s+(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:[\s,]+(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))*[.!?]?$/i.test(q)}
+function parseNative(s,text,remember=true){
+ let q=text.trim().replace(/^(?:lots\s*:\s*|run\s+)/i,'');if(q.length>1000)throw Error('Expression is too long.');
+ const spoken=q.match(/^(mark|rest)\s+([\w\s,]+)[.!?]?$/i);
+ if(spoken){const words=spoken[2].toLowerCase().split(/[\s,]+/),nums=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];const values=words.map(w=>/^\d+$/.test(w)?Number(w):nums.indexOf(w));if(values.every(v=>Number.isSafeInteger(v)&&v>=0))q=spoken[1]+'('+(spoken[1].toLowerCase()==='mark'?JSON.stringify(values):values.length===1?values[0]:'invalid')+')'}
+ const bare=/^[A-Za-z][A-Za-z /_-]*[.!?]?$/.test(q)?nativeNames.get(nativeKey(q)):undefined;if(bare){const b=nativeExample(s,bare);return {ast:{name:bare.name,args:b.args.map(value=>({value}))},source:b.source}}
+ let i=0,count=0;const ws=()=>{while(/\s/.test(q[i]||'')&&i<q.length)i++};
+ function literal(){ws();const start=i;let quote=false,escape=false,depth=0;for(;i<q.length;i++){const c=q[i];if(quote){if(escape){escape=false;continue}if(c==='\\'){escape=true;continue}if(c==='"')quote=false;continue}if(c==='"'){quote=true;continue}if(c==='['||c==='{')depth++;else if(c===']'||c==='}')depth--;else if(depth===0&&(c===','||c===')'))break;}const raw=q.slice(start,i).trim();try{return {value:JSON.parse(raw)}}catch{throw Error('Use JSON values: numbers, true/false, strings, lists or objects.')}}
+ function val(d){ws();if(q[i]==='$'){const m=q.slice(i).match(/^\$(input)?/);i+=m[0].length;const v=remember?s.nativeSession?.[m[1]?'input':'reply']:undefined;if(v===undefined)throw Error('No previous native value is available in this session.');return {value:nativeClone(v)}}if(/^[A-Za-z]/.test(q[i]||'')&&!/^(?:true|false|null)(?![\w-])/.test(q.slice(i)))return call(d);return literal()}
+ function call(d){if(d>8||++count>12)throw Error('Use at most 12 glyph calls and 8 levels of nesting.');ws();const start=i;while(i<q.length&&q[i]!=='('&&!/[),]/.test(q[i]))i++;const g=nativeNames.get(nativeKey(q.slice(start,i)));if(!g||q[i]!=='(')throw Error('Choose one of the 47 canonical glyph names, followed by its operands.');i++;ws();const args=[];if(q[i]!==')')while(true){args.push(val(d+1));ws();if(q[i]!==',')break;i++;}if(q[i]!==')')throw Error('Close each glyph expression with a parenthesis.');i++;if(args.length!==g.case.args.length)throw Error(g.name+' expects '+g.case.args.length+' operands.');return {name:g.name,args}}
+ const ast=call(0);ws();if(i!==q.length)throw Error('Send one glyph expression at a time.');return {ast,source:'Supplied operands'};
+}
+function nativeCheck(value,depth=0){if(depth>14)throw Error('Operands are nested too deeply.');if(typeof value==='number'&&(!Number.isSafeInteger(value)||Math.abs(value)>1000000))throw Error('Use exact integers from -1,000,000 to 1,000,000.');if(Array.isArray(value)){if(value.length>16)throw Error('Limit native conversation operands to 16 items per list.');value.forEach(v=>nativeCheck(v,depth+1))}else if(value&&typeof value==='object'){if(Object.keys(value).length>16)throw Error('Too many fields.');Object.values(value).forEach(v=>nativeCheck(v,depth+1))}}
+function nativeEvaluate(ast){
+ const calls=[];
+ function walk(a){if(!a.name){nativeCheck(a.value);return nativeClone(a.value)}const args=a.args.map(walk);nativeCheck(args);
+ // Restrict combinatorial searches for an interactive browser encounter.
+ if(['LIFT','PLAN','PRUNE','CHOICE-COST','COVER','HOLLOW','TRIAD'].includes(a.name)){
+  const small=v=>Array.isArray(v)?v.length<=8&&v.every(small):v&&typeof v==='object'?Object.values(v).every(small):true;
+  if(!small(args))throw Error('This search exceeds the interactive encounter limit; use smaller operands.');
+ }
+ const result=lotsCall(a.name,...args);if(JSON.stringify(result).length>12000)throw Error('The result exceeds the interactive encounter limit.');calls.push({name:a.name,args,result});return result}
+ const value=walk(ast);return {value,calls,expression:nativeFormat(ast.name,calls.at(-1).args)}
+}
+function nativeCandidates(value){
+ const options=[];const add=(name,args,basis,gesture)=>{try{const {value:result}=nativeEvaluate({name,args:args.map(value=>({value}))});const expression=nativeFormat(name,args);if(!options.some(x=>x.expression===expression))options.push({name,args,result,expression,basis,gesture})}catch{}};
+ const b=Array.isArray(value)?value:[value],n=b.length;
+ if(n&&n<=16&&b.every(v=>typeof v==='boolean')){add('SKIN',[b],'admitted result',2);add('NAND',[b,b],'complement of result',1);add('WINDOW',[b,b.map((_,i)=>i)],'admitted positions',0)}
+ if(n&&n<=16&&b.every(v=>Number.isSafeInteger(v)&&v>=0)){add('MARK',[b],'observe result',3);add('WINDOW',[b.map(()=>true),b],'group equal values',2);add('GATHER',[b.map(()=>true),b,b.map((_,i)=>i)],'gather positions by value',2);add('CROSS',[b,b.map((_,i)=>i)],'pair values with positions',0);add('HORIZON',[b,Math.min(...b)+1],'values near the lowest result',1);add('SEAM',[b,b.slice().reverse()],'compare result with its reversed order',1);add('PERSPECTIVE',[b.map((_,i)=>i),b,0],'order observations by their values',0)}
+ if(Array.isArray(value)&&value.length){add('CAPACITY',[value],'capacity of result family',2);add('WEAVE',[value],'weave of result family',0)}
+ if(value&&typeof value==='object'&&!Array.isArray(value)){add('PRUNE',[value],'prune result plan',1)}
+ const size=Array.isArray(value)?value.length:value&&typeof value==='object'?Object.keys(value).length:1;
+ add('MARK',[[size]],'observe number of top-level result items',3);
+ add('ACT',[[[1]],[size]],'preserve number of top-level result items',0);
+ if(options.length<2)throw Error('No admissible response within this interactive limit.');return options.slice(0,8);
+}
+function nativeEncounter(s,text,remember=true){
+ const parsed=parseNative(s,text,remember),runs=s.agents.map(()=>nativeEvaluate(parsed.ast)),first=runs[0];
+ const verified=runs.filter(x=>JSON.stringify(x.value)===JSON.stringify(first.value)).length;if(verified!==N)throw Error('The twelve evaluations disagreed.');
+ const options=nativeCandidates(first.value);
+ // Host provides executable response candidates; each LOT votes with private
+ // inherited preferences. Canonical PERSPECTIVE/ACT/HORIZON elect the response.
+ const r=encounter(s,'native:'+hash(first.expression),false,remember);
+ const count=(name,n=1)=>{r.glyphCalls[name]=(r.glyphCalls[name]||0)+n;s.used[name]=(s.used[name]||0)+n};
+ for(const c of first.calls)count(c.name,N);
+ for(const c of options)count(c.name);
+ const run=(name,...args)=>{const v=lotsCall(name,...args);count(name);return v};
+ const ids=options.map((_,i)=>i), ballots=s.agents.map(a=>{const rng=rand(hash(a.privateSeed+'|native|'+s.turn+'|'+hash(first.expression)));return run('PERSPECTIVE',ids,options.map(o=>Math.max(0,Math.round(15+rng()*7-a.pref[o.gesture]*1.5-a.social[o.gesture]*.6-(a.gesture===o.gesture?3:0)))),a.i)});
+ const costs=ids.map(k=>{const w=run('ACT',[Array(N).fill(1)],ballots.map(b=>b[2][k]))[0];if(w[1]!==1)throw Error('Non-integer election cost.');return w[0]});
+ const horizon=run('HORIZON',costs,3);
+ const chosen=ids.slice().sort((a,b)=>costs[a]-costs[b]||a-b)[0],reply=options[chosen];
+ const assentMask=run('SKIN',ballots.map(b=>b[2][chosen]<=Math.min(...b[2])+3));
+ const replyRuns=s.agents.map(()=>nativeEvaluate({name:reply.name,args:reply.args.map(value=>({value}))}).value);count(reply.name,N);
+ if(!replyRuns.every(v=>JSON.stringify(v)===JSON.stringify(reply.result)))throw Error('The response evaluations disagreed.');
+ // Do not put literal operands or user results into the exported encounter log.
+ r.native={inputGlyphs:first.calls.map(c=>c.name),replyGlyph:reply.name,candidates:options.map(o=>({glyph:o.name,basis:o.basis})),selected:chosen,verified,replyVerified:N,ballots,totals:costs,horizon,assent:assentMask.filter(Boolean).length,assentMask};
+ if(remember)s.nativeSession={input:nativeClone(first.value),reply:nativeClone(reply.result)};else delete s.nativeSession;
+ return {input:first,reply,source:parsed.source,verified,receipt:r};
 }
