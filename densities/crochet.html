@@ -8,7 +8,7 @@
 <section><button id=play>Replay</button><input type=range min=0 value=0 aria-label="Round"><output></output></section>
 <footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New version</button></footer>
 <dialog><button id=closeBook style="float:right">Close ×</button><b>THE UNRULY ROUND</b>
-<p>One thread. Twelve LOTS. Each round borrows twelve weights and four signed factors from their gestures. Every weight meets every factor. One LOTS chooses where to reverse the tail of those 48 instructions.</p>
+<p>Rotate builds each piece and moves on after a short hold. Pause freezes growth. Drag to keep this version. One thread. Twelve LOTS. Each round borrows twelve weights and four signed factors from their gestures. Every weight meets every factor. One LOTS chooses where to reverse the tail of those 48 instructions.</p>
 <p>Products of 8 or more split a stitch. At −12 or below two stitches merge, provided two remain and the next rim can keep at least twelve. The motif travels around the rim without reversing the hook. Surplus stitches buckle into waves. The 3D folds are an artistic model. The counts are exact. This pattern has yet to be tested in yarn.</p>
 <a id=sat>Tensor Satake ↗</a><a id=wey>Partial Weyl ↗</a>
 <p id=key></p><div id=rows></div><button id=txt>Pattern ↓</button><button id=json>LOTS trace ↓</button></dialog>
@@ -71,8 +71,10 @@ const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b
 $('sat').href=source+9133;$('wey').href=source+'943-L944'
 function reset(){yaw=.4;pitch=.84;zoom=1;dx=dy=0;scene=null;dirty=true}
 function stop(){orbit=play=false;$('spin').textContent='Rotate';$('play').textContent='Replay'}
+let cycling=false,advance=false,deadline=0
+function run(from=0){start=performance.now()-430*from;slider.value=from;dirty=play=true;deadline=0;$('play').textContent='Pause'}
 function load(){
- stop();reset();worker?.terminate();work=null;ctx.clearRect(0,0,cv.width,cv.height)
+ let resume=advance;advance=false;stop();cycling=resume;orbit=resume;deadline=0;$('spin').textContent=orbit?'Stop':'Rotate';reset();worker?.terminate();work=null;ctx.clearRect(0,0,cv.width,cv.height)
  seed=location.hash.slice(1)
  if(!/^[a-f0-9]{24}$/.test(seed)){fresh();return}
  $('back').href='expressions.html#1-'+seed
@@ -81,7 +83,7 @@ function load(){
  worker=new Worker('gln-worker.js')
  worker.onerror=()=>$('stats').textContent='Could not load LOTS. Reload to retry.'
  worker.onmessage=e=>{
- trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true
+ trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true;if(cycling)run()
  $('stats').textContent='CROCHET   /   '+work.total.toLocaleString('en-GB')+' stitches   /   '+seed.slice(0,8)
  $('key').textContent='UK terms · Chain '+work.rings[0].length+' and slip stitch to join. Each round chain 1, work as listed, slip stitch to first dc. Rise and join excluded. dc = double crochet, inc = 2 dc in one, dec = dc2tog. × counts repetitions. Fasten off after final join.'
  let lines=work.rows.map(o=>{
@@ -109,14 +111,16 @@ function paint(exporting=false){
 }
 function tick(t){
  if(work&&orbit&&t-last>48){yaw+=.015;scene=null;dirty=true;last=t}
- if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){play=false;$('play').textContent='Replay'}}
+ if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){play=false;$('play').textContent='Replay';if(cycling)deadline=t+5800}}
+ if(work&&cycling&&deadline&&t>=deadline&&!document.querySelector('dialog').open){deadline=0;advance=true;fresh()}
  if(dirty){paint();dirty=false}
  requestAnimationFrame(tick)
 }
 let fingers=new Map()
 function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
 function scale(f,x,y,u=x,v=y){let a=Math.min(14,Math.max(.22,zoom*f))/zoom,b=cv.getBoundingClientRect();dx=u-b.left-b.width/2-a*(x-b.left-b.width/2-dx);dy=v-b.top-b.height/2-a*(y-b.top-b.height/2-dy);zoom*=a;dirty=true}
-cv.onpointerdown=e=>{stop();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+function still(){orbit=cycling=false;deadline=0;$('spin').textContent='Rotate'}
+cv.onpointerdown=e=>{still();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
 cv.onpointermove=e=>{
  let p=fingers.get(e.pointerId);if(!p)return
  let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
@@ -124,18 +128,18 @@ cv.onpointermove=e=>{
  else{yaw+=(e.clientX-p[0])*.008;pitch+=(e.clientY-p[1])*.008;scene=null;dirty=true}
 }
 cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
-cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)}
+cv.onwheel=e=>{e.preventDefault();still();scale(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)}
 function save(ext,data,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Crochet-'+seed+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('txt').onclick=()=>save('txt',pattern)
 $('json').onclick=()=>save('json',JSON.stringify({seed,source,rows:work.rows,marks:trace.marks,tapes:trace.tapes}),'application/json')
 $('svg').onclick=()=>work&&save('svg',paint(true),'image/svg+xml')
 $('info').onclick=()=>{if(work){document.querySelector('dialog').showModal();$('rows').scrollTop=($('rows').children[Math.max(0,slider.value-1)].offsetTop-$('rows').children[0].offsetTop)}}
 $('closeBook').onclick=()=>document.querySelector('dialog').close()
-$('fresh').onclick=fresh
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch{prompt('Copy link',location.href)}}
-$('spin').onclick=()=>{$('spin').textContent=(orbit=!orbit)?'Stop':'Rotate'}
-$('fit').onclick=()=>{stop();reset()}
-$('play').onclick=()=>{if(play)return stop();start=performance.now();slider.value=0;dirty=play=true;$('play').textContent='Pause'}
-slider.oninput=()=>{stop();dirty=true}
+$('fresh').onclick=()=>{advance=cycling;fresh()}
+$('copy').onclick=async()=>{cycling=false;try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch{prompt('Copy link',location.href)}}
+$('spin').onclick=()=>{if(orbit)return still();orbit=cycling=true;$('spin').textContent='Stop';if(work&&!play)run(+slider.value===+slider.max?0:+slider.value)}
+$('fit').onclick=()=>{still();reset()}
+$('play').onclick=()=>{cycling=false;deadline=0;if(play){play=false;$('play').textContent='Resume'}else run(+slider.value===+slider.max?0:+slider.value)}
+slider.oninput=()=>{cycling=play=false;deadline=0;$('play').textContent='Resume';dirty=true}
 onresize=()=>dirty=true;onhashchange=load;load();requestAnimationFrame(tick)
 </script></html>
