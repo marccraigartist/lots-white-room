@@ -33,3 +33,9 @@ The following numerical artistic analogues are mapped to native observations. No
 
 ## Reproducible checks
 Run `node audit.cjs`. Sixteen deterministic runs and sixteen replays exercise eight independent seeds across mathematical on/off modes, at 72/100 rounds. Checks cover compulsory growth, distinct channels, correct lattice parity and adjacency, all twelve grafts and a single final component, post-graft growth, cross-lineage links and differing mathematical-on/off shapes. See audit.json. 
+
+
+## GLB export
+
+Use **Save GLB** at any point on the timeline. It pauses growth and writes a glTF 2.0 binary model with baked, world-space geometry and vertex colours. The living membrane and raised 3D fibre mesh are separate editable objects. The export uses the same ring and graft geometry generator as the canvas, including partial grafts and the selected LOT if isolated. The model contains no animation, camera, lighting or external assets. In Blender, use File → Import → glTF 2.0. The triangulated membrane is not guaranteed to be watertight; the fibres are raised geometry intended for visual use. 
+Run `node glb-audit.cjs` to test container headers, indices, buffer bounds, finite positions and normals, and exported geometry against the development state. 

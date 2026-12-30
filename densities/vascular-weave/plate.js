@@ -22,8 +22,7 @@ class WeavePlate {
   return {n,center,pts,world,wr,hr,cp:this.rotate(center)};
  }
  curve(a,b,c,d,t){let u=1-t;return a.map((v,i)=>v*u*u*u+b[i]*3*u*u*t+c[i]*3*u*t*t+d[i]*t*t*t)}
- render(run,age,instant=false){
- const x=this.ctx,W=this.w,H=this.h;if(!W||!H)return;x.setTransform(this.dpr,0,0,this.dpr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!run)return;
+ geometry(run,age){
  let visible=[],geo=[],tubes=[],N=run.N,inc=this.clamp(age,0,run.rounds+2),owners=run.agents;
  let children=new Map();const child=(id,born)=>children.set(id,Math.min(children.get(id)??Infinity,born));for(const e of run.links)child(e.a,e.born);for(const g of run.grafts){child(g.a,g.born);child(g.b,g.born);}
  for(const n of run.rings){if(n.born>inc||(this.isolate>=0&&n.owner!==this.isolate))continue;let parent=geo[n.parent],center=n.space>=0?this.add(n.p,this.pose(owners[n.space],run,inc)):n.p.slice(),k=n.parent<0?1:this.ease(inc-n.born+.05);if(parent)center=this.mix(parent.center,center,k);let g=this.createRing(n,center,Math.max(.01,k),inc,N,n.parent<0?1:.13+.87*this.ease((inc-(children.get(n.id)??Infinity)+.65)/1.2));geo[n.id]=g;visible.push(...g.pts);}
@@ -34,6 +33,11 @@ class WeavePlate {
   for(let i=1;i<=steps;i++){let t=i/steps;if(t>f+.00001)break;let n;if(i===steps)n=b;else{let p=this.curve(P,C1,C2,Q,t),q=this.curve(P,C1,C2,Q,Math.min(1,t+.008)),q0=this.curve(P,C1,C2,Q,Math.max(0,t-.008)),v=this.unit(this.add(q,q0,-1)),u=this.unit(this.add(prev.n.u,v,-this.dot(prev.n.u,v)));if(Math.hypot(...u)<.01)u=up;let w=g.thick*(.75+.4*Math.sin(t*Math.PI)),gn={id:900000+g.id*100+i,owner:g.owner,space:-1,d:v,u,v:this.unit(this.cross(v,u)),w,h:w*.82,phase:g.phase+t*2,form:'graft',density:.92,hue:(a.n.hue+b.n.hue)/2,born:g.born};n=this.createRing(gn,p,1,inc+5,N);visible.push(...n.pts);}
    tubes.push({a:prev,b:n,e:{kind:'binding',id:100000+g.id*100+i},mat:{...n.n,hue:(a.n.hue+b.n.hue)/2}});prev=n;}
  }
+ return {visible,geo,tubes,N,inc};
+ }
+ render(run,age,instant=false){
+ const x=this.ctx,W=this.w,H=this.h;if(!W||!H)return;x.setTransform(this.dpr,0,0,this.dpr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!run)return;
+ const {visible,geo,tubes,N,inc}=this.geometry(run,age);
  if(!visible.length)return;let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];for(const p of visible){lo[0]=Math.min(lo[0],p[0]);lo[1]=Math.min(lo[1],p[1]);hi[0]=Math.max(hi[0],p[0]);hi[1]=Math.max(hi[1],p[1]);}
  let tar=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],sc=Math.min(W*.92/Math.max(2,hi[0]-lo[0]+1.15),H*.92/Math.max(2,hi[1]-lo[1]+1.15));let k=this.reset||instant?1:.11;this.center=this.mix(this.center,tar,k);this.scale+=(sc-this.scale)*k;this.reset=false;const s=this.scale*this.zoom,screen=p=>[W/2+(p[0]-this.center[0])*s+this.panX,H/2+(p[1]-this.center[1])*s+this.panY,p[2]];
  let geomap=new Map();const make=(g)=>{if(geomap.has(g))return geomap.get(g);let out={p:g.pts.map(screen),c:screen(g.cp),g};geomap.set(g,out);return out};
