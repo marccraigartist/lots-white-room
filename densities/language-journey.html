@@ -197,9 +197,9 @@ function describe(n,p){
  if(typeof n==='number'){let [a,b,d,t]=unpack(n);return textures[t]+' '+shapeNames[a]+', '+(b+1)+' '+(b===0?'dot':'dots')+', arrow '+['up','right','down','left'][d]}
  const [a,b,r,t,m]=n.v;
  const base='The '+shapeNames[a]+' '+(r<0?'acts on':relThird[r])+' the '+shapeNames[b]+'.';
- if(m===1)return 'The '+shapeNames[a]+' might '+relations[r]+' the '+shapeNames[b]+'.';
- if(m===2||m===3)return base+' The earlier message was '+(m===2?'understood.':'not understood.');
- if(p===4||m===0)return base+' '+age[t]+' group of past events.';
+ if(m===1)return 'The '+shapeNames[a]+' might '+relations[r]+' the '+shapeNames[b]+'. Possible future '+(t+1)+'.';
+ if(m===2||m===3)return base+' The earlier message was '+(m===2?'understood.':'not understood.')+' Past group: '+age[t]+'.';
+ if(p===4||m===0)return base+' Past group: '+age[t]+'.';
  return base
 }
 function picture(parent,n,p){
