@@ -1,0 +1,186 @@
+{
+  "runs": [
+    {
+      "seed": "00112233445566778899aabb",
+      "cycles": 40,
+      "glyphs": 47,
+      "decisions": 414,
+      "mandatory": 6,
+      "optional": 103,
+      "points": 6496,
+      "adds": 5978,
+      "removes": 50,
+      "liveEdges": 5908,
+      "shared": 19,
+      "stops": 3,
+      "rejections": 27,
+      "acts": {
+        "prune": 54,
+        "grow": 155,
+        "observe": 56,
+        "join": 47,
+        "branch": 48,
+        "rest": 51,
+        "stop": 3
+      }
+    },
+    {
+      "seed": "ffffffffffffffffffffffff",
+      "cycles": 40,
+      "glyphs": 47,
+      "decisions": 432,
+      "mandatory": 6,
+      "optional": 110,
+      "points": 7317,
+      "adds": 6748,
+      "removes": 43,
+      "liveEdges": 6641,
+      "shared": 64,
+      "stops": 4,
+      "rejections": 27,
+      "acts": {
+        "branch": 50,
+        "prune": 47,
+        "rest": 61,
+        "grow": 158,
+        "join": 58,
+        "observe": 54,
+        "stop": 4
+      }
+    },
+    {
+      "seed": "000000000000000000000000",
+      "cycles": 40,
+      "glyphs": 47,
+      "decisions": 408,
+      "mandatory": 6,
+      "optional": 95,
+      "points": 6867,
+      "adds": 6317,
+      "removes": 38,
+      "liveEdges": 6206,
+      "shared": 73,
+      "stops": 4,
+      "rejections": 31,
+      "acts": {
+        "prune": 41,
+        "grow": 160,
+        "branch": 55,
+        "rest": 52,
+        "observe": 41,
+        "join": 55,
+        "stop": 4
+      }
+    },
+    {
+      "seed": "1234567890abcdefabcdef01",
+      "cycles": 40,
+      "glyphs": 47,
+      "decisions": 413,
+      "mandatory": 6,
+      "optional": 100,
+      "points": 7373,
+      "adds": 6829,
+      "removes": 40,
+      "liveEdges": 6648,
+      "shared": 136,
+      "stops": 3,
+      "rejections": 24,
+      "acts": {
+        "branch": 57,
+        "observe": 45,
+        "grow": 155,
+        "join": 56,
+        "rest": 56,
+        "prune": 41,
+        "stop": 3
+      }
+    },
+    {
+      "seed": "fedcba987654321001234567",
+      "cycles": 40,
+      "glyphs": 47,
+      "decisions": 426,
+      "mandatory": 6,
+      "optional": 120,
+      "points": 7180,
+      "adds": 6626,
+      "removes": 49,
+      "liveEdges": 6516,
+      "shared": 60,
+      "stops": 4,
+      "rejections": 31,
+      "acts": {
+        "rest": 46,
+        "grow": 151,
+        "observe": 57,
+        "prune": 53,
+        "join": 63,
+        "branch": 52,
+        "stop": 4
+      }
+    },
+    {
+      "seed": "80f0ff010203f4e57932c098",
+      "cycles": 40,
+      "glyphs": 47,
+      "decisions": 428,
+      "mandatory": 6,
+      "optional": 113,
+      "points": 7805,
+      "adds": 7290,
+      "removes": 49,
+      "liveEdges": 7178,
+      "shared": 63,
+      "stops": 3,
+      "rejections": 25,
+      "acts": {
+        "join": 59,
+        "branch": 46,
+        "grow": 155,
+        "prune": 52,
+        "rest": 56,
+        "observe": 57,
+        "stop": 3
+      }
+    },
+    {
+      "seed": "11223344556677889900abcd",
+      "cycles": 100,
+      "glyphs": 47,
+      "decisions": 718,
+      "mandatory": 6,
+      "optional": 175,
+      "points": 12955,
+      "adds": 12059,
+      "removes": 80,
+      "liveEdges": 11811,
+      "shared": 166,
+      "stops": 7,
+      "rejections": 28,
+      "acts": {
+        "grow": 270,
+        "rest": 99,
+        "prune": 81,
+        "branch": 84,
+        "observe": 95,
+        "join": 82,
+        "stop": 7
+      }
+    }
+  ],
+  "smallLattice": {
+    "vertices": 81,
+    "segments": 216,
+    "pairChecks": 23436
+  },
+  "total": {
+    "decisions": 3239,
+    "additions": 51847,
+    "removals": 349,
+    "optional": 816,
+    "compulsory": 42
+  },
+  "reproducibility": "Six 40-cycle seeds replayed byte-for-byte; additional 100-cycle stress test",
+  "lean": "Not compiled; Lean toolchain unavailable in execution environment"
+}
