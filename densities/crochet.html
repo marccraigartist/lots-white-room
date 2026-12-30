@@ -1,0 +1,141 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>WHITE ROOM — The Unruly Round</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px Arial;color:#111;display:flex;flex-direction:column;height:100dvh;background:white}header,footer,section{display:flex;align-items:center;justify-content:center;gap:6px}header{justify-content:space-between;padding:0 3vw}b{letter-spacing:2px;font-size:11px}button,a{font:inherit;color:inherit;cursor:pointer;border:none;background:white;padding:0 10px;line-height:42px;border-radius:32px;text-decoration:none}button:hover,a:hover{background:#eee}#fresh{background:#111;color:white;padding:0 18px}canvas{display:block;flex:1;min-height:0;width:100%;touch-action:none}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}section{font:11px monospace}input{accent-color:black;width:min(28vw,230px)}dialog{width:min(92vw,480px);border:1px solid;padding:24px;line-height:1.6}dialog a,dialog button{text-decoration:underline;padding:0 5px}dialog::backdrop{background:#fffD}#rows{max-height:22vh;overflow:auto;overflow-wrap:anywhere}#stats{text-align:center;font:11px monospace} @media(max-width:560px){button,a,#fresh{font-size:11px;padding:0 6px}header span{display:none}footer{gap:1px}b{font-size:10px}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Stitch book ＋</button></header>
+<div id=stats>12 LOTS WORKING …</div>
+<canvas aria-label="Crochet sculpture. Drag to rotate, pinch to zoom."></canvas>
+<section><button id=play>Replay</button><input type=range min=0 value=0 aria-label="Round"><output></output></section>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New version</button></footer>
+<dialog><button id=closeBook style="float:right">Close ×</button><b>THE UNRULY ROUND</b>
+<p>One thread. Twelve LOTS. Each round borrows twelve weights and four signed factors from their gestures. Every weight meets every factor. One LOTS chooses where to reverse the tail of those 48 instructions.</p>
+<p>Products of 8 or more split a stitch. At −12 or below two stitches merge, provided two remain and the next rim can keep at least twelve. The motif travels around the rim without reversing the hook. Surplus stitches buckle into waves. The 3D folds are an artistic model. The counts are exact. This pattern has yet to be tested in yarn.</p>
+<a id=sat>Tensor Satake ↗</a><a id=wey>Partial Weyl ↗</a>
+<p id=key></p><div id=rows></div><button id=txt>Pattern ↓</button><button id=json>LOTS trace ↓</button></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),slider=document.querySelector('input'),tau=2*Math.PI,{cos,sin,PI}=Math
+function build(marks){
+ const groups=Array.from({length:12},(_,i)=>marks.filter(m=>m.i===i))
+ const byte=k=>marks.reduce((s,m)=>s+m.v[k],0)%256
+ let n=18+byte(0)%25,total=n,rows=[],rings=[],lobes=2+byte(1)%7,twist=(byte(2)/255-.5)*5,bend=byte(3)/255*2.7,phase=byte(4)/256*tau,limit=20+byte(5)%11
+ for(let r=0;r<=limit;r++){
+ let cells=[],gain=0,loss=0
+ if(!r)cells=Array.from({length:n},(_,i)=>({i,j:i,op:'ch'}))
+ else{
+ let pick=groups.map(g=>g[(r-1)%g.length]),a=pick.map(m=>1+m.v[r%20]%7),b=Array.from({length:4},(_,k)=>[1,2,3,-3,-2,4,-1][pick[(r+3*k)%12].v[(r+6)%20]%7])
+ let p=a.flatMap(x=>b.map(y=>x*y)),cut=pick[r%12].v[(r+9)%20]%49,w=p.map((_,i)=>p[i<cut?i:47+cut-i])
+ let ops=[]
+ for(let i=0;i<n;){
+ let q=w[Math.floor(i*48/n)],op=q>=8?'inc':q<=-12&&i+1<n&&n+gain-loss>12?'dec':'dc'
+ ops.push(op);cells.push({i,j:i+(op==='dec'?1:0),op})
+ if(op==='inc'){cells.push({i,j:i,op});gain++}
+ if(op==='dec'){loss++;i++}i++
+ }
+ if(total+cells.length>3200)break
+ if(cells.length!==n+gain-loss||ops.length+loss!==n)throw Error('Join')
+ rows.push({r,a,b,cut,w,ops,n,out:cells.length,gain,loss})
+ total+=cells.length;n=cells.length
+ }
+ rings.push(cells)
+ }
+ let L=rings.length-1
+ rings.forEach((ring,r)=>{
+ let t=r/L,N=ring.length,R=rings[0].length/tau+r*.72,ex=Math.max(0,N/tau-R),amp=R*(.14+.27*t)+ex*.52
+ ring.forEach((c,i)=>{
+ let u=tau*i/N,v=lobes*u+twist*t+phase,h=u*2+phase+t*4
+ let fold=sin(v+.9*sin(h))+ .37*sin(2*v-h)+.16*sin(4*v+h)
+ let rad=R*(1+.24*cos(h)+.13*sin(3*u+t*5))+amp*(.54*cos(v+sin(h))+.18*cos(v*3))
+ let z=r*.88+amp*fold+R*.39*sin(u+phase+t*3),x=rad*cos(u)+t*t*L*.42,y=rad*sin(u),d=bend*t
+ c.pt=[x*cos(d)-z*sin(d),y,x*sin(d)+z*cos(d)]
+ })
+ })
+ return {rings,rows,total}
+}
+function view(rings,yaw,pitch){
+ let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
+ let pts=rings.map(row=>row.map(({pt:[x,y,z]})=>{
+ let a=x*cos(yaw)-y*sin(yaw),b=x*sin(yaw)+y*cos(yaw),p=[a,b*cos(pitch)-z*sin(pitch),z*cos(pitch)+b*sin(pitch)]
+ for(let i=0;i<2;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}return p
+ }))
+ let paths=[],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],s=p=>p.slice(0,2).map(x=>x.toFixed(3)).join(',')
+ pts.forEach((row,r)=>row.forEach((a,i)=>{
+ let next=row[(i+1)%row.length],prev=row[(i+row.length-1)%row.length],b=mix(a,next,.5),l=mix(a,prev,.5),old=pts[r-1],{i:j,j:k}=rings[r][i],p=r?old[j]:a,q=r?old[k]:next
+ let d='M'+s(l)+' Q'+s(mix(a,p,-.36))+' '+s(b)+' Q'+s(mix(b,q,.8))+' '+s(q)+' L'+s(p)+' Q'+s(mix(l,p,.45))+' '+s(l)+'Z M'+s(l)+' Q'+s(mix(a,p,.56))+' '+s(b)+' M'+s(mix(l,a,.65))+' Q'+s(mix(b,p,.62))+' '+s(p)
+ let tip=mix(a,p,-.36);for(let j=0;j<2;j++){lo[j]=Math.min(lo[j],tip[j]);hi[j]=Math.max(hi[j],tip[j])}
+ paths.push({d,z:a[2]+p[2],r})
+ }))
+ return {paths:paths.sort((a,b)=>a.z-b.z),cx:(lo[0]+hi[0])/2,cy:(lo[1]+hi[1])/2,w:hi[0]-lo[0],h:hi[1]-lo[1]}
+}
+let seed,work,worker,trace,pattern,yaw,pitch,zoom,dx,dy,orbit=false,play=false,last=0,start,dirty=false,scene
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+$('sat').href=source+9133;$('wey').href=source+'943-L944'
+function reset(){yaw=.4;pitch=.84;zoom=1;dx=dy=0;scene=null;dirty=true}
+function stop(){orbit=play=false;$('spin').textContent='Rotate';$('play').textContent='Replay'}
+function load(){
+ stop();reset();worker?.terminate();work=null;ctx.clearRect(0,0,cv.width,cv.height)
+ seed=location.hash.slice(1)
+ if(!/^[a-f0-9]{24}$/.test(seed)){fresh();return}
+ $('back').href='expressions.html#1-'+seed
+ $('stats').textContent='12 LOTS WORKING …'
+ document.querySelector('output').textContent=''
+ worker=new Worker('gln-worker.js')
+ worker.onerror=()=>$('stats').textContent='Could not load LOTS. Reload to retry.'
+ worker.onmessage=e=>{
+ trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true
+ $('stats').textContent='CROCHET   /   '+work.total.toLocaleString('en-GB')+' stitches   /   '+seed.slice(0,8)
+ $('key').textContent='UK terms · Chain '+work.rings[0].length+' and slip stitch to join. Each round chain 1, work as listed, slip stitch to first dc. Rise and join excluded. dc = double crochet, inc = 2 dc in one, dec = dc2tog. × counts repetitions. Fasten off after final join.'
+ let lines=work.rows.map(o=>{
+ let runs=[]
+ for(let op of o.ops)if(runs.at(-1)?.op===op)runs.at(-1).n++;else runs.push({op,n:1})
+ return o.r+' / '+runs.map(x=>x.op+(x.n>1?' ×'+x.n:'')).join(', ')+'  ('+o.out+')'
+ })
+ $('rows').replaceChildren(...lines.map(l=>{let p=document.createElement('p');p.textContent=l;return p}))
+ pattern=location.href+'\nDigital study · untested in yarn\n'+$('key').textContent+'\n'+lines.join('\n')
+ }
+ worker.postMessage({seed,mode:1,past:''})
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')}
+function paint(exporting=false){
+ if(!work)return
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio)
+ if(!W||!H)return
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ scene??=view(work.rings,yaw,pitch)
+ let {paths,cx,cy,w,h}=scene,k=.91*Math.min(W/w,H/h),s=k*zoom,X=W/2+dx-cx*s,Y=H/2+dy-cy*s,width=Math.max(.54,Math.max(w,h)*k/990)/k,level=+slider.value
+ document.querySelector('output').textContent='Round '+level+' / '+slider.max
+ if(exporting)return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="white"/><g transform="translate('+X+' '+Y+') scale('+s+')" stroke="black" stroke-linejoin="round" fill="white" stroke-width="'+width+'">'+paths.filter(p=>p.r<=level).map(p=>'<path d="'+p.d+'"/>').join('')+'</g></svg>'
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.translate(X,Y);ctx.scale(s,s);ctx.lineWidth=width;ctx.lineJoin='round';ctx.fillStyle='white'
+ for(let p of paths)if(p.r<=level){p.line??=new Path2D(p.d);ctx.fill(p.line);ctx.stroke(p.line)}
+}
+function tick(t){
+ if(work&&orbit&&t-last>48){yaw+=.015;scene=null;dirty=true;last=t}
+ if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){play=false;$('play').textContent='Replay'}}
+ if(dirty){paint();dirty=false}
+ requestAnimationFrame(tick)
+}
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f,x,y,u=x,v=y){let a=Math.min(14,Math.max(.22,zoom*f))/zoom,b=cv.getBoundingClientRect();dx=u-b.left-b.width/2-a*(x-b.left-b.width/2-dx);dy=v-b.top-b.height/2-a*(y-b.top-b.height/2-dy);zoom*=a;dirty=true}
+cv.onpointerdown=e=>{stop();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span();scale(d/q[0],q[1],q[2],u,v)}
+ else{yaw+=(e.clientX-p[0])*.008;pitch+=(e.clientY-p[1])*.008;scene=null;dirty=true}
+}
+cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)}
+function save(ext,data,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Crochet-'+seed+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('txt').onclick=()=>save('txt',pattern)
+$('json').onclick=()=>save('json',JSON.stringify({seed,source,rows:work.rows,marks:trace.marks,tapes:trace.tapes}),'application/json')
+$('svg').onclick=()=>work&&save('svg',paint(true),'image/svg+xml')
+$('info').onclick=()=>{if(work){document.querySelector('dialog').showModal();$('rows').scrollTop=($('rows').children[Math.max(0,slider.value-1)].offsetTop-$('rows').children[0].offsetTop)}}
+$('closeBook').onclick=()=>document.querySelector('dialog').close()
+$('fresh').onclick=fresh
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch{prompt('Copy link',location.href)}}
+$('spin').onclick=()=>{$('spin').textContent=(orbit=!orbit)?'Stop':'Rotate'}
+$('fit').onclick=()=>{stop();reset()}
+$('play').onclick=()=>{if(play)return stop();start=performance.now();slider.value=0;dirty=play=true;$('play').textContent='Pause'}
+slider.oninput=()=>{stop();dirty=true}
+onresize=()=>dirty=true;onhashchange=load;load();requestAnimationFrame(tick)
+</script></html>
