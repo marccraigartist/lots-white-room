@@ -8,9 +8,9 @@
 <main><canvas aria-label="A growing three-dimensional city; drag to orbit, pinch to zoom or pan with two fingers"></canvas><div id="error" hidden></div></main>
 <output id="stats" aria-live="polite">Preparing twelve mathematical inputs…</output>
 <nav><button id="play">Pause</button><input id="time" type="range" min="0" max="84" step=".1" value="0" aria-label="Growth round"><button id="speed">1×</button><button id="lang" class="active" aria-pressed="true">Langlands on</button></nav>
-<footer><button id="origins">Origins</button><button id="fusion">Fusion</button><button id="rotate">Rotate</button><button id="plan">Plan</button><button id="fit">Fit</button><button id="svg">SVG</button><button id="copy">Copy link</button><button id="fresh">New city</button></footer>
+<footer><button id="origins">Origins</button><button id="fusion">Fusion</button><button id="rotate">Rotate</button><button id="plan">Plan</button><button id="fit">Fit</button><button id="svg">SVG</button><button id="glb">3D GLB</button><button id="copy">Copy link</button><button id="fresh">New city</button></footer>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM · TWO FINGERS TO PAN</div>
-<dialog><button id="close">Close ×</button><h2>Architectural alchemy.</h2><p>Twelve LOTS, twelve mathematical inputs, twelve distinct architectural grammars. Each LOT independently executes the original 47-glyph interpreter as its building grows. Its own numerical rule affects the structure, not just the outline.</p><p>After the independent phase, two growing structures approach a junction. At contact, their inherited grammars and mathematical signals produce a third grammar: a combination of both parents plus a new morphological term. The two original towers change their next growth in response, and their joint structure develops its own evolving grammar. Later encounters can transmit inherited features further.</p><p>Origins shows the twelve initial forms individually; Fusion reveals the final city. Switch Langlands off to hold the seed and original architectural grammars constant while disabling all twelve numerical mathematical pulses. The glyph interpreter and numerical rules are inherited. The twelve architectural grammars, mapping and compulsory connectivity are designed constraints; this is not a Langlands proof or an engineering simulation.</p><p id="facts"></p><div id="rules"></div></dialog>
+<dialog><button id="close">Close ×</button><h2>Architectural alchemy.</h2><p>Twelve LOTS, twelve mathematical inputs, twelve distinct architectural grammars. Each LOT independently executes the original 47-glyph interpreter as its building grows. Its own numerical rule affects the structure, not just the outline.</p><p>After the independent phase, two growing structures approach a junction. At contact, their inherited grammars and mathematical signals produce a third grammar: a combination of both parents plus a new morphological term. The two original towers change their next growth in response, and their joint structure develops its own evolving grammar. Later encounters can transmit inherited features further.</p><p>Origins shows the twelve initial forms individually; Fusion reveals the final city. 3D GLB exports the actual geometry at the current growth round, with twelve named LOTS meshes and shared structures, for Blender or other 3D software. Switch Langlands off to hold the seed and original architectural grammars constant while disabling all twelve numerical mathematical pulses. The glyph interpreter and numerical rules are inherited. The twelve architectural grammars, mapping and compulsory connectivity are designed constraints; this is not a Langlands proof or an engineering simulation.</p><p id="facts"></p><div id="rules"></div></dialog>
 <script id="city-worker" type="text/plain">
 onmessage=({data})=>{
 try{
@@ -259,6 +259,74 @@ function build(m){
  owner=-1;for(let l of m.links){for(let arm of l.arms)envelope(arm.nodes,1,false);if(l.shared.nodes.length>1)envelope(l.shared.nodes,2);for(let b of l.shared.sprouts||[])if(b.nodes.length>1)envelope(b.nodes,2,false);}
  focusBounds=[...unique];
 }
+// Export the actual three-dimensional faces, not the camera projection.
+// glTF uses a Y-up right-handed coordinate frame.
+function cityGLB(meshFaces, city, round){
+ const groups=new Map(),edges=new Set();
+ const materialNames=['White architecture','Shared structure','Chambers and shoots','Terraces and landings','Skeletal ribs'];
+ const colors=[[.82,.83,.84,1],[.66,.69,.71,1],[.89,.89,.86,1],[.48,.50,.52,1],[.105,.115,.125,1]];
+ const toGltf=p=>[p[0],p[2],-p[1]];
+ function group(owner,mat){const key=owner+':'+mat;if(!groups.has(key))groups.set(key,{owner,mat,pos:[],nor:[]});return groups.get(key)}
+ function tri(g,A,B,C){
+  A=toGltf(A);B=toGltf(B);C=toGltf(C);
+  let q=cross(B.map((x,i)=>x-A[i]),C.map((x,i)=>x-A[i])),n=Math.hypot(...q);
+  if(!Number.isFinite(n)||n<1e-9)return;
+  q=q.map(x=>x/n);g.pos.push(...A,...B,...C);g.nor.push(...q,...q,...q);
+ }
+ function polygon(g,p){
+  if(p.length===3){tri(g,p[0],p[1],p[2]);return}
+  if(p.length===4){tri(g,p[0],p[1],p[2]);tri(g,p[0],p[2],p[3]);return}
+  // The cap contours are generated radially about a centre. Triangulate with a centre fan.
+  let c=p[0].map((_,k)=>p.reduce((n,x)=>n+x[k],0)/p.length);
+  for(let i=0;i<p.length;i++)tri(g,c,p[i],p[(i+1)%p.length]);
+ }
+ function rib(owner,A,B){
+  let len=Math.hypot(...B.map((x,i)=>x-A[i]));if(len<1e-5)return;
+  let keypoint=p=>p.map(x=>Math.round(x*1e5)).join(','),a=keypoint(A),b=keypoint(B),key=owner+'|'+(a<b?a+'|'+b:b+'|'+a);
+  if(edges.has(key))return;edges.add(key);
+  let axis=B.map((x,i)=>(x-A[i])/len),u=unit(cross(axis,Math.abs(axis[2])>.9?[0,1,0]:[0,0,1])),v=cross(axis,u);
+  let radius=Math.max(.032,Math.min(.075,len*.024)),n=6,g=group(owner,4);
+  const circle=P=>Array.from({length:n},(_,i)=>{const t=TAU*i/n;return P.map((x,k)=>x+radius*(u[k]*Math.cos(t)+v[k]*Math.sin(t)))});
+  let lo=circle(A),hi=circle(B);
+  for(let i=0;i<n;i++){let j=(i+1)%n;tri(g,lo[i],lo[j],hi[j]);tri(g,lo[i],hi[j],hi[i]);tri(g,A,lo[j],lo[i]);tri(g,B,hi[i],hi[j])}
+ }
+ for(const f of meshFaces){
+  if(f.birth>round+.001)continue;
+  if(f.fill===0){
+   for(let i=0;i<f.p.length;i++)rib(f.owner,f.p[i],f.p[(i+1)%f.p.length]);
+   for(let line of f.lines)if(line.length===2)rib(f.owner,line[0],line[1]);
+  }else polygon(group(f.owner,Math.max(0,Math.min(3,f.kind))),f.p);
+ }
+ const gltf={asset:{version:'2.0',generator:'WHITE ROOM · LOTS47 Organic City',extras:{seed:city.seed,round,langlands:city.langlands!==false}},scene:0,scenes:[{name:'Organic City',nodes:[]}],nodes:[],meshes:[],materials:colors.map((c,i)=>({name:materialNames[i],doubleSided:true,pbrMetallicRoughness:{baseColorFactor:c,metallicFactor:i===4?.38:0,roughnessFactor:i===4?.5:.82}})),buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
+ const chunks=[];let byteLength=0;
+ function attribute(values,position){
+  const data=new Float32Array(values),view=gltf.bufferViews.length,accessor=gltf.accessors.length;
+  gltf.bufferViews.push({buffer:0,byteOffset:byteLength,byteLength:data.byteLength,target:34962});
+  let a={bufferView:view,componentType:5126,count:data.length/3,type:'VEC3'};
+  if(position){a.min=[Infinity,Infinity,Infinity];a.max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i++){let k=i%3;a.min[k]=Math.min(a.min[k],data[i]);a.max[k]=Math.max(a.max[k],data[i])}}
+  gltf.accessors.push(a);chunks.push(new Uint8Array(data.buffer));byteLength+=data.byteLength;return accessor;
+ }
+ const owners=[...new Set([...groups.values()].map(g=>g.owner))].sort((a,b)=>a===-1?1:b===-1?-1:a-b);
+ for(let owner of owners){
+  let prim=[];
+  for(let g of groups.values())if(g.owner===owner&&g.pos.length){
+   prim.push({attributes:{POSITION:attribute(g.pos,true),NORMAL:attribute(g.nor,false)},material:g.mat,mode:4});g.pos=[];g.nor=[];
+  }
+  if(!prim.length)continue;
+  let label=owner<0?'The Thirteenth Body - grafts and shoots':'LOTS '+String(owner+1).padStart(2,'0')+' - '+STYLE_NAMES[city.deck[owner]];
+  let index=gltf.meshes.length;gltf.meshes.push({name:label,primitives:prim});
+  gltf.scenes[0].nodes.push(gltf.nodes.length);gltf.nodes.push({name:label,mesh:index});
+ }
+ gltf.buffers[0].byteLength=byteLength;
+ const json=new TextEncoder().encode(JSON.stringify(gltf)),jsonLen=(json.length+3)&~3,binLen=(byteLength+3)&~3,total=12+8+jsonLen+8+binLen;
+ const bytes=new Uint8Array(total),header=new DataView(bytes.buffer);
+ header.setUint32(0,0x46546c67,true);header.setUint32(4,2,true);header.setUint32(8,total,true);
+ header.setUint32(12,jsonLen,true);header.setUint32(16,0x4e4f534a,true);bytes.fill(32,20,20+jsonLen);bytes.set(json,20);
+ let offset=20+jsonLen;header.setUint32(offset,binLen,true);header.setUint32(offset+4,0x004e4942,true);offset+=8;
+ for(let c of chunks){bytes.set(c,offset);offset+=c.length}
+ return bytes;
+}
+
 function project(v,yaw0,t0){let c=Math.cos(yaw0),s=Math.sin(yaw0),a=v[0]*c-v[1]*s,b=v[0]*s+v[1]*c;return[a,b*Math.sin(t0)-v[2]*Math.cos(t0),b*Math.cos(t0)+v[2]*Math.sin(t0)]}
 function view(save=false){
  if(!model)return '';
@@ -336,6 +404,7 @@ function tick(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(model&&!dialo
 $('lang').onclick=()=>{let url=new URL(location.href);langlands=!langlands;url.searchParams.set('lang',langlands?'1':'0');if(seed)url.hash=seed+'-'+age.toFixed(1);history.replaceState(null,'',url);langLabel();start(true)};
 $('origins').onclick=()=>{gallery=!gallery;age=24;playing=false;spin=false;plan=false;dirty=true};$('fusion').onclick=()=>{gallery=false;age=84;playing=false;dirty=true};$('fresh').onclick=fresh;$('fit').onclick=fit;$('play').onclick=()=>{gallery=false;if(age>=84){age=0;playing=true}else playing=!playing;dirty=true};$('time').oninput=e=>{gallery=false;age=+e.target.value;playing=false;dirty=true};$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=speed+'×'};$('rotate').onclick=()=>{spin=!spin;plan=false;dirty=true};$('plan').onclick=()=>{gallery=false;plan=!plan;spin=false;dirty=true};$('about').onclick=()=>dialog.showModal();$('close').onclick=()=>{dialog.close();dirty=true};
 $('svg').onclick=()=>{if(!model)return;let url=URL.createObjectURL(new Blob([view(true)],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='Organic-City-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+$('glb').onclick=()=>{if(!model)return;let btn=$('glb'),r=Math.max(0,age);btn.disabled=true;btn.textContent='Preparing…';setTimeout(()=>{try{let bytes=cityGLB(faces,model,r),url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=url;a.download='Organic-City-'+seed+'-R'+Math.floor(r)+'-'+(langlands?'Langlands':'Control')+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);btn.textContent='3D GLB'}catch(e){btn.textContent='Export failed';console.error(e)}finally{btn.disabled=false}},30)};
 $('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+age.toFixed(1);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}};
 function scale(k){if(gallery)return;zoom=clamp(zoom*k,.4,12);dirty=true}
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);spin=false};
