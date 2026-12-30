@@ -1,0 +1,423 @@
+{
+  "checks": [
+    "Unique FCC coordinates",
+    "Every axial link and graft has exact lattice squared distance 2",
+    "Every sheet attached",
+    "Twelve unique roles and inputs per round",
+    "Native glyph executions",
+    "Disabled channels zero",
+    "Finite and irreversible elongation/thickening/unfolding",
+    "Nonincreasing health",
+    "Deterministic replay"
+  ],
+  "runs": 17,
+  "replays": 8,
+  "results": [
+    {
+      "seed": "89f1405e9fa6ca807de02d57b7d7e57c",
+      "on": {
+        "rounds": 48,
+        "nodes": 232,
+        "sheets": 84,
+        "grafts": 8,
+        "active": 7,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 274,
+        "sheets": 85,
+        "grafts": 13,
+        "active": 19,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "ea8cbdf7c4077bdc002444ad486c8907",
+      "on": {
+        "rounds": 48,
+        "nodes": 234,
+        "sheets": 168,
+        "grafts": 2,
+        "active": 16,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 233,
+        "sheets": 181,
+        "grafts": 10,
+        "active": 5,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "fa4410b4692123cd837b70ceb0817685",
+      "on": {
+        "rounds": 48,
+        "nodes": 263,
+        "sheets": 208,
+        "grafts": 2,
+        "active": 19,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 247,
+        "sheets": 84,
+        "grafts": 8,
+        "active": 10,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "c9000c92bc4a1dbd3bf1c2d4a2382e31",
+      "on": {
+        "rounds": 48,
+        "nodes": 238,
+        "sheets": 181,
+        "grafts": 1,
+        "active": 11,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 269,
+        "sheets": 127,
+        "grafts": 13,
+        "active": 13,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "415b10b6835d250050b4bb46eaa99903",
+      "on": {
+        "rounds": 48,
+        "nodes": 231,
+        "sheets": 166,
+        "grafts": 6,
+        "active": 9,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 292,
+        "sheets": 144,
+        "grafts": 7,
+        "active": 29,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "576e5bfa3b1e2ffe4cef42bdf6e87f57",
+      "on": {
+        "rounds": 48,
+        "nodes": 264,
+        "sheets": 97,
+        "grafts": 10,
+        "active": 7,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 303,
+        "sheets": 240,
+        "grafts": 18,
+        "active": 18,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "fa77ebdc78e13be54c0b6f0f969d8e22",
+      "on": {
+        "rounds": 48,
+        "nodes": 259,
+        "sheets": 150,
+        "grafts": 3,
+        "active": 12,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 215,
+        "sheets": 137,
+        "grafts": 9,
+        "active": 8,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    },
+    {
+      "seed": "67623431b58b4c2de34d0e5bc920e9e2",
+      "on": {
+        "rounds": 48,
+        "nodes": 274,
+        "sheets": 82,
+        "grafts": 7,
+        "active": 20,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 277,
+        "sheets": 137,
+        "grafts": 12,
+        "active": 16,
+        "recycled": 0,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ]
+      },
+      "different": true
+    }
+  ],
+  "long": {
+    "rounds": 100,
+    "nodes": 520,
+    "sheets": 183,
+    "grafts": 16,
+    "active": 3,
+    "recycled": 26,
+    "encounters": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ]
+  }
+}

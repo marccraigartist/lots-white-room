@@ -1,138 +1,274 @@
+/* ALIEN MORPHOGENESIS — a LOTS47 material substrate.
+   All anatomy is emitted by executable laws; no species or leaf template. */
 'use strict';
 if(typeof importScripts==='function')importScripts('lots47-vm.js');
-const growMorphology=(()=>{
-const dirs=[];for(let k=0;k<3;k++)for(let a of [-1,1])for(let b of [-1,1]){let d=[a,b];d.splice(k,0,0);dirs.push(d)}
-const T=2*Math.PI,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),byte=x=>Math.round(cl(x,0,255)),by=x=>Math.floor(x)&255,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),norm=a=>Math.hypot(...a),unit=a=>scale(a,1/(norm(a)||1)),cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d],up=unit([1,1,1]),key=p=>p.join(','),edgeKey=(a,b)=>a<b?a+':'+b:b+':'+a,glyphs=q=>[...new Set(q.steps.flatMap(s=>s.path.map(p=>p.g)))].map(g=>language.names[g]),hex=t=>t.map(x=>x.toString(16).padStart(2,'0')).join('');
-const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean';
-const channels=[['dualP',335],['parameterDim',337],['shift',339],['sup',341],['RI.realWeilTensorDecomposition',388],['detSign',402],['restrictRealParameterToComplex',825],['pz',830],['antiholomorphicExponents',832],['eulerFactorPolynomial',4081],['ten',4083],['qs',4085]].map(([name,line],i)=>({lot:i+1,name,line,url:source+'#L'+line}));
-function math(i,m,p,r,pressure){let k=1+m%9,l=1+p%7,z=(m-128)/32,s=(p-128)/40,n=1+(r+pressure)%5,v,desc;
- switch(i){
- case 0:v=-z;desc='−z = '+v.toFixed(3);break;
- case 1:v=k+l;desc='dimensions '+k+' + '+l;break;
- case 2:v=z+s;desc='z+s = '+v.toFixed(3);break;
- case 3:{let a=Array.from({length:n},(_,j)=>z+(n-1)/2-j);v=a.reduce((sum,x)=>sum+x*x,0)/n;desc='shifted exponents ['+a.map(x=>x.toFixed(2)).join(', ')+']';break}
- case 4:v=(k+l)*(k+l)+Math.abs(k-l);desc='weights '+(k+l)+', '+Math.abs(k-l);break;
- case 5:v=(k+l+2)%2;desc='determinant sign '+(v?'-1':'+1');break;
- case 6:v=(m&1)?2*k:0;desc=(m&1)?'weights ±'+k:'weight 0';break;
- case 7:v=z+k/2;desc='z+k/2 = '+v.toFixed(3);break;
- case 8:v=z-k/2;desc='z−k/2 = '+v.toFixed(3);break;
- case 9:{let a=.15+.7*m/255,b=.15+.7*p/255;v=(1-a*.7)*(1-b*.7);desc='Euler product = '+v.toFixed(4);break}
- case 10:{let a=m/255*T,b=p/255*T;v=Math.cos(a+b);desc='Re(exp(i(a+b))) = '+v.toFixed(3);break}
- case 11:v=Math.pow(2+(m%7),Math.max(-3,Math.min(3,-s)));desc='q^(−s) = '+v.toFixed(3);break;
- }
- let out=i===5?v*255:by(Math.round((v+32)*53+Math.abs(v)*13));
- return {name:channels[i].name,value:v,byte:out,detail:desc};
+const ABI={rounds:64,cells:360,organisms:80,bridges:100,radius:48};
+const ecoByte=n=>n&255,hexlaw=t=>t.map(x=>x.toString(16).padStart(2,'0')).join('');
+const glyphTrace=q=>[...new Set(q.steps.flatMap(s=>s.path.map(p=>p.g)))].map(g=>language.names[g]);
+const anVa=(a,b)=>a.map((v,i)=>v+b[i]),anVs=(a,b)=>a.map((v,i)=>v-b[i]),anVmul=(a,k)=>a.map(v=>v*k);
+const anVdot=(a,b)=>a.reduce((z,v,i)=>z+v*b[i],0),anVcross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+const anNorm=a=>Math.hypot(...a),anUnit=a=>{const n=anNorm(a);return n>1e-9?anVmul(a,1/n):[0,1,0]};
+const anMixv=(a,b,t)=>anVa(anVmul(a,1-t),anVmul(b,t));
+const anBound=(x,a,b)=>Math.max(a,Math.min(b,x));
+const anTheta=2*Math.PI;
+const anPerp=(d,u)=>{let x=anVs(u,anVmul(d,anVdot(u,d)));if(anNorm(x)<1e-7)x=anVcross(d,Math.abs(d[1])<.9?[0,1,0]:[1,0,0]);return anUnit(x)};
+const anTang=(c,t)=>anUnit(anVa(anVmul(anVs(c.m,c.p),1-t),anVmul(anVs(c.q,c.m),t)));
+const anCurve=(c,t)=>anMixv(anMixv(c.p,c.m,t),anMixv(c.m,c.q,t),t);
+const anMidpoint=c=>anCurve(c,.5);
+const bdist=(a,b)=>anNorm(anVs(anMidpoint(a),anMidpoint(b)));
+function anProfile(v,parent=null,tip=false){
+ // Generic swept membrane: native bytes define radius, taper, cross-section and folds.
+ const r0=parent&&tip?anBound(parent.r1,.035,.78):.065+.39*(v[11]/255)**1.5;
+ return {r0,r1:.035+.43*(v[6]/255)**1.45,belly:.55+2.25*v[12]/255,
+  aspect:.12+.88*v[3]/255,fold:.46*v[14]/255,ribs:2+v[13]%10,
+  twist:(v[15]/255-.5)*4.5,shade:v[2]};
 }
-const roles=['Division','Expansion','Branching','Thickening','Differentiation','Fusion','Folding','Unfolding','Coiling','Transport','Dormancy','Recycling'];
-const U=[0,1,0],basisX=unit([1,-1,0]),basisY=unit([1,1,1]),basisZ=unit(cross(basisX,basisY));
-const world=q=>[dot(q,basisX),dot(q,basisY),dot(q,basisZ)],smooth=x=>{x=cl(x,0,1);return x*x*(3-2*x)},mix=(a,b,k)=>add(scale(a,1-k),scale(b,k));
-const perpendicular=(d,angle)=>{const a=unit(cross(d,Math.abs(d[1])>.92?[1,0,0]:U)),b=unit(cross(d,a));return unit(add(scale(a,Math.cos(angle)),scale(b,Math.sin(angle))))};
-return (seed,opt={})=>{
- if(!/^[0-9a-f]{32}$/i.test(seed))throw Error('Expected a 128-bit seed');
- const bytes=seed.match(/../g).map(x=>parseInt(x,16)),on=opt.langlands!==false,rounds=Math.max(12,Math.min(100,Math.floor(opt.rounds||72))),limit={rounds,segments:520,sheets:240,tips:46};
- const agents=bytes.slice(0,12).map((m,i)=>{const a=artist(m,i);return {...a,tape:bootstrap(a),mail:m,visits:0}});
- const nodes=[],sheets=[],grafts=[],tips=[],history=[],frames=[],events=[],used=new Map(),links=new Set(),adj=[],eligible=[],lineage=[];
- let stock=27,water=1,traits,first,serial=0,recycled=0,rootTips=0;
- const emit=(r,type,data={})=>events.push({r,type,...data});
- function native(a,r){const b=agents[(a.index+1+a.memory%11)%12],syn=synth(a,b,b.mail,by(nodes.length^sheets.length^grafts.length),by(r)),ob=[a.memory,b.mail,by(nodes.length),by(tips.filter(t=>!t.dead&&t.sleep<=r).length),by(r),by(sheets.length),0,byte(stock*3)],m=math(a.index,ob[0],ob[1],ob[4],ob[3]);ob[6]=on?m.byte:0;
-  const q=execute(syn.program,ob),v=q.r.concat(q.stream,q.next);a.visits++;a.tape=q.next.slice();a.mail=q.stream.at(-1);a.memory=crossWord(a.memory,v[2]);return {v,q,b,syn,math:{...m,byte:ob[6],enabled:on}};
+function growGeometry(parent,v,branch=0,free=false){
+ const attached=!free&&(v[10]&7)!==0,tip=(v[9]&3)!==0;
+ const t=tip?1:.18+.67*v[8]/255,anchor=anCurve(parent,t),d=anTang(parent,t),u=anPerp(d,parent.u),w=anUnit(anVcross(d,u));
+ const yaw=anTheta*v[4]/256+branch*Math.PI,side=anVa(anVmul(u,Math.cos(yaw)),anVmul(w,Math.sin(yaw)));
+ let bend=(v[1]/255-.5)*1.75;
+ if(!tip||branch)bend+=(branch?-.38:.38)+(v[7]/255-.5)*.95;
+ if((v[8]&31)===0)bend+=Math.PI*.82; // explicit emitted reverse-polarity option
+ const direction=anUnit(anVa(anVmul(d,Math.cos(bend)),anVmul(side,Math.sin(bend))));
+ const p=attached?anchor:anVa(anchor,anVmul(side,.48+.8*v[10]/255));
+ const length=.65+2.15*v[5]/255;
+ const inD=anUnit(anVa(anVmul(d,.30),anVmul(direction,.70)));
+ const q=anVa(p,anVmul(direction,length)),m=anVa(p,anVmul(inD,length*.54));
+ const up=anPerp(direction,anVa(anVmul(u,Math.cos(v[15]*anTheta/256)),anVmul(w,Math.sin(v[15]*anTheta/256))));
+ return {p,m,q,u:up,attached,anchorT:t,...anProfile(v,parent,attached&&tip)};
+}
+function seedGeometry(x,dir){const p=[x,0,0],q=anVa(p,anVmul(dir,.42));return {p,m:anMixv(p,q,.5),q,u:anPerp(dir,[1,0,0]),attached:false,anchorT:0,r0:.26,r1:.26,belly:1,aspect:1,fold:0,ribs:2,twist:0,shade:128}}
+// The same three finite artistic translations used in the original Alien Botany.
+// This is not a computation of the Langlands correspondence.
+function langlandsChannels(r,peer){
+ const w=1+r[0]%9, weights=(r[6]&1)?[w,-w]:[0];
+ const polar=t=>[Math.cos(t),Math.sin(t)], product=([a,b],[c,d])=>[a*c-b*d,a*d+b*c];
+ const A=weights.map(n=>polar(n*.24)),B=[polar(r[1]/256*Math.PI*2),polar(peer/256*Math.PI*2)];
+ const tensor=A.flatMap(a=>B.map(b=>product(a,b)));
+ const factor=tensor.reduce((z,[x,y])=>product(z,[1-.53*x,-.53*y]),[1,0]);
+ const fold=Math.min(3.8,Math.hypot(...factor));
+ const mean=tensor.reduce((n,z)=>n+z[0],0)/tensor.length;
+ return {weights,tensorRank:tensor.length,tensorReal:mean,eulerMagnitude:fold,bytes:[weights.length===1?0:128+w,Math.max(0,Math.min(255,Math.round(127.5*(1+mean)))),Math.round(255*fold/3.8)]};
+}
+function runMorphogenesis(seed, options={}){
+ if(!/^[0-9a-f]{24}$/i.test(seed))throw Error('A seed is exactly twelve hexadecimal bytes.');
+ const {langlands=false,...overrides}=options,limits={...ABI,...overrides};
+ const math={encounter:{probes:0,used:0},parent:{probes:0,used:0},inheritance:{probes:0,used:0},cell:{probes:0,used:0}};
+ function lawExecute(tape,input,peer,stage){
+  const probe=execute(tape,input);
+  if(!langlands)return probe;
+  math[stage].probes++;
+  // The first native result decides whether to use the optional channel.
+  if(!(probe.r[7]&1))return probe;
+  const channel=langlandsChannels(probe.r,peer),observed=input.slice();
+  [2,3,6].forEach((k,j)=>observed[k]=ecoByte(observed[k]^channel.bytes[j]));
+  const q=execute(tape,observed);math[stage].used++;
+  return {...q,gln:{...channel,input:input.slice(),observed}};
  }
- function connect(a,b){let k=edgeKey(a,b);if(links.has(k))return false;if(dot(sub(nodes[a].q,nodes[b].q),sub(nodes[a].q,nodes[b].q))!==2)throw Error('non-nearest lattice link');links.add(k);adj[a].add(b);adj[b].add(a);return true}
- function refresh(){for(let n of nodes){if(n.parent>=0)n.p=add(nodes[n.parent].p,scale(n.d,n.len));}}
- function bud(id,d,root,depth,r,v){if(tips.filter(t=>!t.dead).length>=limit.tips)return null;const t={id:serial++,node:id,d:unit(d),root,depth,born:r,step:0,sleep:r,dead:false,energy:.7,phase:v/255*T,twist:0,signal:v};tips.push(t);if(root)rootTips++;return t}
- function insert(t,r,v,k){let p=nodes[t.node],root=t.root,d=t.d,rot=perpendicular(d,t.phase+t.twist*t.step+(v[(k+3)%v.length]-128)*.008);
-  const g=root?[0,-1,0]:U,upBias=root?.14:(t.depth===0?.05+traits.habit*.25:.01+traits.upright*.09);
-  const angle=(.11+traits.chaos*.30)*(t.depth===0?.55:1);
-  let steer=unit(add(add(scale(d,1.2),scale(g,upBias)),scale(rot,angle)));if(!root&&traits.habit<.28&&t.depth===0)steer=unit([steer[0],steer[1]*.66,steer[2]]);
-  // Continuous biological direction is embedded in the lattice, whose connectivity remains fixed.
-  const options=dirs.map((a,i)=>({q:add(p.q,a),d:unit(world(a)),i})).filter(c=>!used.has(key(c.q)));
-  if(!options.length){t.sleep=r+2;t.dead=t.depth>0;return null}
-  let best=options.map(c=>({...c,score:dot(c.d,steer)*2.4-.11*dirs.reduce((s,a)=>s+Number(used.has(key(add(c.q,a)))),0)+Math.sin(c.i*2.1+v[(k+8)%v.length]/50)*.13})).sort((a,b)=>b.score-a.score)[0];
-  let nd=unit(mix(steer,best.d,.18+traits.lattice*.19)),max=(.43+traits.internode*.41+v[(k+4)%v.length]/255*.20)*(root?.67:1)*Math.pow(.92,t.depth),len=max*(.23+.15*v[(k+6)%v.length]/255);
-  let id=nodes.length,n={id,q:best.q,p:add(p.p,scale(nd,len)),parent:p.id,d:nd,len,max,born:r,root,axis:t.id,depth:t.depth,radius:.027,kind:root?'root':'stem',phase:t.phase+v[(k+7)%v.length]/255*T,age:0,carbon:t.energy};
-  nodes.push(n);adj.push(new Set());used.set(key(n.q),id);connect(p.id,id);t.node=id;t.d=nd;t.step++;t.phase+=.20+traits.spiral*.78;t.energy=Math.max(.16,t.energy-.085);if(!root)eligible.push(id);return id
- }
- function organ(n,r,v,radial=false,j=0,count=1){
-  if(sheets.length>=limit.sheets||n.root)return null;
-  const phase=n.phase+r*.21+v[10]/255*T+(radial?j*T/count:0),side=perpendicular(n.d,phase),theta=radial?.97+v[9]/255*.48:.64+traits.spread*.63+v[4]/255*.38;
-  const d=unit(add(scale(n.d,Math.cos(theta)),scale(side,Math.sin(theta)))),u0=unit(cross(d,Math.abs(d[1])>.94?[1,0,0]:U)),u=unit(add(scale(u0,.82),scale(unit(cross(d,side)),.18+v[7]/255*.5)));let normal=unit(cross(d,u));
-  let length=(radial?1.25+traits.flower*2.4:2.15+traits.leafLen*4.0)*(.55+(v[11]^((n.id*37+r)&255))/255*.84)*Math.pow(.94,n.depth);
-  let width=length*(radial?.12+traits.breadth*.34:.055+traits.breadth*.32+(v[12]^((n.id*19)&255))/255*.045);
-  const s={id:sheets.length,parent:n.id,born:r,d,u,normal,len:length,width,open:.055,rows:1,maxRows:10+v[8]%8,maturity:0,curl:radial?.3:.5,fold:.8+(v[5]/255)*.7,phase,radial,
-   lobes:2+v[13]%8,ruffle:radial?.025+traits.fringe*.05:(traits.dissection>.72?.16+traits.dissection*.31:traits.fringe*(.02+v[14]/255*.10)),dissection:radial?0:traits.dissection,asym:(v[15]/255-.5)*.25,point:radial?.65+v[16]/255*.50:.54+v[16]/255*.88,veins:5+v[17]%9,twist:(v[18]-128)/128*.64,pigment:v[19],hue:radial?traits.bloomHue+(v[19]-128)*.085:traits.hue+(v[19]-128)*.115,health:1,dead:null,age:0};
-  sheets.push(s);n.lastOrgan=r;return s;
- }
- function snapshot(r){return {r,nodes:nodes.map(n=>[n.len,n.radius,...n.d]),sheets:sheets.map(s=>[s.open,s.rows,s.curl,s.fold,s.health])}}
- nodes.push({id:0,q:[0,0,0],p:[0,0,0],parent:-1,d:U,len:0,max:0,born:0,root:false,axis:-1,depth:0,radius:.14,kind:'seed',phase:0});used.set('0,0,0',0);adj.push(new Set());frames.push(snapshot(0));
- for(let r=1;r<=rounds;r++){
-  const batch=[],before=nodes.length,beforeS=sheets.length;
-  for(let i=0;i<12;i++){
-   const a=agents[i],o=native(a,r),v=o.v,ids=[],active=()=>tips.filter(t=>!t.dead&&t.sleep<=r);
-   if(r===1&&i===0){
-    first=hex(o.syn.program);traits={upright:(v[0]+bytes[12])/510,chaos:(v[1]+bytes[13])/510,branch:v[2]/255,internode:(v[3]+bytes[3])/510,lattice:(v[4]+bytes[4])/510,spiral:(v[5]+bytes[5])/510,spread:(v[6]+bytes[6])/510,leafLen:(v[7]+bytes[7])/510,breadth:((v[8]^bytes[8]))/255,fringe:(v[9]+bytes[9])/510,flower:(v[10]+bytes[10])/510,hue:76+bytes[14]*.20,bloomHue:(292+((bytes[15]^v[11])/255)*123)%360,root:v[12]/255,branchAngle:.5+v[13]/255*.9,habit:(v[14]^bytes[0])/255,dissection:(v[15]^bytes[5])/255};
-    const az=bytes[13]/255*T,vertical=.18+traits.habit*.82;bud(0,unit([Math.cos(az)*(1-vertical),vertical,Math.sin(az)*(1-vertical)]),false,0,1,v[5]);
-   }
-   let detail='',action=roles[i];
-   if(i===0){ // Division: new axial lattice sections and new lamina rows.
-    let list=active().sort((x,y)=>{const score=t=>t.energy*2.2+(t.depth===0?.32:0)-t.step*.018+Math.sin(t.id*1.7+v[3]/255*T)*.55;return score(y)-score(x)});
-    const rate=2+Math.floor((v[0]+v[7])/510*5)+Math.min(4,Math.floor(list.length/5));
-    for(let k=0;k<Math.min(rate,list.length);k++){let t=list[k];if(nodes.length>=limit.segments||stock<.28)break;if(t.energy<.13)continue;let id=insert(t,r,v,k);if(id!==null){ids.push(id);stock-=.36}}
-    let rows=0;for(const s of sheets){if(s.dead!==null||s.rows>=s.maxRows||stock<.09)continue;if((s.id+r+v[6])%5===0)continue;s.rows++;rows++;stock-=.035}
-    detail=ids.length+' new lattice growth sections; '+rows+' lamina rows';
-   }else if(i===1){ // Expansion: turgor-like irreversible elongation of living tissue.
-    let n=0;for(const c of nodes){if(c.id===0||c.len>=c.max-.001)continue;let rate=(.084+v[0]/255*.15)*water*(.74+c.carbon*.45);c.len=Math.min(c.max,c.len+rate*(c.max-c.len+.04));n++}
-    refresh();detail=n+' growing sections expanded';
-   }else if(i===2){ // Branching: activate new local meristems.
-    let n=0;if(r===1){if(bud(0,unit([.23,-1,-.13]),true,0,2,v[3]))n++}
-    const list=nodes.filter(c=>c.id>0&&!c.branch&&r-c.born>1&&r-c.born<21&&c.depth<3&&(!c.root||c.depth<1)&&adj[c.id].size<4);
-    const cand=list.sort((a,b)=>{let f=c=>(c.root?-.15:0)+(c.depth===0?.25:0)+Math.sin(c.id*2.71+v[2]/30)*.48-(r-c.born)*.016;return f(b)-f(a)});
-    const want=(r>3&&stock>2)?(v[0]<100+traits.branch*80+(1-traits.habit)*42?1:0)+(v[3]>208&&traits.branch>.36?1:0):0;
-    for(const c of cand.slice(0,want)){let side=perpendicular(c.d,c.phase+v[6]/255*T),theta=(traits.branchAngle+.28)*( .84+v[4]/255*.30 ),dir=unit(add(scale(c.d,Math.cos(theta)),scale(side,Math.sin(theta))));if(c.root)dir=unit(add(dir,[0,-.30,0]));if(bud(c.id,dir,c.root,c.depth+1,r+1,v[7])){c.branch=true;n++;stock-=.12;}}
-    detail=n+' new meristems'; 
-   }else if(i===3){ // Thickening: radial deposition follows transported load and age.
-    const load=new Float32Array(nodes.length).fill(1);for(const s of sheets)if(s.health>.08)load[s.parent]+=.50+s.open*s.rows*.12;
-    for(let j=nodes.length-1;j>0;j--)load[nodes[j].parent]+=load[j];
-    for(let c of nodes){let target=(c.root?.017:.025)+(.012+v[0]/255*.013)*Math.pow(load[c.id],.46)*(c.depth===0?1.08:1);if(c.id===0)target*=.78;c.radius+=Math.max(0,target-c.radius)*(.13+v[2]/255*.20)}
-    detail=nodes.length+' radial thickness balances';
-   }else if(i===4){ // Differentiation: organ identity, continuous shape, reproductive tissue.
-    let candidates=eligible.map(id=>nodes[id]).filter(n=>!n.root&&r-n.born>0&&r-n.born<9&&!n.lastOrgan&&n.depth<=3);
-    candidates.sort((x,y)=>(Math.sin(y.id*2.399+v[1]/80)-Math.sin(x.id*2.399+v[1]/80)));
-    const want=Math.min(candidates.length,1+Math.floor(v[0]/255*(2+traits.leafLen*2.1)));
-    for(const n of candidates.slice(0,want)){if(sheets.length>=limit.sheets||stock<.3)break;if(n.depth===0&&n.born<4&&r>8)continue;const radial=r>rounds*.48&&n.depth>0&&traits.flower>.39&&v[(n.id%6)+2]<12+traits.flower*55&&n.born>rounds*.35;
-     let count=radial?4+v[5]%5:1;for(let j=0;j<count;j++){let s=organ(n,r,v,radial,j,count);if(s){ids.push(s.id);stock-=.08;}}
-    }
-    detail=ids.length+' newly differentiated membranes';
-   }else if(i===5){ // Fusion: contact is necessary, never fabricated.
-    let available=[];for(let a of nodes){if(a.id===0||adj[a.id].size>5)continue;for(let q of dirs){let b=used.get(key(add(a.q,q)));if(b===undefined||b<=a.id||links.has(edgeKey(a.id,b)))continue;let c=nodes[b],d=norm(sub(a.p,c.p));if(a.axis!==c.axis&&a.root===c.root&&d<(a.root?.47:.30)+v[4]/255*.23)available.push([a.id,b,d]);}}
-    available.sort((a,b)=>a[2]-b[2]);const n=Math.min(available.length,v[0]<145?1:0);for(let j=0;j<n;j++){let [a,b]=available[j];if(connect(a,b)){grafts.push({a,b,born:r,radius:.028+v[5]/255*.025});ids.push(grafts.length-1)}}
-    detail=ids.length+' physical neighbour fusions; '+available.length+' contacts';
-   }else if(i===6){ // Folding: differential expansion across the lamina.
-    let n=0;for(let s of sheets){if(s.dead!==null||s.open>.98)continue;let target=(v[(s.id%8)+1]/255-.43)*(.7+traits.fringe*.82);s.curl+= (target-s.curl)*(.105+v[0]/255*.08);s.fold+=(.11+traits.fringe*.65-s.fold)*.10;n++}
-    detail=n+' developing membranes folded';
-   }else if(i===7){ // Unfolding: maturation releases curvature and allows surface expansion.
-    let n=0;for(let s of sheets){if(s.dead!==null||s.open>=.995)continue;const progress=s.rows/s.maxRows;s.open=Math.min(1,s.open+(.035+v[0]/255*.10)*progress*water);if(s.open>.88)s.fold*=.95;n++}
-    detail=n+' membranes opened';
-   }else if(i===8){ // Coiling: asymmetric growth reorients future meristems and soft young tissue.
-    for(let t of active()){const a=(v[(t.id%6)+1]-128)/128*(.09+traits.chaos*.25);t.twist=cl(t.twist*.78+a,-.55,.55);t.phase+=t.twist;const normal=perpendicular(t.d,t.phase);t.d=unit(add(t.d,scale(normal,t.twist*.25)))}
-    let n=0;for(let c of nodes){if(c.id===0||r-c.born>7)continue;let normal=perpendicular(c.d,c.phase+r*.09);c.d=unit(add(c.d,scale(normal,(v[0]/255-.48)*.021)));n++}
-    refresh();detail=active().length+' tips steered; '+n+' young sections bent';
-   }else if(i===9){ // Transport: photosynthetic source, root uptake, competitive allocation.
-    const leafArea=sheets.reduce((s,l)=>s+(l.dead===null?l.open*l.len*l.width*l.health:0),0),roots=nodes.filter(n=>n.root).length;
-    water=cl(.70+Math.sqrt(roots)*.05+(v[3]-128)/600,.55,1.23);stock=cl(stock+1.1+Math.min(7,leafArea*.062)+Math.min(2.5,Math.sqrt(roots)*.22),0,90);
-    for(let t of tips){if(t.dead)continue;let light=t.root?.84:cl(.93-nodes[t.node].depth*.04+(nodes[t.node].p[1]>1?.12:0),.3,1.1);t.energy=cl(t.energy+.11+light*.10+Math.min(stock/60,.18)-(v[(t.id%7)+1]/255)*.07,.05,1);nodes[t.node].carbon=t.energy}
-    detail='carbon stock '+stock.toFixed(1)+'; water index '+water.toFixed(2);
-   }else if(i===10){ // Dormancy: independently pause and possibly release tips.
-    let n=0,w=0;for(let t of tips){if(t.dead)continue;if(t.sleep>r){if((v[(t.id%7)+1]&15)===3&&t.energy>.4){t.sleep=r+1;w++}continue}let age=r-t.born,maxAge=(t.root?9+traits.root*7:10+traits.upright*15+traits.habit*20)-t.depth*2;if(age>maxAge&&t.step>3&&(v[(t.id%7)+1]<100)){t.dead=true;n++;}else if((v[(t.id%7)+1]+t.id+r)%17===0&&t.depth>0){t.sleep=r+2+v[4]%4;n++;}}
-    detail=n+' tips paused/terminated; '+w+' released';
-   }else { // Recycling: older membranes lose health, with resources returned to growth.
-    let n=0;for(let s of sheets){if(s.dead!==null)continue;let age=r-s.born,threshold=(s.radial?13:30+traits.upright*24)+(s.id%7);if(age>threshold&&v[(s.id%7)+1]<110){s.health=Math.max(0,s.health-(.025+v[0]/255*.07));stock=Math.min(90,stock+.065);n++;if(s.health<.06){s.dead=r;recycled++;}}}
-    detail=n+' senescing laminae; '+recycled+' recycled';
-   }
-   batch.push({lot:i+1,role:roles[i],peer:o.b.index+1,action,detail,ids,math:o.math,glyphs:glyphs(o.q),output:v.slice(0,8)});
+ const mathSnapshot=()=>Object.fromEntries(Object.entries(math).map(([k,v])=>[k,{...v}]));
+
+ const agents=seed.match(/../g).map((s,i)=>{const a=artist(parseInt(s,16),i);a.tape=bootstrap(a);return {...a,mail:a.memory,retired:false,visits:0,sleep:0}});
+ const organisms=[],cells=new Map(),bridges=new Map(),rounds=[],events=[],births=[];
+ let cid=0,bid=0,capHits={cells:0,organisms:0,space:0,bridges:0},end='observation horizon',maxGen=0,maxCells=0,maxOrgs=0,maxBridges=0,materialAdds=0;
+ const getLive=()=>organisms.filter(o=>o.cellIds.size>0);
+ const emit=(r,type,details)=>events.push({round:r,type,...details});
+ function valid(g){return [g.p,g.m,g.q].every(p=>p.every(x=>Number.isFinite(x)&&Math.abs(x)<=limits.radius));}
+ function occupiedTip(g){
+  // Exclusion at the advancing end, not a prescribed branching pattern.
+  // The profile may contact and overlap; no exact collision mechanics are claimed.
+  for(const c of cells.values()){
+   const clearance=.30+.42*(g.r1+c.r1);
+   if([.25,.5,.75,1].some(t=>anNorm(anVs(anCurve(c,t),g.q))<clearance))return true;
   }
-  frames.push(snapshot(r));history.push({round:r,nodes:nodes.length,sheets:sheets.length,grafts:grafts.length,active:tips.filter(t=>!t.dead&&t.sleep<=r).length,stock:Math.round(stock),batch,newNodes:nodes.length-before,newSheets:sheets.length-beforeS,recycled});
+  return false;
  }
- return {seed,langlands:on,channels:channels.map((c,i)=>({...c,role:roles[i]})),traits,law:first,nodes,sheets,grafts,frames,history,events,limit,summary:{rounds,nodes:nodes.length,sheets:sheets.length,grafts:grafts.length,active:history.at(-1).active,recycled,encounters:agents.map(a=>a.visits)}};
+ function put(o,g,state,parent,round,localLaw=null){
+  if(!valid(g)){capHits.space++;return null;}
+  if(cells.size>=limits.cells){capHits.cells++;return null;}
+  // Continuous material may overlap and contact. Only near-coincident tips are rejected.
+  if(occupiedTip(g))return null;
+  const c={id:cid++,org:o.id,...g,state:ecoByte(state),parent,born:round,quiescent:false,localLaw:localLaw?localLaw.slice():null};cells.set(c.id,c);o.cellIds.add(c.id);return c;
+ }
+ function erase(c){
+  cells.delete(c.id);organisms[c.org].cellIds.delete(c.id);
+  for(const child of cells.values())if(child.parent===c.id)child.attached=false;
+  for(const [id,b] of bridges)if(b.a===c.id||b.b===c.id)bridges.delete(id);
+ }
+ function newOrg(parents,gen,law,color,active,round,founder=false){
+  const o={id:organisms.length,parents,gen,law:law.slice(),color:ecoByte(color),active,cellIds:new Set(),born:round,lawVersion:0,founder};organisms.push(o);return o;
+ }
+ function founder(i){
+  const group=agents.slice(i*6,i*6+6),law=Array.from({length:32},(_,j)=>group[j%6].tape[j]);
+  const o=newOrg([],0,law,i?153:30,false,0,true);
+  put(o,seedGeometry(i?2.5:-2.5,i?[-.1,1,0]:[.1,1,0]),group[0].memory,null,0);
+  emit(0,'founder',{organism:o.id,law:hexlaw(law),contributingLOTS:group.map(a=>a.index+1)});
+ }
+ founder(0);founder(1);
+ function reshapeAnchored(c,newM,newU){
+  // A connected descendant follows its actual parent contact, never a renderer-only join.
+  const moved=new Map([[c.id,{...c,m:newM,u:newU}]]);
+  for(const n of cells.values()){
+   if(!n.attached||!moved.has(n.parent))continue;
+   const parent=cells.get(n.parent),next=moved.get(n.parent);
+   const delta=anVs(anCurve(next,n.anchorT),anCurve(parent,n.anchorT));
+   moved.set(n.id,{...n,p:anVa(n.p,delta),m:anVa(n.m,delta),q:anVa(n.q,delta)});
+  }
+  if([...moved.values()].some(g=>!valid(g)))return false;
+  for(const [id,g] of moved)Object.assign(cells.get(id),g);
+  return true;
+ }
+ function refreshBridges(){
+  for(const [id,b] of bridges){
+   const a=cells.get(b.a),d=cells.get(b.b);
+   if(!a||!d){bridges.delete(id);continue;}
+   const p=anCurve(a,b.aT),q=anCurve(d,b.bT),m=anVa(anMixv(p,q,.5),b.offset);
+   if(!valid({p,m,q})||anNorm(anVs(p,q))<.08){bridges.delete(id);continue;}
+   Object.assign(b,{p,m,q,u:anPerp(anUnit(anVs(q,p)),a.u)});
+  }
+ }
+ const summaryCell=c=>({...c,localLaw:c.localLaw?hexlaw(c.localLaw):null});
+ const snapshot=(r,encounters=[])=>{
+  refreshBridges();let live=getLive();maxCells=Math.max(maxCells,cells.size);maxOrgs=Math.max(maxOrgs,live.length);maxBridges=Math.max(maxBridges,bridges.size);
+  rounds.push({round:r,encounters,alive:live.length,cells:[...cells.values()].map(summaryCell),bridges:[...bridges.values()].map(b=>({...b})),organisms:live.map(o=>({id:o.id,parents:o.parents,gen:o.gen,active:o.active,color:o.color,count:o.cellIds.size,law:hexlaw(o.law),version:o.lawVersion})),generation:maxGen,retired:agents.filter(a=>a.retired).length,...(langlands?{langlands:mathSnapshot()}: {})});
+ };
+ snapshot(0);
+ for(let r=1;r<=limits.rounds;r++){
+  const start=getLive(),old=agents.map(a=>({mail:a.mail,tape:a.tape.slice(),memory:a.memory,goal:a.goal})),trace=[];
+  if(!start.length){end='extinction';break;}
+  // The first encounter is compulsory for all twelve LOTS. Later participation evolves.
+  const plans=agents.map((a,i)=>{
+   if(a.retired)return {i,kind:'retired'};
+   if(r>1&&a.sleep){a.sleep--;return {i,kind:'resting'};}
+   let peer=(i+1+a.memory%11)%12,target=start[(a.memory+i)%start.length],second=start[(old[peer].mail+i)%start.length];
+   const input=[a.memory,old[peer].mail,ecoByte(cells.size),ecoByte(start.length),ecoByte(r),i,ecoByte(target.cellIds.size),ecoByte(second.gen)];
+   const s=synth(a,old[peer],old[peer].mail,ecoByte(cells.size^start.length^bridges.size),ecoByte(r));
+   const q=lawExecute(s.program,input,old[peer].mail,'encounter'),v=q.r.concat(q.stream,q.next);
+   a.tape=q.next.slice();a.memory=crossWord(a.memory,q.r[2]);a.mail=q.stream.at(-1);a.visits++;
+   if((v[7]&31)===0)a.retired=true;else if((v[7]&7)===1)a.sleep=1+(v[6]&1);
+   return {i,peer,target:target.id,second:second.id,v,program:s.program.slice(),law:q.next.slice(),kind:'encounter',chosen:s.chosen,scores:s.alternatives.map(x=>x.score),glyphs:glyphTrace(q),retired:a.retired,sleep:a.sleep,...(langlands?{langlands:q.gln??null}:{})};
+  });
+  const active=plans.filter(p=>p.kind==='encounter').sort((a,b)=>a.v[8]-b.v[8]||a.i-b.i);
+  for(const p of active){
+   const {v,i}=p,lot=i+1,current=organisms[p.target];let action='observe',result='no material action';
+   if(!current.cellIds.size)result='target no longer present';
+   else switch(v[0]&7){
+    case 0:case 1:case 2:break;
+    case 3:case 4:{
+     action='revise law';const prev=hexlaw(current.law),priorActive=current.active;
+     current.law=p.law.slice();current.lawVersion++;current.active=!!(v[1]&1);if(v[11]&1)for(const id of current.cellIds)cells.get(id).quiescent=false;
+     result=current.active?'law accepted; active':'law accepted; dormant';
+     emit(r,'law',{lot,organism:current.id,previous:prev,next:hexlaw(current.law),priorActive,active:current.active,version:current.lawVersion});break;
+    }
+    case 5:case 6:{
+     action='reproduction proposal';const live=getLive(),a=current;let b=a;
+     if((v[3]&1)&&live.length>1){const others=live.filter(o=>o.id!==a.id);b=others[v[4]%others.length];}
+     const ac=cells.get([...a.cellIds][v[5]%a.cellIds.size]),bc=cells.get([...b.cellIds][v[6]%b.cellIds.size]),dist=bdist(ac,bc);
+     const qa=lawExecute(ac.localLaw||a.law,[ac.state,bc.state,ecoByte(a.cellIds.size),ecoByte(b.cellIds.size),ecoByte(r),v[2],ecoByte(Math.round(dist*8)),0xB1],bc.state,'parent');
+     const qb=b===a?qa:lawExecute(bc.localLaw||b.law,[bc.state,ac.state,ecoByte(b.cellIds.size),ecoByte(a.cellIds.size),ecoByte(r),v[2],ecoByte(Math.round(dist*8)),0xB1],ac.state,'parent');
+     let acceptA=!!(qa.r[0]&1),acceptB=!!(qb.r[0]&1);
+     const info={lot,parents:a===b?[a.id]:[a.id,b.id],distance:dist,acceptA,acceptB,...(langlands?{langlandsParents:[qa.gln??null,qb.gln??null]}:{})};
+     if(!acceptA||!acceptB){result='parental law declined';emit(r,'refusal',info);break;}
+     if(organisms.length>=limits.organisms){capHits.organisms++;result='organism capacity';emit(r,'blocked',{...info,reason:result});break;}
+     const mix=lawExecute(p.program,[qa.r[1],qb.r[1],a.gen&255,b.gen&255,ac.state,bc.state,v[11],0xC2],qb.r[1],'inheritance');
+     const mv=mix.r.concat(mix.stream,mix.next),donor=(v[9]&1)?bc:ac;
+     const g=growGeometry(donor,mv,0,true);
+     if(!valid(g)||cells.size>=limits.cells||occupiedTip(g)){
+      if(!valid(g))capHits.space++;if(cells.size>=limits.cells)capHits.cells++;result='proposed location unavailable';emit(r,'blocked',{...info,reason:result});break;
+     }
+     const la=ac.localLaw||a.law,lb=bc.localLaw||b.law,length=Math.max(la.length,lb.length),law=[],inheritance=[];
+     for(let j=0;j<length;j++){
+      const select=(mix.next[j%mix.next.length]>>(j%8))&1,parent=select?b:a,tape=select?lb:la;
+      let gene=tape[j%tape.length],origin=parent.id;
+      if((mix.stream[j%mix.stream.length]&(1<<(j%8)))&&(mix.r[j%8]&15)===0){gene=ecoByte(gene^mix.next[(j+1)%mix.next.length]);origin=-1;}
+      law.push(gene);inheritance.push(origin);
+     }
+     const gen=1+Math.max(a.gen,b.gen),child=newOrg(info.parents,gen,law,mix.r[3],!!(mix.r[5]&1),r);
+     const c=put(child,g,mix.r[4],null,r);if(!c)throw Error('validated birth failed');
+     maxGen=Math.max(maxGen,gen);result='offspring '+(child.id+1)+' · generation '+gen;
+     const birth={...info,child:child.id,generation:gen,cell:c.id,inheritance,law:hexlaw(law),parentLaws:[hexlaw(la),hexlaw(lb)],active:child.active,anatomy:summaryCell(c),... (langlands?{langlandsInheritance:mix.gln??null}:{})};
+     births.push({round:r,...birth});emit(r,'birth',birth);break;
+    }
+    case 7:action='activation or dormancy';current.active=!!(v[1]&1);result=current.active?'active':'dormant';emit(r,'activity',{lot,organism:current.id,active:current.active});break;
+   }
+   p.action=action;p.result=result;
+  }
+  // Evaluate local developmental laws against the same snapshot. A cell can rewrite
+  // its own law and pass that executable tape to a daughter, independently of its organism.
+  const initial=[...cells.values()],writes=[],counts={hold:0,quiescent:0,add:0,erase:0,reshape:0,thicken:0,rewrite:0,sever:0,join:0,move:0,edit:0,blocked:0},seen=new Set(),acts=[];
+  const mids=new Map(initial.map(c=>[c.id,anMidpoint(c)]));
+  for(const c of initial){
+   const o=organisms[c.org];if(!o.active||c.quiescent||c.born===r){counts.hold++;continue;}
+   let own=0,foreign=0,signal=0,children=0,neighbors=[];
+   for(const n of initial){if(n.id===c.id)continue;if(n.parent===c.id&&n.attached)children++;
+    const d=anNorm(anVs(mids.get(c.id),mids.get(n.id)));if(d<2.6){neighbors.push({id:n.id,d});if(c.org===n.org)own++;else foreign++;signal^=n.state;}
+   }
+   for(const b of bridges.values())if(b.a===c.id||b.b===c.id)signal^=b.shade;
+   neighbors.sort((a,b)=>a.d-b.d||a.id-b.id);
+   const tape=c.localLaw||o.law,obs=[c.state,ecoByte(own),ecoByte(foreign),signal,ecoByte(r-c.born),ecoByte(o.gen^children),ecoByte(Math.round(c.r1*255)),0xD3];
+   const q=lawExecute(tape,obs,signal,'cell'),v=q.r.concat(q.stream,q.next),mode=v[0]&15;
+   for(const g of q.steps[0].path)seen.add(g.g);
+   writes.push({c,o,mode,v,next:q.next,neighbors,children,priority:q.stream.at(-1),gln:!!q.gln});
+  }
+  writes.sort((a,b)=>a.priority-b.priority||a.c.id-b.c.id);
+  for(const w of writes){
+   const {c,o,mode,v}=w;if(!cells.has(c.id))continue;let result='hold',targets=[];
+   if(mode===0){if(v[7]&1){c.quiescent=true;counts.quiescent++;result='cell dormancy';}else counts.hold++;}
+   else if(mode===1||mode===2||mode===15)counts.hold++;
+   else if(mode===3){c.state=v[2];c.shade=v[3];counts.edit++;result='state';}
+   else if(mode===4||mode===5||mode===6||mode===7||mode===14){
+    const n=(mode===6||mode===7)?2:1;
+    for(let j=0;j<n;j++){
+     // Daughter geometry is selected by different emitted bytes; no organ templates.
+     const b=j?Array.from({length:v.length},(_,i)=>v[(i+11)%v.length]):v,g=growGeometry(c,b,j,false);
+     const daughter=put(o,g,b[2],c.id,r,(b[7]&1)?(c.localLaw||null):null);
+     if(daughter){counts.add++;materialAdds++;targets.push(daughter.id);}else counts.blocked++;
+    }
+    result=targets.length?'extend':'extension blocked';
+   }
+   else if(mode===8){
+    const u=anPerp(anUnit(anVs(c.q,c.p)),c.u),offset=(v[1]/255-.5)*anNorm(anVs(c.q,c.p))*.75;
+    const m=anVa(anMixv(c.p,c.q,.5),anVmul(u,offset));if(reshapeAnchored(c,m,u)){c.twist=(v[4]/255-.5)*5.8;c.fold=.48*v[2]/255;c.ribs=2+v[3]%10;counts.reshape++;result='reshape';}else counts.blocked++;
+   }
+   else if(mode===9){
+    // Change the actual membrane cross-section, not a cosmetic filter.
+    c.r0=anBound(c.r0*(.65+v[1]/255*.85),.035,.82);c.r1=anBound(c.r1*(.65+v[2]/255*.85),.035,.82);
+    c.aspect=.09+.91*v[3]/255;c.belly=.55+2.25*v[4]/255;c.fold=.46*v[5]/255;counts.thicken++;result='profile';
+   }
+   else if(mode===10){c.localLaw=w.next.slice();counts.rewrite++;result='local law';}
+   else if(mode===11){if(v[7]&1){erase(c);counts.erase++;result='erase';}else{c.quiescent=true;counts.quiescent++;result='cell dormancy';}}
+   else if(mode===12){
+    // Detach and optionally relocate only an unladen piece; descendants remain in place.
+    c.attached=false;counts.sever++;result='detach';
+    if(![...cells.values()].some(n=>n.parent===c.id&&n.attached)&&!([...bridges.values()].some(b=>b.a===c.id||b.b===c.id))){
+     const diff=anVmul(c.u,(v[1]/255-.5)*1.2),g={...c,p:anVa(c.p,diff),m:anVa(c.m,diff),q:anVa(c.q,diff)};
+     if(valid(g)&&![...cells.values()].some(n=>n.id!==c.id&&anNorm(anVs(n.q,g.q))<.14)){Object.assign(c,g);counts.move++;}
+    }
+   }
+   else if(mode===13){
+    const neighbors=w.neighbors.filter(n=>cells.has(n.id));
+    if(neighbors.length){
+     const d=cells.get(neighbors[v[1]%neighbors.length].id);
+     const existing=[...bridges.values()].find(b=>(b.a===c.id&&b.b===d.id)||(b.b===c.id&&b.a===d.id));
+     if(existing&&(v[2]&1)){bridges.delete(existing.id);counts.sever++;result='release junction';}
+     else if(!existing&&bridges.size<limits.bridges){
+      const aT=.2+.75*v[4]/255,bT=.2+.75*v[5]/255,p=anCurve(c,aT),q=anCurve(d,bT);
+      const offset=anVmul(c.u,(v[6]/255-.5)*.6);const g={id:bid++,a:c.id,b:d.id,aT,bT,offset,org:o.id,p,m:anVa(anMixv(p,q,.5),offset),q,u:anPerp(anUnit(anVs(q,p)),c.u),born:r,...anProfile(v,null,false)};
+      // Thin cross-section produces a real emitted membrane instead of a drawn connection.
+      g.r0=.035+.13*v[11]/255;g.r1=.035+.13*v[6]/255;
+      if(valid(g)&&anNorm(anVs(p,q))>.08&&anNorm(anVs(p,q))<2.4){bridges.set(g.id,g);counts.join++;result='join';targets=[d.id];}else counts.blocked++;
+     }else if(!existing)capHits.bridges++;
+    }
+   }
+   if(result!=='hold')acts.push({cell:c.id,mode,result,targets,bytes:v.slice(0,16),...(langlands?{math:w.gln}:{})});
+  }
+  if(writes.length)emit(r,'development',{...counts,executions:writes.length,glyphs:[...seen].map(g=>language.names[g]),actions:acts});
+  for(const p of plans)trace.push(p.kind==='encounter'?{lot:p.i+1,peer:p.peer+1,kind:p.kind,target:p.target,action:p.action,result:p.result,chosen:p.chosen,scores:p.scores,glyphs:p.glyphs,retired:p.retired,sleep:p.sleep,...(langlands?{langlands:p.langlands}:{})}:{lot:p.i+1,kind:p.kind});
+  snapshot(r,trace);
+  if(!cells.size){end='extinction';break;}
+  if(agents.every(a=>a.retired)&&![...cells.values()].some(c=>!c.quiescent&&organisms[c.org].active)){end='all LOTS retired; dormant world';break;}
+ }
+ const summary={seed,rounds:rounds.length-1,maxCells,maxOrgs,maxBridges,maxGeneration:maxGen,totalBirths:births.length,crossBirths:births.filter(b=>b.parents.length===2).length,cellAdditions:materialAdds,encounters:agents.map(a=>a.visits),end,capHits,finalCells:cells.size,finalOrgs:getLive().length,...(langlands?{langlands:mathSnapshot()}:{})};
+ return {seed,mode:langlands?'langlands':'lots47',abi:limits,glyphs:language.names.slice(),summary,rounds,events,births};
 }
-})();
-if(typeof self!=='undefined'&&typeof importScripts==='function')self.onmessage=e=>{try{self.postMessage({ok:true,run:growMorphology(e.data.seed,e.data)})}catch(err){self.postMessage({ok:false,error:String(err)})}};
+if(typeof self!=='undefined')self.onmessage=e=>{try{self.postMessage({ok:true,run:runMorphogenesis(e.data.seed,{langlands:e.data.langlands===true})});}catch(e){self.postMessage({ok:false,error:String(e)});}};
