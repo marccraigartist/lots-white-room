@@ -1,0 +1,207 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WHITE ROOM · Skyscrapers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#111;display:flex;flex-direction:column;align-items:center;height:100dvh;font:14px Arial;text-align:center}
+header,nav,footer{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;flex-wrap:wrap}header{justify-content:space-between;padding:8px 3%}a,small,output{font:11px monospace;letter-spacing:1px;color:inherit;text-decoration:none}button,select{border:0;background:white;border-radius:23px;cursor:pointer;padding:11px 14px;color:inherit;font:inherit}button:disabled{opacity:.4}button:hover{background:#eee}button.active,#fresh{background:#111;color:white}h1{font:normal clamp(22px,3vw,37px) Georgia;letter-spacing:-1px;margin:0 0 5px}canvas{width:100%;flex:1;height:0;min-height:100px;touch-action:none;cursor:grab}input{accent-color:black;width:min(420px,41vw)}output{margin:5px 0}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}dialog{max-height:88dvh;max-width:min(95vw,520px);border:1px solid;padding:23px;text-align:left;line-height:1.5}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline}dialog button{float:right}p{margin:12px 0}#facts{font:12px monospace}
+@media(max-width:630px){button,select{padding:10px 8px;font-size:12px}nav,footer{gap:1px}small,output,a{font-size:10px;letter-spacing:.3px}header{padding:3px 2%}}
+@media(max-height:510px){header{padding:1px 2%}h1{position:absolute;top:6px;font-size:19px}button{padding:7px 10px}output{margin:0}footer{padding:0}}
+</style>
+<header><a id=back href=expressions.html>← Impossible City</a><button id=about>The rules ＋</button></header>
+<h1>Skyscrapers</h1><small id=story>TWELVE LOTS ENTER THE ROOM</small>
+<canvas aria-label="Drag to turn the tower, pinch to zoom and pan"></canvas>
+<output id=stats>Reading the nearest six marks…</output>
+<nav><button id=play>Pause</button><input id=time type=range min=0 max=32 step=.05 value=0 aria-label="Tower age"><button id=lang>Langlands on</button></nav>
+<footer><button id=plan>Plan</button><button id=rotate>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New tower</button></footer>
+<dialog><button id=close>Close ×</button><h2>A city in the sky</h2>
+<p>Twelve LOTS exchange signals with their six nearest neighbours in five waves. Their combined outputs set the number of shafts, the façade, twist, taper and height. The drawing uses six families of tower profiles.</p>
+<p>The first 24 levels carry ledges whose lengths record the 24 digits of the design code. New tower checks the codes stored in this browser. A shared link deliberately repeats a design. Storage can be cleared and other devices keep their own records.</p>
+<p id=facts></p>
+<p>Pause and switch Langlands on or off. Rank sets the rhythm of setbacks, Satake scaling changes width and height, shifted parameters turn the shafts, and Euler factors shape the crowns and bridges. These are artistic translations.</p>
+<a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L4045-L4081" target="_blank">See the four definitions ↗</a></dialog>
+<script>
+function district(city,t,on,yaw,tilt,draw,plan=false){
+ const {cos:C,sin:S,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+ let {plots}=city,all=[],bounds=[Infinity,Infinity,-Infinity,-Infinity],raised=0,links=0
+ const mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k)
+ const project=([x,y,z])=>{
+ let u=x*C(yaw)-y*S(yaw),v=x*S(yaw)+y*C(yaw)
+ return [u,v*S(tilt)-z*C(tilt),v*C(tilt)+z*S(tilt)]
+ }
+ function face(points,fill='white',k=.82,bias=0){
+ let q=points.map(project),depth=0
+ for(let [x,y,z] of q){
+ depth+=z;bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)
+ }
+ let list=[[q,fill,k]]
+ all.push({d:depth/q.length+bias,list})
+ return (points,w=.52,f='none')=>list.push([points.map(project),f,w])
+ }
+ const key=city.key,signal=k=>city.history.flat().reduce((s,o)=>s+o.v[k],0)%256
+ const form=signal(0)%6,cores=[1,2,3,1,2,1][form],facets=[4,5,6,8,10][signal(1)%5],turn=(signal(2)/128-1)*4.7
+ const levels=36+signal(3)%27,phase=signal(4)*.0245,progress=plan?levels:Math.min(levels,t*levels/28)
+ const squash=.62+signal(6)/560,style=signal(7)%4; const M=plots.slice(0,12).map(p=>p.math),height=(23+signal(5)/29)*(on?.76+.22*M[0][1]:1)
+ const f=(j,k)=>city.history[Math.floor(j/12)%5][j%12].v[k]/255
+ function axis(u,c){
+ let a=phase+u*turn*(on?.72+M[1][2]*.31:1),r=2*PI*c/cores
+ let gap=form===1?1.4+2.25*S(PI*u):form===2?2.15+1.25*S(u*PI*2):form===4?1.65+1.5*u:0
+ let drift=1.24*S(u*PI*2+phase)*u
+ return [gap*C(a+r)+drift,gap*S(a+r)+.85*u*C(a*2),u*height,a]
+ }
+ let pad=6.1
+ for(let z of [0,height+2.8])for(let x of [-pad,pad])for(let y of [-pad,pad]){
+ let [a,b]=project([x,y,z]);bounds[0]=Math.min(bounds[0],a);bounds[1]=Math.min(bounds[1],b);bounds[2]=Math.max(bounds[2],a);bounds[3]=Math.max(bounds[3],b)
+ }
+ function prism(low,high,j,style){
+ for(let k=0;k<low.length;k++){
+ let n=(k+1)%low.length,A=low[k],B=low[n],D=high[k],F=high[n]
+ let [a,b,c]=[A,B,D].map(project)
+ if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0)continue
+ let pen=face([A,B,F,D],'white',.68)
+ let P=(u,v)=>mix(mix(A,B,u),mix(D,F,u),v)
+ let shade=S(yaw)*(B[0]-A[0])+C(yaw)*(B[1]-A[1])>0
+ let nbar=shade?7:3
+ for(let m=1;m<nbar;m++)pen([P(m/nbar,.04),P(m/nbar,.95)],shade?.68:.37)
+ if(style===0||style===3)pen([P(j%2,0),P(1-j%2,1)],1.32)
+ if(style===1||j%8===0)pen([P(0,.13),P(1,.13)],1.45)
+ }
+ face(high,'white',.77,.01)
+ }
+ function profile(j,c){
+ let u=j/levels,[x,y,z,a]=axis(u,c),idx=Math.floor(u*11.99),m=M[idx]
+ let R=[3.52,1.72,1.48,3.23,1.87,3.85][form]
+ let taper=form===0?1-.74*u:form===3?.72+.29*C(PI*4*u):form===5?1-.16*Math.floor(u*5):1-.41*u
+ let w=R*taper*(on?.8+.19*m[1]:1)
+ let turnHere=form===5?Math.floor(u*5)*.3:a+u*(on?M[4][2]-.9:0)
+ let step=on?m[0]+1:7
+ if(Math.floor(j)%step===0)w*=1.12
+ return Array.from({length:facets},(_,i)=>{
+ let b=turnHere+i*2*PI/facets,d=w*(form===3&&i%2?.66:1)
+ return [x+d*C(b),y+d*S(b)*squash,z]
+ })
+ }
+ face(Array.from({length:12},(_,j)=>[5.1*C(j*PI/6),5.1*S(j*PI/6),-.12]),'white',1.1)
+ for(let c=0;c<cores;c++){
+ let cap=c===0?levels:Math.floor(levels*(.64+.36*f(c,7)))
+ let max=Math.min(progress,cap)
+ for(let j=0;j<Math.ceil(max);j++){
+ let end=Math.min(j+1,max),low=profile(j,c),high=profile(end,c)
+ prism(low,high,j,style)
+ if(c===0&&j<24){
+ let length=.15+parseInt(key[j],16)*.056
+ let [x,y,z]=axis(j/levels,c)
+ let fin=low.slice(0,2).map(([a,b])=>[a+(a-x)*length/3,b+(b-y)*length/3,z])
+ face([low[0],fin[0],fin[1],low[1]],'white',.86,.12)
+ }
+ if(c>0&&j>3&&j%(on?M[c][0]+2:9)===0){
+ let A=axis(j/levels,0),B=axis(j/levels,c),lift=on?(1-M[j%12][3])*1.46:0
+ let path=(u,s)=>[A[0]*(1-u)+B[0]*u+s*(B[1]-A[1])*.065,A[1]*(1-u)+B[1]*u-s*(B[0]-A[0])*.065,A[2]+lift*S(u*PI)]
+ for(let i=0;i<10;i++)face([path(i/10,1),path(i/10,-1),path((i+1)/10,-1),path((i+1)/10,1)],'white',.68)
+ links++
+ }
+ }
+ if(max===cap){
+ let [x,y,z]=axis(cap/levels,c),crown=profile(cap,c),g=plan?1:ease((t-27)/5),p=[x,y,z+g*(1.1+f(c,9)*3.2)*(on?1.3-M[c][3]:1)]
+ if(signal(8)%3!==0)for(let q of crown)face([q,p],'none',.85,.02)
+ face([[x,y,z],[x,y,p[2]+g]],'none',1.6)
+ }
+ }
+ all.sort((a,b)=>a.d-b.d)
+ draw(bounds,all)
+ return [Math.ceil(progress),levels]
+}
+const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),book=document.querySelector('dialog'),points=new Map()
+let city,age=0,playing=true,spin=false,plan=false,on=true,yaw,tilt,zoom,X,Y,dirty=true,last=0,frame=0,seed,worker
+function reset(){yaw=.56;tilt=.16;zoom=1;X=Y=0;dirty=true}
+let registry='Checking local history',pending=false
+async function register(id){
+ try{
+ return await new Promise((resolve,reject)=>{
+ let req=indexedDB.open('white-room-towers',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('issued')
+ req.onerror=req.onblocked=()=>reject()
+ req.onsuccess=()=>{
+ let db=req.result,tx=db.transaction('issued','readwrite')
+ let q=tx.objectStore('issued').add(1,id)
+ tx.oncomplete=()=>{db.close();registry='Local history on';resolve(true)}
+ tx.onabort=()=>{db.close();if(q.error?.name==='ConstraintError'){registry='Local history on';resolve(false)}else reject()}
+ }
+ })
+ }catch{registry='Random only · storage unavailable';return true}
+}
+async function fresh(){
+ if(pending)return
+ pending=true
+ let id
+ do{id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}while(id===seed||!await register(id))
+ pending=false;location.hash=id
+}
+function start(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-([01])-([0-9]+))?$/)
+ if(!m)return fresh()
+ seed=m[1];register(seed);on=m[2]!=='0';age=Math.min(32,Number(m[3]||0)/100);playing=!m[3];plan=spin=false;reset()
+ $('back').href='city.html#'+seed
+ city=null;worker?.terminate();worker=new Worker('borough.js')
+ $('stats').textContent='Reading the nearest six marks…'
+ worker.onerror=()=>{$('stats').textContent='Unable to load tower. Tap New tower to retry.'}
+ worker.onmessage=e=>{
+ city=e.data;city.key=seed
+ let g=new Set(city.history.flat().flatMap(o=>o.glyphs))
+ $('facts').textContent='Tower '+seed+' · '+registry+' · '+g.size+' of 47 glyphs used · 60 encounters · 360 neighbour readings'
+ last=performance.now();dirty=true
+ }
+ worker.postMessage(seed)
+}
+function render(save=false){
+ if(!city)return
+ let w=canvas.clientWidth,h=canvas.clientHeight,pix=Math.min(2,devicePixelRatio,2100/Math.max(w,h)),out=''
+ if(canvas.width!==Math.round(w*pix)||canvas.height!==Math.round(h*pix)){canvas.width=Math.round(w*pix);canvas.height=Math.round(h*pix)}
+ let [count,links]=district(city,age,on,plan?0:yaw,plan?Math.PI/2:tilt,([x,y,R,B],groups)=>{
+ let s=.96*zoom*Math.min(w/(R-x),h/(B-y)),tx=w/2+X-s*(x+R)/2,ty=h/2+Y-s*(y+B)/2
+ if(save)out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w*3+'" height="'+h*3+'"><rect width="100%" height="100%" fill="white"/><g stroke="black" stroke-linejoin="round" transform="translate('+tx+' '+ty+') scale('+s+')">'
+ else{c.setTransform(pix,0,0,pix,0,0);c.clearRect(0,0,w,h);c.translate(tx,ty);c.scale(s,s);c.lineJoin='round';c.strokeStyle='#101010'}
+ for(let {list} of groups)for(let [q,f,k] of list){
+ let width=k*Math.max(.64,Math.min(1.15,h/860))*Math.sqrt(zoom)/s
+ if(save){out+='<path d="M'+q.map(([u,v])=>u.toFixed(4)+' '+v.toFixed(4)).join('L')+(f==='none'?'':'Z')+'" fill="'+f+'" stroke-width="'+width+'"/>';continue}
+ c.beginPath();c.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)c.lineTo(q[i][0],q[i][1])
+ if(f!=='none'){c.closePath();c.fillStyle=f;c.fill()}
+ c.lineWidth=width;c.stroke()
+ }
+ },plan)
+ if(save)return out+'</g></svg>'
+ $('story').textContent=plan?'ROOF PLAN':age<6?'I　 /　 FOUNDATIONS':age<27?'II　 /　 ASCENT':age<32?'III　 /　 THE CROWN':'IV　 /　 ABOVE THE CITY'
+ $('stats').textContent=count+' / '+links+' LEVELS　·　'+seed.toUpperCase()
+ $('play').textContent=playing?'Pause':age===32?'Replay':'Play'
+ $('plan').textContent=plan?'Tower':'Plan';$('rotate').textContent=spin?'Stop':'Rotate'
+ $('lang').textContent=on?'Langlands on':'Langlands off';$('lang').classList.toggle('active',on);$('time').value=age
+}
+function tick(now){
+ let dt=Math.min(.2,(now-last)/1000);last=now
+ if(city&&!book.open){
+ if(!plan&&playing){age=Math.min(32,age+dt*1.55);if(age===32)playing=false;dirty=true}
+ if(!plan&&spin){yaw+=dt*.19;dirty=true}
+ if(dirty&&now-frame>38){render();dirty=false;frame=now}
+ }
+ requestAnimationFrame(tick)
+}
+$('plan').onclick=()=>{plan=!plan;dirty=true}
+$('play').onclick=()=>{if(plan){plan=false;playing=false}if(age===32)age=0;playing=!playing;dirty=true}
+$('time').oninput=e=>{plan=false;age=+e.target.value;playing=false;dirty=true}
+$('lang').onclick=()=>{plan=false;on=!on;dirty=true}
+$('rotate').onclick=()=>{plan=false;spin=!spin;dirty=true}
+$('fit').onclick=()=>{reset();spin=false}
+$('fresh').onclick=fresh
+$('about').onclick=()=>book.showModal();$('close').onclick=()=>book.close()
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+Number(on)+'-'+Math.round(age*100);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1600)}catch{prompt('Copy link',url)}}
+$('svg').onclick=()=>{if(!city)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([render(true)],{type:'image/svg+xml'}));a.download='Skyscraper-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function scale(k){zoom=Math.max(.4,Math.min(10,zoom*k));dirty=true}
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);spin=false;dirty=true}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId)
+canvas.onpointermove=e=>{
+ let p=points.get(e.pointerId);if(!p)return
+ let x=e.clientX,y=e.clientY,dx=x-p[0],dy=y-p[1]
+ if(points.size>1){let [u,v]=Array.from(points).find(([id])=>id!==e.pointerId)[1];scale(Math.hypot(x-u,y-v)/(Math.hypot(p[0]-u,p[1]-v)||1));X+=dx/2;Y+=dy/2}
+ else if(plan){X+=dx;Y+=dy}else{yaw+=dx*.009;tilt+=dy*.009}
+ points.set(e.pointerId,[x,y]);dirty=true
+}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)
+</script></html>
