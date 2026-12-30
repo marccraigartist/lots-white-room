@@ -1,8 +1,14 @@
 /* The Uncommitted Thread — stateful LOTS47 crochet; native interpreter required only for run(). */
 'use strict';
 const CrochetEncounter=(()=>{
- const CAP=3200, VISITS=360, PASSES=30, MAX_GESTURES=96, VERSION='1.0';
- const empty=()=>({rings:[],partial:[],cursor:0,dir:1,fastened:false,count:0,history:[],turns:0});
+ const CAP=3200, VISITS=360, PASSES=30, MAX_GESTURES=96, VERSION='1.1';
+ function settings(rounds=30){
+  rounds=Number(rounds);
+  if(!Number.isInteger(rounds)||rounds<1||rounds>100)throw Error('Round ceiling must be from 1 to 100');
+  let extra=Math.max(0,rounds-30)/70;
+  return {rounds,stitches:Math.round(CAP+20800*extra),visits:Math.max(VISITS,12*rounds),passes:Math.max(PASSES,rounds),maxGestures:Math.round(MAX_GESTURES+864*extra)};
+ }
+ const empty=(limits=settings())=>({limits:{...limits},rings:[],partial:[],cursor:0,dir:1,fastened:false,count:0,history:[],turns:0});
  const rim=s=>s.rings.at(-1)||[], mod=(a,n)=>((a%n)+n)%n, byte=x=>x&255;
  const idx=(s,i)=>mod(s.dir*i,rim(s).length);
  function can(s,op){
@@ -10,9 +16,10 @@ const CrochetEncounter=(()=>{
   if(op==='frog')return s.history.length>0;
   if(!s.rings.length||s.fastened)return false;
   if(op==='turn'||op==='fasten')return s.cursor===0&&s.partial.length===0;
-  if(op==='dc')return s.count+1<=CAP&&s.cursor<rim(s).length;
-  if(op==='inc')return s.count+2<=CAP&&s.cursor<rim(s).length;
-  if(op==='dec')return s.count+1<=CAP&&s.cursor+1<rim(s).length&&s.partial.length+rim(s).length-s.cursor-1>=3;
+  if(s.rings.length-1>=s.limits.rounds)return false;
+  if(op==='dc')return s.count+1<=s.limits.stitches&&s.cursor<rim(s).length;
+  if(op==='inc')return s.count+2<=s.limits.stitches&&s.cursor<rim(s).length;
+  if(op==='dec')return s.count+1<=s.limits.stitches&&s.cursor+1<rim(s).length&&s.partial.length+rim(s).length-s.cursor-1>=3;
   return false;
  }
  function apply(s,e,record=true){
@@ -25,7 +32,7 @@ const CrochetEncounter=(()=>{
   else if(e.op==='fasten')s.fastened=true;
   else if(e.op==='frog'){
    const kept=s.history.slice(0,Math.max(0,s.history.length-e.n));
-   const q=empty();for(const h of kept)apply(q,h);
+   const q=empty(s.limits);for(const h of kept)apply(q,h);
    Object.assign(s,q);return;
   }else{
    const base=rim(s), p=[idx(s,s.cursor)];
@@ -42,7 +49,7 @@ const CrochetEncounter=(()=>{
  }
  function check(s){
   let n=s.rings.reduce((v,r)=>v+r.length,0)+s.partial.length;
-  if(n!==s.count||n>CAP||s.rings.some(r=>r.length<3)||s.cursor<0||(rim(s).length&&s.cursor>=rim(s).length))throw Error('State invariant');
+  if(n!==s.count||n>s.limits.stitches||s.rings.length-1>s.limits.rounds||(s.rings.length-1===s.limits.rounds&&s.partial.length>0)||s.rings.some(r=>r.length<3)||s.cursor<0||(rim(s).length&&s.cursor>=rim(s).length))throw Error('State invariant');
   if(!rim(s).length&&(s.count||s.cursor||s.partial.length||s.fastened))throw Error('Empty invariant');
   for(let j=1;j<s.rings.length;j++){
    let row=s.rings[j],prev=s.rings[j-1],used=new Set(row.flatMap(c=>c.p));
@@ -80,8 +87,8 @@ const CrochetEncounter=(()=>{
  }
  function run(seed,progress=()=>{},limits={}){
   if(!/^[0-9a-f]{24}$/.test(seed))throw Error('Seed must contain twelve bytes');
-  let s=empty(),events=[],messages=[],glyphCount={},peers=seed.match(/../g).map((x,i)=>{let a=artist(parseInt(x,16),i);a.tape=bootstrap(a);return Object.assign(a,{active:true,visits:0,last:0})});
-  let maxVisits=limits.visits??VISITS,maxPasses=limits.passes??PASSES,stopped='All LOTS declined further encounters.';
+  let config=settings(limits.rounds??30),s=empty(config),events=[],messages=[],glyphCount={},peers=seed.match(/../g).map((x,i)=>{let a=artist(parseInt(x,16),i);a.tape=bootstrap(a);return Object.assign(a,{active:true,visits:0,last:0})});
+  let maxVisits=limits.visits??config.visits,maxPasses=limits.passes??config.passes,stopped='All LOTS declined further encounters.';
   // A visit receives live state, a peer message and the participant's own memory.
   // Each legal action is proposed and assessed through its incumbent native LOTS tape.
   function choose(a,actions,obs,peer,pass){
@@ -146,7 +153,7 @@ const CrochetEncounter=(()=>{
     else if(action==='frog')edit({op:'frog',n:1+v[1]%Math.min(48,s.history.length),who});
     else if(action==='turn'||action==='fasten')edit({op:action,who});
     else if(['work','expand','contract'].includes(action)){
-     let budget=1+v[2]%MAX_GESTURES;
+     let budget=1+(config.maxGestures===MAX_GESTURES?v[2]:(v[2]*256+v[8]))%config.maxGestures;
      for(let k=0;k<budget;k++){
       const e=gesture(a,action,decision,k,who);if(!e)break;
       edit(e);
@@ -166,11 +173,11 @@ const CrochetEncounter=(()=>{
    progress({pass:pass+1,encounters:events.length,stitches:s.count});
    if(!peers.some(a=>a.active)){stopped='Every LOTS has declined another encounter.';break}
    if(events.length>=maxVisits){stopped='Runtime encounter ceiling reached; not a LOTS decision.';break}
-   if(pass===maxPasses-1)stopped='Runtime round ceiling reached; not a LOTS decision.';
+   if(pass===maxPasses-1)stopped='Runtime encounter-pass ceiling reached; not a LOTS decision.';
   }
   check(s);
-  return {version:VERSION,seed,events,final:summary(s),glyphCount,stopped,visits:peers.map(a=>a.visits),pattern:pattern(s),limits:{stitches:CAP,visits:maxVisits,passes:maxPasses,maxGestures:MAX_GESTURES}};
+  return {version:VERSION,seed,events,final:summary(s),glyphCount,stopped,visits:peers.map(a=>a.visits),pattern:pattern(s),limits:{...config,visits:maxVisits,passes:maxPasses}};
  }
- function replay(events,n){let s=empty();for(let i=0;i<n;i++)for(const e of events[i].edits)apply(s,e);check(s);return s}
- return {CAP,VISITS,PASSES,VERSION,empty,can,apply,check,sense,summary,pattern,run,replay};
+ function replay(events,n,limits=settings()){let s=empty(limits);for(let i=0;i<n;i++)for(const e of events[i].edits)apply(s,e);check(s);return s}
+ return {CAP,VISITS,PASSES,VERSION,settings,empty,can,apply,check,sense,summary,pattern,run,replay};
 })();
