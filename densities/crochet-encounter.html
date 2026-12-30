@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Uncommitted Thread — WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff;color:#111;font:13px/1.45 Arial,Helvetica,sans-serif}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}button,input{font:inherit}button,a{color:inherit}button{cursor:pointer;background:#fff;border:1px solid #d9d9d9;border-radius:22px;padding:9px 14px;white-space:nowrap}button:hover{background:#f0f0f0}button:disabled{opacity:.4;cursor:default}a{text-decoration:none}a:hover{text-decoration:underline}header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 12px;border-bottom:1px solid #eee;gap:12px}header strong{font-size:11px;letter-spacing:.14em}header small{color:#777;font-size:10px;letter-spacing:.08em;white-space:nowrap}.headlinks{display:flex;gap:12px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;flex:1;min-height:0}.stage{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0}.title{position:absolute;top:16px;left:24px;pointer-events:none;z-index:1}.title h1{font-weight:400;font-size:20px;margin:0 0 3px;letter-spacing:-.03em}.title p{margin:0;color:#777;font-size:11px}canvas{display:block;flex:1;min-height:0;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stagefoot{display:flex;justify-content:center;padding:4px 12px 12px;gap:8px;flex-wrap:wrap}.dark{background:#111;color:#fff;border-color:#111}.dark:hover{background:#333}.sidebar{border-left:1px solid #eee;display:flex;flex-direction:column;min-height:0;background:#fafafa;padding:18px 16px;gap:14px}.status{font-size:13px;font-weight:bold}.counts{font-variant-numeric:tabular-nums;font-size:11px;color:#666}.people{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.person{display:flex;flex-direction:column;align-items:center;gap:3px;color:#777;font:10px monospace}.dot{width:17px;height:17px;border:1px solid #222;border-radius:50%;display:block;background:white}.person.ready .dot{background:#111}.person.current .dot{background:#111;outline:2px solid #111;outline-offset:3px}.person.retired .dot{border-style:dashed;border-color:#aaa;background:transparent}.person.current{color:#111;font-weight:bold}.event{border-top:1px solid #dedede;padding-top:14px;min-height:90px}.event strong{display:block;font-size:15px;font-weight:500}.muted{color:#777;font-size:11px}.event .glyphs{font:10px monospace;line-height:1.6;overflow-wrap:anywhere;color:#555;max-height:75px;overflow:auto}.timeline{display:flex;align-items:center;gap:9px;font-size:11px;font-variant-numeric:tabular-nums;margin-top:2px}.timeline input{width:100%;min-width:40px;accent-color:#111}.trace{overflow:auto;min-height:0;flex:1;border-top:1px solid #e3e3e3}.trace button{border:0;border-radius:0;background:transparent;width:100%;display:grid;grid-template-columns:30px 45px 1fr;gap:4px;align-items:center;text-align:left;padding:8px 2px;border-bottom:1px solid #e8e8e8;font:10px/1.3 monospace}.trace button:hover,.trace button.active{background:#eaeaea}.exports{display:flex;gap:6px;flex-wrap:wrap}.exports button{font-size:10px;padding:7px 10px}.footnote{font-size:10px;color:#737373}.error{color:#a00000}dialog{width:min(94vw,540px);max-height:85dvh;padding:24px;border:1px solid #999;background:white;color:#111;overflow:auto}dialog::backdrop{background:#fffd}dialog h2{font-size:20px;font-weight:400;margin:0 0 10px}dialog p,dialog li{font-size:13px;line-height:1.5}dialog a{text-decoration:underline}.close{float:right}pre{white-space:pre-wrap;font:11px/1.5 monospace}.touchhint{color:#777;font-size:10px;align-self:center}
+@media(max-width:740px){header{padding:10px 12px}header small{display:none}.headlinks{gap:6px}.headlinks button{padding:6px 10px;font-size:11px}.layout{grid-template-columns:1fr;grid-template-rows:minmax(225px,1fr) minmax(216px,34dvh)}.sidebar{border-left:0;border-top:1px solid #eee;padding:9px 12px;gap:6px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px}.sidebar .status{grid-column:1}.counts{grid-column:2;text-align:right}.people{grid-column:1/3;grid-template-columns:repeat(12,1fr);gap:4px}.dot{width:12px;height:12px}.person{font-size:9px}.event{grid-column:1;grid-row:3/5;min-height:0;padding-top:6px;overflow:auto}.event strong{font-size:13px}.timeline{grid-column:2;grid-row:3}.trace{grid-column:2;grid-row:4}.exports{display:none}.footnote{display:none}.title{top:8px;left:12px}.title h1{font-size:17px}.stagefoot{padding:3px 6px 7px;gap:5px}.stagefoot button{padding:7px 10px;font-size:11px}.touchhint{display:none}.event .glyphs{max-height:44px}.status{font-size:11px}.counts{font-size:10px}}
+</style>
+</head><body>
+<header><div><strong>WHITE ROOM / MARC CRAIG</strong><small>　CROCHET</small></div><div class="headlinks"><a href="crochet.html">Original</a><button id="about">About</button><button id="download">Trace & pattern</button></div></header>
+<div class="layout">
+<main class="stage">
+ <div class="title"><h1>The Uncommitted Thread</h1><p>12 LOTS · one continuous thread</p></div>
+ <canvas id="canvas" aria-label="Rotatable crochet sculpture generated by the active LOTS encounters"></canvas>
+ <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="rotate">Rotate</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><span class="touchhint">Drag to turn · pinch to zoom</span></div>
+</main>
+<aside class="sidebar">
+ <div id="status" class="status" role="status">Opening the room…</div><div class="counts" id="counts">Thread untouched</div>
+ <div class="people" id="people"></div>
+ <div class="event" id="event"><strong>Everyone must turn up.</strong><div class="muted">Nobody has to do anything.</div></div>
+ <div class="timeline"><input id="timeline" aria-label="Encounter replay" type="range" min="0" max="0" value="0" disabled><span id="index">0 / 0</span></div>
+ <div class="trace" id="trace" aria-label="Encounter history"></div>
+ <div class="exports"><button id="pattern">Pattern</button><button id="json">Full trace</button><button id="copy">Copy link</button></div>
+ <div class="footnote">Digital stitch topology · physical yarn behaviour untested.</div>
+</aside>
+</div>
+<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Uncommitted Thread</h2>
+<p>Twelve LOTS begin with one unworked thread. Each must encounter the room once. After each encounter, its own native LOTS47 programme evaluates whether to return or withdraw. It may create nothing.</p>
+<p>Every encounter observes the current stitches, rim, working position, previous operation, tension signal and peer message. Native glyph programmes evaluate legal actions: start, work, expand, contract, frog, turn, fasten, signal, rest or retire. During working gestures the thread is sensed again before each operation.</p>
+<p>A continuous yarn and ordinary crochet mechanics are the external constraints. The runtime ceilings (3,200 live body/foundation loops, 360 encounters, 30 passes and 96 gestures per encounter) are engineering limits, not aesthetic objectives. Completed outputs are not selected for beauty.</p>
+<p>The original work's signed product and partial suffix reversal are used as numerical analogues inspired by <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L9133">Tensor Satake</a> and <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L943-L944">Partial Weyl</a>, not as proven physical or representation-theoretic models.</p>
+<p>The displayed sculpture is an artistic layout of the recorded stitch graph. It is not a yarn-physics simulation. The agents cannot invent new primitives or perceive the rendered pixels. They are bounded computational agents, not evidence of consciousness.</p>
+<p>The run is computed in your browser, then replayed encounter by encounter. Its URL seed reproduces it. The trace records proposed alternatives and scores, selected-programme glyphs, decisions, peer messages, live state and all physical edits, including undone work.</p><p><a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/crochet-encounter-core.js">Source and audit</a></p></dialog>
+<dialog id="files"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>Run record</h2><p id="receipt">No completed run yet.</p><div class="exports" style="display:flex"><button id="savePattern">Download stitch pattern</button><button id="saveTrace">Download JSON trace</button><button id="share">Copy run link</button></div><pre id="patternText"></pre></dialog>
+<script src="crochet-encounter-core.js"></script>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),cv=$('canvas'),ctx=cv.getContext('2d'),tau=Math.PI*2;
+let result=null,worker=null,seed='',shown=0,state=CrochetEncounter.empty(),running=false,orbit=false,yaw=.44,pitch=.68,zoom=1,dx=0,dy=0,dirty=true,timer=0,pts=[],current=null;
+let people=$('people');for(let i=0;i<12;i++){let d=document.createElement('div');d.className='person';d.innerHTML='<span class="dot"></span><span>'+String(i+1).padStart(2,'0')+'</span>';people.append(d)}
+function makeSeed(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')}
+function fresh(){let h=makeSeed();if(location.hash.slice(1)===h)load(h);else location.hash=h}
+function load(key){
+ if(!/^[0-9a-f]{24}$/.test(key)){fresh();return}
+ worker?.terminate();seed=key;result=null;shown=0;state=CrochetEncounter.empty();current=null;running=false;pts=[];dirty=true;
+ $('status').textContent='Twelve LOTS are entering…';$('counts').textContent='Thread untouched';$('trace').replaceChildren();$('event').innerHTML='<strong>Everyone must turn up.</strong><div class="muted">Nobody has to do anything.</div>';[...people.children].forEach(p=>p.className='person');
+ $('timeline').disabled=$('play').disabled=$('step').disabled=true;$('timeline').value=0;$('index').textContent='0 / 0';$('play').textContent='Play';fit();
+ worker=new Worker('crochet-encounter-worker.js');
+ worker.onmessage=({data})=>{
+  if(data.error){$('status').textContent=data.error;$('status').classList.add('error');return}
+  if(data.progress){$('status').textContent='Computing · '+data.progress.encounters+' encounters';return}
+  result=data.result;
+  $('status').classList.remove('error');$('timeline').max=result.events.length;$('timeline').disabled=$('play').disabled=$('step').disabled=false;
+  let frag=document.createDocumentFragment();
+  result.events.forEach((ev,i)=>{let b=document.createElement('button');let delta=ev.after.count-ev.before.count;b.textContent='';for(let v of [String(i+1).padStart(2,'0'),'L'+String(ev.who+1).padStart(2,'0'),ev.action.toUpperCase()+(delta?' '+(delta>0?'+':'')+delta:'')]){let span=document.createElement('span');span.textContent=v;b.append(span)}b.onclick=()=>{pause();show(i+1,true)};frag.append(b)});$('trace').replaceChildren(frag);
+  $('receipt').textContent=result.seed+' · '+result.events.length+' encounters · '+result.stopped;
+  $('patternText').textContent=result.pattern;show(0);play();
+ };
+ worker.onerror=()=>{$('status').textContent='Unable to load the native LOTS interpreter. Reload to retry.';$('status').classList.add('error')};
+ worker.postMessage({seed});
+}
+function fit(){yaw=.44;pitch=.68;zoom=1;dx=dy=0;dirty=true}
+function play(){if(!result)return;if(shown===result.events.length)show(0);running=true;timer=performance.now();$('play').textContent='Pause'}
+function pause(){running=false;$('play').textContent='Play'}
+function show(n,scroll=false){
+ if(!result)return;shown=Math.max(0,Math.min(result.events.length,n));state=CrochetEncounter.replay(result.events,shown);current=result.events[shown-1];pts=layout(state);dirty=true;
+ let latest=new Map();for(let i=0;i<shown;i++)latest.set(result.events[i].who,result.events[i]);
+ [...people.children].forEach((p,i)=>{let e=latest.get(i);p.className='person'+(e?(e.return?' ready':' retired'):'')+(current?.who===i?' current':'');p.title='LOTS '+(i+1)+': '+(e?(e.return?' volunteered to return':' withdrew'):'not yet encountered')});
+ $('timeline').value=shown;$('index').textContent=shown+' / '+result.events.length;
+ $('counts').textContent=state.count?state.count.toLocaleString('en-GB')+' loops · '+Math.max(0,state.rings.length-1)+' rounds':'Thread untouched';
+ $('status').textContent=shown===result.events.length?(state.count?'Encounter complete':'No sculpture remains'):shown?'Encounter '+shown:'The unworked thread';
+ let ev=$('event');ev.replaceChildren();
+ let t=document.createElement('strong'),m=document.createElement('div'),g=document.createElement('div');m.className='muted';g.className='glyphs';
+ if(current){let delta=current.after.count-current.before.count;t.textContent='LOTS '+String(current.who+1).padStart(2,'0')+' · '+current.action.toUpperCase();m.textContent=(current.mandatory?'Compulsory encounter':'Voluntary return')+' · '+(delta>0?'+':'')+delta+' loops · '+(current.return?'chooses to return':'withdraws')+(current.peer!==null?' · heard LOTS '+(current.peer+1):'');g.textContent=current.executionGlyphs.join(' · ')}
+ else{t.textContent='Everyone must turn up.';m.textContent='Nobody has to do anything.'}
+ ev.append(t,m,g);
+ [...$('trace').children].forEach((b,i)=>b.classList.toggle('active',i===shown-1));
+ if((scroll||running)&&shown)$('trace').children[shown-1]?.scrollIntoView({block:'nearest'});
+ if(shown===result.events.length){pause();let end=document.createElement('div');end.className='muted';end.textContent=result.stopped;ev.append(end)}
+}
+// The layout is a topology-based visual surrogate: no fixed lobes or target shape.
+function layout(s){
+ let rows=s.rings.concat(s.partial.length?[s.partial]:[]),built=[],rad=0;
+ for(let r=0;r<rows.length;r++){
+  let row=rows[r],N=row.length,prev=built[r-1],complete=r<s.rings.length;
+  if(!r){rad=Math.max(1,N/tau);built.push(row.map((c,i)=>({x:rad*Math.cos(i*tau/N),y:rad*Math.sin(i*tau/N),z:0,a:i*tau/N,c,parents:[]})));continue}
+  let base=prev.length,expected=complete?N:Math.max(N,Math.round(N*base/Math.max(1,s.cursor)));
+  let ideal=expected/tau,prevR=prev.reduce((z,p)=>z+Math.hypot(p.x,p.y),0)/base;
+  rad=Math.max(.7,prevR+Math.max(-.95,Math.min(.95,ideal-prevR)));
+  let excess=Math.max(0,ideal-rad),first=prev[row[0].p[0]].a,dir=1;
+  let other=row.find(c=>c.p[0]!==row[0].p[0]);if(other)dir=((other.p[0]-row[0].p[0]+base)%base>base/2)?-1:1;
+  // Use actual parent angle plus a relaxed regular arc; preserve partial rim.
+  let ring=row.map((c,i)=>{
+   let ps=c.p.map(k=>prev[k]),u=ps.reduce((x,p)=>x+Math.cos(p.a),0),v=ps.reduce((x,p)=>x+Math.sin(p.a),0),a0=Math.atan2(v,u);
+   let even=first+dir*tau*i/expected,delta=Math.atan2(Math.sin(a0-even),Math.cos(a0-even)),a=even+delta*.45;
+   let stretch=(c.t-127.5)/127.5;
+   let pp=ps.reduce((x,p)=>x+p.z,0)/ps.length;
+   let wave=excess>0?Math.min(excess*.48,rad*.9)*Math.sin((i/expected)*tau*Math.max(2,Math.round(Math.sqrt(expected)))+stretch*.4):0;
+   let radius=Math.max(.6,rad+stretch*.2+wave*.45);
+   return {x:radius*Math.cos(a),y:radius*Math.sin(a),z:pp+.64+stretch*.21+wave,a,c,parents:ps};
+  });
+  built.push(ring)
+ }
+ return built;
+}
+function paint(){
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(!pts.length){let x=W/2,y=H/2;ctx.lineWidth=1.3;ctx.strokeStyle='#111';ctx.beginPath();ctx.moveTo(x-56,y+6);ctx.bezierCurveTo(x-20,y-14,x+15,y+21,x+56,y-6);ctx.stroke();ctx.fillStyle='#777';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('Unworked thread',x,y+35);return}
+ const project=p=>{let x=p.x*Math.cos(yaw)-p.y*Math.sin(yaw),q=p.x*Math.sin(yaw)+p.y*Math.cos(yaw);return [x,q*Math.cos(pitch)-p.z*Math.sin(pitch),p.z*Math.cos(pitch)+q*Math.sin(pitch)]};
+ let all=pts.flat().map(project),lo=[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1]))],hi=[Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))],scale=Math.min((W-44)/Math.max(2,hi[0]-lo[0]+2),(H-74)/Math.max(2,hi[1]-lo[1]+2))*zoom;
+ const screen=p=>{let q=project(p);return [W/2+dx+(q[0]-(lo[0]+hi[0])/2)*scale,H/2+dy+(q[1]-(lo[1]+hi[1])/2)*scale,q[2]]};
+ let shapes=[];
+ pts.forEach((row,r)=>row.forEach((p,i)=>{
+  let a=screen(p),prev=screen(row[(i-1+row.length)%row.length]),next=screen(row[(i+1)%row.length]),full=r<state.rings.length;
+  if(!full&&i===0)prev=a;if(!full&&i===row.length-1)next=a;
+  const l=[a[0]*.48+prev[0]*.52,a[1]*.48+prev[1]*.52],rr=[a[0]*.48+next[0]*.52,a[1]*.48+next[1]*.52];
+  let parent=p.parents.length?screen(p.parents[0]):[a[0],a[1]+Math.max(3,scale*.4),a[2]];
+  let parent2=p.parents.length>1?screen(p.parents[1]):parent;
+  shapes.push({a,l,rr,parent,parent2,z:a[2]+parent[2],r,p});
+ }));
+ shapes.sort((a,b)=>a.z-b.z);
+ ctx.lineCap='round';ctx.lineJoin='round';let width=Math.max(.65,Math.min(2.5,scale*.08));
+ for(let o of shapes){
+  let {a,l,rr,parent,parent2}=o;ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(a[0]+(a[0]-parent[0])*.35,a[1]+(a[1]-parent[1])*.35,rr[0],rr[1]);ctx.quadraticCurveTo((rr[0]+parent2[0])*.5,(rr[1]+parent2[1])*.5,parent2[0],parent2[1]);ctx.lineTo(parent[0],parent[1]);ctx.quadraticCurveTo((l[0]+parent[0])*.5,(l[1]+parent[1])*.5,l[0],l[1]);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=width;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo((a[0]+parent[0])*.5,(a[1]+parent[1])*.5,rr[0],rr[1]);ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+parent2[0])*.5+width,(a[1]+parent2[1])*.5,parent2[0],parent2[1]);ctx.strokeStyle='#666';ctx.lineWidth=width*.65;ctx.stroke();
+ }
+ // Indicate the working tail without proposing additional stitches.
+ if(!state.fastened){let last=pts.at(-1).at(-1),p=screen(last);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.bezierCurveTo(p[0]+12,p[1]+6,p[0]+18,p[1]+22,p[0]+33,p[1]+20);ctx.strokeStyle='#111';ctx.lineWidth=width;ctx.stroke()}
+}
+function tick(t){if(running&&t-timer>=850){timer=t;show(shown+1)}if(orbit){yaw+=.008;dirty=true}if(dirty){paint();dirty=false}requestAnimationFrame(tick)}
+let fingers=new Map();cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId),other=[...fingers].find(([k])=>k!==e.pointerId)?.[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);if(other){zoom=Math.max(.3,Math.min(12,zoom*Math.hypot(e.clientX-other[0],e.clientY-other[1])/Math.max(1,Math.hypot(old[0]-other[0],old[1]-other[1]))))}else{yaw+=(e.clientX-old[0])*.012;pitch+=(e.clientY-old[1])*.012}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.3,Math.min(12,zoom*Math.exp(-e.deltaY*.001)));dirty=true};
+function save(name,data,type){if(!result)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+const pattern=()=>result&&save('Uncommitted-'+seed+'-pattern.txt',result.pattern,'text/plain');const json=()=>result&&save('Uncommitted-'+seed+'-trace.json',JSON.stringify(result,null,2),'application/json');
+async function copy(){try{await navigator.clipboard.writeText(location.href)}catch{prompt('Copy this run link',location.href)}}
+$('play').onclick=()=>running?pause():play();$('step').onclick=()=>{pause();show(shown+1,true)};$('timeline').oninput=e=>{pause();show(+e.target.value,true)};$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};$('fit').onclick=fit;$('new').onclick=fresh;$('about').onclick=()=>$('info').showModal();$('download').onclick=()=>$('files').showModal();$('pattern').onclick=$('savePattern').onclick=pattern;$('json').onclick=$('saveTrace').onclick=json;$('copy').onclick=$('share').onclick=copy;
+addEventListener('resize',()=>dirty=true);addEventListener('hashchange',()=>load(location.hash.slice(1)));load(location.hash.slice(1));requestAnimationFrame(tick);
+</script>
+</body></html>
