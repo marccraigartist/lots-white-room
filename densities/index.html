@@ -4,11 +4,11 @@
 #zoom{position:fixed;right:2%;top:50%;transform:translateY(-50%);display:grid;border:1px solid #ddd;border-radius:24px;overflow:hidden}#zoom button{width:46px;padding:0;font-size:21px}#zoom #fit{font:11px monospace}body.clean #zoom{display:none}
 @media(pointer:coarse){#zoom{display:none}}
 #hint{position:fixed;top:62px;left:0;right:0;text-align:center;pointer-events:none;font-size:12px;animation:fade 6s forwards}body.clean #hint{display:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}
-button:disabled{display:none}@media(max-width:470px){nav button{font-size:12px;padding:0 3px}#fresh{padding:0 9px}header b{font-size:9px}}@media(max-width:520px){header b{display:none}}dialog{overflow-wrap:anywhere}#modes{position:fixed;top:65px;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #bbb;padding:3px;border-radius:32px;background:white}#modes button{height:37px;border-radius:24px;font-size:12px}#modes .on{background:black;color:white}body.clean #modes{display:none}#hint{top:117px}@media(max-width:400px){#modes button{font-size:11px;padding:0 6px}}#modes{display:none}#hint{top:64px}#choose{position:fixed;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}#choose div{margin:0 auto 5px;border:1px solid #ccc;background:white;border-radius:22px;padding:2px;width:fit-content}#choose button{height:33px;border-radius:19px;font-size:12px}#levels button{min-width:68px;font:12px monospace}#choose [aria-pressed=true]{background:black;color:white}body.clean #choose{display:none}#hint{top:151px}@media(max-height:530px){#choose{top:50px;display:flex}#choose div{margin:0 3px}#hint{display:none}}@media(max-width:380px){#choose button{font-size:11px;padding:0 5px}}@media(max-width:395px){#fresh{padding:0 8px}nav button{font-size:11px}}#fresh{white-space:nowrap}#choose #weave{border:1px solid #aaa}@media(max-width:440px){#choose #types button{font-size:11px;padding:0 5px}}@media(max-height:530px){#choose{top:54px}header{top:3px}}@media(max-width:590px){#choose{display:block}}</style>
+button:disabled{display:none}@media(max-width:470px){nav button{font-size:12px;padding:0 3px}#fresh{padding:0 9px}header b{font-size:9px}}@media(max-width:520px){header b{display:none}}dialog{overflow-wrap:anywhere}#modes{position:fixed;top:65px;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #bbb;padding:3px;border-radius:32px;background:white}#modes button{height:37px;border-radius:24px;font-size:12px}#modes .on{background:black;color:white}body.clean #modes{display:none}#hint{top:117px}@media(max-width:400px){#modes button{font-size:11px;padding:0 6px}}#modes{display:none}#hint{top:64px}#choose{position:fixed;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}#choose div{margin:0 auto 5px;border:1px solid #ccc;background:white;border-radius:22px;padding:2px;width:fit-content}#choose button{height:33px;border-radius:19px;font-size:12px}#levels button{min-width:68px;font:12px monospace}#choose [aria-pressed=true]{background:black;color:white}body.clean #choose{display:none}#hint{top:151px}@media(max-height:530px){#choose{top:50px;display:flex}#choose div{margin:0 3px}#hint{display:none}}@media(max-width:380px){#choose button{font-size:11px;padding:0 5px}}@media(max-width:395px){#fresh{padding:0 8px}nav button{font-size:11px}}#fresh{white-space:nowrap}#choose #weave{border:1px solid #aaa}@media(max-width:440px){#choose #types button{font-size:11px;padding:0 5px}}@media(max-height:530px){#choose{top:54px}header{top:3px}}@media(max-width:590px){#choose{display:block}}#choose #types button{padding:0 9px}@media(max-width:500px){#choose #types button{font-size:10px;padding:0 5px}#choose #levels button{min-width:60px}}@media(max-width:350px){#choose #types button{padding:0 3px}}@media(max-height:530px){#choose{display:block;top:6px}header div{visibility:hidden}}</style>
 <canvas aria-label="Drag to orbit the sculpture. Tap to hide or restore controls."></canvas>
 <div id=zoom><button id=plus aria-label="Zoom in">+</button><button id=fit aria-label="Reset zoom">100%</button><button id=minus aria-label="Zoom out">−</button></div><header><div><b>WHITE ROOM</b>　 Densities　 <small>Marc Craig</small></div><button id=about>12 LOTS　＋</button></header>
-<div id=choose><div id=types><button id=direct>Direct control</button><button id=line>Continuous line</button><button id=weave>Weave</button><button id=free>Free LOTS</button></div><div id=levels><button id=n100>100</button><button id=n1000>1,000</button><button id=n10000>10,000</button></div></div><div id=hint>Pinch to zoom · Drag to turn · Double tap to fit</div><footer><div id=status><svg id=sign viewBox="0 0 58 58"></svg><small id=label>Loading 10,000 gestures…</small></div><nav><button id=spin>Play</button><button id=replay>Replay</button><button id=share>Copy link</button><button id=save>End</button> <button id=fresh>New version</button></nav></footer>
-<dialog><button id=close>Close ×</button><h2>Densities</h2><p>Marc Craig · White Room</p><p>New version starts a fresh room. Copy link saves the current starting conditions. Use the browser back button to revisit earlier versions. Each count reveals the opening gestures of the same work in that mode. The host overrides stop votes. Each artist can decline a mark. Direct control arranges the recorded Free LOTS movements along a programmed winding path. Continuous line uses its own run, with every gesture starting at the last endpoint. Free LOTS can break and reconnect.</p><p>In the original Free LOTS edition, the largest connected piece contains 86 of the first 100 strokes, 904 of 1,000 and 8,899 of 10,000. Connections use exact endpoints. The programme often favours earlier endpoints.</p><p id=record></p><p>Pinch to zoom, slide two fingers to pan, drag to orbit. Double tap to fit. Tap once for a clear view.</p></dialog><script>
+<div id=choose><div id=types><button id=direct>Direct control</button><button id=line>Continuous line</button><button id=dress>Dress</button><button id=weave>Weave</button><button id=free>Free LOTS</button></div><div id=levels><button id=organic>Organic</button><button id=n100>100</button><button id=n1000>1,000</button><button id=n10000>10,000</button></div></div><div id=hint>Pinch to zoom · Drag to turn · Double tap to fit</div><footer><div id=status><svg id=sign viewBox="0 0 58 58"></svg><small id=label>Loading 10,000 gestures…</small></div><nav><button id=spin>Play</button><button id=replay>Replay</button><button id=share>Copy link</button><button id=save>End</button> <button id=fresh>New version</button></nav></footer>
+<dialog><button id=close>Close ×</button><h2>Densities</h2><p>Marc Craig · White Room</p><p>Organic bends the same linework through a flowing field, keeping its endpoints together. New version starts a fresh room. Copy link saves the current starting conditions. Use the browser back button to revisit earlier versions. Each count reveals the opening gestures of the same work in that mode. The host overrides stop votes. Each artist can decline a mark. Direct control arranges the recorded Free LOTS movements along a programmed winding path. Continuous line uses its own run, with every gesture starting at the last endpoint. Free LOTS can break and reconnect.</p><p>In the original Free LOTS edition, the largest connected piece contains 86 of the first 100 strokes, 904 of 1,000 and 8,899 of 10,000. Connections use exact endpoints. The programme often favours earlier endpoints.</p><p id=record></p><p>Pinch to zoom, slide two fingers to pan, drag to orbit. Double tap to fit. Tap once for a clear view.</p></dialog><script>
 const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),dialog=document.querySelector('dialog'),{sin,cos,PI,abs,min,max,hypot}=Math,T=2*PI,arr=(n,f)=>Array.from({length:n},(_,i)=>f(i))
 const bit=(m,i)=>(m>>i)&1,rot=(m,k)=>((m<<k)|(m>>>(8-k)))&255
 const xor=(a,b)=>a^b
@@ -120,6 +120,17 @@ function draw(){
 }
 let identity='',worker=null,historyCache={},mode,limit,version=0,cache={},buffer,indexBuffer
 const modes=['direct','line','free'],levels=[100,1000,10000]
+let organic=new URLSearchParams(location.search).get('linework')==='organic',current=[]
+$('organic').setAttribute('aria-pressed',organic)
+$('organic').onclick=()=>{
+ organic=!organic
+ let link=new URL(location.href)
+ if(organic)link.searchParams.set('linework','organic');else link.searchParams.delete('linework')
+ history.replaceState(null,'',link)
+ $('organic').setAttribute('aria-pressed',organic)
+ if(loaded&&current.length)render(current)
+}
+$('dress').onclick=()=>location.href='dress.html#6-'+(identity||'900397b42b2a7413b9c4ce1f')
 function select(m,n,seed=identity){
  location.hash=m+'-'+n+(seed?'-'+seed:'')
 }
@@ -187,6 +198,7 @@ async function load(v){
  render(all.slice(0,limit))
 }
 function render(log){
+ current=log
  stops=[];times=[];bounds=[]
 
  if(!log.length)throw Error("Empty edition")
@@ -214,6 +226,22 @@ function render(log){
  for(let h=0;h<3;h++)xyz[n++]=j===N?l.to[h]:l.from[h]+(l.to[h]-l.from[h])*t+off[h]*w
  }
  bounds.push(l.from,l.to);stops.push(n/3);times.push(l.slot)
+ }
+ if(organic){
+ let phase=log[0].action*.021
+ function curl(x,y,z){return [x+.35*sin(2*y+phase)+.19*cos(z*3+y),y+.29*cos(z*2-x+phase)+.17*sin(3*x),z+.41*sin(y*1.7+x+phase)]}
+ bounds=[]
+ for(let i=0;i<log.length;i++){
+ let l=log[i],start=stops[i-1]||0,end=stops[i]-1,rate=1+l.tool%4,turn=l.action*.025
+ for(let j=start;j<=end;j++){
+ let t=(j-start)/(end-start),amp=sin(PI*t)*(.08+.65*l.width),k=j*3
+ let [x,y,z]=curl(xyz[k],xyz[k+1],xyz[k+2])
+ xyz[k]=x+amp*sin(T*rate*t+turn)
+ xyz[k+1]=y+amp*cos(T*t+turn)
+ xyz[k+2]=z+amp*sin(T*t*2+turn)
+ if(j===start||j===end)bounds.push([xyz[k],xyz[k+1],xyz[k+2]])
+ }
+ }
  }
  upload();loaded=true;draw();start=performance.now()
 }
