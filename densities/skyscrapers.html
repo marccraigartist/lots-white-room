@@ -17,7 +17,9 @@ header,nav,footer{display:flex;align-items:center;justify-content:center;gap:5px
 <p id=facts></p>
 <p>Pause and switch Langlands on or off. Rank sets the rhythm of setbacks, Satake scaling changes width and height, shifted parameters turn the shafts, and Euler factors shape the crowns and bridges. Wild also evaluates 2 raised to a changing complex power. Pairwise products of these waves from adjacent sites push shafts sideways as the tower rises. These are artistic translations.</p>
 <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L4045-L4086" target="_blank">See the six definitions ↗</a></dialog>
-<script>
+<script src="deal12.js"></script><script>
+Deal12.mount(true,()=>seed)
+
 function wildTower(city,t,on,yaw,tilt,draw,plan=false){
  const {cos:C,sin:S,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>cl(x)**2*(3-2*cl(x))
  let {plots}=city,all=[],bounds=[Infinity,Infinity,-Infinity,-Infinity],raised=0,links=0
@@ -83,6 +85,10 @@ function wildTower(city,t,on,yaw,tilt,draw,plan=false){
  b+=hand*u*1.35;x=r*C(b);y=r*S(b);rad=.86+1.32*S(PI*u)**3;break}
  case 7:{
  let r=arm*.92*S(q);x=s*r;y=s*1.7*C(2*q);rad=.94+.31*C(3*q);break}
+ }
+ if(city.waves){
+ let h=cl(u)*12,i=Math.min(11,Math.floor(h)),w=city.waves[i]*S(PI*(h-i))**2
+ x+=1.15*w*C(b+i);y+=1.15*w*S(b+i);a+=.46*w;rad*=1+.53*w
  }
  let power=on?(.73+M[c][2]*.28):1
  return [x*power+1.42*X,y+1.42*Y,u*H,a,rad*(on?.8+.19*M[c][1]:1)]
@@ -292,7 +298,7 @@ function district(city,t,on,yaw,tilt,draw,plan=false){
  return [Math.ceil(progress),levels]
 }
 const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),book=document.querySelector('dialog'),points=new Map()
-let wild=true,city,age=0,playing=true,spin=false,plan=false,on=true,yaw,tilt,zoom,X,Y,dirty=true,last=0,frame=0,seed,worker
+let enhanced,wild=true,city,age=0,playing=true,spin=false,plan=false,on=true,yaw,tilt,zoom,X,Y,dirty=true,last=0,frame=0,seed,worker
 function reset(){yaw=.56;tilt=.16;zoom=1;X=Y=0;dirty=true}
 let registry='Checking local history',pending=false
 async function register(id){
@@ -326,7 +332,7 @@ function start(){
  $('stats').textContent='Reading the nearest six marks…'
  worker.onerror=()=>{$('stats').textContent='Unable to load tower. Tap New tower to retry.'}
  worker.onmessage=e=>{
- city=e.data;city.key=seed
+ city=e.data;city.key=seed;enhanced=Deal12.enabled?Deal12.tower(city):city
  let g=new Set(city.history.flat().flatMap(o=>o.glyphs))
  $('facts').textContent='Tower '+seed+' · '+registry+' · '+g.size+' of 47 glyphs used · 60 encounters · 360 neighbour readings'
  last=performance.now();dirty=true
@@ -337,7 +343,7 @@ function render(save=false){
  if(!city)return
  let w=canvas.clientWidth,h=canvas.clientHeight,pix=Math.min(2,devicePixelRatio,2100/Math.max(w,h)),out=''
  if(canvas.width!==Math.round(w*pix)||canvas.height!==Math.round(h*pix)){canvas.width=Math.round(w*pix);canvas.height=Math.round(h*pix)}
- let [count,links]=(wild?wildTower:district)(city,age,on,plan?0:yaw,plan?Math.PI/2:tilt,([x,y,R,B],groups)=>{
+ let [count,links]=(wild?wildTower:district)(on?enhanced:city,age,on,plan?0:yaw,plan?Math.PI/2:tilt,([x,y,R,B],groups)=>{
  let s=.96*zoom*Math.min(w/(R-x),h/(B-y)),tx=w/2+X-s*(x+R)/2,ty=h/2+Y-s*(y+B)/2
  if(save)out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w*3+'" height="'+h*3+'"><rect width="100%" height="100%" fill="white"/><g stroke="black" stroke-linejoin="round" transform="translate('+tx+' '+ty+') scale('+s+')">'
  else{c.setTransform(pix,0,0,pix,0,0);c.clearRect(0,0,w,h);c.translate(tx,ty);c.scale(s,s);c.lineJoin='round';c.strokeStyle='#101010'}
@@ -352,7 +358,7 @@ function render(save=false){
  if(save)return out+'</g></svg>'
  $('story').textContent=plan?'ROOF PLAN':age<6?'I　 /　 FOUNDATIONS':age<27?'II　 /　 ASCENT':age<32?'III　 /　 THE CROWN':'IV　 /　 ABOVE THE CITY'
  $('mode').textContent=wild?'Classic':'Wild'
- $('stats').textContent=(wild?city.label.toUpperCase()+' · ':'')+count+' / '+links+' LEVELS　·　'+seed.slice(-6).toUpperCase()
+ $('stats').textContent=(wild?(on?enhanced:city).label.toUpperCase()+' · ':'')+count+' / '+links+' LEVELS　·　'+seed.slice(-6).toUpperCase()
  $('play').textContent=playing?'Pause':age===32?'Replay':'Play'
  $('plan').textContent=plan?'Tower':'Plan';$('rotate').textContent=spin?'Stop':'Rotate'
  $('lang').textContent=on?'Langlands on':'Langlands off';$('lang').classList.toggle('active',on);$('time').value=age
