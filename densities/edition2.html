@@ -1,0 +1,155 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Expressions · WHITE ROOM · Marc Craig</title>
+<style>
+*{box-sizing:border-box}body{font:13px Arial,sans-serif;margin:0;color:#111;background:white;overflow:hidden}header,footer,nav,section{display:flex;align-items:center;justify-content:center}header,footer{position:fixed;left:3vw;right:3vw;justify-content:space-between}header{top:max(8px,env(safe-area-inset-top))}footer{bottom:max(10px,env(safe-area-inset-bottom))}b{font-size:11px;letter-spacing:2px}a,button,select{font:inherit;border:none;background:white;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;padding:0 12px;height:40px;border-radius:25px}a:hover,button:hover{text-decoration:underline}nav{position:fixed;left:50%;top:52px;transform:translateX(-50%);border:1px solid #ccc;border-radius:25px;padding:3px;white-space:nowrap}nav>*{height:32px;font-size:12px}strong,#fresh{background:#111;color:white;border-radius:23px;display:flex;align-items:center;padding:0 15px}section{position:fixed;top:94px;width:100%}select{width:min(69vw,270px);text-align:center;font-size:14px}section button{font-size:19px}main{position:fixed;inset:139px 0 83px;overflow:hidden;touch-action:none;cursor:grab}svg{width:100%;height:100%;transform-origin:center;user-select:none}small{font:11px monospace}#caption{position:fixed;bottom:62px;width:100%;text-align:center;font:10px monospace;letter-spacing:1px}dialog{border:1px solid;width:min(420px,90vw);line-height:1.55;padding:22px}dialog::backdrop{background:#fffe}#close{float:right}.clean :is(header,nav,section,footer,#caption){display:none}.clean main{inset:0}
+@media(max-width:680px){header span,footer small{display:none}footer{justify-content:center}footer button{font-size:12px;padding:0 8px}#fresh{padding:0 11px}}@media(max-height:520px){header,nav{display:none}section{top:0}main{inset:42px 0 58px}#caption{display:none}}
+[hidden]{display:none!important}#phrase{height:152px}#reader{max-height:85vh;overflow:auto}#caption{letter-spacing:.5px;text-transform:uppercase}#words{width:auto;border:1px solid #ddd}
+@media(max-width:510px){footer button{padding:0 5px;font-size:11px}#fresh{padding:0 8px}footer div{display:flex;white-space:nowrap}#caption{font-size:9px}}@media(max-width:360px){footer button{font-size:10px;padding:0 4px}}@media(max-height:520px){header{display:flex;z-index:2;top:0;left:auto}header div{display:none}section{left:0;width:81%}select{width:50vw}}
+</style>
+<header><div><b>WHITE ROOM</b>　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
+<nav><a id=draw>Drawing</a><a id=loom>Weave</a><a id=wear>Dress</a><strong>Expressions</strong></nav>
+<section><button id=prev aria-label="Previous experiment">←</button><select id=menu aria-label="Choose experiment"></select><button id=next aria-label="Next experiment">→</button></section>
+<main id=stage><svg xmlns="http://www.w3.org/2000/svg" id=art stroke-linejoin="round" stroke-linecap="round"></svg></main>
+<div id=caption aria-live=polite></div>
+<footer><small id=serial></small><div><button id=action hidden>Replay</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=save>SVG</button><button id=copy>Copy link</button><button id=fresh>New version</button></div></footer>
+<dialog id=reader><button id=done>Close ×</button><select id=words aria-label="Choose phrase"></select><p id=language></p><svg id=phrase></svg><strong id=translation style="height:44px"></strong><p id=key></p></dialog>
+<dialog id=details><button id=close>Close ×</button><h3 id=title></h3><p id=note></p><p>Twelve LOTS use the 47-glyph interpreter. Each writes several proposals, scores them with its own evolving program and passes a signal to the others. After six rounds each can stop. The limit is 24 rounds. The connection rules, drawing techniques and limits are programmed by the artist’s software.</p><p id=audit></p><p>Pinch to zoom. Drag to move. Tap the drawing to hide or show controls. Rotate turns the sheet. Orbit changes the viewpoint. SVG saves the finished image. SVG saves the full composition.</p><button id=log>Save encounter data ↓</button></dialog>
+<script src="forms.js"></script>
+<script>
+const $=s=>document.getElementById(s),art=$('art'),stage=$('stage')
+const names=['Living Lace','Impossible Jewellery','The Unwritten Language','Negative Space','Alien Botany','Invisible Architecture','Mathematical Fossils','The Impossible City','Computational Kintsugi','The Fourth Shadow','Anatomy of an Encounter','The Infinite Tapestry','Collective Blind Drawing','Mathematical Weather','The Self-Portrait']
+const notes=[
+'The first twelve outputs choose crochet, knitting or open lace. Rows interlock around a cylinder or a centre. These are thread studies, not tested patterns.',
+'The twelve programs jointly select a collar, earrings, ring, cuff, brooch or pendant. Later outputs determine facets, chains and proportions.',
+'Read reveals the first exchanges. A shared script and word order encode three things per phrase. The sender, its selected glyph and its contact. This is a small record language.',
+'Every LOTS touches the remaining solid. A quarter of possible decision bytes mean decline. Others carve a round, angular or slanted bite. A minimum reserve prevents total erasure. The contour lines are horizontal slices of the remaining volume.',
+'Growth follows earlier contacts or the previous tip. The twelve first marks select a growth habit. Replay follows the recorded sequence.',
+'The ensemble sets the building system. Arches give way to stacked floors, projecting volumes, elevated links or a spiral core. Orbit changes the viewpoint.',
+'Each successive contour inherits the radius of the previous one. New signals change local growth and pressure.',
+'Each site claims its nearest ground. The resulting cells bend into a city with their own heights, roof lines and vertical divisions.',
+'The cells of a broken disc drift apart. Their original neighbours can still find one another across the fracture and stitch their edges together.',
+'Two circular motions share a fourth coordinate. Orbit rotates the fourth dimension into view before projecting the result into space.',
+'The spine distributes curved ribs, sensory rings, tissue fibres and trailing filaments around an invented organism.',
+'Each LOTS contributes its final memory byte. In the original, those twelve values shift a wave that switches each crossing between dark weft and fine warp. New version inherits the earlier bytes as bands. The new weave bends that grid and combines two wave fields. Copy link saves the lineage.',
+'Only marks within 57 units on a 256-unit field can be encountered. Each contact creates a group of broken lines.',
+'Twelve centres attract and twist trails released in encounter order. Replay traces their paths through the field. An imagined weather system.',
+'The lines follow the glyphs executed by each winning proposal. The final program sets their lengths. New rings show program bytes and arcs join contacts. Original isolates the traces.'
+]
+const two=n=>String(n).padStart(2,'0')
+names.forEach((s,i)=>$('menu').add(new Option(two(i+1)+'   '+s,i+1)))
+let mode,seed,past,data,worker,z=1,x=0,y=0,angle=0,running=false,frame=0,last=0,box,classic=false,orbit=false,animations=[],lastLabel=''
+const action=$('action'),caption=$('caption')
+function go(i,s=seed,h='',old=false){location.hash=((i+14)%15+1)+'-'+s+(h?'-'+h:'')+(old?'~original':'')}
+function fresh(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
+function paint(reset=false){
+ let p=render(mode,data,orbit?angle:0,past,classic)
+ art.innerHTML=p.drawing
+ if(reset){
+ let b=art.getBBox(),r=Math.max(1,b.width,b.height)*.54
+ box=[b.x+b.width/2-r,b.y+b.height/2-r,2*r,2*r]
+ if(orbit){
+ r=({1:405,2:410,4:449,6:475,10:387})[mode]
+ if(mode===1)r=Math.max(295,b.height*.59,b.width*.56);if(mode===2)r=Math.max(310,Math.abs(b.y)+45,Math.abs(b.y+b.height)+45,b.width*.61)
+ box=[-r,-r,2*r,2*r]
+ }
+ art.setAttribute('viewBox',box.join(' '))
+ lastLabel=(mode===12?'Generation '+(past.length/24+1)+' · '+(classic?'Original':'Double cloth'):mode===15?(classic?'Original trace':'Trace + encounters'):p.label)
+ caption.textContent=(lastLabel?lastLabel+' · ':'')+(mode===4?'12 LOTS':data.marks.length+' marks')
+ }
+ view()
+}
+function view(){art.style.transform='translate('+x+'px,'+y+'px) scale('+z+') rotate('+(orbit?0:angle)+'rad)'}
+function stopSpin(){running=false;cancelAnimationFrame(frame);$('spin').textContent=orbit?'Orbit':'Rotate'}
+function tick(t){if(!running)return
+ if(t-last>(orbit?85:24)){angle+=Math.min(t-last,160)*.00044;last=t;if(orbit)paint();else view()}
+ frame=requestAnimationFrame(tick)}
+function clearAnimation(){for(let a of animations)a.cancel();animations=[]}
+function grow(){
+ clearAnimation()
+ let weather=mode===14
+ let groups=art.querySelectorAll(weather?'[data-storm]':'[data-grow]')
+ if(!groups.length)return
+ action.textContent='Finish'
+ groups.forEach((g,i)=>{
+ let delay= (weather?4700:8200)*i/groups.length
+ if(weather){
+ for(let p of g.children){
+ p.setAttribute('pathLength','1')
+ animations.push(p.animate([{strokeDasharray:'1 1',strokeDashoffset:1,opacity:0},{strokeDasharray:'1 1',strokeDashoffset:0,opacity:1}],{delay,duration:4600,fill:'both',easing:'ease-in-out'}))
+ }
+ }else{
+ let p=g.firstElementChild.getPointAtLength(0)
+ g.style.transformOrigin=p.x+'px '+p.y+'px'
+ animations.push(g.animate([{transform:'scale(.001)',opacity:0},{transform:'scale(1)',opacity:1}],{delay,duration:650,fill:'both',easing:'ease-out'}))
+ }
+ })
+ let end=animations.at(-1)
+ end.onfinish=()=>{if(animations.at(-1)===end){clearAnimation();action.textContent='Replay'}}
+}
+function read(){
+ let m=location.hash.match(/^#([1-9]|1[0-5])-([a-f0-9]{24})(?:-((?:[a-f0-9]{24})+))?(~original)?$/)
+ if(!m)return go(1,fresh())
+ mode=+m[1];seed=m[2];past=mode===12?m[3]||'':''
+ classic=!!m[4]&&[12,15].includes(mode)
+ orbit=[1,2,4,6,10].includes(mode)
+ clearAnimation();worker?.terminate();stopSpin();data=null;x=y=angle=0;z=1;art.innerHTML=''
+ action.hidden=![3,5,12,14,15].includes(mode)
+ action.textContent=mode===3?'Read':mode===5||mode===14?'Replay':classic?'New style':'Original'
+ $('menu').value=mode;$('title').textContent=names[mode-1];$('note').textContent=notes[mode-1];$('audit').textContent=''
+ $('draw').href='./#free-100-'+seed;$('loom').href='weave.html#'+seed+'-free-face';$('wear').href='dress.html#6-'+seed
+ caption.textContent='12 LOTS WORKING …';$('serial').textContent=seed.slice(0,8)
+ let w=worker=new Worker('studio.js')
+ w.onerror=()=>{caption.textContent='Unable to draw · try New version'}
+ w.onmessage=e=>{
+ if(w!==worker)return
+ w.terminate();data=e.data;paint(true)
+ let glyphs=new Set(data.marks.flatMap(o=>o.trace))
+ $('audit').textContent=data.rounds+' rounds · '+glyphs.size+' of 47 glyphs in the selected programs. Marks by LOTS 01–12 — '+data.marks.map(o=>o.i).slice(0,12).map(i=>data.marks.filter(o=>o.i===i).length).join(' / ')
+ if([5,14].includes(mode)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)grow()
+ }
+ w.postMessage({mode,seed,past})
+}
+function decode(k=0){
+ let o=data.sentences[k]
+ $('language').textContent=lastLabel+' · '+data.order.join(' / ')
+ $('translation').textContent='LOTS '+two(o.sender)+' · '+o.glyph+' · '+(o.contact==='room'?'room':'LOTS '+two(o.contact))
+ $('phrase').innerHTML=art.querySelector('[data-phrase="'+k+'"]').outerHTML
+ $('words').value=k
+ if(!$('reader').open)$('reader').showModal()
+ let b=$('phrase').getBBox()
+ $('phrase').setAttribute('viewBox',[b.x-8,b.y-8,b.width+16,b.height+16].join(' '))
+ $('key').textContent='Read the six dot positions under each sign from left to right. They carry weights 1, 2, 4, 8, 16 and 32. Add the marked positions. Here the three values are '+o.tokens.map(t=>t+1).join(' / ')+'. Contact 13 means the room.'
+}
+$('words').onchange=e=>decode(+e.target.value)
+$('done').onclick=()=>$('reader').close()
+action.onclick=()=>{
+ if(!data)return
+ if([12,15].includes(mode))return go(mode,seed,past,!classic)
+ if(mode===3){
+ $('words').replaceChildren(...data.sentences.map((o,i)=>new Option('Phrase '+two(i+1),i)))
+ decode();return
+ }
+ if(animations.length){clearAnimation();action.textContent='Replay'}else grow()
+}
+$('menu').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(mode-1);$('next').onclick=()=>go(mode+1)
+$('fresh').onclick=()=>go(mode,fresh(),mode===12?past+(data?.next||''):'',classic)
+$('spin').onclick=()=>{if(!data)return;if(running)return stopSpin();running=true;$('spin').textContent='Stop';frame=requestAnimationFrame(tick)}
+$('fit').onclick=()=>{stopSpin();x=y=angle=0;z=1;if(data){if(orbit)paint(true);else view()}}
+$('about').onclick=()=>$('details').showModal();$('close').onclick=()=>$('details').close()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1300)}catch{prompt('Copy link',location.href)}}
+function download(content,type,ext){let a=document.createElement('a');a.download='WR-'+two(mode)+'-'+seed+'.'+ext;a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('log').onclick=()=>{if(data)download(JSON.stringify({mode,seed,past,...data}),'application/json','json')}
+$('save').onclick=()=>{if(!data)return;let s=art.cloneNode(true);s.removeAttribute('style');s.setAttribute('width',1600);s.setAttribute('height',1600);download(new XMLSerializer().serializeToString(s),'image/svg+xml','svg')}
+let hands=new Map(),tap
+function pos(){let [a,b=a]=hands.values();return [(a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))]}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);hands.set(e.pointerId,e);tap=hands.size===1?e:null}
+stage.onpointermove=e=>{
+ if(!hands.has(e.pointerId))return
+ if(tap&&Math.hypot(tap.x-e.x,tap.y-e.y)>4)tap=null
+ let [a,b,d]=pos();hands.set(e.pointerId,e)
+ let [u,v,r]=pos(),rect=stage.getBoundingClientRect(),k=Math.min(18,Math.max(.5,z*r/d))/z
+ x+=(u-a)+(1-k)*(a-rect.width/2-x);y+=(v-b)+(1-k)*(b-rect.top-rect.height/2-y);z*=k;view()
+}
+stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{if(tap&&e.type==='pointerup')document.body.classList.toggle('clean');tap=null;hands.delete(e.pointerId)}
+stage.onwheel=e=>{e.preventDefault();z=Math.min(18,Math.max(.5,z*Math.exp(-e.deltaY*.002)));view()}
+onhashchange=read;read()
+</script></html>
