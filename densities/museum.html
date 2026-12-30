@@ -8,7 +8,7 @@
 <output id=status>READING THE PAPER</output><div id=hint>Drag to turn · Pinch to zoom</div>
 <nav id=phases><button>Belief</button><button>Fracture</button><button>Void</button><button>Repair</button><button>Second body</button></nav>
 <input type=range min=0 max=32 step=.01 value=0 aria-label="Time" id=time>
-<footer><button id=play>Pause</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=next>Next paper</button><button id=share>Copy link</button><button id=fresh>New attempt</button></footer>
+<footer><button id=play>Pause</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=next>Next paper</button><button id=share>Copy link</button><button id=fresh>Recast</button></footer>
 <dialog id=info><button style="float:right" onclick="this.parentNode.close()">Close ×</button><div id=report></div></dialog>
 <script>
 const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),buttons=[...$('phases').children]
@@ -24,29 +24,71 @@ function start(){
  index=+m[1];p=papers[index];seed=m[2];$('back').href='expressions.html#9-'+seed;$('paper').selectedIndex=index
  fit();age=0;playing=true;data=null;job?.terminate();job=new Worker('kiln.js');$('notes').disabled=true;$('status').textContent='READING THE PAPER';cv.width=cv.width
  job.onmessage=e=>{data=e.data;mesh=build();$('notes').disabled=false;last=performance.now();dirty=true}
- job.onerror=()=>$('status').textContent='Unable to load · Try New attempt'
+ job.onerror=()=>$('status').textContent='Unable to load · Try Recast'
  job.postMessage({seed,index,p})
 }
 let hits=[],tap
 function build(){
- let A=data.clay,S=p.sig,F=(i,j=0)=>A[i%12][j]/255
- let h=1.5+1.38*F(0)+.28*Math.min(1,p.words/200),width=.79+.46*F(3),turn=5*(F(6)-.5),flutes=2+S[2][1]%7
- let N=72,M=64,origin=Math.round(p.y*M),rows=[]
- let hash=Array.from(p.where+p.bad).reduce((a,c)=>(a*31+c.charCodeAt(0))%104729,0)
- for(let j=0;j<=M;j++){
- let v=j/M,b=v*11,i=Math.floor(b),k=Math.min(11,i+1),q=ease(b-i)
- let blend=fn=>fn(i)*(1-q)+fn(k)*q
- let bulge=blend(l=>.14*(F(l,1)-.5)+.09*Math.tanh(1-S[l][3]))
- let r=width*(.55+.54*sin(PI*v**(.52+1.31*F(4)))+.24*cos(T*v*(1+F(7))+T*F(5))+.22*(2*F(2)-1)*v+bulge)
- let cut=(.13+.16*F(10))*sin((3+hash%10)*v+hash)+(.03+.09*F(2))*sin((15+hash%23)*v+hash)+.033*sin((66+hash%74)*v+hash)+.016*sin(216*v+hash)+.14*blend(l=>F(l,2)-.5)
- let points=[]
- for(let l=0;l<=N;l++){
- let t=T*l/N+cut,d=Math.max(.24,r)*(1+(.032+.14*F(9))*cos(flutes*t+turn*v)+.075*sin(3*t-7*v))
- points.push([d,t,.21*(F(1)-.5)*sin(PI*v)*2,h*(v-.5)])
+ const A=data.clay, S=p.sig
+ // Couple the paper's fixed readings to this council's incoming messages.
+ let state=Array.from(seed+p.where+p.bad).reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619),2166136261)
+ function random(){state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296}
+ let vals=A.map((a,i)=>a.map((v,k)=>((v^data.steps[k%5].row[i].mail^Math.floor(random()*256))&255)/255))
+ let F=(i,j=0)=>vals[i%12][j],N=80,M=52,points=[],faces=[],links=[],cuts=[],seen=new Set()
+ let H=1.24+F(0)*1.94,width=1.49-.29*H+.19*F(10),neck=.52+.43*F(2),lip=.19+F(3)*1.12
+ let turn=9*(F(6)-.5),flutes=2+Math.floor(7*F(1)),lean=(F(4)-.5)*1.22
+ function pos(j,l){return j*N+((l%N)+N)%N}
+ for(let j=0;j<=M;j++)for(let l=0;l<N;l++){
+ let v=(j+((j&&j<M)?(random()-.5)*.36:0))/M,t=T*(l+(random()-.5)*.4)/N
+ let b=v*11,i=Math.floor(b),k=Math.min(11,i+1),q=ease(b-i)
+ let band=fn=>fn(i)*(1-q)+fn(k)*q
+ let body=.43+.68*sin(PI*v**(.46+1.65*F(5)))+.22*cos(T*v*(.65+F(7)*2.45)+T*F(8))
+ let r=body+ease((v-neck)/.11)*(lip-body)+band(g=>.17*(F(g,1)-.5)+.16*Math.tanh(1-S[g][3])+.08*Math.sin(S[g][0]*.09))
+ let a=t+turn*v,rad=width*Math.max(.16,r)*(1+(.03+.18*F(9))*cos(flutes*a)+.083*sin(3*t-7*v))
+ let x=rad*sin(t)+lean*(v-.5)+.22*sin(6*v)*F(11)
+ let y=H*(v-.5)+(.035+.18*F(5,3))*sin(2*t+turn)*v**5
+ points.push([x,y,rad*cos(t)+.17*cos(v*6+turn)*F(1,1)])
+ links.push([]);cuts.push([])
  }
- rows.push(points)
+ function face(...ids){
+ faces.push(ids)
+ ids.forEach((id,i)=>{let n=ids[(i+1)%3];if(!links[id].includes(n)){links[id].push(n);links[n].push(id)}})
  }
- return {rows,origin,N,M}
+ for(let j=0;j<M;j++)for(let l=0;l<N;l++){
+ let a=pos(j,l),b=pos(j,l+1),c=pos(j+1,l),d=pos(j+1,l+1)
+ if(random()<.5){face(a,b,d);face(a,d,c)}else{face(a,b,c);face(b,d,c)}
+ }
+ let root=pos(Math.round(M*p.y),Math.round((F(1,2)-.5)*11)),edges=[],extent=1
+ let delta=(a,b)=>[((b%N-a%N+N*1.5)%N-N/2),Math.floor(b/N)-Math.floor(a/N)]
+ seen.add(root)
+ function run(id,theta,n,start,depth){
+ let fav=theta
+ for(let k=0;k<n;k++){
+ let best=-10,next,angle
+ for(let other of links[id]){
+ if(seen.has(other))continue
+ let [x,y]=delta(id,other),a=Math.atan2(y,x),value=cos(a-theta)+.36*cos(a-fav)+random()*.91
+ if(value>best){next=other;angle=a;best=value}
+ }
+ if(best<-.48||next===undefined)return
+ let time=start+k+1
+ seen.add(next);extent=Math.max(extent,time)
+ let [x,y]=delta(id,next),len=Math.hypot(x,y)
+ let edge={id,next,time,depth,lot:Math.floor(id*12/points.length),nx:-y/len,ny:x/len}
+ cuts[id].push(edge);cuts[next].push(edge);edges.push(edge)
+ theta=angle+(random()-.5)*1.04;id=next
+ if(id<N||id>=N*M)return
+ if(depth<2&&k>2&&random()<.08+.14*F(8,2))run(id,angle+(random()<.5?-1:1)*(1+random()),Math.ceil((n-k)*(.23+random()*.44)),time,depth+1)
+ }
+ }
+ let rays=2+Math.floor(F(0,2)*5),first=random()*T
+ for(let i=0;i<rays;i++)run(root,first+i*T/rays,12+Math.floor(random()*30),0,0)
+ let detail=faces.map(ids=>ids.map(id=>{
+ let [a,b]=ids.filter(x=>x!==id).map(x=>delta(id,x)),dx=a[0]+b[0],dy=a[1]+b[1]
+ return cuts[id].map(e=>[e,Math.sign(dx*e.nx+dy*e.ny)])
+ }))
+ let size=Math.max(...points.map(p=>Math.hypot(...p)))*2.24
+ return {points,faces,detail,root,edges,extent,size,N,M,origin:root}
 }
 function render(){
  let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio)
@@ -54,44 +96,52 @@ function render(){
  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);ctx.translate(W/2+dx,H/2+dy);ctx.lineJoin='round'
  let phase=age<5?0:age<10?1:age<15?2:age<27?3:4,round=Math.min(4,Math.floor(cl((age-15)/12)*5)),step=data.steps[round],ok=!step.error
  let scale=Math.min(W,H)*zoom/3.86,ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch)
- let {rows,origin,N,M}=mesh,list=[]
+ let {points,faces,detail,root,edges,extent,size,N,M}=mesh,list=[]
+ scale*=3.86/size
  hits=[]
  function project([x,y,z]){
  let l=x*sa+z*ca
  return [(x*ca-z*sa)*scale,(-y*cp+l*sp)*scale,y*sp+l*cp]
  }
- function add(ps,w=0){list.push([ps.reduce((a,b)=>a+b[2],0)/ps.length+(w?.025:0),ps,w])}
- let prev
- for(let j=0;j<=M;j++){
- let lot=Math.min(11,Math.floor(j*12/(M+1))),distance=Math.abs(j-origin)/M
- let fracture=ease((age-5-5*distance)/1.2),seal=ease((age-15-7*distance)/4)
- let score=step.error/data.error,depth=fracture*(1-seal*(1-.48*score))
- let gap=depth*(.16+.36*Math.exp(-6*distance)+.06*sin(j*2))
- let line=rows[j].map(([r,t,x,y],l)=>{
- let angle=t+gap*(1-2*l/N)
- return project([x+r*sin(angle),y+.065*sin(angle*3+7*j/M)*(j/M)**4,r*cos(angle)])
+ function add(ps,w=0,bias=0){list.push([ps.reduce((a,b)=>a+b[2],0)/ps.length+bias,ps,w])}
+ let shown=points.map(project)
+ for(let e of edges){
+ let f=e.time/extent,seal=ease((age-15-8*f)/3)
+ e.open=ease((age-5-5*f)/.8)
+ e.seal=seal
+ e.gap=e.open*(1-seal*(1-.56*step.error/data.error))*(.026+.097*(1-f)**2)/(1+e.depth)
+ e.sides=[]
+ }
+ for(let j=0;j<faces.length;j++){
+ let ids=faces[j],tri=ids.map((id,i)=>{
+ let D=detail[j][i]
+ if(!D.length)return shown[id]
+ let x=0,y=0,t=T*(id%N)/N
+ for(let [e,s] of D){x+=s*e.nx*e.gap;y+=s*e.ny*e.gap}
+ let [u,v,w]=points[id],k=1/D.length
+ return project([u+k*x*cos(t),v+k*y,w-k*x*sin(t)])
  })
- if(prev)for(let l=0;l<N;l++){
- add([prev[l],prev[l+1],line[l+1],line[l]])
- if(j===M)add([line[l],line[l+1]],1.3)
- if(j===1)add([prev[l],prev[l+1]],1)
+ add(tri)
+ ids.forEach((id,i)=>{
+ let k=(i+1)%3,n=ids[k]
+ if((id<N&&n<N)||(id>=M*N&&n>=M*N))add([tri[i],tri[k]],1.25,.018)
+ for(let [e] of detail[j][i])if(e.open&&(e.next===n||e.id===n)){
+ let seg=e.id===id?[tri[i],tri[k]]:[tri[k],tri[i]]
+ e.sides.push(seg)
+ add(seg,.88+e.seal*.54,.025)
+ if(seg[0][2]>0)hits.push([seg[0][0]+W/2+dx,seg[0][1]+H/2+dy])
  }
- if(fracture&&prev){
- for(let l of [0,N]){
- add([prev[l],line[l]],.95+seal*.76)
- if(line[l][2]>0)hits.push([line[l][0]+W/2+dx,line[l][1]+H/2+dy])
+ })
  }
- let row=step.row[lot],weight=data.steps.slice(0,round+1).filter(s=>!s.row[lot].error).length
- if(seal&&j%2===0&&(ok||row.error===0)){
- let span=1+(weight>2?1:0)
- add([line[span],prev[N-span]],(.65+weight*.25)*seal)
+ for(let e of edges)if(e.seal&&e.sides.length===2&&(ok||step.row[e.lot].error===0)){
+ let [a,b]=e.sides,weight=data.steps.slice(0,round+1).filter(s=>!s.row[e.lot].error).length
+ let dx=a[1][0]-a[0][0],dy=a[1][1]-a[0][1],s=2.7/Math.max(1,Math.hypot(dx,dy))
+ if(e.time%2===0)add([[a[0][0]+dy*s,a[0][1]-dx*s,a[0][2]],[b[0][0]-dy*s,b[0][1]+dx*s,b[0][2]]],(.72+.25*weight)*e.seal,.035)
  }
- if(j===origin){
- let [x,y,z]=line[0],r=3/scale
- add(Array.from({length:17},(_,l)=>[x+r*scale*cos(T*l/16),y+r*scale*sin(T*l/16),z]),1.9)
- }
- }
- prev=line
+ if(age>5){
+ let [x,y,z]=shown[root]
+ add(Array.from({length:17},(_,l)=>[x+3*cos(T*l/16),y+3*sin(T*l/16),z]),1.7,.045)
+ if(z>0)hits.push([x+W/2+dx,y+H/2+dy])
  }
  list.sort((a,b)=>a[0]-b[0])
  ctx.fillStyle='white'
@@ -150,7 +200,7 @@ $('notes').onclick=()=>{
  'A stationary axis along x under a fictitious z acceleration acquires a false y term from z × x. The four coefficients route motion and gravity into geometry and effective acceleration. Both unit inputs are checked against motion alone and motion plus gravity, respectively.')+'</p><h3>Five rounds · '+data.count+' glyphs</h3><p>'+display(data.start)+' → '+display(final.best)+' · Error '+data.error+' → '+final.error+'. '+(final.error?'Unresolved.':'Matched within this check.')+' The search runs before playback. No whole-paper proof.</p><table><tr><th>LOT</th><th>Langlands input</th><th>Best try</th><th>Error</th></tr>'+data.deck.map((k,i)=>{
  let [line,name]=rules[k],a=data.steps.map(s=>s.row[i]).sort((a,b)=>a.error-b.error)[0]
  return '<tr><td>'+(i+1)+'</td><td><a target="_blank" href="'+source+line+'">'+name+'</a></td><td>'+display(a.b)+'</td><td>'+a.error+'</td></tr>'
- }).join('')+'</table><h3>How the paper becomes clay</h3><p>'+p.words+' tokens from the '+(index===2?'publisher’s opening summary':'abstract')+' form twelve bands from foot to lip. Repeated words longer than three characters connect bands, with '+p.links+' shared-word links including multiplicities. For each band we use the product of (1 − 0.23λ) over eigenvalues of its local word-overlap graph. This borrows the Euler factor form. It measures textual overlap, not logical validity.</p><p>Word lengths, character sums and overlap feed a fixed LOTS47 encounter. The selected field sets the marked height by hand. Its label and printed value steer the fracture. A fresh attempt changes the twelve numerical assignments and messages. Heavy stitches record repeated matches.</p><p>Edition '+seed+'</p><a href="kintsugi.html">Original two vessels ↗</a>'
+ }).join('')+'</table><h3>How the paper becomes clay</h3><p>'+p.words+' tokens from the '+(index===2?'publisher’s opening summary':'abstract')+' form twelve bands from foot to lip. Repeated words longer than three characters connect bands, with '+p.links+' shared-word links including multiplicities. For each band we use the product of (1 − 0.23λ) over eigenvalues of its local word-overlap graph. This borrows the Euler factor form. It measures textual overlap, not logical validity.</p><p>Word lengths, character sums and overlap feed a fixed LOTS47 encounter. The selected field sets the marked height by hand. Its label and printed value seed a single branching fracture across the triangular surface. Recast keeps the paper and fault, then changes the LOTS messages, form and crack path. Replay keeps this exact casting. Heavy stitches record repeated matches.</p><p>Edition '+seed+'</p><a href="kintsugi.html">Original two vessels ↗</a>'
  $('info').showModal()
 }
 $('next').onclick=()=>fresh((index+1)%12)
