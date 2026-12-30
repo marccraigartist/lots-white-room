@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>THE WHITE ROOM · A language that lives for three minutes</title>
+<style>
+:root{color-scheme:light;--ink:#151515;--muted:#666;--line:#dedede;--paper:#fff;--soft:#f5f5f3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100svh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:0;padding:14px 20px;min-height:46px}
+button.secondary{background:#fff;color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #777;outline-offset:4px}
+a{color:inherit;text-underline-offset:4px}
+[hidden]{display:none!important}
+header{max-width:1100px;margin:auto;min-height:56px;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.12em}
+header a{letter-spacing:0;font-size:12px}
+main{max-width:1040px;margin:auto;padding:0 24px}
+.center{min-height:calc(100svh - 57px);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;max-width:650px;margin:auto;padding:24px 0 45px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(42px,8vw,84px);font-weight:400;letter-spacing:-.065em;line-height:.98}
+h2{font-weight:400;font-size:clamp(29px,4.4vw,46px);letter-spacing:-.045em;line-height:1.05}
+.intro-text{font-size:clamp(16px,2.5vw,20px);line-height:1.5;max-width:540px;margin:22px 0}
+.enter{font-size:17px;min-width:230px;padding:17px 32px}
+.small{font-size:12px;color:var(--muted);line-height:1.4}
+.entry-note{margin-top:12px}
+details{font-size:13px;color:var(--muted);margin-top:24px;max-width:470px;width:100%;text-align:left}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+details p{margin:10px 0;line-height:1.5}
+#k{width:100%;border:1px solid var(--line);border-radius:0;padding:12px;background:white}
+.entry-orbit{width:130px;height:130px;position:relative;margin-bottom:36px}
+.entry-orbit i{position:absolute;display:block;background:#111;border-radius:50%;width:6px;height:6px;top:calc(50% - 3px);left:calc(50% - 3px);transform:rotate(calc(var(--i)*30deg)) translateY(-60px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px}
+.timer{font-size:12px;color:var(--muted);white-space:nowrap}
+.timer strong{font-size:22px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:9px}
+.leave{background:white;color:#111;font-size:12px;min-height:36px;padding:8px 12px}
+.progress{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:20px}
+.progress div{height:4px;background:#e8e8e8;position:relative}
+.progress div.filled{background:#111}
+.progress div.current{background:linear-gradient(90deg,#111 var(--progress,0%),#e8e8e8 var(--progress,0%))}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:end}
+.stage .eyebrow{grid-column:1/-1;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--muted)}
+.stage p{font-size:15px;line-height:1.4;grid-column:1/-1;padding:5px 0 0;max-width:700px}
+.round-indicator{font-size:12px;color:var(--muted);white-space:nowrap;align-self:center}
+.witness{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:stretch;padding:18px 0}
+.room-panel{border:1px solid var(--line);min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px 8px;position:relative}
+.room-panel canvas{width:100%;height:230px;display:block;max-width:350px}
+.pair{font-size:13px;line-height:1.4;text-align:center;min-height:36px}
+.message-panel{display:flex;flex-direction:column;min-width:0;gap:10px}
+.message-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.message-head h3{font-size:14px;font-weight:400;margin:0}
+.message-head small{font-size:10px;color:var(--muted)}
+.signs{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-height:46px}
+.sign{font-size:12px;letter-spacing:.035em;border:1px solid #111;padding:9px 8px;overflow-wrap:anywhere;text-align:center}
+.scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scene{border:1px solid var(--line);min-height:130px;padding:10px 10px 8px;min-width:0}
+.scene h3{font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.065em;color:var(--muted);margin:0 0 8px}
+.scene-content{text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font-size:13px;line-height:1.3}
+.scene-content canvas{height:48px;width:75px;display:block}
+.scene-content .symbols{font-size:26px;line-height:1;white-space:nowrap}
+.scene-content .question{font-size:36px;line-height:1;color:#999}
+.scene-content .ref{font-size:10px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.scene.match{border:1.5px solid #111}
+.result{font-size:15px;min-height:39px;line-height:1.35}
+.result small{display:block;color:var(--muted);font-size:12px}
+.proof{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.proof strong{font-weight:400;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.proof .metric{font-size:11px;color:var(--muted);line-height:1.4}
+.proof .metric span{display:block}
+#proof-message{max-width:280px;color:#555;font-size:12px;line-height:1.4;text-align:right}
+#work-note{font-size:11px;color:var(--muted);margin:0 0 10px;min-height:15px}
+.birth-room{min-height:calc(100svh - 165px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.birth-room .entry-orbit{margin:0 0 16px}
+.final-scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:400px;margin:14px auto}
+.final-scores>div{border:1px solid var(--line);padding:14px;text-align:center}
+.final-scores strong{display:block;font-size:34px;letter-spacing:-.06em;font-weight:400}
+.final-scores span{font-size:12px;color:var(--muted)}
+#final p{max-width:500px}
+#death .empty{width:124px;height:124px;border:1px solid #e5e5e5;border-radius:50%;margin-bottom:32px}
+#death h1{font-size:clamp(39px,7vw,68px)}
+#death .intro-text{max-width:480px}
+#death .links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;align-items:center}
+#death .links a{font-size:12px}
+#closed-sub{margin:0 0 24px}
+@media(max-width:650px){
+ header{padding:12px 14px;min-height:50px}main{padding:0 14px}
+ .center{min-height:calc(100svh - 50px)}.top{padding:10px 0 8px}.progress{margin-bottom:15px}
+ .stage{gap:3px 8px}.stage p{font-size:14px}.stage h2{font-size:32px}
+ .witness{display:flex;flex-direction:column;gap:12px;padding:12px 0}
+ .room-panel{min-height:unset;padding:0;border:0;border-bottom:1px solid var(--line)}
+ .room-panel canvas{height:145px;max-width:260px}.pair{min-height:24px;font-size:12px}
+ .message-panel{gap:8px}.scene{min-height:116px;padding:7px}.scene h3{font-size:10px;margin-bottom:4px}
+ .scene-content{font-size:12px;min-height:69px}.scene-content canvas{height:43px;width:66px}
+ .scene-content .symbols{font-size:23px}.scene-content .ref{font-size:9px}
+ .sign{font-size:10px;padding:8px 6px}.signs{min-height:36px}.result{font-size:14px;min-height:33px}
+ .proof{gap:9px;flex-wrap:wrap;align-items:start;padding-top:10px}.proof strong{font-size:22px}
+ #proof-message{text-align:left;max-width:none;flex-basis:100%;font-size:11px}
+ .birth-room{min-height:calc(100svh - 150px)}
+}
+@media(max-height:740px) and (min-width:651px){
+ .witness{padding:10px 0}.room-panel canvas{height:190px}.room-panel{min-height:225px}
+ .progress{margin-bottom:14px}.stage p{padding-top:2px}.top{padding-top:10px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><span>THE WHITE ROOM · MARC CRAIG</span><a href="language-evolution.html">Research</a></header>
+<main>
+<section id="entry" class="center">
+ <div class="entry-orbit" aria-hidden="true" id="entry-orbit"></div>
+ <h1>A language<br>that only lives here.</h1>
+ <p class="intro-text">Twelve LOTS enter with no shared language. Watch them find ways to understand each other. When you leave, their language disappears.</p>
+ <button id="enter" class="enter">Enter the White Room</button>
+ <p class="small entry-note">One visit. A new language. Less than three minutes.</p>
+ <details>
+  <summary>Change the room (optional)</summary>
+  <p>Your words change which things the LOTS encounter. They do not tell the LOTS what their signs mean.</p>
+  <label for="k">A word or short thought (K)</label>
+  <input id="k" maxlength="300" autocomplete="off" placeholder="Leave empty, or add something">
+ </details>
+ <details><summary>Is this real?</summary><p>Yes: the same original LOTS47 interpreter and learning experiment run fresh in your browser. It is a small, built-for-purpose language, not human speech. We give them 47 signs, a limited world and a way to learn; they learn their own associations, ordering and choices. Nothing is saved. Closing or hiding the tab ends the room.</p></details>
+</section>
+<section id="live" hidden>
+ <div class="top"><div class="timer">Room closes in <strong id="clock">3:00</strong></div><button id="leave" class="leave">Leave the room</button></div>
+ <div class="progress" id="progress" aria-label="Six stages"></div>
+ <div id="birth" class="birth-room">
+  <div class="entry-orbit" aria-hidden="true" id="birth-orbit"></div>
+  <h2>First, there is silence.</h2>
+  <p>Twelve LOTS. Forty-seven signs.<br>Nothing agreed.</p>
+  <p class="small">They are making their first encounters.</p>
+ </div>
+ <div id="journey" hidden>
+  <div class="stage"><div id="chapter" class="eyebrow"></div><h2 id="stage-title"></h2><div class="round-indicator" id="round-label"></div><p id="stage-description"></p></div>
+  <div class="witness">
+   <div class="room-panel"><canvas id="room" role="img" aria-label="Twelve LOTS. A line joins the two exchanging signs."></canvas><div id="pair" class="pair"></div></div>
+   <div class="message-panel">
+    <div class="message-head"><h3>One LOTS sends signs.</h3><small>Sign names, not translations</small></div>
+    <div class="signs" id="signs"></div>
+    <div class="scene-grid">
+     <div class="scene"><h3>What it means</h3><div class="scene-content" id="wanted"></div></div>
+     <div class="scene" id="guess-box"><h3>What the other guesses</h3><div class="scene-content" id="guessed"></div></div>
+    </div>
+    <div id="result" class="result" aria-live="polite"></div>
+   </div>
+  </div>
+  <div class="proof" id="proof" hidden>
+   <div class="metric"><span>New things understood</span><strong id="accuracy">—</strong><span id="baseline"></span></div>
+   <div class="metric"><span>Same signs, mixed up</span><strong id="mixed">—</strong><span>Separate test</span></div>
+   <div id="proof-message"></div>
+  </div>
+  <p id="work-note"></p>
+ </div>
+ <div id="final" class="birth-room" hidden>
+  <h2 id="final-title">A language has lived.</h2>
+  <p id="final-description"></p>
+  <div class="final-scores">
+   <div><strong id="final-right">—</strong><span>New messages understood</span></div>
+   <div><strong id="final-mixed">—</strong><span>When signs were mixed up</span></div>
+  </div>
+  <p id="final-note" class="small"></p>
+  <p>The room is about to close.<br>Everything they learned will be lost.</p>
+  <button class="secondary" id="end-now">Let the language go</button>
+ </div>
+</section>
+<section id="death" class="center" hidden>
+ <div class="empty" aria-hidden="true"></div>
+ <h1 id="death-title">The language is gone.</h1>
+ <p class="intro-text" id="death-description">Twelve LOTS once shared something here. Now their room is empty.</p>
+ <p id="closed-sub" class="small">No dictionary. No memory. No recording.</p>
+ <div class="links"><button id="again" class="enter">Enter a new universe</button><a href="language-evolution.html">How the experiment works</a></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const phases=[
+ ['A first word','One LOTS tries a sign for something it sees. Another tries to work out what it means.'],
+ ['Two things together','The same two shapes can act on each other in different ways. Who is doing what?'],
+ ['A little grammar','The order of signs can change what a message means. They try out their own ways of arranging them.'],
+ ['A memory','They try to tell each other about something that really happened earlier in this very room.'],
+ ['A possible future','They try to say that something might happen, rather than that it already happened.'],
+ ['Talking about talking','They try to tell each other about an earlier message — and whether it was understood.']
+];
+const shapes=['○','△','□','◇'],shapeNames=['circle','triangle','square','diamond'],
+ relations=['meet','follow','carry','cross'],relThird=['meets','follows','carries','crosses'],
+ age=['most recent','a little earlier','earlier still','oldest'],textures=['plain','dotted','striped','cross-hatched'];
+const fmt=n=>String(n+1).padStart(2,'0');
+const unpack=n=>Array.from({length:4},(_,d)=>(n>>(2*d))&3);
+function el(parent,tag,cls,txt){let a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;parent.append(a);return a}
+function shapeCanvas(n){let c=document.createElement('canvas');c.width=136;c.height=88;let x=c.getContext('2d'),[a,b,d,p]=unpack(n);x.lineWidth=2.6;x.strokeStyle=x.fillStyle='#111';x.translate(36,44);x.beginPath();if(a===0)x.arc(0,0,24,0,Math.PI*2);else{let N=a===1?3:4,offset=a===2?Math.PI/4:0;for(let i=0;i<N;i++){let t=i*Math.PI*2/N-Math.PI/2+offset;let X=Math.cos(t)*27,Y=Math.sin(t)*27;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath()}x.stroke();if(p){x.save();x.clip();for(let i=-21;i<23;i+=8){if(p===1){for(let j=-21;j<23;j+=8){x.beginPath();x.arc(i,j,1.6,0,Math.PI*2);x.fill()}}else{x.beginPath();x.moveTo(i,-30);x.lineTo(i,30);x.stroke();if(p===3){x.beginPath();x.moveTo(-30,i);x.lineTo(30,i);x.stroke()}}}x.restore()}x.translate(64,0);x.save();x.rotate(d*Math.PI/2);x.beginPath();x.moveTo(0,6);x.lineTo(0,-13);x.lineTo(-7,-5);x.moveTo(0,-13);x.lineTo(7,-5);x.stroke();x.restore();for(let j=0;j<=b;j++){x.beginPath();x.arc(-12+j*8,23,2.8,0,Math.PI*2);x.fill()}c.setAttribute('aria-hidden','true');return c}
+function describe(n,p){
+ if(n==null)return 'No guess';
+ if(typeof n==='number'){let [a,b,d,t]=unpack(n);return textures[t]+' '+shapeNames[a]+', '+(b+1)+' '+(b===0?'dot':'dots')+', arrow '+['up','right','down','left'][d]}
+ const [a,b,r,t,m]=n.v;
+ const base='The '+shapeNames[a]+' '+(r<0?'acts on':relThird[r])+' the '+shapeNames[b]+'.';
+ if(m===1)return 'The '+shapeNames[a]+' might '+relations[r]+' the '+shapeNames[b]+'.';
+ if(m===2||m===3)return base+' The earlier message was '+(m===2?'understood.':'not understood.');
+ if(p===4||m===0)return base+' '+age[t]+' group of past events.';
+ return base
+}
+function picture(parent,n,p){
+ parent.replaceChildren();
+ if(n==null){el(parent,'span','', 'No guess');return}
+ if(typeof n==='number')parent.append(shapeCanvas(n));
+ else el(parent,'span','symbols',shapes[n.v[0]]+' → '+shapes[n.v[1]]);
+ el(parent,'span','',describe(n,p));
+ if(typeof n==='object'&&n.ref)el(parent,'span','ref','Earlier message #'+n.ref+' · '+(n.refMsg||[]).map(g=>names[g]).join(' '));
+ if(typeof n==='object'&&n.possible)el(parent,'span','ref','A possibility, not a prediction.');
+}
+for(let id of ['entry-orbit','birth-orbit'])for(let i=0;i<12;i++)el($(id),'i').style.setProperty('--i',i);
+for(let i=0;i<6;i++)el($('progress'),'div');
+const DURATION=180000, INTRO=4200, FINAL=13000;
+let worker=null,names=[],queue=null,current=null,born=0,deadline=0,mode='entry',revealed=false,
+ nextAt=0,revealAt=0,finalUntil=0,interval=0,frame=0,generation=0,requested=0;
+function chartProgress(p,round){
+ [...$('progress').children].forEach((a,i)=>{
+ a.className=i<p-1?'filled':i===p-1?'current':'';
+ a.style.setProperty('--progress',((round||0)/4*100)+'%');
+ });
+}
+function show(id){for(const panel of ['entry','live','death'])$(panel).hidden=panel!==id}
+function request(n){if(!worker||n>24||n<=requested)return;requested=n;worker.postMessage({type:'next',round:n})}
+function start(){
+ if(mode==='live'||mode==='final')return;
+ destroy();generation++;const ticket=generation;
+ const seed=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+ const K=$('k').value;$('k').value='';
+ names=[];requested=0;queue=current=null;revealed=false;born=Date.now();deadline=born+DURATION;
+ mode='live';$('clock').textContent='3:00';$('birth').hidden=false;$('journey').hidden=true;$('final').hidden=true;chartProgress(0,0);show('live');
+ try{
+  worker=new Worker('language-journey-worker.js');
+  worker.onmessage=({data:d})=>{
+   if(ticket!==generation||mode!=='live')return;
+   if(d.type==='ready'){names=d.names;request(1)}
+   else if(d.type==='round'){queue=d;tick()}
+   else if(d.type==='error'){end('error')}
+  };
+  worker.onerror=()=>{if(ticket===generation&&mode==='live')end('error')};
+  worker.postMessage({type:'enter',seed,K});
+ }catch(e){end('error');return}
+ interval=setInterval(tick,100);frame=requestAnimationFrame(draw);tick();
+}
+function showRound(r,now){
+ current=r;queue=null;revealed=false;
+ $('birth').hidden=true;$('journey').hidden=false;
+ chartProgress(r.phase,r.phaseRound);$('chapter').textContent='Part '+r.phase+' of 6';
+ $('stage-title').textContent=phases[r.phase-1][0];$('stage-description').textContent=phases[r.phase-1][1];
+ $('round-label').textContent='Round '+r.round+' / 24';
+ const e=r.event;
+ $('pair').textContent='LOTS '+fmt(e.s)+' → LOTS '+fmt(e.l);
+ $('signs').replaceChildren();
+ if(e.msg.length)for(let g of e.msg)el($('signs'),'span','sign',names[g]);
+ else el($('signs'),'span','small','It chooses to stay silent.');
+ picture($('wanted'),e.target,r.phase);
+ $('guessed').replaceChildren();el($('guessed'),'span','question','?');el($('guessed'),'span','small','It cannot see the answer.');
+ $('guess-box').classList.remove('match');
+ $('result').textContent=e.msg.length?'Can it understand the signs?':'Will the other LOTS receive anything?';
+ $('proof').hidden=true;
+ $('work-note').textContent='One of '+r.total.toLocaleString('en-GB')+' real learning encounters so far. Each round remembers the previous one.';
+ // Enough time to read each encounter. Compress if computation is slower.
+ const remaining=deadline-now-FINAL-1000;
+ const dwell=Math.max(2600,Math.min(6000,remaining/(25-r.round)));
+ revealAt=now+Math.min(2400,dwell*.42);
+ nextAt=now+dwell;
+ request(r.round+1);
+}
+function reveal(){
+ if(!current||revealed)return;
+ revealed=true;const e=current.event;
+ picture($('guessed'),e.guess,current.phase);
+ $('guess-box').classList.toggle('match',e.ok);
+ $('result').replaceChildren();
+ if(!e.msg.length){el($('result'),'span','','It chose silence.');el($('result'),'small','','No message was forced.')}
+ else if(e.guess==null){el($('result'),'span','','The other LOTS did not answer.');el($('result'),'small','','It can refuse to take part.')}
+ else if(e.ok){el($('result'),'span','','They understood each other.');el($('result'),'small','','They remember the encounter.')}
+ else {el($('result'),'span','','They misunderstood each other.');el($('result'),'small','','They can learn from the mistake.')}
+ const t=current.test,n=t.n,correct=Math.round(t.success*n),mixed=Math.round(t.shuffled*n);
+ $('accuracy').textContent=correct+' / '+n;$('mixed').textContent=mixed+' / '+n;
+ $('baseline').textContent=current.baseline?'Before this part: '+Math.round(current.baseline.success*current.baseline.n)+' / '+current.baseline.n:'Unseen combinations';
+ $('proof-message').textContent=correct-mixed>=n*.15?'Mixing signs changes what is understood. Order matters.':'These tests use hidden answers and do not teach the LOTS.';
+ $('proof').hidden=false;
+}
+function finish(now){
+ if(!current||current.round!==24)return;
+ mode='final';$('journey').hidden=true;$('birth').hidden=true;$('final').hidden=false;
+ [...$('progress').children].forEach(a=>a.className='filled');
+ const n=current.test.n,right=Math.round(current.test.success*n),mixed=Math.round(current.test.shuffled*n);
+ $('final-title').textContent=right>=n*.5?'A language has lived.':'They tried to make a language.';
+ $('final-description').textContent='The same twelve LOTS made '+current.total.toLocaleString('en-GB')+' learning encounters. They tried signs, remembered mistakes and passed their agreements through all six parts.';
+ $('final-right').textContent=right+' / '+n;$('final-mixed').textContent=mixed+' / '+n;
+ $('final-note').textContent=right-mixed>=n*.15?'Their learned order helped them communicate. These are new examples, tested without learning.':'These are new examples tested without learning. Agreement and grammar are not guaranteed.';
+ finalUntil=Math.min(deadline,now+FINAL);
+}
+function tick(){
+ if(mode!=='live'&&mode!=='final')return;
+ const now=Date.now(),left=Math.max(0,Math.ceil((Math.min(deadline,mode==='final'?finalUntil:deadline)-now)/1000));
+ $('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ if(now>=deadline){end(mode==='final'?'complete':'timeout');return}
+ if(mode==='final'){if(now>=finalUntil)end('complete');return}
+ if(current&&!revealed&&now>=revealAt)reveal();
+ if(queue&&(!current?now-born>=INTRO:now>=nextAt)){showRound(queue,now);return}
+ if(current&&current.round===24&&now>=nextAt){finish(now);return}
+ if(current&&now>=nextAt&&!queue)$('work-note').textContent='The LOTS are learning the next round…';
+}
+function destroy(){
+ generation++;
+ if(worker){worker.onmessage=null;worker.onerror=null;worker.terminate();worker=null}
+ clearInterval(interval);cancelAnimationFrame(frame);interval=frame=0;
+ queue=null;current=null;names=[];requested=0;revealed=false;born=deadline=finalUntil=nextAt=revealAt=0;
+ for(const id of ['stage-title','stage-description','chapter','round-label','pair','signs','wanted','guessed','result','accuracy','baseline','mixed','proof-message','work-note','final-title','final-description','final-right','final-mixed','final-note'])$(id).replaceChildren();
+ const c=$('room'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+}
+function end(reason){
+ if(mode!=='live'&&mode!=='final')return;
+ const completed=mode==='final'||current?.round===24;
+ destroy();mode='dead';show('death');
+ $('death-title').textContent='The language is gone.';
+ $('death-description').textContent=reason==='error'?'The room could not finish its experiment. The twelve LOTS and their unsaved state have been released.':reason==='timeout'&&!completed?'Time ran out before all six parts could finish. Whatever agreements they made have now disappeared.':'Twelve LOTS once shared something here. Now their room is empty.';
+ $('closed-sub').textContent='No dictionary. No memory. No recording.';
+}
+function draw(t){
+ if(mode!=='live')return;
+ const c=$('room'),w=c.clientWidth,h=c.clientHeight;
+ if(w&&h&&!$('journey').hidden){
+  const x=c.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  const radius=Math.min(w,h)*.39,pts=Array.from({length:12},(_,i)=>[w/2+Math.sin(i*Math.PI/6)*radius,h/2-Math.cos(i*Math.PI/6)*radius]),e=current?.event;
+  x.lineWidth=1;x.strokeStyle='#e5e5e5';x.beginPath();x.arc(w/2,h/2,radius,0,Math.PI*2);x.stroke();
+  if(e&&e.msg.length){
+   const from=pts[e.s],to=pts[e.l];x.strokeStyle='#222';x.lineWidth=1.2;x.beginPath();x.moveTo(...from);x.lineTo(...to);x.stroke();
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   for(let j=0;j<e.msg.length;j++){const k=reduced?(j+1)/(e.msg.length+1):((t/1500+j/(e.msg.length+1))%1);x.fillStyle='#111';x.beginPath();x.arc(from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k,2.7,0,Math.PI*2);x.fill()}
+  }
+  pts.forEach(([a,b],i)=>{const active=e&&(i===e.s||i===e.l);x.fillStyle=active?'#111':'white';x.strokeStyle='#111';x.lineWidth=1;x.beginPath();x.arc(a,b,active?10:8,0,Math.PI*2);x.fill();x.stroke();x.fillStyle=active?'white':'#111';x.font='9px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(fmt(i),a,b)});
+ }
+ frame=requestAnimationFrame(draw);
+}
+$('enter').onclick=start;$('leave').onclick=()=>end('leave');$('end-now').onclick=()=>end('complete');
+$('again').onclick=start;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)end('leave')});
+window.addEventListener('pagehide',()=>end('leave'));
+window.addEventListener('pageshow',e=>{if(e.persisted&&(mode==='live'||mode==='final'))end('leave')});
+</script>
+</body>
+</html>
