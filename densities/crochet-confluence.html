@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The First Contact — WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff;color:#151515;font:13px/1.45 Arial,Helvetica,sans-serif}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}button,input{font:inherit}button,a{color:inherit}button{cursor:pointer;background:white;border:1px solid #d7d7d7;border-radius:22px;padding:9px 13px;white-space:nowrap}button:hover{background:#eee}button:disabled{opacity:.35;cursor:default}a{text-decoration:none}a:hover{text-decoration:underline}header{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-bottom:1px solid #eee;gap:10px}header strong{font-size:11px;letter-spacing:.14em}.links{display:flex;align-items:center;gap:12px}.links button{font-size:11px}.layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 294px;min-height:0}.stage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}.stagehead{display:flex;justify-content:space-between;align-items:flex-start;padding:15px 24px 3px;gap:12px;flex-wrap:wrap}.title h1{font-size:21px;font-weight:400;letter-spacing:-.035em;margin:0}.title p{font-size:11px;color:#777;margin:3px 0 0}.settings{display:grid;grid-template-columns:auto minmax(95px,150px) 35px auto;gap:4px 8px;align-items:center;font-size:11px;color:#555}.settings label{white-space:nowrap}.settings input{width:100%;accent-color:#111}.settings output{font-size:13px;color:#111;text-align:right;font-weight:bold;font-variant-numeric:tabular-nums}.settings button{grid-column:4;grid-row:1/3;font-size:11px;padding:7px 12px}canvas{width:100%;flex:1;min-height:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stagefoot{padding:3px 12px 12px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}.dark{background:#111;color:white;border-color:#111}.dark:hover{background:#333}.check{display:flex;align-items:center;gap:4px;color:#666;font-size:10px;white-space:nowrap}.check input{accent-color:#111}.sidebar{border-left:1px solid #eee;background:#fafafa;display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px}.phase{font-size:15px;font-weight:500}.metrics{font-size:11px;color:#555;font-variant-numeric:tabular-nums}.timeline{display:flex;align-items:center;gap:8px;font-size:10px}.timeline input{accent-color:#111;width:100%}.timeline span{white-space:nowrap}.roomList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0;overflow:auto}.room{font-size:10px;border:1px solid #e5e5e5;padding:7px 8px;background:#fff;min-width:0}.room strong{font-size:11px;font-weight:500;display:flex;align-items:center;gap:4px}.room span{color:#666;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dot{display:inline-block!important;width:8px;height:8px;border:1px solid #666;border-radius:50%;flex:none}.room.material .dot{background:#111;border-color:#111}.room.joining{border-color:#111}.room.empty{border-style:dashed}.contacts{border-top:1px solid #ddd;padding-top:10px;flex:1;min-height:32px;overflow:auto}.contacts h2{font-size:11px;font-weight:500;margin:0 0 5px}.contact{padding:6px 0;border-bottom:1px solid #e7e7e7;font:10px/1.4 monospace;color:#333}.contact b{font-weight:600}.note{font-size:10px;color:#888}.error{color:#990808}dialog{width:min(94vw,570px);max-height:87dvh;overflow:auto;border:1px solid #999;padding:22px;color:#111;background:white}dialog::backdrop{background:#fffd}dialog h2{font-weight:400;font-size:20px;margin:0 0 8px}dialog p{font-size:13px;line-height:1.6}dialog .close{float:right}dialog a{text-decoration:underline}pre{white-space:pre-wrap;font:10px/1.4 monospace}.exportbuttons{display:flex;flex-wrap:wrap;gap:6px}.exportbuttons button{font-size:11px}
+@media(max-width:760px){header{padding:9px 12px}header strong{font-size:10px}.links{gap:7px}.links button{padding:7px 9px}.layout{grid-template-columns:1fr;grid-template-rows:minmax(240px,1fr) minmax(225px,34dvh)}.stagehead{padding:8px 12px 3px;gap:7px}.title h1{font-size:17px}.title p{font-size:10px}.settings{grid-template-columns:auto 95px 24px auto;font-size:10px;gap:2px 6px}.settings output{font-size:11px}.settings button{font-size:10px;padding:5px 9px}.stagefoot{padding:3px 6px 7px;gap:5px}.stagefoot button{padding:7px 10px;font-size:11px}.sidebar{border-left:0;border-top:1px solid #eee;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:6px 10px}.phase,.metrics{font-size:11px}.metrics{text-align:right}.timeline{grid-column:1/3}.roomList{grid-column:1;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.room{padding:4px;font-size:9px}.room strong{font-size:10px}.contacts{grid-column:2;grid-row:3;padding:3px 0 0}.note{display:none}.contact{padding:4px 0;font-size:9px}.check{font-size:9px}}
+@media(max-width:390px){.stagehead{display:block}.settings{margin-top:5px;grid-template-columns:auto 110px 24px auto}.links{gap:5px}}
+</style>
+</head><body>
+<header><strong>WHITE ROOM / MARC CRAIG</strong><div class="links"><a href="crochet-encounter.html">Single room</a><button id="about">About</button><button id="filesBtn">Trace &amp; patterns</button></div></header>
+<div class="layout">
+<main class="stage">
+ <div class="stagehead"><div class="title"><h1>The First Contact</h1><p id="subtitle">12 rooms · 144 LOTS · 12 threads</p></div>
+ <div class="settings"><label for="roomCount">White rooms</label><input id="roomCount" type="range" min="1" max="12" value="12" aria-label="White rooms"><output id="roomValue">12</output>
+ <label for="roundCount">Max rounds per room</label><input id="roundCount" type="range" min="1" max="100" value="30" aria-label="Maximum rounds per room"><output id="roundValue">30</output><button id="apply" disabled>Apply</button></div></div>
+ <canvas id="canvas" aria-label="Three-dimensional independent crochet sculptures contacting and binding"></canvas>
+ <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="final" disabled>Final form</button><button id="rotate">Rotate</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><label class="check"><input id="joins" type="checkbox" checked> Mark joins</label></div>
+</main>
+<aside class="sidebar">
+ <div id="phase" class="phase" role="status">Preparing the rooms…</div><div class="metrics" id="metrics">0 loops · 0 bindings</div>
+ <div class="timeline"><input type="range" id="timeline" min="0" max="0" value="0" disabled aria-label="Encounter and contact timeline"><span id="index">0 / 0</span></div>
+ <div id="roomList" class="roomList"></div>
+ <div id="contacts" class="contacts"><h2>Bindings</h2><div class="note">Nothing has touched.</div></div><div class="note">Actual discrete loop contacts · rendered yarn geometry is an artistic model.</div>
+</aside></div>
+<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The First Contact</h2>
+<p>Up to twelve rooms start apart. Each contains its own twelve LOTS and one unworked thread. All twelve must encounter their room once; every later encounter is voluntary. Each room makes its own sculpture, or nothing at all, using the unchanged native LOTS47 interpreter and the same crochet rules as The Uncommitted Thread.</p>
+<p>When the rooms finish working, their nonempty sculptures move together. The environment locates the closest pair of actual stitch-centres in separate components and moves those components only until the first contact. Every loop pair within the contact threshold joins. Once joined, the sculptures move as a single connected component. Previously formed bindings remain intact. A room that made nothing has nothing to bind.</p>
+<p>The contact rule is a new environmental law, not an aesthetic instruction supplied to the LOTS. The LOTS do not communicate between rooms or choose the final contact positions. Binding is a topological connection between threads, not a simulation of the physics of yarn or a guaranteed physical crochet pattern. All room decisions and contact coordinates are recorded; no long decorative bridges are added.</p>
+<p>Each room has its own round ceiling, up to 100. The master seed, number of rooms and round limit determine the run reproducibly. The renderer may simplify almost sub-pixel loops in very large sculptures, but the trace preserves the full stitch graph and every binding.</p>
+<p><a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/crochet-confluence-core.js">Contact engine and source</a> · <a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/test-crochet-confluence.cjs">Reproducible audit</a></p></dialog>
+<dialog id="files"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>Universe record</h2><p id="receipt">Waiting for the rooms.</p><div class="exportbuttons"><button id="saveTrace">Full JSON trace</button><button id="savePatterns">Room patterns + contact ledger</button><button id="copy">Copy universe link</button></div><p class="note">The contact ledger gives discrete joining loop addresses, not a tested single-thread assembly pattern.</p></dialog>
+<script src="crochet-confluence-room.js"></script><script src="crochet-confluence-core.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d'),C=CrochetConfluence,E=CrochetEncounter,SEGMENTS=12;
+let result=null,worker=null,seed='',activeRooms=12,activeRounds=30,frame=0,totalFrames=0,animation=false,orbit=false,yaw=.53,pitch=.62,zoom=1,dirty=true,lastPaint=0,lastStep=0,meshes=[],finalMeshes=[],meshFrame=-1,view=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function controls(){let n=Number($('roomCount').value),r=Number($('roundCount').value);$('roomValue').value=n;$('roomValue').textContent=n;$('roundValue').value=r;$('roundValue').textContent=r;$('apply').disabled=n===activeRooms&&r===activeRounds}
+function readSettings(){let u=new URL(location.href),n=Number(u.searchParams.get('rooms')??12),r=Number(u.searchParams.get('rounds')??30);return [Number.isInteger(n)&&n>=1&&n<=12?n:12,Number.isInteger(r)&&r>=1&&r<=100?r:30]}
+function setURL(n,r){let u=new URL(location.href);u.searchParams.set('rooms',n);u.searchParams.set('rounds',r);history.replaceState(null,'',u)}
+function fresh(){setURL(Number($('roomCount').value),Number($('roundCount').value));location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
+function resetView(){yaw=.53;pitch=.62;zoom=1;dirty=true}
+function load(){
+ [activeRooms,activeRounds]=readSettings();$('roomCount').value=activeRooms;$('roundCount').value=activeRounds;controls();
+ if(!/^[0-9a-f]{24}$/.test(location.hash.slice(1))){fresh();return}
+ seed=location.hash.slice(1);worker?.terminate();result=null;animation=false;meshes=[];view=null;meshFrame=-1;totalFrames=0;frame=0;dirty=true;resetView();
+ $('subtitle').textContent=activeRooms+' rooms · '+activeRooms*12+' LOTS · '+activeRooms+' threads';
+ $('phase').textContent='Computing the independent rooms…';$('phase').classList.remove('error');$('metrics').textContent='0 loops · 0 bindings';$('index').textContent='0 / 0';
+ $('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=true;$('timeline').value=0;$('play').textContent='Play';$('roomList').replaceChildren();$('contacts').innerHTML='<h2>Bindings</h2><div class="note">Nothing has touched.</div>';
+ for(let i=0;i<activeRooms;i++){let d=document.createElement('div');d.className='room';d.innerHTML='<strong><i class="dot"></i>ROOM '+String(i+1).padStart(2,'0')+'</strong><span>Unworked thread</span><span>12 LOTS</span>';$('roomList').append(d)}
+ worker=new Worker('crochet-confluence-worker.js');
+ worker.onmessage=({data})=>{
+  if(data.error){$('phase').textContent=data.error;$('phase').classList.add('error');return}
+  if(data.progress){let p=data.progress;$('phase').textContent=p.phase==='rooms'?'Running room '+p.room+' / '+p.total:'Locating contacts '+p.merged+' / '+p.total;return}
+  result=data.result;finalMeshes=result.rooms.map(r=>C.mesh(E.replay(r.trace.events,r.trace.events.length,r.trace.limits),r.pose));totalFrames=result.growthFrames+result.plan.steps.length*SEGMENTS;
+  $('timeline').max=totalFrames;$('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=false;
+  $('receipt').textContent=seed+' · '+result.roomCount+' rooms · '+result.totalLOTS+' LOTS · '+result.totalLoops.toLocaleString('en-GB')+' loops · '+result.plan.contacts.length+' bindings · '+result.plan.groups.length+' nonempty final component(s)';
+  show(0);play();
+ };
+ worker.onerror=()=>{$('phase').textContent='Unable to run the native LOTS interpreter.';$('phase').classList.add('error')};
+ worker.postMessage({seed,rooms:activeRooms,rounds:activeRounds});
+}
+function play(){if(!result)return;if(frame>=totalFrames)show(0);animation=true;lastStep=performance.now();$('play').textContent='Pause'}
+function pause(){animation=false;$('play').textContent='Play'}
+function show(next){
+ if(!result)return;
+ frame=clamp(Math.round(next),0,totalFrames);view=C.stateAt(result,frame,SEGMENTS);
+ const grow=frame<=result.growthFrames,atEnd=frame===totalFrames,built=Math.min(frame,result.growthFrames);
+ if(meshFrame!==built){meshes=built===result.growthFrames?finalMeshes:result.rooms.map(r=>C.mesh(E.replay(r.trace.events,Math.min(built,r.trace.events.length),r.trace.limits),r.pose));meshFrame=built}
+ let loops=0,finished=0,active=new Set(view.joining&&view.phase!=='complete'?view.joining.groupsBefore.filter(g=>g.some(r=>view.joining.contacts.some(c=>c.a.room===r||c.b.room===r))).flat():[]);
+ result.rooms.forEach((room,i)=>{
+  const k=Math.min(built,room.trace.events.length),e=room.trace.events[k-1],s=e?.after??{count:0,rounds:0};
+  loops+=s.count;if(k===room.trace.events.length)finished++;
+  let el=$('roomList').children[i];el.className='room'+(s.count?' material':'')+(active.has(i)?' joining':'')+(!s.count&&k===room.trace.events.length?' empty':'');
+  el.children[1].textContent=s.count.toLocaleString('en-GB')+' loops · '+s.rounds+' rounds';
+  el.children[2].textContent=grow?(k===room.trace.events.length?'Room complete':e?'L'+String(e.who+1).padStart(2,'0')+' · '+e.action.toUpperCase():'12 LOTS waiting'):(s.count?(active.has(i)?'Approaching contact':'In confluence'):'No sculpture');
+ });
+ $('phase').textContent=atEnd?(result.plan.nonempty?'One connected sculpture':'Nothing was made'):grow?'Independent growth · '+finished+'/'+activeRooms+' complete':'First contact · '+view.merged+'/'+result.plan.steps.length+' mergers';
+ $('metrics').textContent=loops.toLocaleString('en-GB')+' loops · '+view.contacts.length+' bindings';
+ $('timeline').value=frame;$('index').textContent=frame+' / '+totalFrames;
+ const listing=$('contacts');listing.replaceChildren();let h=document.createElement('h2');h.textContent='Bindings';listing.append(h);
+ if(!view.contacts.length){let p=document.createElement('div');p.className='note';p.textContent='Nothing has touched.';listing.append(p)}
+ else view.contacts.forEach((c,i)=>{let d=document.createElement('div');d.className='contact';let b=document.createElement('b');b.textContent='R'+String(c.a.room+1).padStart(2,'0')+' ↔ R'+String(c.b.room+1).padStart(2,'0');d.append(b,document.createTextNode(' · loops '+(c.a.loop+1)+' / '+(c.b.loop+1)));listing.append(d)});
+ if(view.contacts.length)listing.scrollTop=listing.scrollHeight;
+ if(atEnd)pause();dirty=true;
+}
+function paint(){
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(!result||!view){ctx.fillStyle='#888';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('The rooms are preparing.',W/2,H/2);return}
+ let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],n=0,totalLoops=0;
+ const project=p=>{let x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),q=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw);return [x,q*Math.cos(pitch)-p[2]*Math.sin(pitch),p[2]*Math.cos(pitch)+q*Math.sin(pitch)]};
+ const ext=p=>{for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}n++};
+ let points=meshes.map((m,i)=>{totalLoops+=m.nodes.length;let pos=view.positions[i],out=m.nodes.map(p=>project(C.add(p.v,pos)));for(const p of out)ext(p);return out});
+ const growth=frame<=result.growthFrames,threadPoints=[];
+ if(growth){for(let i=0;i<meshes.length;i++){let p=project(view.positions[i]);ext(p);threadPoints[i]=p}}
+ if(!n){ctx.fillStyle='#777';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('No sculpture was made.',W/2,H/2);return}
+ // All loop positions enter the bounds; only subpixel draw detail may be decimated.
+ const scale=Math.max(.01,Math.min((W-45)/Math.max(3,hi[0]-lo[0]+3),(H-45)/Math.max(3,hi[1]-lo[1]+3)))*zoom;
+ const screen=p=>[W/2+(p[0]-(hi[0]+lo[0])/2)*scale,H/2+(p[1]-(hi[1]+lo[1])/2)*scale,p[2]];
+ points=points.map(row=>row.map(screen));
+ const stride=Math.max(1,Math.ceil(totalLoops/Math.min(24000,Math.max(9000,W*H/20)*Math.min(zoom,3))));
+ let shapes=[];
+ meshes.forEach((m,r)=>m.rows.forEach((row,j)=>row.forEach((p,k)=>{
+  if(p.id%stride!==0)return;
+  let a=points[r][p.id],prev=points[r][row[(k-1+row.length)%row.length].id],next=points[r][row[(k+1)%row.length].id],full=j<m.completed;
+  if(!full&&k===0)prev=a;if(!full&&k===row.length-1)next=a;
+  let l=[a[0]*.48+prev[0]*.52,a[1]*.48+prev[1]*.52],rr=[a[0]*.48+next[0]*.52,a[1]*.48+next[1]*.52];
+  let parent=p.parents.length?points[r][p.parents[0]]:[a[0],a[1]+Math.max(1.2,scale*.37),a[2]];
+  let parent2=p.parents.length>1?points[r][p.parents[1]]:parent;
+  if(Math.max(a[0],l[0],rr[0],parent[0],parent2[0])<-20||Math.min(a[0],l[0],rr[0],parent[0],parent2[0])>W+20||Math.max(a[1],l[1],rr[1],parent[1],parent2[1])<-20||Math.min(a[1],l[1],rr[1],parent[1],parent2[1])>H+20)return;
+  shapes.push({a,l,rr,parent,parent2,z:a[2]+parent[2]});
+ })));
+ shapes.sort((a,b)=>a.z-b.z);ctx.lineCap='round';ctx.lineJoin='round';let width=clamp(scale*.14,.48,3.6);
+ function cord(path,t=width){ctx.beginPath();path();ctx.strokeStyle='#202020';ctx.lineWidth=t;ctx.stroke();if(t>=1.05){ctx.strokeStyle='#fdfdfd';ctx.lineWidth=t*.61;ctx.stroke()}}
+ for(const o of shapes){let {a,l,rr,parent,parent2}=o,ex=(a[0]-parent[0])*.17,ey=(a[1]-parent[1])*.17;
+  cord(()=>{ctx.moveTo(l[0],l[1]);ctx.bezierCurveTo(l[0]+ex,l[1]+ey,rr[0]+ex,rr[1]+ey,rr[0],rr[1]);ctx.quadraticCurveTo(rr[0]*.55+parent2[0]*.45,rr[1]*.55+parent2[1]*.45,parent2[0],parent2[1]);ctx.quadraticCurveTo((parent[0]+parent2[0])*.5-ex*.25,(parent[1]+parent2[1])*.5-ey*.25,parent[0],parent[1]);ctx.quadraticCurveTo(l[0]*.55+parent[0]*.45,l[1]*.55+parent[1]*.45,l[0],l[1])});
+  if(scale>4)cord(()=>{ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(a[0]-ex,a[1]-ey,rr[0],rr[1]);ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+parent2[0])*.5+width*.3,(a[1]+parent2[1])*.5,parent2[0],parent2[1])},width*.72);
+ }
+ // Discrete interlocking loop contacts, not manually positioned bridges.
+ for(const c of view.contacts){let a=points[c.a.room][c.a.loop],b=points[c.b.room][c.b.loop];if(!a||!b)continue;
+  let x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+  cord(()=>{ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(x,y+Math.max(1,width*.6),b[0],b[1])},Math.max(1,width));
+  if($('joins').checked){ctx.beginPath();ctx.arc(x,y,Math.max(2.4,width*1.8),0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(x,y,1.15,0,Math.PI*2);ctx.fillStyle='#111';ctx.fill()}
+ }
+ if(growth){ctx.font='10px Arial';ctx.textAlign='center';for(let i=0;i<meshes.length;i++){
+  let p=screen(threadPoints[i]);if(!meshes[i].nodes.length){ctx.beginPath();ctx.moveTo(p[0]-7,p[1]);ctx.quadraticCurveTo(p[0],p[1]-4,p[0]+7,p[1]);ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.stroke()}
+  let top=points[i].reduce((v,p)=>Math.min(v,p[1]),p[1]);ctx.fillStyle='#777';ctx.fillText('R'+String(i+1).padStart(2,'0'),p[0],Math.max(10,top-8))
+ }}
+}
+function tick(t){if(animation&&t-lastStep>=(frame<result.growthFrames?245:95)){lastStep=t;show(frame+1)}if(orbit&&t-lastPaint>=(result?.totalLoops>12000?85:26)){yaw+=.017;dirty=true}if(dirty){paint();dirty=false;lastPaint=t}requestAnimationFrame(tick)}
+let fingers=new Map();cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let prior=fingers.get(e.pointerId),other=[...fingers].find(([k])=>k!==e.pointerId)?.[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);if(other)zoom=clamp(zoom*Math.hypot(e.clientX-other[0],e.clientY-other[1])/Math.max(1,Math.hypot(prior[0]-other[0],prior[1]-other[1])),.3,12);else{yaw+=(e.clientX-prior[0])*.012;pitch+=(e.clientY-prior[1])*.012}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.3,12);dirty=true};
+function save(name,content,type){if(!result)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('saveTrace').onclick=()=>result&&save('First-Contact-'+seed+'.json',JSON.stringify(result,null,2),'application/json');
+$('savePatterns').onclick=()=>{if(!result)return;let text='THE FIRST CONTACT\n'+seed+'\nIndependent thread patterns (digital; untested in yarn).\n\n'+result.rooms.map(r=>'ROOM '+r.room+'\n'+r.trace.pattern).join('\n\n')+'\n\nCONTACT LEDGER\n'+result.plan.contacts.map(c=>'Room '+(c.a.room+1)+' loop '+(c.a.loop+1)+' joins room '+(c.b.room+1)+' loop '+(c.b.loop+1)+' (digital distance '+c.distance.toFixed(6)+')').join('\n');save('First-Contact-'+seed+'-patterns.txt',text,'text/plain')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Copy this universe link',location.href)}};
+$('roomCount').oninput=$('roundCount').oninput=controls;$('apply').onclick=()=>{setURL(Number($('roomCount').value),Number($('roundCount').value));load()};$('new').onclick=fresh;
+$('play').onclick=()=>animation?pause():play();$('step').onclick=()=>{pause();show(frame+1)};$('final').onclick=()=>{pause();show(totalFrames)};$('timeline').oninput=e=>{pause();show(+e.target.value)};$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};$('fit').onclick=resetView;$('joins').onchange=()=>dirty=true;
+$('about').onclick=()=>$('info').showModal();$('filesBtn').onclick=()=>$('files').showModal();addEventListener('resize',()=>dirty=true);addEventListener('hashchange',load);load();requestAnimationFrame(tick);
+</script>
+</body></html>
