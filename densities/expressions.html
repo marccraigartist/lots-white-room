@@ -131,8 +131,8 @@ function read(){
  if(mode===16)angle=.35
  $('enter').classList.toggle('chosen',mode===16)
  $('about').disabled=true
- action.hidden=![1,3,5,12,14,15].includes(mode)
- action.textContent=mode===1?'Crochet':mode===3?'Read':mode===5||mode===14?'Replay':classic?'New style':'Original'
+ action.hidden=![1,2,3,5,12,14,15].includes(mode)
+ action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Read':mode===5||mode===14?'Replay':classic?'New style':'Original'
  $('menu').value=mode;$('title').textContent=names[mode-1];$('note').textContent=notes[mode-1];$('audit').textContent=''
  $('draw').href='./#free-100-'+seed;$('loom').href='weave.html#'+seed+'-free-face';$('wear').href='dress.html#6-'+seed
  caption.textContent='12 LOTS WORKING …';$('serial').textContent=seed.slice(0,8)
@@ -162,6 +162,7 @@ function decode(k=0){
 $('words').onchange=e=>decode(+e.target.value)
 $('done').onclick=()=>$('reader').close()
 action.onclick=()=>{
+ if(mode===2){location.href='jewellery.html#'+seed;return}
  if(mode===1){location.href='crochet.html#'+seed;return}
  if(!data)return
  if([12,15].includes(mode)){location.href=$('archive').href+'~original';return}
