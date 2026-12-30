@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>WHITE ROOM · THE SHADOW FOSSIL</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111;font:14px Arial,sans-serif}body{display:flex;flex-direction:column;height:100dvh}header,nav,footer,.controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 3% 0}header b{font-size:11px;letter-spacing:1.6px}button,a,select{border:0;border-radius:24px;color:inherit;background:white;font:inherit;text-decoration:none;padding:10px 12px;cursor:pointer;min-height:40px}button:hover,a:hover{background:#f0f0f0}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #555;outline-offset:2px}button:disabled{opacity:.35;cursor:default}#new,#play{background:#111;color:white}h1{font:normal clamp(25px,4.2vw,45px) Georgia,serif;text-align:center;margin:12px 0 0;letter-spacing:-.02em}.sub{font:11px monospace;letter-spacing:1px;color:#555;text-align:center;margin:7px 0 4px}main{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#hint{position:absolute;bottom:9px;width:100%;text-align:center;color:#777;pointer-events:none;font:11px Arial}#status{font:11px/1.5 monospace;text-align:center;min-height:19px;padding:0 4px;color:#333}input{accent-color:#111}input[type=range]{width:min(35vw,430px)}#rounds{width:90px}#roundN{font:12px monospace;min-width:26px}label{font:11px monospace;color:#444}footer{padding:1px 0 max(9px,env(safe-area-inset-bottom))}nav{gap:4px}footer button{padding:8px 10px}dialog{width:min(620px,92vw);max-height:85dvh;overflow:auto;border:1px solid #bbb;background:#fff;padding:22px;line-height:1.55}dialog::backdrop{background:#fffd}dialog h2{font:normal 25px Georgia;margin:4px 0}dialog p{color:#333}#close{float:right}#sources{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}#sources a{display:block;border-radius:0;padding:7px 0;text-decoration:underline;min-height:0;font-size:12px}#sources p{margin:0;font:11px/1.4 monospace}#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#choices button{font:11px monospace;white-space:normal;min-height:42px;border:1px solid #ddd;padding:4px 5px}#choices button.selected{color:white;background:#111}#trace{font:11px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:24vh;overflow:auto}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:12px monospace;color:#666;pointer-events:none}#empty[hidden]{display:none}#controls{border-top:1px solid #eee;padding-top:4px}#speed{border:1px solid #ddd;min-height:32px;padding:3px 7px}#clean{position:absolute;top:0;right:3%;font:11px monospace}body.gallery header,body.gallery h1,body.gallery .sub,body.gallery #status,body.gallery #controls,body.gallery footer,body.gallery #hint{display:none}body.gallery #clean{background:#fff9} @media(max-width:550px){header b{font-size:10px;letter-spacing:.7px}header button,header a{font-size:12px;padding:8px 6px}h1{margin-top:5px}button,select{font-size:12px;padding:8px}footer{gap:0}footer button{padding:8px 7px}#rounds{width:66px}#sources{grid-template-columns:1fr}#hint{font-size:10px}#status{font-size:10px}#choices{grid-template-columns:repeat(2,1fr)}}@media(max-height:520px){h1{display:none}.sub{margin:0}header{padding-top:0}header button,header a,footer button{min-height:29px;padding:5px 8px}#hint{display:none}#controls{padding:0}nav button{min-height:28px;padding:5px 7px}}
+</style></head><body>
+<header><a href="expressions.html">← White Room</a><b>MARC CRAIG · LOTS47</b><button id="info">Encounters ＋</button></header>
+<h1>The Shadow Fossil</h1><div class="sub">THE SHADOW OF WHAT COULD BE</div>
+<main><canvas id="canvas" aria-label="Emerging three-dimensional sculpture. One finger to orbit; two fingers to pan and pinch to zoom."></canvas><div id="empty">Twelve LOTS enter an empty space.</div><button id="clean" aria-label="Toggle full canvas">Full screen</button><div id="hint">Drag to turn · Pinch to zoom · Two fingers to move</div></main>
+<output id="status" aria-live="polite">Reading the room…</output>
+<div id="controls"><nav><button id="play" disabled>Play</button><button id="prev" aria-label="Previous round">−</button><input id="time" type="range" min="0" max="36" step=".01" value="0" aria-label="Time"><button id="next" aria-label="Next round">＋</button><select id="speed" aria-label="Playback speed"><option value="1.7">Slow</option><option value=".85" selected>Live</option><option value=".27">Fast</option></select></nav>
+<div class="controls"><label for="rounds">Rounds</label><input id="rounds" type="range" min="1" max="100" step="1" value="36"><span id="roundN">36</span><button id="apply">Grow</button></div></div>
+<footer><button id="orbit">Rotate</button><button id="fit">Fit</button><button id="save">Save PNG</button><button id="copy">Copy link</button><button id="new">New universe</button></footer>
+<dialog id="reader"><button id="close">Close ×</button><h2>The encounters</h2><p id="summary"></p><div id="choices"></div><pre id="trace"></pre><button id="log">Download encounter log</button><details><summary>Twelve mathematical inputs</summary><div id="sources"></div></details><details><summary>What is emerging?</summary><p>A fossil preserves a past body. This is its inverse: a material trace of something that becomes possible through encounters. Each LOT is given a different finite mathematical interpretation of an actual definition in the pinned Langlands GitHub release. The existing 47-glyph interpreter processes these input bytes, exchanges signals and revises its tape. The first directed encounter per LOT is compulsory. Later encounters and all deposits are optional.</p><p>The host translates output bytes into local anchors, curved deposits, thickness, branches and potentially shared endpoints. There is no prescribed animal, fossil, silhouette, or requirement to make a mark. The finite specializations and rendering rules are authored for this artwork; they neither prove the original mathematical statements nor establish their validity as classical conjectures.</p><p>Drag, pinch and scrub time. Grow extends the same seed and keeps its previous encounters. New universe creates a fresh seed. Save a link or log before leaving.</p></details></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{alpha:false}),dialog=$('reader');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+const xyz=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),add3=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),sub3=(a,b)=>add3(a,b,-1),mul3=(a,k)=>a.map(x=>x*k),cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit3=a=>mul3(a,1/(Math.hypot(...a)||1));
+let seed='',rounds=36,worker,run=null,mesh=[],center=[0,0,0],extent=1.5,age=0,playing=false,orbit=false,dirty=true,last=0,yaw=.46,pitch=.25,zoom=1,panX=0,panY=0;
+function freshSeed(){return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function bez(m,t){let a=xyz(m.p,m.c1,t),b=xyz(m.c1,m.c2,t),c=xyz(m.c2,m.end,t);return xyz(xyz(a,b,t),xyz(b,c,t),t)}
+function makeMesh(m){
+ let n=10,spine=[],sides=[],twists=[],radii=[],veins=[];
+ for(let j=0;j<=n;j++){
+  let t=j/n,p=bez(m,t),d=unit3(sub3(bez(m,Math.min(1,t+.002)),bez(m,Math.max(0,t-.002)))),u=unit3(cross3(d,Math.abs(d[2])>.88?[0,1,0]:[0,0,1])),v=unit3(cross3(d,u)),angle=m.twist*t;
+  let s=add3(mul3(u,Math.cos(angle)),v,Math.sin(angle)),w=unit3(cross3(d,s));
+  let r=m.width*(.24+.76*Math.sin(Math.PI*t)**.66)*(1+.13*Math.sin(t*19+m.texture));
+  if(m.kind===0)r*=.47;if(m.kind===2)r*=1.28;if(m.kind===4)r*=.7;
+  spine.push(p);sides.push(s);twists.push(w);radii.push(r);
+  // Folded edges are local to the individual deposited curve, never a global mould.
+  if(m.kind===3)veins.push(add3(p,s,r*(2.8+2*m.asym)*Math.sin(Math.PI*t)));
+  if(m.kind===4)veins.push(add3(p,w,r*2.9*Math.sin(Math.PI*t)));
+ }
+ return {m,spine,sides,twists,radii,veins}
+}
+function fitMesh(){if(!run?.marks.length){center=[0,0,0];extent=1.5;return}
+ let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(let o of mesh)for(let p of o.spine)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}
+ center=xyz(lo,hi,.5);extent=Math.max(.7,...mesh.flatMap(o=>o.spine.map(p=>Math.hypot(...sub3(p,center)))))+.16;
+}
+function resetView(){yaw=.46;pitch=.25;zoom=1;panX=panY=0;dirty=true}
+function setPlay(on){playing=on;last=performance.now();$('play').textContent=on?'Pause':age>=rounds?'Replay':'Play';dirty=true}
+function seek(n){age=clamp(n,0,rounds);setPlay(false);dirty=true}
+function setOrbit(on){orbit=on;$('orbit').textContent=on?'Stop':'Rotate';dirty=true}
+function writeURL(){history.replaceState(null,'','#'+seed+'-'+rounds)}
+function start(s,n,keepAge=0){
+ if(worker)worker.terminate();seed=s;rounds=clamp(n|0,1,100);run=null;mesh=[];age=0;setPlay(false);writeURL();
+ $('rounds').value=rounds;$('roundN').textContent=rounds;$('time').max=rounds;$('time').value=0;
+ $('play').disabled=true;$('info').disabled=true;$('save').disabled=true;$('status').textContent='Twelve LOTS are entering the White Room…';$('empty').hidden=false;$('empty').textContent='Preparing twelve mathematical inputs…';dirty=true;
+ worker=new Worker('shadow-fossil.js');worker.onmessage=e=>{
+  if(e.data.error){$('empty').textContent=e.data.error;$('status').textContent='The run could not be completed.';return}
+  if(e.data.progress){$('status').textContent='Computing encounters · '+e.data.progress+' / '+rounds;return}
+  if(!e.data.result)return;
+  run=e.data.result;mesh=run.marks.map(makeMesh);fitMesh();age=Math.min(rounds,keepAge);
+  $('empty').hidden=true;$('play').disabled=false;$('info').disabled=false;$('save').disabled=false;setPlay(true);last=performance.now()+400;
+ };worker.onerror=()=>{$('empty').textContent='Unable to read the room. Try New universe.';$('status').textContent='Worker unavailable.'};
+ worker.postMessage({seed,rounds});
+}
+function project(p){
+ let [x,y,z]=sub3(p,center),c=Math.cos(yaw),s=Math.sin(yaw),q=Math.cos(pitch),r=Math.sin(pitch);
+ let X=c*x-s*z,Z=s*x+c*z,Y=q*y-r*Z,D=q*Z+r*y;return [X,Y,D]
+}
+function paint(){
+ let dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ if(!run)return;
+ let scale=Math.min(w,h)*.44*zoom/extent,cx=w/2+panX*dpr,cy=h/2+panY*dpr,pr=p=>{let [x,y,z]=project(p);return [cx+x*scale,cy-y*scale,z]};
+ let objects=[],visible=0,roundIndex=Math.min(rounds,Math.floor(age)),current=run.history[Math.max(0,Math.ceil(age)-1)];
+ let allowed=roundIndex?run.history[roundIndex-1].count:0,upcoming=current?.count||0,progress=age-roundIndex;
+ let shown=age>=rounds?run.marks.length:allowed+(upcoming-allowed)*progress;
+ if(age===0)shown=0;
+ for(let o of mesh){
+  let m=o.m;if(m.id>=shown)break;
+  let fraction=clamp(shown-m.id,0,1),n=o.spine.length-1;visible++;
+  const points=o.spine.map(pr);
+  for(let j=0;j<n&&j/n<fraction;j++){
+   let a=points[j],b=points[j+1],f=clamp(fraction*n-j,0,1);b=xyz(a,b,f);let radius=(o.radii[j]+o.radii[j+1])*.5*scale,depth=(a[2]+b[2])*.5;
+   let t=(j+.5)/n,shade=clamp(Math.round(124+42*Math.sin(m.texture*.052+j*.53)+22*depth/extent),68,189);
+   objects.push({depth,a,b,r:Math.max(.32*dpr,radius),kind:m.kind,shade});
+   // A thin rib or fold can emerge as part of the same committed deposit.
+   if((m.kind===2||m.kind===4)&&(j+m.texture)%2===0&&j>0&&j<n-1){
+    let P=o.spine[j],r0=o.radii[j]*(1.06+.34*m.asym),U=o.sides[j],V=o.twists[j];
+    let pts=Array.from({length:9},(_,k)=>{let t=k*Math.PI/4;return pr(add3(add3(P,U,r0*Math.cos(t)),V,r0*Math.sin(t)))});
+    objects.push({depth:depth+.015,pts,stroke:Math.max(.44*dpr,radius*.24),color:'#353535'});
+   }
+   if(o.veins.length&&f>.05){
+    let va=pr(o.veins[j]),vb=pr(o.veins[j+1]),mid=points[j],mid2=points[j+1];
+    if(m.kind===3)objects.push({depth:depth-.008,face:[mid,mid2,vb,va],gray:217+Math.round(18*Math.sin(j*.7+m.texture))});
+    objects.push({depth:depth+.008,a:va,b:xyz(va,vb,f),r:Math.max(.33*dpr,radius*.21),kind:0,shade:80});
+    if((j+m.texture)%2===0)objects.push({depth:depth+.01,a:mid,b:va,r:Math.max(.27*dpr,radius*.13),kind:0,shade:110});
+   }
+  }
+ }
+ objects.sort((a,b)=>a.depth-b.depth);ctx.lineCap='round';ctx.lineJoin='round';
+ const stroke=(a,b,width,color)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()};
+ for(let o of objects){
+  if(o.face){ctx.beginPath();o.face.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba('+o.gray+','+o.gray+','+o.gray+',.75)';ctx.fill();ctx.lineWidth=.42*dpr;ctx.strokeStyle='#707070';ctx.stroke();continue}
+  if(o.pts){ctx.beginPath();o.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=o.color;ctx.lineWidth=o.stroke;ctx.stroke();continue}
+  let r=o.r;
+  stroke(o.a,o.b,2*r+Math.min(1.1*dpr,r*.25),'#262626');
+  if(r>.72*dpr&&o.kind!==0){
+   stroke(o.a,o.b,r*1.62,'rgb('+o.shade+','+o.shade+','+o.shade+')');
+   let k=Math.min(239,o.shade+64),offset=Math.min(r*.32,3*dpr);
+   stroke([o.a[0]-offset,o.a[1]-offset],[o.b[0]-offset,o.b[1]-offset],r*.46,'rgb('+k+','+k+','+k+')');
+  }
+ }
+ $('time').value=age;
+ let r=Math.min(rounds,Math.ceil(age)),complete=r===rounds&&age>=rounds;
+ $('status').textContent=!r?'VOID · 12 LOTS47 · no material yet':(complete?'DONE':'EMERGING')+' · '+r+'/'+rounds+' rounds · '+visible+' deposits · '+(r>0?run.history[r-1].encounters:0)+' exchanges'+(complete&&!visible?' · no material chosen':'');
+ $('empty').hidden=!!visible||age>0;$('empty').textContent='Twelve LOTS enter an empty space.';
+}
+function tick(t){if(run&&!dialog.open){if(playing&&t>last){age=Math.min(rounds,age+Math.min(100,t-last)/(1000*+$('speed').value));last=t;dirty=true;if(age>=rounds)setPlay(false)}if(orbit){yaw+=.0043;dirty=true}}else last=t;if(dirty){paint();dirty=false}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!run)return;if(!playing&&age>=rounds)age=0;setPlay(!playing)};
+$('prev').onclick=()=>seek(Math.ceil(age)-1);$('next').onclick=()=>seek(Math.floor(age)+1);$('time').oninput=e=>seek(+e.target.value);
+$('rounds').oninput=e=>$('roundN').textContent=e.target.value;$('apply').onclick=()=>{let n=+$('rounds').value;if(n!==rounds)start(seed,n,age)};
+$('new').onclick=()=>{resetView();setOrbit(false);start(freshSeed(),+$('rounds').value)};
+$('fit').onclick=()=>{setOrbit(false);resetView()};$('orbit').onclick=()=>setOrbit(!orbit);
+$('clean').onclick=()=>{document.body.classList.toggle('gallery');$('clean').textContent=document.body.classList.contains('gallery')?'Exit full screen':'Full screen';dirty=true};
+const fingers=new Map();
+function span(){let [a,b]=[...fingers.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1])||1,(a[0]+b[0])/2,(a[1]+b[1])/2]}
+cv.onpointerdown=e=>{setOrbit(false);cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);};
+cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId),before=fingers.size>=2?span():null;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(before){let now=span();zoom=clamp(zoom*now[0]/before[0],.3,15);panX+=now[1]-before[1];panY+=now[2]-before[2]}else{yaw+=(e.clientX-old[0])*.009;pitch=clamp(pitch+(e.clientY-old[1])*.009,-1.55,1.55)}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
+cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.3,15);dirty=true};
+new ResizeObserver(()=>dirty=true).observe(cv);
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('save').onclick=()=>cv.toBlob(blob=>{if(blob)download(blob,'Shadow-Fossil-'+seed+'.png')},'image/png');
+$('copy').onclick=async()=>{let path=location.href;try{await navigator.clipboard.writeText(path);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch(e){prompt('Copy this link',path)}};
+$('info').onclick=()=>{
+ if(!run)return;setPlay(false);let round=run.history[Math.max(0,Math.min(rounds-1,Math.ceil(age)-1))];
+ $('summary').textContent='Round '+round.round+' · '+round.encounters+' total exchanges · '+round.count+' deposits';
+ $('choices').replaceChildren();$('sources').replaceChildren();
+ for(let k of run.inputs){let d=document.createElement('div'),a=document.createElement('a'),p=document.createElement('p');a.textContent='LOT '+k.lot+' · '+k.name+' ↗';a.href=k.url;a.target='_blank';a.rel='noopener';p.textContent=k.model;d.append(a,p);$('sources').append(d)}
+ for(let e of round.batch){let b=document.createElement('button');b.textContent='LOT '+(e.actor+1)+' · '+e.action;b.onclick=()=>{for(let el of $('choices').children)el.classList.toggle('selected',el===b);let K=run.inputs[e.actor];$('trace').textContent='K: '+K.name+' · Lean line '+K.line+'\n'+(e.peer===null?'Optional encounter declined.':(e.compulsory?'Compulsory encounter':'Voluntary encounter')+' with LOT '+(e.peer+1)+'\nK raw values: '+e.decision.field.raw.map(x=>x.toFixed(4)).join(', ')+'\nK bytes: '+e.decision.field.bytes.join(', ')+'\nDecision input: '+e.decision.input.join(', ')+'\nGlyphs: '+e.decision.glyphs.join(' › ')+'\nOutput: '+e.decision.v.join(', ')+'\n'+e.action)};$('choices').append(b)}
+ $('choices').firstElementChild.click();dialog.showModal();
+};
+$('close').onclick=()=>dialog.close();$('log').onclick=()=>{if(run)download(new Blob([JSON.stringify(run)],{type:'application/json'}),'Shadow-Fossil-'+seed+'.json')};
+let m=location.hash.match(/^#([0-9a-f]{24})-(\d{1,3})$/);start(m?m[1]:freshSeed(),m?+m[2]:36);requestAnimationFrame(tick);
+</script></body></html>
