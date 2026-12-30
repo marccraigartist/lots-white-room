@@ -34,7 +34,7 @@
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
 const DEMO='dd6fd0f5157da943e1b528ba', QUIET='2e4b948b911e07817350d176';
-let run=null,worker=null,seed='',index=0,playing=false,spinning=true,lines=false,mono=false,selected=null,selectedLot=0,angle=-.42,pitch=.32,zoom=1,drag=null,last=0,shown=[],dirty=true,viewW=1,viewH=1,frameCenter=[0,0,0],frameScale=1;
+let run=null,worker=null,seed='',index=0,playing=false,spinning=true,lines=false,mono=false,selected=null,selectedLot=0,angle=-.42,pitch=.32,zoom=1,drag=null,last=0,shown=[],dirty=true,viewW=1,viewH=1,frameCenter=[0,0,0],frameScale=1,goalCenter=[0,0,0],goalScale=1;
 const valid=s=>/^[0-9a-f]{24}$/i.test(s);
 const fresh=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
 const hue=o=>o?.id===0?143:o?.id===1?27:(o?.color??0)*360/256;
@@ -47,19 +47,25 @@ function start(s){
  worker.onerror=()=>stateMessage('Unable to start. Reload or choose a new seed.');
  worker.postMessage({seed});
 }
+function cameraTargets(){
+ if(!run)return;
+ const living=run.rounds[index].cells;
+ if(!living.length)return;
+ let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(const c of living)for(let k=0;k<3;k++){min[k]=Math.min(min[k],c[2+k]);max[k]=Math.max(max[k],c[2+k]);}
+ goalCenter=min.map((x,k)=>(x+max[k])/2);
+ goalScale=Math.max(3.6,Math.hypot(...max.map((x,k)=>x-min[k]))+2);
+}
 function fit(){
  if(!run)return;
- // Keep the whole recorded spatial envelope in view; don't resize as life grows.
- let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
- for(const f of run.rounds)for(const c of f.cells)for(let k=0;k<3;k++){min[k]=Math.min(min[k],c[2+k]);max[k]=Math.max(max[k],c[2+k]);}
- frameCenter=min.map((x,k)=>(x+max[k])/2);frameScale=Math.max(5,Math.hypot(...max.map((x,k)=>x-min[k])));zoom=1;dirty=true;
+ cameraTargets();frameCenter=goalCenter.slice();frameScale=goalScale;zoom=1;dirty=true;
 }
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);viewW=r.width;viewH=r.height;dirty=true;}
 new ResizeObserver(resize).observe(canvas);
 function project(x,y,z){
  const [cx,cy,cz]=frameCenter, a=x-cx,b=y-cy,c=z-cz;
  const px=a*Math.cos(angle)-c*Math.sin(angle),pz=a*Math.sin(angle)+c*Math.cos(angle),py=b*Math.cos(pitch)-pz*Math.sin(pitch),depth=b*Math.sin(pitch)+pz*Math.cos(pitch);
- const base=Math.min(viewW,viewH)*.85/frameScale*zoom, t=1+depth/(frameScale*5);
+ const base=Math.min(viewW,viewH)*1.05/frameScale*zoom, t=1+depth/(frameScale*5);
  return {x:viewW/2+px*base*t,y:viewH/2+py*base*t,z:depth,s:base*t};
 }
 function draw(){
@@ -87,7 +93,7 @@ function draw(){
 }
 function update(){
  if(!run)return;const f=run.rounds[index];
- if(index===0)fit();
+ if(index===0)fit();else cameraTargets();
  $('gen').textContent=f.generation;$('orgs').textContent=f.alive;$('cells').textContent=f.cells.length;$('crosses').textContent=run.births.filter(b=>b.round<=f.round&&b.parents.length===2).length;
  $('round').textContent=index+' / '+(run.rounds.length-1);$('time').value=index;$('play').textContent=playing?'Pause':'Play';
  $('back').disabled=index===0;$('next').disabled=index===run.rounds.length-1;
@@ -109,7 +115,7 @@ function update(){
  dirty=true;
 }
 function step(n){if(!run)return;index=Math.max(0,Math.min(run.rounds.length-1,index+n));if(index===run.rounds.length-1)playing=false;update()}
-function loop(t){requestAnimationFrame(loop);if(run&&playing&&t-last>450){last=t;step(1);}if(spinning&&run&&!drag){angle+=.003;dirty=true;}if(dirty){dirty=false;draw();}}requestAnimationFrame(loop);
+function loop(t){requestAnimationFrame(loop);if(run&&playing&&t-last>450){last=t;step(1);}if(run){let delta=Math.abs(frameScale-goalScale)+frameCenter.reduce((sum,x,k)=>sum+Math.abs(x-goalCenter[k]),0);if(delta>.004){frameScale+=(goalScale-frameScale)*.16;frameCenter=frameCenter.map((v,k)=>v+(goalCenter[k]-v)*.16);dirty=true;}}if(spinning&&run&&!drag){angle+=.003;dirty=true;}if(dirty){dirty=false;draw();}}requestAnimationFrame(loop);
 $('new').onclick=()=>start(fresh());$('play').onclick=()=>{if(!run)return;if(index===run.rounds.length-1)index=0;playing=!playing;last=performance.now();update();};$('back').onclick=()=>{playing=false;step(-1)};$('next').onclick=()=>{playing=false;step(1)};$('time').oninput=e=>{playing=false;index=+e.target.value;update()};
 $('orbit').onclick=()=>{spinning=!spinning;$('orbit').setAttribute('aria-pressed',spinning)};
 $('lineage').onclick=()=>{lines=!lines;$('lineage').setAttribute('aria-pressed',lines);dirty=true};$('mono').onclick=()=>{mono=!mono;$('mono').setAttribute('aria-pressed',mono);update()};$('fit').onclick=fit;
