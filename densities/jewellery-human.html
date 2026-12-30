@@ -25,8 +25,180 @@ dialog{border:1px solid #bbb;border-radius:12px;padding:20px;width:min(92vw,660p
 <p>The host supplies the interpreter, finite stock, geometry interface, collision projection, K input rule, alloy selection rule and 48-round limit. Metal tokens and distances are abstract. The body is derived from the CC0 MakeHuman hm08 base mesh and a CC0 photographic skin atlas. Its cropped surface is used to construct the clearance field, not a separate cosmetic layer. This is not a personalized fit or a physical-wearability certification. The eyes are visual context. <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md" target="_blank" rel="noopener">Source licence</a>. The Void overlay visualizes sampled field-gradient directions, not exact shortest distances. Changing the territory, K or Langlands replays a new run from the same seed. The head and ear include facial context; only the selected anatomical sites can initiate new material.</p>
 <p id="summary"></p><button id="export" disabled>Export complete trace</button><button id="final" disabled>View final state</button><div id="ledgerText"></div></dialog>
 <script src="jewellery-human-territory.js"></script>
-<script src="jewellery-human-software.js?v=2"></script>
-<script src="jewellery-human-render.js?v=2"></script>
+<script>
+/* Depth-buffered, textured software renderer for browsers without WebGL 2.
+   Same mesh, same material paths, same camera. No server, no dependencies. */
+const HumanSoftware=(()=>{
+'use strict';
+const T=Territory;
+function make(canvas,onDirty){
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('This browser could not initialise the anatomy renderer.');
+ let body=null,eyes=[],metal=[],photo=null,tw=0,th=0,frame=null,depth=null;
+ const image=new Image();image.onload=()=>{const c=document.createElement('canvas');c.width=image.width;c.height=image.height;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);photo=g.getImageData(0,0,c.width,c.height).data;tw=c.width;th=c.height;onDirty()};image.onerror=()=>onDirty('Skin photograph could not load');image.src='human-skin.jpg';
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sat=x=>clamp(x,0,1),key=T.unit([-.73,.92,1.12]),fill=T.unit([.75,.12,.84]),rim=T.unit([.45,.70,-1]),halfKey=T.unit(T.add(key,[0,0,1])),halfFill=T.unit(T.add(fill,[0,0,1]));
+ function sphere(c,r){let p=[],n=[],ix=[],colors=[],l=36,w=64;for(let i=0;i<=l;i++){let y=Math.cos(i*Math.PI/l),rr=Math.sin(i*Math.PI/l);for(let j=0;j<=w;j++){let a=j*Math.PI*2/w,nn=[rr*Math.cos(a),y,rr*Math.sin(a)];n.push(...nn);p.push(...T.add(c,T.mul(nn,r)));let rho=Math.hypot(nn[0],nn[1]),theta=Math.atan2(nn[1],nn[0]);let color=[231,222,212];if(nn[2]>.60&&rho<.47){let f=.5+.25*Math.sin(theta*49+rho*44)+.13*Math.sin(theta*87-rho*23);color=[72+66*f,39+40*f,18+17*f];if(rho>.37)color=color.map(x=>x*.5);if(rho<.18)color=[14,10,9]}colors.push(...color);}}
+ for(let i=0;i<l;i++)for(let j=0;j<w;j++){let k=i*(w+1)+j;ix.push(k,k+1,k+w+1,k+1,k+w+2,k+w+1)}
+ return {positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix),colors:new Float32Array(colors),mode:2};}
+ function setBody(d){body={...d.mesh,mode:0};eyes=d.eyes.map(e=>sphere(e.c,e.r*.995));}
+ function setMetal(edges){metal=edges.map(({rings,color})=>{let p=[],n=[],ix=[],s=rings[0].length;for(let ring of rings){let c=T.mul(ring.reduce(T.add),1/s);for(let v of ring){p.push(...v);n.push(...T.unit(T.sub(v,c)));}}for(let i=0;i<rings.length-1;i++)for(let j=0;j<s;j++){let a=i*s+j,b=i*s+(j+1)%s,c=a+s,d=b+s;ix.push(a,c,b,b,c,d)}for(let j=1;j<s-1;j++){ix.push(0,j+1,j);let a=(rings.length-1)*s;ix.push(a,a+j,a+j+1)}return {positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix),color,mode:1};})}
+ function clear(){body=null;eyes=[];metal=[];}
+ function render({W,H,dpr,yaw,pitch,viewCenter,viewSpan,scaleFactor,pan,bodyVisible}){
+  const pixelScale=Math.min(dpr,1.35,1100/Math.max(W,H)),w=Math.max(1,Math.round(W*pixelScale)),h=Math.max(1,Math.round(H*pixelScale));if(canvas.width!==w||canvas.height!==h||!frame){canvas.width=w;canvas.height=h;frame=ctx.createImageData(w,h);depth=new Float32Array(w*h)}const pix=frame.data;pix.fill(255);depth.fill(-Infinity);
+  let sc=Math.min(H,W*1.5)*.88/viewSpan*scaleFactor*pixelScale,c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cx=w/2+pan[0]*pixelScale,cy=h/2+pan[1]*pixelScale;
+  const rotate=(x,y,z)=>[c*x-s*z,y*cp-(s*x+c*z)*sp,y*sp+(s*x+c*z)*cp];
+  function raster(m){
+   let p=m.positions,nrm=m.normals,N=p.length/3,xx=new Float32Array(N),yy=new Float32Array(N),zz=new Float32Array(N),L=new Float32Array(N*3),S=new Float32Array(N*3),uv=m.texcoords,cap=m.caps,cols=m.colors;
+   for(let k=0;k<N;k++){let j=3*k,v=rotate(p[j]-viewCenter[0],p[j+1]-viewCenter[1],p[j+2]-viewCenter[2]),n=T.unit(rotate(nrm[j],nrm[j+1],nrm[j+2]));
+    xx[k]=cx+sc*v[0];yy[k]=cy-sc*v[1];zz[k]=v[2];
+    let d=sat(T.dot(n,key)),f=sat(T.dot(n,fill)),r=sat(T.dot(n,rim)),nv=sat(n[2]),spec=Math.pow(sat(T.dot(n,halfKey)),18)*.06+Math.pow(sat(T.dot(n,halfFill)),42)*.024;
+    if(m.mode===0){
+     // Smooth per-vertex lighting with per-pixel UV texture sampling.
+     L[j]=Math.pow(.34+.85*d+.23*f+.16*r,1/2.2);L[j+1]=Math.pow(.34+.80*d+.29*f+.13*r,1/2.2);L[j+2]=Math.pow(.34+.75*d+.34*f+.10*r,1/2.2);let ss=255*Math.pow(spec,1/2.2)*.22;S[j]=S[j+1]=S[j+2]=ss;
+    }else if(m.mode===1){
+     let D=[2*n[2]*n[0],2*n[2]*n[1],2*n[2]*n[2]-1],a=Math.atan2(D[1],D[0]),panel1=Math.exp(-(((D[0]+.49)/.26)**2))*sat((D[1]+.78)/.36)*(1-sat((D[1]-.66)/.29)),panel2=Math.exp(-(((D[0]-.68)/.22)**2))*sat((D[1]+.7)/.4),panel3=Math.exp(-(((D[1]-.82)/.20)**2)),strips=(.5+.5*Math.sin(a*2.6+D[2]*2.7))**3,sky=.20+.22*sat(D[1])+.12*strips+1.16*panel1+.66*panel2+.58*panel3;
+     let lum=Math.pow(sky*(.52+.48*d),1/2.2),hi=255*Math.pow(.10*(1-nv)**4+.09*Math.pow(sat(T.dot(n,halfKey)),70),1/2.2)*.36;
+     for(let q=0;q<3;q++)L[j+q]=clamp(m.color[q]*lum+hi,0,255);
+    }else{let lum=Math.pow(.52+.48*d+.18*f,1/2.2),spc=255*Math.pow(.18*Math.pow(sat(T.dot(n,halfKey)),85)+.07*Math.pow(sat(T.dot(n,halfFill)),50),1/2.2)*.7;for(let q=0;q<3;q++)L[j+q]=clamp(cols[j+q]*lum+spc,0,255);}
+   }
+   let idx=m.indices;
+   for(let k=0;k<idx.length;k+=3){
+     let a=idx[k],b=idx[k+1],c0=idx[k+2],ax=xx[a],ay=yy[a],bx=xx[b],by=yy[b],dx=xx[c0],dy=yy[c0],den=(by-dy)*(ax-dx)+(dx-bx)*(ay-dy);
+     if(Math.abs(den)<.001)continue;
+     let minx=Math.max(0,Math.ceil(Math.min(ax,bx,dx)-.5)),maxx=Math.min(w-1,Math.floor(Math.max(ax,bx,dx)-.5)),miny=Math.max(0,Math.ceil(Math.min(ay,by,dy)-.5)),maxy=Math.min(h-1,Math.floor(Math.max(ay,by,dy)-.5));if(maxx<minx||maxy<miny)continue;
+     let inv=1/den,ia=3*a,ib=3*b,ic=3*c0,tex=m.mode===0&&photo&&(!cap||cap[a]===0&&cap[b]===0&&cap[c0]===0);
+     for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
+       let px=x+.5,py=y+.5,wa=((by-dy)*(px-dx)+(dx-bx)*(py-dy))*inv,wb=((dy-ay)*(px-dx)+(ax-dx)*(py-dy))*inv,wc=1-wa-wb;if(wa<-.00005||wb<-.00005||wc<-.00005)continue;
+       let z=wa*zz[a]+wb*zz[b]+wc*zz[c0],id=y*w+x;if(z<=depth[id])continue;depth[id]=z;let j=id*4;
+       if(m.mode===0){
+         let rr=197,gg=153,bb=129;if(tex){let uu=wa*uv[a*2]+wb*uv[b*2]+wc*uv[c0*2],vv=wa*uv[a*2+1]+wb*uv[b*2+1]+wc*uv[c0*2+1],tx=clamp(Math.round(uu*(tw-1)),0,tw-1),ty=clamp(Math.round((1-vv)*(th-1)),0,th-1),q=(ty*tw+tx)*4;rr=photo[q];gg=photo[q+1];bb=photo[q+2]}
+         let base=[rr,gg,bb];for(let q=0;q<3;q++){let li=wa*L[ia+q]+wb*L[ib+q]+wc*L[ic+q],sp=wa*S[ia+q]+wb*S[ib+q]+wc*S[ic+q];pix[j+q]=clamp(base[q]*li+sp,0,255);}
+       }else for(let q=0;q<3;q++)pix[j+q]=clamp(wa*L[ia+q]+wb*L[ib+q]+wc*L[ic+q],0,255);
+     }
+   }
+  }
+  if(bodyVisible&&body){raster(body);for(let e of eyes)raster(e)}for(let e of metal)raster(e);
+  ctx.putImageData(frame,0,0);
+ }
+ return {setBody,setMetal,render,clear};
+}
+return {make};
+})();
+
+</script>
+<script>
+/* Real-time anatomical studio renderer. Smooth mesh/UV skin, depth-tested polished metal.
+   All shading is local; no third-party runtime or API. */
+const HumanStudio=(()=>{
+'use strict';
+const VS=`#version 300 es
+precision highp float;
+in vec3 aPos;in vec3 aNorm;in vec2 aUV;in float aCap;
+uniform mat3 uRot;uniform vec3 uCenter;uniform vec2 uScale;uniform vec2 uPan;
+out vec3 vNorm;out vec3 vWorldNorm;out vec3 vPos;out vec2 vUV;out float vCap;
+void main(){vec3 p=uRot*(aPos-uCenter);gl_Position=vec4(p.xy*uScale+uPan,-p.z*.045,1.);vNorm=normalize(uRot*aNorm);vWorldNorm=normalize(aNorm);vPos=aPos;vUV=aUV;vCap=aCap;}`;
+const FS=`#version 300 es
+precision highp float;
+in vec3 vNorm;in vec3 vWorldNorm;in vec3 vPos;in vec2 vUV;in float vCap;
+uniform sampler2D uTex;uniform int uMode;uniform vec3 uColor;uniform vec3 uEye;uniform float uRadius;
+out vec4 frag;
+float sat(float x){return clamp(x,0.,1.);}
+float noise(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
+void main(){
+ vec3 N=normalize(vNorm),V=vec3(0,0,1);
+ vec3 L=normalize(vec3(-.73,.92,1.12)),F=normalize(vec3(.75,.12,.84)),R=normalize(vec3(.45,.70,-1.));
+ float key=sat(dot(N,L)),fill=sat(dot(N,F)),rim=sat(dot(N,R)),nv=sat(dot(N,V));
+ vec3 result;
+ if(uMode==0){
+   // SRGB texture is converted to linear light. Broad key and fill simulate a white studio.
+   vec3 skin=pow(texture(uTex,vUV).rgb,vec3(2.2));
+   if(vCap>.5)skin=pow(vec3(.74,.58,.49),vec3(2.2));
+   float detail=noise(floor(vUV*2100.))-.5;
+   skin*=1.+detail*.035;
+   vec3 light=vec3(.34)+key*vec3(.85,.80,.75)+fill*vec3(.23,.29,.34)+rim*vec3(.16,.13,.10);
+   float broad=pow(sat(dot(N,normalize(L+V))),18.)*.060;
+   float glint=pow(sat(dot(N,normalize(F+V))),42.)*.024;
+   float scatter=pow(1.-nv,2.5)*.025*key;
+   result=skin*light+vec3(broad+glint)+vec3(scatter,.45*scatter,.25*scatter);
+ }else if(uMode==2){
+   vec3 direction=normalize(vPos-uEye);
+   float rr=length(direction.xy);float front=direction.z;
+   // An anatomically seated eye with a radial iris, dark limbal ring and damp specular highlights.
+   float iris=(1.-smoothstep(.445,.47,rr))*step(.60,front);
+   float pupil=(1.-smoothstep(.176,.19,rr))*iris;
+   float theta=atan(direction.y,direction.x);
+   float fleck=.5+.25*sin(theta*49.+rr*44.)+.13*sin(theta*87.-rr*23.);
+   vec3 amber=mix(vec3(.10,.052,.023),vec3(.34,.21,.075),fleck);
+   amber*=1.-.65*smoothstep(.35,.46,rr);
+   vec3 sclera=vec3(.78,.73,.68)*(1.-.18*smoothstep(.58,1.,rr));
+   vec3 c=mix(sclera,amber,iris);c=mix(c,vec3(.008,.006,.005),pupil);
+   result=c*(.52+.48*key+.18*fill)+vec3(.18*pow(sat(dot(N,normalize(L+V))),85.)+.07*pow(sat(dot(N,normalize(F+V))),50.));
+ }else{
+   // Reflective studio panels, polished metallic reflectance and Fresnel.
+   vec3 D=reflect(-V,N);
+   float a=atan(D.y,D.x);
+   float panel1=exp(-pow((D.x+.49)/.26,2.))*smoothstep(-.78,-.42,D.y)*(1.-smoothstep(.66,.95,D.y));
+   float panel2=exp(-pow((D.x-.68)/.22,2.))*smoothstep(-.7,-.3,D.y);
+   float panel3=exp(-pow((D.y-.82)/.20,2.));
+   float strips=pow(.5+.5*sin(a*2.6+D.z*2.7),3.);
+   float sky=.20+.22*sat(D.y)+.12*strips+1.16*panel1+.66*panel2+.58*panel3;
+   vec3 metal=pow(uColor,vec3(2.2));
+   float fres=pow(1.-nv,4.);
+   result=metal*sky*(.52+.48*key)+vec3(.10*fres+.09*pow(sat(dot(N,normalize(L+V))),70.));
+ }
+ // Filmic but non-crushing: preserve bright metal and subtle skin tones.
+ result=clamp(result,0.,1.);
+ frag=vec4(pow(result,vec3(1./2.2)),1.);
+}`;
+const T=Territory;
+function make(canvas,onDirty){
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,preserveDrawingBuffer:false});
+ if(!gl)return HumanSoftware.make(canvas,onDirty);
+ function shader(t,s){let q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q;}
+ const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ const a={},u={};for(let x of ['aPos','aNorm','aUV','aCap'])a[x]=gl.getAttribLocation(program,x);for(let x of ['uRot','uCenter','uScale','uPan','uTex','uMode','uColor','uEye','uRadius'])u[x]=gl.getUniformLocation(program,x);
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(1,1,1,1);
+ const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([197,153,129,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ const photo=new Image();photo.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,photo);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);onDirty();};photo.onerror=()=>onDirty('Skin photograph could not load');photo.src='human-skin.jpg';
+ let body=null,eyeBuffers=[],metal=[];
+ function dispose(b){if(!b)return;for(let x of b.buffers)gl.deleteBuffer(x);gl.deleteVertexArray(b.vao);}
+ function bufferMesh(m){
+   let vao=gl.createVertexArray();gl.bindVertexArray(vao);let buffers=[];
+   function attrib(name,arr,count){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.enableVertexAttribArray(a[name]);gl.vertexAttribPointer(a[name],count,arr instanceof Uint8Array?gl.UNSIGNED_BYTE:gl.FLOAT,false,0,0);}
+   const n=m.positions.length/3;attrib('aPos',m.positions,3);attrib('aNorm',m.normals,3);attrib('aUV',m.texcoords??new Float32Array(n*2),2);attrib('aCap',m.caps??new Uint8Array(n),1);
+   const ib=gl.createBuffer();buffers.push(ib);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
+   return {vao,buffers,count:m.indices.length,type:m.indices instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT};
+ }
+ function sphere(c,r){let p=[],n=[],ix=[],l=30,w=48;for(let i=0;i<=l;i++){let y=Math.cos(i*Math.PI/l),rr=Math.sin(i*Math.PI/l);for(let j=0;j<=w;j++){let t=j*Math.PI*2/w,nn=[rr*Math.cos(t),y,rr*Math.sin(t)];n.push(...nn);p.push(...T.add(c,T.mul(nn,r)));}}
+ for(let i=0;i<l;i++)for(let j=0;j<w;j++){let k=i*(w+1)+j;ix.push(k,k+1,k+w+1,k+1,k+w+2,k+w+1);}
+ return bufferMesh({positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix)});}
+ function setBody(d){dispose(body);eyeBuffers.forEach(e=>dispose(e.buf));body=bufferMesh(d.mesh);eyeBuffers=d.eyes.map(e=>({...e,buf:sphere(e.c,e.r*.995)}));}
+ function setMetal(edges){
+   metal.forEach(e=>dispose(e.buf));metal=[];
+   for(let edge of edges){const {rings,color}=edge,p=[],n=[],ix=[],sides=rings[0].length;
+     for(let i=0;i<rings.length;i++){const ring=rings[i],cent=T.mul(ring.reduce(T.add),1/sides);for(let j=0;j<sides;j++){const pt=ring[j];p.push(...pt);n.push(...T.unit(T.sub(pt,cent)));}}
+     for(let i=0;i<rings.length-1;i++)for(let j=0;j<sides;j++){let a=i*sides+j,b=i*sides+(j+1)%sides,c=a+sides,d=b+sides;ix.push(a,c,b,b,c,d);}
+     // End caps
+     for(let j=1;j<sides-1;j++){ix.push(0,j+1,j);let a=(rings.length-1)*sides;ix.push(a,a+j,a+j+1);}
+     metal.push({color,buf:bufferMesh({positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix)})});
+   }
+ }
+ function drawMesh(buf,mode,color,eye,radius){gl.uniform1i(u.uMode,mode);gl.uniform3fv(u.uColor,color??[1,1,1]);gl.uniform3fv(u.uEye,eye??[0,0,0]);gl.uniform1f(u.uRadius,radius??0);gl.bindVertexArray(buf.vao);gl.drawElements(gl.TRIANGLES,buf.count,buf.type,0);}
+ function render(opt){const {W,H,dpr,yaw,pitch,viewCenter,viewSpan,scaleFactor,pan,bodyVisible}=opt;
+ let dw=Math.max(1,Math.round(W*dpr)),dh=Math.max(1,Math.round(H*dpr));if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh;}
+ gl.viewport(0,0,dw,dh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ let c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);gl.uniformMatrix3fv(u.uRot,false,new Float32Array([c,-sp*s,cp*s,0,cp,sp,-s,-sp*c,cp*c]));gl.uniform3fv(u.uCenter,viewCenter);
+ let S=Math.min(H,W*1.5)*.88/viewSpan*scaleFactor;gl.uniform2fv(u.uScale,[2*S/W,2*S/H]);gl.uniform2fv(u.uPan,[2*pan[0]/W,-2*pan[1]/H]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(u.uTex,0);
+ if(bodyVisible&&body){drawMesh(body,0);for(let e of eyeBuffers)drawMesh(e.buf,2,null,e.c,e.r);}
+ for(let e of metal)drawMesh(e.buf,1,e.color.map(x=>x/255));
+ gl.bindVertexArray(null);
+ }
+ function clear(){dispose(body);body=null;eyeBuffers.forEach(e=>dispose(e.buf));eyeBuffers=[];setMetal([]);}
+ return {setBody,setMetal,render,clear};
+}
+return {make};
+})();
+
+</script>
 <script>
 (()=>{
 'use strict';
