@@ -318,7 +318,9 @@ for(let i=0;i<2;i++)for(let j=0;j<2;j++)if(xor(i,j)!==(i^j))throw Error()
 crossWord=(x,y)=>(x^y)&255
 closeMask=(x,k)=>maskCache[k%3][x]
 readGlyph=(i,j)=>leafCache[wrap(i)][j&15]
-self.onmessage=({data:{id,mode,limit}})=>{
+self.onmessage=({data:{id,mode,limit,deal}})=>{
+ if(deal)importScripts('deal12.js')
+ let deck=deal?Deal12.order(id.slice(0,24)):null
 let sent=0
  let [startSeed,gen='1',packets='0'.repeat(1308)]=id.split('.'),generation=Number(gen)
  A=startSeed.match(/../g).map((x,i)=>artist(parseInt(x,16),i))
@@ -330,7 +332,6 @@ let sent=0
  peer=encounter(room,pos,d,history,pass,peer)
  let b=room.assembly=assembly(room,peer,place,pass)
 
- if(pass===300)console.log("prefix",log.slice(0,1000).every((g,i)=>g.from.every((x,j)=>x===orig[i].from[j])));
  if(!b.create){A.forEach((a,i)=>a.tape=b.people[i].synthesis.run.next.slice());pass++;continue}
  let center=pos.slice()
  let votes=0
@@ -367,6 +368,11 @@ let sent=0
  }
  }
  let incoming=d,environment=sense(add(pos,center,-1),d,priorHistory,room),a=A[i].respond(environment,peer,pass,A[(i+11)%12].code,room.laws[i])
+ if(deck){
+ let w=Deal12.pulse(deck[i],environment,a.message,peer)
+ a.bend+=.58*w;a.roll+=1.35*w;a.length*=1+.35*w
+ a.message^=Math.round(119*w)&255
+ }
  peer=a.message;messages.push(peer);votes+=a.vote<<i
  let v=cross(d,u),tilt=a.bend,tw=a.roll
  u=unit(add(mul(u,cos(tw)),v,sin(tw)))
