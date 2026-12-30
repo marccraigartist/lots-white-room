@@ -72,7 +72,7 @@ function runRoom(seed,opt={},send=()=>{}){
  if(!/^[0-9a-f]{24}$/i.test(seed))throw Error('12 seed bytes required');
  let bytes=seed.match(/../g).map(x=>parseInt(x,16)),seedByte=bytes.reduce((x,y)=>x^y,0),initial=lump(bytes[0]),st=stats(initial),base=artist(seedByte,0),tape=bootstrap(base),agents=Array.from({length:12},(_,i)=>({i,tape:tape.slice(),mem:base.memory,mail:0,f:initial.slice(),stat:st,tool:null,retired:false,visits:0,strokes:0,total:0,last:'Waiting'}));
  const on=opt.langlands!==false,social=opt.social!==false,cap=clip(Math.round(opt.rounds||15),2,32),history=[],initialCount=st.count;
- const publish=(r,changes)=>{let updates=changes.map(a=>{let m=a.dirty?mesh(a.f):null;if(m&&!meshCheck(m))throw Error('Surface verification failed for LOT '+(a.i+1));return {id:a.i,mesh:m,remaining:a.stat.count,removed:initialCount-a.stat.count,strokes:a.strokes,visits:a.visits,last:a.last,retired:a.retired,math:a.math,glyphs:a.glyphs,peer:a.peer}});send({phase:'frame',round:r,cap,updates,initialCount,channels,history:history.at(-1)},updates.flatMap(x=>x.mesh?[x.mesh.p.buffer,x.mesh.n.buffer,x.mesh.i.buffer]:[]))};
+ const publish=(r,changes)=>{let updates=changes.map(a=>{let m=a.dirty?mesh(a.f):null;if(m&&!meshCheck(m))throw Error('Surface verification failed for LOT '+(a.i+1));return {id:a.i,mesh:m,remaining:a.stat.count,removed:initialCount-a.stat.count,strokes:a.strokes,visits:a.visits,last:a.last,retired:a.retired,view:a.view,math:a.math,glyphs:a.glyphs,peer:a.peer}});send({phase:'frame',round:r,cap,updates,initialCount,channels,history:history.at(-1)},updates.flatMap(x=>x.mesh?[x.mesh.p.buffer,x.mesh.n.buffer,x.mesh.i.buffer]:[]))};
  // The first view is a single shared lump mesh replicated by the renderer.
  const initialMesh=mesh(initial);if(!meshCheck(initialMesh))throw Error('Invalid starting block');send({phase:'initial',mesh:initialMesh,initialCount,channels,cap},[initialMesh.p.buffer,initialMesh.n.buffer,initialMesh.i.buffer]);
  for(let round=1;round<=cap;round++){
@@ -90,7 +90,7 @@ function runRoom(seed,opt={},send=()=>{}){
     let qv=choice.o.v;
     for(let attempt=0;attempt<(round===1?10:5);attempt++){
      let t=mode==='copy'&&social&&observed.tool?observed.tool:mode==='adapt'&&social&&observed.tool?alter(observed.tool,qv):stroke(own.f,own.stat,qv,round,round===1),r=carve(own.f,t);
-     if(r.changed>Math.max(12,initialCount*.003)&&r.changed<own.stat.count*.75){let st2=stats(r.f);if(st2.count>initialCount*.10&&connected(r.f,st2.count)){let m=mesh(r.f);if(meshCheck(m)){a.f=r.f;a.stat=st2;a.tool=t;a.dirty=true;removed=r.changed;used=mode==='copy'&&observed.tool&&social?'Copied':mode==='adapt'&&observed.tool&&social?'Adapted':'Carved';a.strokes++;a.total+=removed;break}}}
+     if(r.changed>Math.max(12,initialCount*.003)&&r.changed<own.stat.count*.75){let st2=stats(r.f);if(st2.count>initialCount*.10&&connected(r.f,st2.count)){let m=mesh(r.f);if(meshCheck(m)){a.f=r.f;a.stat=st2;a.tool=t;a.dirty=true;if(r.changed>(a.major||0)){a.major=r.changed;let p=t.start;a.view=[Math.atan2(p[1],p[0])+.23,clip(Math.atan2(p[2],Math.hypot(p[0],p[1])),-1.1,1.1)]}removed=r.changed;used=mode==='copy'&&observed.tool&&social?'Copied':mode==='adapt'&&observed.tool&&social?'Adapted':'Carved';a.strokes++;a.total+=removed;break}}}
      let z=qv.slice(0,8);z[0]^=attempt+1;z[7]^=r.changed&255;qv=live(a,choice.o.q.next,z,round,on).v;
      if(mode==='copy'||mode==='adapt')break; // an unavailable copied mark is a refused proposal, never a forced replacement
     }
