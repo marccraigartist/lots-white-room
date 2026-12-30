@@ -1,0 +1,195 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WHITE ROOM · The Impossible City</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#111;display:flex;flex-direction:column;align-items:center;height:100dvh;font:14px Arial;text-align:center}
+header,nav,footer{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;flex-wrap:wrap}header{justify-content:space-between;padding:8px 3%}a,small,output{font:11px monospace;letter-spacing:1px;color:inherit;text-decoration:none}button,select{border:0;background:white;border-radius:23px;cursor:pointer;padding:11px 14px;color:inherit;font:inherit}button:disabled{opacity:.4}button:hover{background:#eee}button.active,#fresh{background:#111;color:white}h1{font:normal clamp(22px,3vw,37px) Georgia;letter-spacing:-1px;margin:0 0 5px}canvas{width:100%;flex:1;height:0;min-height:100px;touch-action:none;cursor:grab}input{accent-color:black;width:min(420px,41vw)}output{margin:5px 0}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}dialog{max-height:88dvh;max-width:min(95vw,520px);border:1px solid;padding:23px;text-align:left;line-height:1.5}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline}dialog button{float:right}p{margin:12px 0}#facts{font:12px monospace}
+@media(max-width:630px){button,select{padding:10px 8px;font-size:12px}nav,footer{gap:1px}small,output,a{font-size:10px;letter-spacing:.3px}header{padding:3px 2%}}
+@media(max-height:510px){header{padding:1px 2%}h1{position:absolute;top:6px;font-size:19px}button{padding:7px 10px}output{margin:0}footer{padding:0}}
+</style>
+<header><a id=back href=expressions.html>← WHITE ROOM　 /　 08</a><button id=about>The rules ＋</button></header>
+<h1>The Impossible City</h1><small id=story>TWELVE LOTS ENTER THE ROOM</small>
+<canvas aria-label="Drag to turn the city, pinch to zoom and pan"></canvas>
+<output id=stats>Reading the nearest six marks…</output>
+<nav><button id=play>Pause</button><input id=time type=range min=0 max=32 step=.05 value=0 aria-label="City age"><button id=lang>Langlands on</button></nav>
+<footer><button id=plan>Plan</button><button id=rotate>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New city</button></footer>
+<dialog><button id=close>Close ×</button><h2>Who owns the ground?</h2>
+<p>Twelve LOTS place their first marks. Each reads its six closest neighbours, including their signals and distances. Four more waves bring the total to sixty sites. Every point on the ground belongs to its nearest site. These are the Voronoi plots.</p>
+<p>Tap Plan to flatten the city. Tap again to return. Drag to orbit, pinch to zoom, or slide two fingers to pan. The time slider reverses construction.</p>
+<p id=facts></p>
+<p>The 47-glyph interpreter shapes each neighbourhood. I set the drawing rules, the five exchanges and the construction clock. Curved streets, impossible crossings and intersecting towers are deliberate. This is a drawing, not a structural model.</p>
+<p>Switch Langlands off and on at the same moment. All sixty sites and their signals stay fixed. Four artistic translations use a trio of neighbouring signals, each repeated one to three times.</p>
+<p>01　Rank adds multiplicities for terrace counts.<br>02　Satake scaling averages z × 2⁻ˣ for height.<br>03　The mean shift z + x twists terraces and sets the fold.<br>04　The Euler polynomial ∏(1 − 0.42z) bends the stairways.</p>
+<a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L4045-L4081" target="_blank">See the four definitions ↗</a></dialog>
+<script>
+function district(city,t,on,yaw,tilt,draw,plan=false){
+ const {cos:C,sin:S,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+ let {plots}=city,all=[],bounds=[Infinity,Infinity,-Infinity,-Infinity],raised=0,links=0
+ const mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k)
+ const project=([x,y,z])=>{
+ let u=x*C(yaw)-y*S(yaw),v=x*S(yaw)+y*C(yaw)
+ return [u,v*S(tilt)-z*C(tilt),v*C(tilt)+z*S(tilt)]
+ }
+ function face(points,fill='white',k=.82,bias=0){
+ let q=points.map(project),depth=0
+ for(let [x,y,z] of q){
+ depth+=z;bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)
+ }
+ let list=[[q,fill,k]]
+ all.push({d:depth/q.length+bias,list})
+ return (points,w=.52,f='none')=>list.push([points.map(project),f,w])
+ }
+ let bend=plan?0:ease((t-6)/19),axis=plots[0].v[0]%2,hand=plots[1].v[1]%2?1:-1
+ let peak=on?1.9+plots[0].math[2]*.44:1.43
+ function land(x,y,z){
+ let u=axis?y*1.4:x,v=axis?x:y
+ let k=Math.max(0,Math.abs(u)-2.4),f=peak*bend/7.6*(u*hand>0?1:.72),a=k*f,sg=Math.sign(u)
+ let r=f&&k?sg*(2.4+S(a)/f-z*S(a)):u
+ let h=f?(1-C(a))/f+z*C(a):z
+ return axis?[v,r/1.4,h]:[r,v,h]
+ }
+ let tops=[]
+ for(let p of plots){
+ let {x,y,v,poly,math:[rank,scale,shift,E]}=p
+ let birth=p.n*3.55+v[7]/90,life=plan?0:ease((t-birth)/5)
+ let H=(.65+4.8*(v[0]/255)**2)*life*(on?Math.min(1.57,.38+.68*scale):1)
+ let levels=on?Math.ceil(rank/2):1+v[1]%3
+ function ring(k,h,j=0){
+ let a=j*(on?(shift-1)*.43:.025),dx=j*.09*(v[6]/128-1)
+ return poly.map(([u,b])=>land(x+k*((u-x)*C(a)-(b-y)*S(a))+dx,y+k*((u-x)*S(a)+(b-y)*C(a)),h))
+ }
+ tops.push(land(x,y,H))
+ let floor=ring(.995,0)
+ let ground=face(floor,'white',plan?1:.62,-.12)
+ if(plan||!life)ground(Array.from({length:9},(_,i)=>land(x+.052*Math.cos(i*.7854),y+.052*Math.sin(i*.7854),0)),.6,"black")
+ if(!life||H<.04)continue
+ raised++
+ for(let j=0;j<levels;j++){
+ let h=j*H/levels,h2=(j+1)*H/levels,w=(.8-.39*j/levels)*(.83+.15*life)
+ let low=ring(w,h,j),high=ring(w,h2,j)
+ for(let l=0;l<low.length;l++){
+ let m=(l+1)%low.length,A=low[l],B=low[m],D=high[l],F=high[m]
+ let [a,b,c]=[A,B,D].map(project)
+ if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0)continue
+ let ink=face([A,B,F,D],'white',.8),shade=(B[1]-A[1])>.02
+ let L=Math.hypot(...B.map((x,i)=>x-A[i])),n=Math.min(9,Math.floor(L*2.4))
+ let P=(u,v)=>mix(mix(A,B,u),mix(D,F,u),v)
+ if(shade)for(let s=1;s<n*3;s++)ink([P(s/(n*3),0),P(s/(n*3),1)],.39)
+ if(h2-h>.4)for(let s=0;s<n;s++){
+ let frame=[P((s+.18)/n,.08)]
+ for(let a=0;a<=6;a++)frame.push(P((s+.5-.32*C(a*PI/6))/n,.64+.18*S(a*PI/6)))
+ frame.push(P((s+.82)/n,.08))
+ ink(frame,.52,(s+j+v[4])%4?'white':'black')
+ }
+ ink([P(0,.91),P(1,.91)],.7)
+ }
+ let hat=ring(w+.055,h2,j)
+ let pen=face(hat,'white',1,.08)
+ pen([...high,high[0]],.52)
+ if(j===levels-1&&v[6]%3===0){
+ let crown=land(x,y,H+life*(.6+v[11]/106))
+ pen([land(x,y,H),crown],1.35)
+ for(let q of high)pen([q,crown],.47)
+ }
+ if(j===levels-1&&v[5]%4===0){
+ let apex=land(x,y,H+.85*life)
+ high.forEach((q,i)=>face([q,high[(i+1)%high.length],apex],'white',.62,.12))
+ }
+ }
+ }
+ if(!plan)for(let p of plots){
+ let target=plots[p.near[2+p.v[4]%4]],id=target.id
+ if(p.v[9]>88)continue
+ let start=17+p.v[8]/28,progress=ease((t-start)/5)
+ if(!progress)continue
+ links++
+ let A=tops[p.id],B=tops[id],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1
+ let rise=(on?.55+1.85*(1-p.math[3])*(p.math[2]+.15):.68)*progress
+ let path=(u,s,h=0)=>{let [x,y,z]=mix(A,B,u);return [x-dy*s/len,y+dx*s/len,z+4*u*(1-u)*rise+h]}
+ let N=22
+ for(let i=0;i<Math.ceil(N*progress);i++){
+ let l=i/N,r=Math.min(progress,(i+1)/N),step=path(l,0)[2]-path(r,0)[2],pen=face([path(l,-.14),path(r,-.14,step),path(r,.14,step),path(l,.14)],'white',.68,.15)
+ pen([path(r,-.14),path(r,.14),path(r,.14,step),path(r,-.14,step)],.5,step>0?'black':'white')
+ for(let s of [-.14,.14]){
+ pen([path(l,s),path(l,s,.23),path(r,s,.23)],.68)
+ pen([path(l,s,-.07),path(r,s,-.07)],1.1)
+ }
+ }
+ }
+ all.sort((a,b)=>a.d-b.d)
+ draw(bounds,all)
+ return [raised,links]
+}
+const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),book=document.querySelector('dialog'),points=new Map()
+let city,age=0,playing=true,spin=false,plan=false,on=true,yaw,tilt,zoom,X,Y,dirty=true,last=0,frame=0,seed,worker
+function reset(){yaw=.43;tilt=.61;zoom=1;X=Y=0;dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-([01])-([0-9]+))?$/)
+ if(!m)return fresh()
+ seed=m[1];on=m[2]!=='0';age=Math.min(32,Number(m[3]||0)/100);playing=!m[3];plan=spin=false;reset()
+ $('back').href='expressions.html#8-'+seed
+ city=null;worker?.terminate();worker=new Worker('borough.js')
+ $('stats').textContent='Reading the nearest six marks…'
+ worker.onerror=()=>{$('stats').textContent='Unable to load city. Tap New city to retry.'}
+ worker.onmessage=e=>{
+ city=e.data
+ let g=new Set(city.history.flat().flatMap(o=>o.glyphs))
+ $('facts').textContent='This city · '+g.size+' of 47 glyphs used · 60 encounters · 360 neighbour readings'
+ last=performance.now();dirty=true
+ }
+ worker.postMessage(seed)
+}
+function render(save=false){
+ if(!city)return
+ let w=canvas.clientWidth,h=canvas.clientHeight,pix=Math.min(2,devicePixelRatio,2100/Math.max(w,h)),out=''
+ if(canvas.width!==Math.round(w*pix)||canvas.height!==Math.round(h*pix)){canvas.width=Math.round(w*pix);canvas.height=Math.round(h*pix)}
+ let [count,links]=district(city,age,on,plan?0:yaw,plan?Math.PI/2:tilt,([x,y,R,B],groups)=>{
+ let s=.92*zoom*Math.min(w/(R-x),h/(B-y)),tx=w/2+X-s*(x+R)/2,ty=h/2+Y-s*(y+B)/2
+ if(save)out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w*3+'" height="'+h*3+'"><rect width="100%" height="100%" fill="white"/><g stroke="black" stroke-linejoin="round" transform="translate('+tx+' '+ty+') scale('+s+')">'
+ else{c.setTransform(pix,0,0,pix,0,0);c.clearRect(0,0,w,h);c.translate(tx,ty);c.scale(s,s);c.lineJoin='round';c.strokeStyle='#101010'}
+ for(let {list} of groups)for(let [q,f,k] of list){
+ let width=k*Math.max(.67,Math.min(1.15,w/950))*Math.sqrt(zoom)/s
+ if(save){out+='<path d="M'+q.map(([u,v])=>u.toFixed(4)+' '+v.toFixed(4)).join('L')+(f==='none'?'':'Z')+'" fill="'+f+'" stroke-width="'+width+'"/>';continue}
+ c.beginPath();c.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)c.lineTo(q[i][0],q[i][1])
+ if(f!=='none'){c.closePath();c.fillStyle=f;c.fill()}
+ c.lineWidth=width;c.stroke()
+ }
+ },plan)
+ if(save)return out+'</g></svg>'
+ $('story').textContent=plan?'THE VORONOI PLAN':age<6?'I　 /　 FIRST SETTLEMENTS':age<17?'II　 /　 THE GROUND FOLDS':age<31?'III　 /　 STAIRWAYS CROSS THE SKY':'IV　 /　 THE IMPOSSIBLE CITY'
+ $('stats').textContent=plan?'60 SITES　·　12 LOTS　·　6 NEIGHBOURS EACH':count+' BUILDINGS　·　'+links+' STAIRWAYS　·　PINCH TO ZOOM'
+ $('play').textContent=playing?'Pause':age===32?'Replay':'Play'
+ $('plan').textContent=plan?'City':'Plan';$('rotate').textContent=spin?'Stop':'Rotate'
+ $('lang').textContent=on?'Langlands on':'Langlands off';$('lang').classList.toggle('active',on);$('time').value=age
+}
+function tick(now){
+ let dt=Math.min(.2,(now-last)/1000);last=now
+ if(city&&!book.open){
+ if(!plan&&playing){age=Math.min(32,age+dt);if(age===32)playing=false;dirty=true}
+ if(!plan&&spin){yaw+=dt*.19;dirty=true}
+ if(dirty&&now-frame>38){render();dirty=false;frame=now}
+ }
+ requestAnimationFrame(tick)
+}
+$('plan').onclick=()=>{plan=!plan;dirty=true}
+$('play').onclick=()=>{if(plan){plan=false;playing=false}if(age===32)age=0;playing=!playing;dirty=true}
+$('time').oninput=e=>{plan=false;age=+e.target.value;playing=false;dirty=true}
+$('lang').onclick=()=>{plan=false;on=!on;dirty=true}
+$('rotate').onclick=()=>{plan=false;spin=!spin;dirty=true}
+$('fit').onclick=()=>{reset();spin=false}
+$('fresh').onclick=fresh
+$('about').onclick=()=>book.showModal();$('close').onclick=()=>book.close()
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+Number(on)+'-'+Math.round(age*100);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1600)}catch{prompt('Copy link',url)}}
+$('svg').onclick=()=>{if(!city)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([render(true)],{type:'image/svg+xml'}));a.download='Impossible-City-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function scale(k){zoom=Math.max(.4,Math.min(10,zoom*k));dirty=true}
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);spin=false;dirty=true}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId)
+canvas.onpointermove=e=>{
+ let p=points.get(e.pointerId);if(!p)return
+ let x=e.clientX,y=e.clientY,dx=x-p[0],dy=y-p[1]
+ if(points.size>1){let [u,v]=Array.from(points).find(([id])=>id!==e.pointerId)[1];scale(Math.hypot(x-u,y-v)/(Math.hypot(p[0]-u,p[1]-v)||1));X+=dx/2;Y+=dy/2}
+ else if(plan){X+=dx;Y+=dy}else{yaw+=dx*.009;tilt+=dy*.009}
+ points.set(e.pointerId,[x,y]);dirty=true
+}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)
+</script></html>
