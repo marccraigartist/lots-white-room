@@ -2,7 +2,7 @@
 
 Marc Craig · LOTS47 · 30 December 2026
 
-[Enter the room](https://marccraigartist.github.io/lots-white-room/densities/ecosystem/)
+[Enter the room](https://marccraigartist.github.io/lots-white-room/densities/ecosystem/index.html)
 
 ## Commission
 Two independently seeded, initially dormant one-cell organisms; twelve LOTS; one compulsory encounter each; optional subsequent encounters; no compulsory growth or offspring. An organism is a computational lineage owning spatial cells and an editable, executable LOTS47 law.
