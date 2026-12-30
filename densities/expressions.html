@@ -14,7 +14,7 @@
 <div id=caption aria-live=polite></div>
 <footer><small id=serial></small><div><button id=action hidden>Replay</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=save>SVG</button><button id=copy>Copy link</button><button id=fresh>New version</button></div></footer>
 <dialog id=reader><button id=done>Close ×</button><select id=words aria-label="Choose phrase"></select><p id=language></p><svg id=phrase></svg><strong id=translation style="height:44px"></strong><p id=key></p></dialog>
-<dialog id=details><button id=close>Close ×</button><h3 id=title></h3><p id=note></p><h4 id=operation></h4><p id=why></p><a target="_blank" rel="noopener" id=originalSource></a><p>Source · anonymous, constantterm/gln, commit 2e2c0bfdd88e. Each LOTS reads a comparator entry before proposing a mark. Its name length, depth, family size and a character enter the calculation.</p><small id=sample></small><p>3,858 entries include helper names. This artwork uses finite examples, text measurements and name groupings. It does not certify any mathematical claim or reconstruct a proof graph.</p><a id=sourceIndex target="_blank" rel="noopener">Comparator index ↗</a><a href="gln-LICENSE.txt" target="_blank" rel="noopener">Source licence ↗</a><a id=archive>Previous edition ↗</a><p>Twelve LOTS use the 47-glyph interpreter. Each writes several proposals, scores them with its own evolving program and passes a signal to the others. After six rounds each can stop. The limit is 24 rounds. The connection rules, drawing techniques and limits are programmed by the artist’s software.</p><p id=audit></p><p>Pinch to zoom. Drag to move or turn Room 16. Tap the drawing to hide or show controls. Rotate turns the sheet. Orbit changes the viewpoint. SVG saves the finished image. SVG saves the full composition.</p><button id=log>Save encounter data ↓</button></dialog>
+<dialog id=details><button id=close>Close ×</button><button id=oldRead hidden>Read original phrases</button><h3 id=title></h3><p id=note></p><h4 id=operation></h4><p id=why></p><a target="_blank" rel="noopener" id=originalSource></a><p>Source · anonymous, constantterm/gln, commit 2e2c0bfdd88e. Each LOTS reads a comparator entry before proposing a mark. Its name length, depth, family size and a character enter the calculation.</p><small id=sample></small><p>3,858 entries include helper names. This artwork uses finite examples, text measurements and name groupings. It does not certify any mathematical claim or reconstruct a proof graph.</p><a id=sourceIndex target="_blank" rel="noopener">Comparator index ↗</a><a href="gln-LICENSE.txt" target="_blank" rel="noopener">Source licence ↗</a><a id=archive>Previous edition ↗</a><p>Twelve LOTS use the 47-glyph interpreter. Each writes several proposals, scores them with its own evolving program and passes a signal to the others. After six rounds each can stop. The limit is 24 rounds. The connection rules, drawing techniques and limits are programmed by the artist’s software.</p><p id=audit></p><p>Pinch to zoom. Drag to move or turn Room 16. Tap the drawing to hide or show controls. Rotate turns the sheet. Orbit changes the viewpoint. SVG saves the finished image. SVG saves the full composition.</p><button id=log>Save encounter data ↓</button></dialog>
 <script src="catalog.js"></script><script src="arithmetic.js"></script><script src="correspondence.js"></script><script src="gln-forms.js"></script>
 <script>
 const $=s=>document.getElementById(s),art=$('art'),stage=$('stage')
@@ -131,8 +131,8 @@ function read(){
  if(mode===16)angle=.35
  $('enter').classList.toggle('chosen',mode===16)
  $('about').disabled=true
- action.hidden=![1,2,3,5,12,14,15].includes(mode)
- action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Read':mode===5||mode===14?'Replay':classic?'New style':'Original'
+ $('oldRead').hidden=mode!==3;action.hidden=![1,2,3,5,12,14,15].includes(mode)
+ action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Language':mode===5||mode===14?'Replay':classic?'New style':'Original'
  $('menu').value=mode;$('title').textContent=names[mode-1];$('note').textContent=notes[mode-1];$('audit').textContent=''
  $('draw').href='./#free-100-'+seed;$('loom').href='weave.html#'+seed+'-free-face';$('wear').href='dress.html#6-'+seed
  caption.textContent='12 LOTS WORKING …';$('serial').textContent=seed.slice(0,8)
@@ -162,15 +162,19 @@ function decode(k=0){
 $('words').onchange=e=>decode(+e.target.value)
 $('done').onclick=()=>$('reader').close()
 action.onclick=()=>{
+ if(mode===3){location.href='language.html#'+seed;return}
  if(mode===2){location.href='setter.html#'+seed;return}
  if(mode===1){location.href='crochet.html#'+seed;return}
  if(!data)return
  if([12,15].includes(mode)){location.href=$('archive').href+'~original';return}
+ if(animations.length){clearAnimation();action.textContent='Replay'}else grow()
+}
+$('oldRead').onclick=()=>{
+ $('details').close()
  if(mode===3){
  $('words').replaceChildren(...data.sentences.map((o,i)=>new Option('Phrase '+two(i+1),i)))
  decode();return
  }
- if(animations.length){clearAnimation();action.textContent='Replay'}else grow()
 }
 $('enter').onclick=()=>go(16,seed)
 $('menu').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(mode-1);$('next').onclick=()=>go(mode+1)
