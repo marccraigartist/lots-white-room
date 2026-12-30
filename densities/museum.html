@@ -88,7 +88,36 @@ function build(){
  return cuts[id].map(e=>[e,Math.sign(dx*e.nx+dy*e.ny)])
  }))
  let size=Math.max(...points.map(p=>Math.hypot(...p)))*2.24
- return {points,faces,detail,root,edges,extent,size,N,M,origin:root}
+ // Each proposal becomes a strand in a pleated sheet, rooted at a real fracture.
+ let tips=edges.filter(e=>cuts[e.next].length===1),fans=[],reach=size/2
+ let count=Math.min(tips.length,3+data.deck[0]%4)
+ const mix3=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t)
+ for(let i=0;i<12;i++){
+ let family=i%count,slot=Math.floor(i/count),members=Math.ceil((12-family)/count)
+ let off=slot-(members-1)/2
+ let e=tips[Math.floor(family*tips.length/count)],f=edges[(edges.indexOf(e)+1+Math.floor(edges.length*(.25+.45*F(family))))%edges.length]
+ let a=points[e.next],b=points[f.next],normal=T*(e.next%N)/N
+ let votes=data.steps.map(s=>s.row[i]),best=votes.reduce((x,y)=>x.error<=y.error?x:y)
+ let angle=T*family/count+T*F(3,4)+off*.21+1.65*(F(family,6)-.5)
+ let span=size*(.19+.37*F(family,2))*(1+.13*best.w)
+ let twist=(F(family,3)-.5)*6+best.w,steps=[]
+ for(let j=0;j<=42;j++){
+ let u=j/42,v=Math.sin(PI*u),z=angle+twist*(u-.5)*.72+.47*sin(u*T*(1+F(family,4))+angle)
+ let wave=votes[Math.min(4,Math.floor(u*5))],bend=off*.095+.16*Math.cos(PI*u)+.12*best.w
+ let pleat=votes.reduce((sum,x,l)=>sum+x.w*Math.exp(-50*(u-l/4)**2),0)
+ let push=span*v*(1+.21*Math.sin(T*u+angle)+.23*pleat),lift=v*(.46+F(family,5)*.66)
+ let centre=mix3(a,b,u)
+ centre[0]+=push*(cos(z)+bend*sin(z)) + sin(normal)*lift
+ centre[1]+=push*(sin(z)-bend*cos(z))
+ centre[2]+=cos(normal)*lift+v*(off*.12+.18*sin(T*u+angle))
+ let w=v*(.045+.09*F(i,2))*(1+.18*wave.w)
+ let delta=[-sin(z)*w*cos(twist*u),cos(z)*w*cos(twist*u),w*sin(twist*u)]
+ steps.push([-1,1].map(sign=>centre.map((x,k)=>x+sign*delta[k])))
+ reach=Math.max(reach,Math.hypot(...centre)+w)
+ }
+ fans.push({steps,e,f,slot,delay:family*.67+slot*.75+votes.findIndex(x=>x===best)*.36,quality:1/(1+best.error)})
+ }
+ return {fans,reach,points,faces,detail,root,edges,extent,size,N,M,origin:root}
 }
 function render(){
  let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio)
@@ -97,7 +126,7 @@ function render(){
  let phase=age<5?0:age<10?1:age<15?2:age<27?3:4,round=Math.min(4,Math.floor(cl((age-15)/12)*5)),step=data.steps[round],ok=!step.error
  let scale=Math.min(W,H)*zoom/3.86,ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch)
  let {points,faces,detail,root,edges,extent,size,N,M}=mesh,list=[]
- scale*=3.86/size
+ scale*=3.86/(size+(mesh.reach*2.13-size)*ease((age-15)/12))
  hits=[]
  function project([x,y,z]){
  let l=x*sa+z*ca
@@ -109,7 +138,7 @@ function render(){
  let f=e.time/extent,seal=ease((age-15-8*f)/3)
  e.open=ease((age-5-5*f)/.8)
  e.seal=seal
- e.gap=e.open*(1-seal*(1-.56*step.error/data.error))*(.026+.097*(1-f)**2)/(1+e.depth)
+ e.gap=e.open*(1-seal*(.48-.3*step.error/data.error))*(.026+.097*(1-f)**2)/(1+e.depth)
  e.sides=[]
  }
  for(let j=0;j<faces.length;j++){
@@ -133,10 +162,32 @@ function render(){
  }
  })
  }
- for(let e of edges)if(e.seal&&e.sides.length===2&&(ok||step.row[e.lot].error===0)){
- let [a,b]=e.sides,weight=data.steps.slice(0,round+1).filter(s=>!s.row[e.lot].error).length
- let dx=a[1][0]-a[0][0],dy=a[1][1]-a[0][1],s=2.7/Math.max(1,Math.hypot(dx,dy))
- if(e.time%2===0)add([[a[0][0]+dy*s,a[0][1]-dx*s,a[0][2]],[b[0][0]-dy*s,b[0][1]+dx*s,b[0][2]]],(.72+.25*weight)*e.seal,.035)
+ if(age>15)for(let {steps,e,f,slot,delay,quality} of mesh.fans){
+ let progress=ease((age-15-delay)/10.6)
+ let end=42*progress*(ok?1:.59+.24*quality)
+ if(!end)continue
+ let offset=(edge,side)=>{
+ let pt=edge.sides[side%edge.sides.length]?.[1]||shown[edge.next]
+ return pt.map((x,k)=>x-shown[edge.next][k])
+ }
+ let A=offset(e,slot),B=offset(f,slot+1)
+ let prior
+ for(let j=0;j<=Math.ceil(end);j++){
+ let t=Math.min(j,end),k=Math.floor(t),v=t/42
+ let pair=steps[k].map((pt,m)=>{
+ let at=pt.map((x,l)=>x+((steps[k+1]?.[m][l]??x)-x)*(t-k))
+ return project(at).map((x,l)=>x+A[l]*(1-v)**6+B[l]*v**6)
+ })
+ if(prior){
+ let [a,b]=prior,[c,d]=pair
+ add([a,c,d,b])
+ add([a,c],.86,.016);add([b,d],.86,.016)
+ if(j%2===0)add([a,d],.48,.02)
+ if(quality===1)add([a.map((x,l)=>(x+b[l])/2),c.map((x,l)=>(x+d[l])/2)],.56,.02)
+ if(j===Math.ceil(end))add(pair,1,.02)
+ }
+ prior=pair
+ }
  }
  if(age>5){
  let [x,y,z]=shown[root]
@@ -161,7 +212,7 @@ function render(){
  $('time').value=age;$('play').textContent=age>=32?'Replay':playing?'Pause':'Play'
  buttons.forEach((b,i)=>b.classList.toggle('active',i===phase))
  $('status').textContent=['I　 /　 THE CLAIM','II　 /　 ONE FRACTURE','III　 /　 THE VOID','IV　 /　 ROUND '+(round+1)+' OF 5','V　 /　 '+(ok?(index<10?'NOTICE MATCHED':'LOCAL CHECK PASSED'):'UNRESOLVED')][phase]
- $('hint').textContent=[p.where,'Printed · '+showBad(), 'Touch the scar to read the evidence.', '12 proposals · Best error '+step.error,ok?'Mended · '+showFix():'The search ended with a gap.'][phase]
+ $('hint').textContent=[p.where,'Printed · '+showBad(), 'Touch the scar to read the evidence.', 'Weaving · Best error '+step.error,ok?'Bridged · '+showFix():'Unresolved · The threads remain loose.'][phase]
 }
 function tick(t){
  let dt=Math.min(.25,(t-last)/1000);last=t
@@ -200,7 +251,7 @@ $('notes').onclick=()=>{
  'A stationary axis along x under a fictitious z acceleration acquires a false y term from z × x. The four coefficients route motion and gravity into geometry and effective acceleration. Both unit inputs are checked against motion alone and motion plus gravity, respectively.')+'</p><h3>Five rounds · '+data.count+' glyphs</h3><p>'+display(data.start)+' → '+display(final.best)+' · Error '+data.error+' → '+final.error+'. '+(final.error?'Unresolved.':'Matched within this check.')+' The search runs before playback. No whole-paper proof.</p><table><tr><th>LOT</th><th>Langlands input</th><th>Best try</th><th>Error</th></tr>'+data.deck.map((k,i)=>{
  let [line,name]=rules[k],a=data.steps.map(s=>s.row[i]).sort((a,b)=>a.error-b.error)[0]
  return '<tr><td>'+(i+1)+'</td><td><a target="_blank" href="'+source+line+'">'+name+'</a></td><td>'+display(a.b)+'</td><td>'+a.error+'</td></tr>'
- }).join('')+'</table><h3>How the paper becomes clay</h3><p>'+p.words+' tokens from the '+(index===2?'publisher’s opening summary':'abstract')+' form twelve bands from foot to lip. Repeated words longer than three characters connect bands, with '+p.links+' shared-word links including multiplicities. For each band we use the product of (1 − 0.23λ) over eigenvalues of its local word-overlap graph. This borrows the Euler factor form. It measures textual overlap, not logical validity.</p><p>Word lengths, character sums and overlap feed a fixed LOTS47 encounter. The selected field sets the marked height by hand. Its label and printed value seed a single branching fracture across the triangular surface. Recast keeps the paper and fault, then changes the LOTS messages, form and crack path. Replay keeps this exact casting. Heavy stitches record repeated matches.</p><p>Edition '+seed+'</p><a href="kintsugi.html">Original two vessels ↗</a>'
+ }).join('')+'</table><h3>How the paper becomes clay</h3><p>'+p.words+' tokens from the '+(index===2?'publisher’s opening summary':'abstract')+' form twelve bands from foot to lip. Repeated words longer than three characters connect bands, with '+p.links+' shared-word links including multiplicities. For each band we use the product of (1 − 0.23λ) over eigenvalues of its local word-overlap graph. This borrows the Euler factor form. It measures textual overlap, not logical validity.</p><p>Word lengths, character sums and overlap feed a fixed LOTS47 encounter. The selected field sets the marked height by hand. Its label and printed value seed a single branching fracture across the triangular surface. Recast keeps the paper and fault, then changes the LOTS messages, form and crack path. Replay keeps this exact casting. Each LOT grows a pleated strip from the scar. Its strongest proposal sets the twist and timing. A shared match lets the strips return to the clay. An unresolved search leaves their tips free.</p><p>Edition '+seed+'</p><a href="kintsugi.html">Original two vessels ↗</a>'
  $('info').showModal()
 }
 $('next').onclick=()=>fresh((index+1)%12)
