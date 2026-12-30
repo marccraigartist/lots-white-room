@@ -1,0 +1,178 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Selvedge · Marc Craig</title>
+<style>
+body{margin:0;background:white;color:black;font:13px Arial,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}header,footer{position:fixed;left:3vw;right:3vw;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header{top:max(10px,env(safe-area-inset-top))}footer{bottom:max(10px,env(safe-area-inset-bottom))}button,select{pointer-events:auto;background:white;color:black;border:0;padding:0 10px;height:43px;cursor:pointer;font:inherit;border-radius:30px}button:hover{text-decoration:underline}b{font-size:11px;letter-spacing:2px}small{font:11px monospace}#new{background:black;color:white;padding:0 16px}#top{position:fixed;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #ccc;border-radius:30px;padding:3px;background:white}#top button{height:34px}button[aria-pressed=true]{background:black;color:white}dialog{max-width:min(370px,80vw);line-height:1.6;border:1px solid;padding:22px}dialog::backdrop{background:#fffe}#close{float:right}.clean header,.clean footer,.clean #top{display:none}#label{background:white} @media(max-width:720px){footer{flex-direction:column;gap:4px}header span{display:none}button{padding:0 6px;font-size:12px}nav{display:flex;justify-content:center;width:100%}#new{padding:0 11px}}@media(max-height:490px){#top{top:9px}header b{display:none}header span{display:none}}
+canvas{width:100%;height:100%}#rooms{position:fixed;left:50%;top:54px;transform:translateX(-50%);display:flex;white-space:nowrap;border:1px solid #bbb;background:white;border-radius:25px;padding:3px}#rooms button,#top button{height:34px;padding:0 10px;font-size:12px}#top{top:101px}.clean #rooms{display:none}#back{border:1px solid #ddd}#top button{padding:0 9px}@media(max-width:450px){#rooms button,#top button{padding:0 6px;font-size:11px}#top button{padding:0 5px}#back{padding:0 5px}}@media(max-height:530px){#rooms{top:4px}#top{top:48px}header div{display:none}header{justify-content:flex-end;top:46px}#about{font-size:11px}}</style>
+<canvas aria-label="Woven LOTS sculpture. Pinch to zoom and drag to pan."></canvas>
+<header><div><b>WHITE ROOM</b>　 Selvedge　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
+<div id=rooms><button id=direct>Direct control</button><button id=line>Continuous line</button><button aria-pressed=true>Weave</button><button id=drawing>Free LOTS</button></div><div id=top><button id=free>Free</button><button id=ripple>Echo</button><button id=fold>Fold</button><button id=rift>Rift</button><button id=plain>Plain</button><button id=back>Reverse</button></div>
+<footer><small id=label>Preparing the loom…</small><nav><button id=fit>Fit</button><button id=replay>Replay</button><button id=share>Copy link</button><button id=svg>SVG</button><button id=new>New rug</button></nav></footer>
+<dialog><button id=close>Close ×</button><h2>Selvedge</h2>Marc Craig · White Room
+<p>Each rug starts with twelve Free LOTS and 144 drawing gestures. Each gesture supplies one weft pick. The loom translates their curves into changes in thread spacing, thickness and which yarn sits on top.</p>
+<p>Plain weave alternates at every crossing. Free weave lets the signals choose between fixed binding points. Floats span at most three crossings. Echo combines two wave fields. Fold reflects the signals around both axes. Rift draws the threads into a shifting band. These are programmed translations of the same LOTS curves. Reverse turns the rug over.</p>
+<p>Pinch to zoom, drag to pan, double tap to fit. Tap once to hide the controls. New rug starts a fresh encounter. Copy link keeps this edition.</p>
+<p>CSV is a lift plan as viewed, top pick first. 1 means warp over weft. Thread weights and spacing are visual only.</p><p id=details></p><button id=draft>Save lift plan · CSV</button></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),dlg=document.querySelector('dialog')
+const X=96,Y=144,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),{sin,cos,PI,min,max}=Math
+let styleName='free',rows=[],worker,id,plain=false,back=false,W,H,S,z=1,dx=0,dy=0,paths=[],matrix=[],timer,shown=0
+function weave(n){
+ let paths=[],groups=[{}, {}, {}],matrix=[]
+ const wave=(r,f,k)=>{let t=(f-Math.floor(f))*48,i=Math.floor(t);return r.samples[i][k]*(1-t+i)+r.samples[(i+1)%48][k]*(t-i)}
+ let R=i=>rows[(i+Y)%Y]
+ function point(i,j){
+ let r=R(Math.floor((j+8)/16)*16%Y),q=R(Math.floor((j+8)/16)*16+16),f=((j+8)%16)/16
+ let shift=a=>wave(a,i/X,0)*1.1+sin(i*.12+a.action)*.55
+ let x=i+shift(r)*(1-f)+shift(q)*f
+ let y=j+.48*sin(i*.108+j*.09+rows[1].action)+.28*sin(i*.19-j*.23+rows[0].tool)
+ return [x,y]
+ }
+ let grid=seq(Y,j=>seq(X,i=>point(i,j)))
+ let pos=p=>p.map(a=>a.toFixed(3)).join(' '),segment=(k,w,a,b)=>{let m=groups[k],key=w.toFixed(2);m[key]=(m[key]||'')+'M'+pos(a)+'L'+pos(b)}
+ let mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+ let warps=seq(X,i=>.09+.17*(R(i).action%11)/10)
+ for(let i=0;i<X;i++){
+ for(let j=1;j<Y;j++)segment(0,warps[i],grid[j-1][i],grid[j][i])
+ for(let j of [0,Y-1]){
+ let p=grid[j][i],r=R(i+j),d=j?1:-1,t=[p[0]+(i%4-1.5)*-.8,p[1]+d*1.6]
+ segment(0,warps[i],p,t)
+ segment(0,.12,t,[t[0]+.33*sin(r.action),p[1]+d*(4+r.cycles*.52)])
+ }
+ }
+ for(let j=0;j<n;j++){
+ let r=rows[j],row=[],freq=1+r.tool%4,phase=r.from[0]*.21
+ for(let i=0;i<X;i++){
+ let p=grid[j][i],left=i?grid[j][i-1]:[p[0]-1,p[1]],right=i<X-1?grid[j][i+1]:[p[0]+1,p[1]]
+ let val=0
+ for(let h=-3;h<=3;h++){
+ let a=R(j+h)
+ val+=(4-Math.abs(h))*wave(a,i/X*(1+a.tool%4)+a.from[0]*.21,1)/16
+ }
+ let v=wave(r,i/X*freq+phase,2)
+ let tone=Math.tanh(val*7+v*.65+(r.width-.23)*1.7)
+ let weight=.36+.28*tone
+ {let a=R(3),b=R(71),c=R(101)
+ let x=i-47.5,y=j-71.5
+ let A=wave(a,j/Y,0),B=wave(b,i/X,1),C=wave(c,j/Y,2)
+ let field
+ if(styleName==='ripple'){
+ let u=x+11*A+7*cos(j*.045+a.action),t=y*.79+10*B
+ let r1=Math.hypot(u-11,t+12),r2=Math.hypot(u+10,t-13)
+ field=sin(r1*(.50+a.cycles*.06)+4*C)+cos(r2*(.44+b.cycles*.06)+3*B)+val*2
+ }
+ if(styleName==='fold'){
+ let u=Math.abs(x),t=Math.abs(y)
+ let g=R(Math.floor(t)),q=wave(g,u/55,0)
+ let f=wave(a,t/72,1)+wave(c,u/48,0)
+ field=sin(.54*u+.38*t+3*f+1.8*sin(t*.23+u*.1)+a.action)+.68*cos(.43*t-.34*u+f*2)+q*.65
+ }
+ if(styleName==='rift'){
+ let d=x+17*sin(.052*j+a.action)+10*C
+ let k=d/(7+5*cos(y*.083+b.action))
+ field=sin(4.1*Math.asinh(k)+.21*j+4*A+v*.38)+.8*sin(.32*x-.1*y+6*B)+val
+ }
+ if(field!==undefined){weight=.405+.35*Math.tanh(field*3);v=field-val}}
+ let lift=(i+j)%4,over=plain?!!(lift%2):lift===0?true:lift===2?false:v+val>0
+ row.push(+over)
+ if(back)over=!over
+ let a=mix(p,left,.51),b=mix(p,right,.51)
+ if(over){segment(1,weight+.14,a,b);segment(2,weight,a,b)}
+ else {segment(2,weight,a,mix(p,left,.08+warps[i]/2));segment(2,weight,mix(p,right,.08+warps[i]/2),b)}
+ }
+ if(j){let i=j%2?X-1:0,a=grid[j-1][i],b=grid[j][i],d=i?.63:-.63
+ groups[2]['0.20']=(groups[2]['0.20']||'')+'M'+pos(a)+'C'+pos([a[0]+d,a[1]])+' '+pos([b[0]+d,b[1]])+' '+pos(b)}
+ matrix.push(row)
+ }
+ groups.forEach((g,k)=>Object.entries(g).forEach(([w,d])=>paths.push({w,d,c:k===1?'white':'black'})))
+ return {paths,matrix}
+}
+let mid=0,cloth=document.createElement('canvas'),cc=cloth.getContext('2d')
+cloth.width=1800;cloth.height=2736
+function paint(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height)
+ let t=cv.width/W;ctx.scale(t,t);ctx.translate(W/2+dx,H/2+dy+mid)
+ ctx.scale((back?-1:1)*z*S,z*S);ctx.translate(-47.5,-71.5)
+ if(z<3||pointers.size)ctx.drawImage(cloth,-5,-9,105,162)
+ else ink(ctx)
+}
+function ink(c){for(let p of paths){c.strokeStyle=p.c;c.lineWidth=+p.w;c.stroke(p.path)}}
+function resize(){
+ W=innerWidth;H=innerHeight;let dpi=min(devicePixelRatio,3)
+ cv.width=W*dpi;cv.height=H*dpi;let top=H<=530?94:149,bottom=W<=720?92:67
+ mid=(top-bottom)/2;S=min(W/108,max(80,H-top-bottom)/162);paint()
+}
+function build(n){
+ shown=n
+ ;({paths,matrix}=weave(n))
+ for(let p of paths)p.path=new Path2D(p.d)
+ cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,1800,2736)
+ cc.scale(1800/105,2736/162);cc.translate(5,9);ink(cc);paint()
+ $('label').textContent='96 warp × '+n+' weft · '+id.slice(0,6)
+}
+function reset(){z=1;dx=dy=0;paint()}
+function stop(){clearInterval(timer);timer=null;$('replay').textContent='Replay'}
+function refresh(){
+ let m=location.hash.match(/^#([a-f0-9]{24})-(free|plain|fold|rift|ripple)-(face|back)$/)
+ if(!m){history.replaceState(null,'',fresh());return refresh()}
+ styleName=m[2];plain=styleName==='plain';back=m[3]==='back'
+ for(let k of ['plain','free','back','ripple','fold','rift'])$(k).setAttribute('aria-pressed',k==='back'?back:k===styleName)
+ if(m[1]===id){if(rows.length===Y)build(shown);return}
+ stop();id=m[1];worker?.terminate();rows=[];paths=[];cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,1800,2736);reset()
+ $('label').textContent='Setting warp · '+id.slice(0,6)
+ $('details').textContent='Weaving…'
+ let w=worker=new Worker('../selvedge/loom.js')
+ w.onerror=()=>{if(w===worker)$('label').textContent='Load failed · refresh to retry'}
+ w.onmessage=e=>{
+ if(w!==worker)return
+ rows.push(...e.data)
+ $('label').textContent='Weaving · '+rows.length+' / '+Y
+ if(rows.length===Y){
+ w.terminate();build(Y)
+ $('details').textContent=rows.at(-1).pass+' passes · '+new Set(rows.map(r=>r.artist)).size+' contributors · 13,824 crossings'
+ }
+ }
+ w.postMessage({mode:'free',id,limit:Y})
+}
+function safeScale(){try{return sessionStorage.getItem('loomScale')||100}catch{return 100}}
+function fresh(){return '#'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')+'-'+styleName+'-'+(back?'back':'face')}
+$('new').onclick=()=>location.hash=fresh()
+function change(p,b){history.replaceState(null,'','#'+id+'-'+p+'-'+(b?'back':'face'));refresh()}
+for(let k of ['free','plain','rift','ripple','fold'])$(k).onclick=()=>change(k,back)
+$('back').onclick=()=>change(styleName,!back)
+for(let k of ['direct','line','drawing'])$(k).onclick=()=>location.href='../densities/?v=loom#'+(k==='drawing'?'free':k)+'-'+safeScale()+'-'+id
+$('about').onclick=()=>dlg.showModal();$('close').onclick=()=>dlg.close()
+$('fit').onclick=reset
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1300)}catch{prompt('Rug link',location.href)}}
+$('replay').onclick=()=>{
+ if(rows.length!==Y)return
+ if(timer){stop();build(Y);return}
+ $('replay').textContent='Finish';build(0)
+ timer=setInterval(()=>{build(min(Y,shown+6));if(shown===Y)stop()},320)
+}
+function save(data,ext,type){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Selvedge-'+location.hash.slice(1)+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function finish(){if(rows.length!==Y)return false;stop();if(shown!==Y)build(Y);return true}
+$('svg').onclick=()=>{if(finish())save('<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="3240" viewBox="-5 -9 105 162"><rect x="-5" y="-9" width="105" height="162" fill="white"/><g fill="none" transform="'+(back?'translate(95 0) scale(-1 1)':'scale(1)')+'">'+paths.map(p=>'<path stroke="'+p.c+'" stroke-width="'+p.w+'" d="'+p.d+'"/>').join('')+'</g></svg>','svg','image/svg+xml')}
+$('draft').onclick=()=>{if(finish())save(matrix.map(row=>(back?row.slice().reverse().map(x=>1-x):row).map(x=>1-x).join(',')).join('\n'),'csv','text/csv')}
+const pointers=new Map()
+let tap=false,last=0
+function pair(){let [a,b]=pointers.values();return [(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(a.x-b.x,a.y-b.y)]}
+function zoom(r,x,y,a=x,b=y){
+ let n=min(48,max(.5,z*r));dx=a-W/2+(dx-x+W/2)*n/z;dy=b-H/2-mid+(dy-y+H/2+mid)*n/z;z=n;paint()
+}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);tap=pointers.size===1?e:false}
+cv.onpointermove=e=>{
+ let t=pointers.get(e.pointerId);if(!t)return
+ let p=pointers.size===2?pair():null;pointers.set(e.pointerId,e)
+ if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>4)tap=false
+ if(p){let q=pair();zoom(q[2]/max(1,p[2]),p[0],p[1],q[0],q[1])}
+ else if(!tap){dx+=e.x-t.x;dy+=e.y-t.y;paint()}
+}
+cv.onpointerup=cv.onpointercancel=e=>{
+ pointers.delete(e.pointerId)
+ if(tap&&e.type==='pointerup'){let now=Date.now();document.body.classList.toggle('clean');if(now-last<330)reset();last=now}
+ tap=false;paint()
+}
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.x,e.y)}
+onresize=resize;onhashchange=refresh;resize();refresh()
+</script></html>
