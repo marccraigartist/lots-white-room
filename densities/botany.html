@@ -1,0 +1,210 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WHITE ROOM · ALIEN BOTANY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;color:#101010;font:13px Arial;background:white;text-align:center}header,nav,footer,section{display:flex;justify-content:center;align-items:center;gap:3px}header{justify-content:space-between;padding:4px 3%}b{font-size:11px;letter-spacing:2px}button,a,select{background:white;border:0;color:inherit;text-decoration:none;border-radius:30px;padding:0 13px;font:inherit;line-height:40px;cursor:pointer}button:hover,a:hover{background:#eee}button.active,#fresh{background:#111;color:white}canvas{width:100%;flex:1;min-height:80px;touch-action:none;object-fit:contain}output,small{font:11px monospace;letter-spacing:.4px}output{min-height:24px}small{margin:7px}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}input{width:min(40vw,440px);accent-color:#111}select{height:34px;border:1px solid #ddd}dialog{width:min(94vw,500px);border:1px solid;padding:24px;text-align:left;line-height:1.55}dialog::backdrop{background:#fffd}dialog a,dialog button{text-decoration:underline;padding:0 6px}#detail{font:12px/1.6 monospace;white-space:pre-line}#close{float:right}body.busy :is(nav,section,footer,#info){opacity:.4;pointer-events:none}
+@media(max-width:580px){header span{display:none}button,a,select{font-size:12px;padding:0 7px}footer,section{gap:0}small,output{font-size:10px}section input{width:33vw}}@media(max-height:480px){header{position:absolute;left:0;right:0;pointer-events:none}header a,header button{pointer-events:auto}header a,header span{display:none}nav button,footer button{line-height:30px}small{margin:1px}}
+#both{display:flex;flex:1;min-height:100px;align-items:stretch;justify-content:center}article{width:50%;display:flex;flex-direction:column;min-width:0}article+article{border-left:1px solid #eee}canvas{min-height:0;width:100%;height:0}article b{font:12px monospace;letter-spacing:1px}#stats{margin:12px 2px}#caption{padding:10px 0;min-height:36px}#detail{max-height:34vh;overflow:auto}#detail button{font:12px monospace;display:block;text-decoration:none}#detail button:hover{background:#eee}#choice{font:12px/1.6 monospace;overflow-wrap:anywhere}dialog{width:min(600px,94vw)}@media(max-height:480px){header{position:static}header button{pointer-events:auto}#stats{display:none}#caption{padding:1px;min-height:16px}header button,section button{line-height:28px}}@media(max-width:540px){article b{font-size:10px}#stats{font-size:9px}#caption{font-size:10px}footer button{padding:0 6px}}
+#detail{display:grid;grid-template-columns:1fr 1fr;max-height:28vh}#detail button{line-height:1.4;padding:8px 3px;text-align:left}#detail button.active{background:black;color:white}#choice{white-space:pre-line;font-size:12px}#summary{padding-right:5px}dialog{max-height:88dvh}#caption{min-height:32px} @media(max-width:520px){#detail button{font-size:10px}footer button{padding:0 5px;font-size:11px}#caption{font-size:10px}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Growth ＋</button></header>
+<small id=stats>12 LOTS ARE ENTERING THE ROOM</small>
+<canvas id=stone aria-label="Alien plant. Drag to turn and pinch to zoom."></canvas>
+<output id=caption>One cell…</output>
+<section><button id=play>Pause</button><button id=prev aria-label="Previous round">−</button><input aria-label="Round" id=time type=range min=0 max=0 value=0><button id=next aria-label="Next round">＋</button><select aria-label="Speed" id=speed><option value="1800">Slow</option><option selected value="810">Live</option><option value="370">Fast</option></select></section>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=section>Lineage</button><button id=png>SVG</button><button id=copy>Copy link</button><button id=fresh>New seed</button></footer>
+<dialog><button id=close>Close ×</button><b>ALIEN BOTANY</b><p id=summary></p><div id=detail></div><p id=choice></p>
+<button id=log>Download family tree</button><details><summary>How growth works</summary>
+<p>A single digital cell branches. Each division replaces a tip with two daughters. Sometimes one stays at the junction as the other extends. Older branches thicken as the family grows. Differences in expansion fold the surrounding membranes.</p>
+<p>The twelve LOTS47 programmes exchange messages and score proposals each round. Their outputs select which tips divide or wait and influence daughter direction, folds and later activity. The first split is required. Crowding can bring growth to rest. The safety limit is 48 rounds or 429 divisions.</p>
+<p>These are artistic rules inspired by plant meristems and animal tissue folding. The drawing is an invented organism. Three mathematical definitions from constantterm/gln shape the growth.</p>
+<p><a id=restriction>Restriction ↗</a> A branch gets opposite weights or a zero weight for extension.</p>
+<p><a id=ten>Tensor product ↗</a> Multiply every signed phase by both LOTS signals.</p>
+<p><a id=euler>Euler factors ↗</a> The magnitude of ∏(1 − 0.53z) across those products drives the folds, capped at 3.8.</p>
+</details></dialog><script>
+const $=id=>document.getElementById(id),cv=$('stone'),ctx=cv.getContext('2d'),book=document.querySelector('dialog')
+function botanical(run,age,yaw,pitch,mode=0,motion=false){
+ const {nodes,traits}=run,[flare,curl,slant,habit,skin,rate,breadth,twist]=traits
+ const {cos,sin,PI,hypot}=Math,T=PI*2
+ const clamp=x=>Math.max(0,Math.min(1,x))
+ const C=cos(yaw),S=sin(yaw),A=cos(pitch),B=sin(pitch)
+ const project=([x,y,z])=>[x*C+z*S,y*A-(z*C-x*S)*B,y*B+(z*C-x*S)*A]
+ let layers=[],minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity
+ let weight=new Float32Array(nodes.length)
+ for(let j=nodes.length-1;j>=0;j--){
+ let o=nodes[j];if(o.r>age)continue
+ weight[j]+=clamp(age-o.r);if(j)weight[o.parent]+=weight[j]
+ }
+ function at(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);return Math.round(p[0]*1000)/1000+','+Math.round(p[1]*1000)/1000}
+ function point(p,d,t){return [p[0]+d[0]*t,p[1]+d[1]*t,p[2]+d[2]*t]}
+ function mark(p,r){
+ let l=at([p[0]-r,p[1]]);at([p[0]+r,p[1]+r]);at([p[0],p[1]-r])
+ return 'M'+l+'a'+r+','+r+' 0 1 0 '+2*r+',0a'+r+','+r+' 0 1 0 '+(-2*r)+',0Z'
+ }
+ for(let j=0;j<nodes.length;j++){
+ let o=nodes[j];if(o.r>age)break
+ let f=clamp(age-o.r),g=f*f*(3-2*f),parent=nodes[o.parent],p=project(o.p),d=project(o.d),u=project(o.u),v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]]
+ let paths=[],add=(path,w=1,fill='none')=>paths.push([path,w,fill])
+ if(!j){
+ let R=.44+.014*Math.sqrt(weight[0]);add(mark(p,R),1.7,'white')
+ for(let k=-3;k<=3;k++)add('M'+at([p[0],p[1]-R])+'q'+(k*R*.64)+','+R+' 0,'+(2*R),.68)
+ add(mark(p,R*.23),1,'black');layers.push({paths,z:p[2]});continue
+ }
+ if(!f)continue
+ let a=project(parent.p);p=p.map((x,i)=>a[i]+(x-a[i])*g)
+ let thick=(.035+.024*Math.sqrt(weight[j]))*o.size*g
+ if(o.moving){
+ let len=hypot(p[0]-a[0],p[1]-a[1])||1,N=[(p[1]-a[1])/len,(a[0]-p[0])/len,0]
+ let edge=(q,t)=>at(point(q,N,t))
+ let curve=point(point(a,d,.5*g),u,.07*sin(o.phase))
+ if(mode===1)add('M'+at(a)+'L'+at(p),1.6)
+ else{
+ add('M'+edge(a,thick*1.2)+'Q'+edge(curve,thick)+' '+edge(p,thick*.65)+'L'+edge(p,-thick*.65)+'Q'+edge(curve,-thick)+' '+edge(a,-thick*1.2)+'Z',1.15,'white')
+ if(weight[j]>5)add('M'+edge(a,.25*thick)+'Q'+edge(curve,.3*thick)+' '+edge(p,.24*thick),.64)
+ }
+ }
+ if(mode===1){add(mark(p,.062*g),1,'black');layers.push({paths,z:p[2]});continue}
+ let end=!o.division||age<o.division+.5,kind=habit%5
+ let sprout=clamp((age-o.r)/2.3)
+ let expand=(.52+o.fold*.54)*sprout*(.6+breadth/155)
+ if(!o.moving||end||o.bud%7===0){
+ let length=expand*(end&&o.moving?1.22:.84)*(kind===1?1.9:1)
+ let width=length*[.55,.13,.32,.65,.4][kind]
+ let e=d,w=u
+ let base=o.moving?p:a
+ function surface(t,s){
+ let phi=o.phase+t*(twist/60+.4)+s*(kind===3?1.3:.4)
+ let scallop=sin(PI*t)**.76*(1+.23*sin(t*o.rib*3+o.phase)*o.fold/2)
+ let fringe=width*s*scallop
+ let bend=length*t*t*.32*sin(o.phase)
+ let depth=width*scallop*(.33*cos(s*3.14)+o.fold*.11*sin(5*t+4*s))
+ return point(point(point(base,e,t*length),w,bend+fringe*cos(phi)-depth*sin(phi)),v,fringe*sin(phi)+depth*cos(phi))
+ }
+ if(length>.003){
+ let n=motion?8:15,strip=s=>Array.from({length:n+1},(_,i)=>at(surface(i/n,s)))
+ if(kind===4||kind===0){
+ let l=strip(-1),r=strip(1).reverse()
+ add('M'+l.concat(r).join('L')+'Z',1.06,'white')
+ }
+ let ribs=motion?4:o.rib
+ let path=''
+ if(kind===2||kind===3){
+ for(let k=1;k<=ribs;k++){
+ let t=k/(ribs+1)
+ path+='M'+at(surface(t,-1))+'Q'+at(surface(t+.12*(1-t),0))+' '+at(surface(t,1))
+ }
+ path+='M'+strip(-1).join('L')+'M'+strip(1).join('L')
+ }else for(let k=0;k<=ribs;k++)path+='M'+strip(2*k/ribs-1).join('L')
+ add(path,.68)
+ add('M'+strip(0).join('L'),.92)
+ if(kind===1||o.style%5===0)add(mark(surface(1,0),Math.min(.068,length*.06)),1,'black')
+ }
+ }
+ if(!o.division||o.division>age){
+ let r=(.09+.15*o.size)*g
+ add(mark(p,r),1.3,'white');add(mark(p,r*.36),.75,'black')
+ }
+ layers.push({paths,z:p[2]})
+ }
+ let width=Math.max(2.6,maxX-minX,maxY-minY)*1.12
+ return {layers:layers.sort((a,b)=>a.z-b.z),cx:(maxX+minX)/2,cy:(maxY+minY)/2,width}
+}
+let seed,run,worker,age=0,limit=1,view=0,playing=false,orbit=false,yaw,pitch,zoom,X,Y,dirty=true,last=0,then=0
+function reset(){yaw=.37;pitch=.1;zoom=1;X=Y=0;dirty=true}
+function play(b){playing=b;last=performance.now();$('play').textContent=b?'Pause':age>=limit?'Replay':'Play';dirty=true}
+function setOrbit(b){orbit=b;$('spin').textContent=b?'Stop':'Rotate';dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function setView(v){view=v;$('section').classList.toggle('active',!!v);dirty=true}
+function start(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-(\d+)-([01]))?$/)
+ if(!m)return fresh()
+ seed=m[1];worker?.terminate();run=null;reset();document.body.className='busy'
+ $('back').href='expressions.html#5-'+seed
+ $('stats').textContent='12 LOTS · ONE CELL';$('caption').textContent='Reading the room…';cv.width=1
+ worker=new Worker('germ.js')
+ worker.onerror=()=>{$('caption').textContent='Unable to start. Reload to retry.';document.body.className=''}
+ worker.onmessage=e=>{
+ run=e.data;limit=run.history.length+2
+ document.body.className='';$('time').max=limit;age=Math.min(limit,+(m[2]||0))
+ setView(+(m[3]||0));setOrbit(false);play(!m[2]);last=performance.now()+750
+ }
+ worker.postMessage({seed})
+}
+function paint(svg=false){
+ if(!run)return
+ let o=botanical(run,age+1,yaw,pitch,view,!svg&&(playing||orbit||fingers.size>0))
+ let {cx,cy,width:w,layers}=o
+ if(svg){
+ let s=zoom*1000/w
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="2400" height="2400"><rect width="100%" height="100%" fill="white"/><g stroke="black" stroke-linecap="round" stroke-linejoin="round" transform="translate('+(500+X*1000)+' '+(500+Y*1000)+') scale('+s+') translate('+(-cx)+' '+(-cy)+')">'+layers.map(l=>l.paths.map(([d,k,f])=>'<path d="'+d+'" fill="'+f+'" stroke-width="'+k*w/850+'"/>').join('')).join('')+'</g></svg>'
+ }
+ let n=Math.max(1,Math.min(1600,Math.round(Math.min(cv.clientWidth,cv.clientHeight)*devicePixelRatio)))
+ if(cv.width!==n||cv.height!==n)cv.width=cv.height=n
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='white';ctx.fillRect(0,0,n,n)
+ ctx.translate(n*(.5+X),n*(.5+Y));ctx.scale(n*zoom/w,n*zoom/w);ctx.translate(-cx,-cy)
+ ctx.lineJoin='round';ctx.lineCap='round'
+ for(let l of layers)for(let [d,k,f] of l.paths){
+ let path=new Path2D(d)
+ if(f!=='none'){ctx.fillStyle=f;ctx.fill(path)}
+ ctx.strokeStyle='#080808';ctx.lineWidth=k*w/Math.min(860,Math.max(490,n));ctx.stroke(path)
+ }
+ let r=Math.min(run.history.length,Math.ceil(age)),h=run.history[r-1]
+ $('stats').textContent='ALIEN BOTANY　 /　 '+(age>=limit?(h.tips?'LIMIT REACHED':'AT REST'):'ROUND '+r+' OF '+run.history.length)
+ $('caption').textContent=(h?.live||1)+' CELLS　 ·　 '+((h?.live||1)-1)+' DIVISIONS　 ·　 '+(h?.tips??1)+' ACTIVE TIPS'
+ $('time').value=age
+}
+function tick(t){
+ if(run&&!book.open){
+ if(playing&&t>=last){
+ age=Math.min(limit,age+Math.min(180,t-last)/+$('speed').value)
+ last=t;dirty=true;if(age>=limit)play(false)
+ }
+ if(orbit){yaw+=Math.min(120,t-then)*.00036;dirty=true}
+ if(dirty){paint();dirty=false}
+ }else last=t
+ then=t;requestAnimationFrame(tick)
+}
+function seek(a){age=Math.min(limit,Math.max(0,a));play(false)}
+$('play').onclick=()=>{if(!playing&&age>=limit)age=0;play(!playing)}
+$('time').oninput=e=>seek(+e.target.value)
+$('prev').onclick=()=>seek(Math.ceil(age)-1);$('next').onclick=()=>seek(Math.floor(age)+1)
+$('spin').onclick=()=>setOrbit(!orbit)
+$('fit').onclick=()=>{setOrbit(false);reset()}
+$('fresh').onclick=fresh
+$('section').onclick=()=>setView(1-view)
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f){zoom=Math.min(12,Math.max(.35,zoom*f));dirty=true}
+cv.onpointerdown=e=>{setOrbit(false);cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span(),k=Math.min(cv.clientWidth,cv.clientHeight);X+=(u-q[1])/k;Y+=(v-q[2])/k;scale(d/q[0])}
+ else{yaw+=(e.clientX-p[0])*.009;pitch-=(e.clientY-p[1])*.009;dirty=true}
+}
+cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+
+const src='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+$('restriction').href=src+'825-L828';$('ten').href=src+4083;$('euler').href=src+4081
+$('info').onclick=()=>{
+ let h=run.history[Math.min(run.history.length,Math.max(1,Math.ceil(age)))-1]
+ $('summary').textContent=(age?'Round ':'First planned round ')+h.r+' · '+h.created/2+' divisions. Select a LOT to read its trace.'
+ $('detail').replaceChildren()
+ for(let o of h.batch){
+ let b=document.createElement('button')
+ b.textContent='LOT '+String(o.i+1).padStart(2,'0')+' · '+o.parents.length+' tips'
+ b.onclick=()=>{
+ for(let item of $('detail').children)item.classList.toggle('active',item===b)
+ let family=o.parents.map(id=>run.nodes[id]).filter(n=>n.division===h.r)
+ $('choice').textContent=['LOT '+(o.i+1)+' heard LOT '+(o.peer+1)+' · proposal '+(o.k+1)+' of '+o.scores.length,'Scores · '+o.scores.join(' / '),...family.map(n=>'Cell '+run.nodes.indexOf(n)+' → '+n.children.join(' + ')+' · weights '+n.weights.join(', ')+' · fold '+n.excess.toFixed(3)),'Glyphs · '+o.trace.map(g=>run.names[g]).join(' → ')].join('\n')
+ }
+ $('detail').append(b)
+ }
+ $('detail').children[h.batch.findIndex(o=>o.parents.length)].click();book.showModal()
+}
+$('close').onclick=()=>book.close()
+function save(ext,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Alien-Botany-'+seed+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('log').onclick=()=>save('json',new Blob([JSON.stringify({seed,src,...run})],{type:'application/json'}))
+$('png').onclick=()=>save('svg',new Blob([paint(true)],{type:'image/svg+xml'}))
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+Math.ceil(age)+'-'+view;try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}}
+onhashchange=start;onresize=()=>dirty=true;start();requestAnimationFrame(tick)
+</script></html>
