@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Unseen Body · LOTS47</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font:14px system-ui,sans-serif;color:#161616;background:#f7f6f2;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}header a{font-size:10px;letter-spacing:.12em;text-decoration:none;color:inherit}button,select{font:inherit;color:inherit;background:transparent;border:1px solid #c7c5bd;border-radius:24px;padding:8px 13px;cursor:pointer;min-height:38px;white-space:nowrap}button.active,button.primary{background:#181818;border-color:#181818;color:white}button:focus-visible,input:focus-visible{outline:2px solid #458b99}button:disabled{opacity:.4}h1{font:400 clamp(27px,5vw,48px) Georgia,serif;letter-spacing:-.05em;text-align:center;margin:0;line-height:1.12}#subtitle{text-align:center;font:10px monospace;letter-spacing:.18em;margin:7px 0 2px;color:#52504c}.canvas-wrap{flex:1;position:relative;min-height:100px;margin:5px 0 0;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at 50% 44%,#fff 0%,#f5f4f0 65%,#e5e2da 100%)}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}#overlay{position:absolute;top:13px;left:13px;right:13px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font:10px monospace;text-transform:uppercase;letter-spacing:.09em;color:#4c4a45}#message{position:absolute;bottom:15px;left:0;right:0;text-align:center;pointer-events:none;font:11px monospace;color:#444;background:#f7f6f2b5;padding:4px}#controls{display:grid;gap:6px;margin-top:8px}nav,footer,.range,.buttons{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}.range{flex-wrap:nowrap;gap:10px}.range label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;min-width:73px;text-align:right}.range input{width:min(65vw,610px);accent-color:#161616}.range output{font:11px monospace;min-width:52px}.mini{font-size:12px;padding:7px 10px}#legend{display:flex;justify-content:center;gap:4px}.dot{width:9px;height:9px;border-radius:50%;border:1px solid #0002}dialog{width:min(570px,94vw);border:1px solid #ccc;border-radius:12px;padding:20px;max-height:86dvh;background:#fff;color:#222;overflow:auto}dialog::backdrop{background:#1118}dialog h2{font:28px Georgia;margin:0 0 12px}dialog p,dialog li{font-size:13px;line-height:1.6}dialog table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;border-bottom:1px solid #ddd;padding:8px 3px}dialog a{color:#005d72}#close{float:right}.dark{background:#101114;color:#eee}.dark .canvas-wrap{background:radial-gradient(ellipse,#24252b,#111216 80%)}.dark #overlay,.dark #subtitle{color:#babdc6}.dark #message{background:#1118;color:#ddd}.dark button.active,.dark button.primary{background:#e9e8df;color:#111}.dark button{border-color:#4c4b50}.dark .range input{accent-color:#ddd}
+@media(max-width:580px){body{padding-inline:7px}header{min-height:37px}header button{font-size:11px;padding:6px 8px}h1{font-size:28px}#subtitle{font-size:9px}.mini,nav button,footer button{font-size:11px;min-height:34px;padding:6px 8px}.range label{min-width:61px;font-size:9px}.range output{min-width:44px}.range input{width:60vw}#overlay{font-size:9px;left:8px;right:8px}#controls{gap:4px}#legend{display:none}}@media(max-height:550px){h1{display:none}#subtitle{display:none}#controls{gap:3px}button{min-height:30px;padding:4px 8px}header{min-height:30px}.range{font-size:9px}#legend{display:none}}
+</style></head><body>
+<header><a href="../fourth.html">← ORIGINAL ROOM 10</a><div class="buttons"><button id="langlands">Langlands</button><button id="audit">Encounter record</button></div></header>
+<h1>The Unseen Body</h1><div id="subtitle">TWELVE LOTS47 · FOUR DIMENSIONS</div>
+<div class="canvas-wrap"><canvas id="canvas" aria-label="Four-dimensional lattice sculpture, drag to rotate and pinch to zoom"></canvas><div id="overlay"><span id="status">Preparing universe</span><span id="counts"></span></div><div id="message">The shadow is not the body.</div></div>
+<div id="controls">
+<nav aria-label="View modes"><button data-layer="body">Body</button><button data-layer="shadow">Shadow</button><button data-layer="memory">Memory</button><button data-layer="all" class="active">All three</button><button id="slice">Projection</button><button id="palette" class="mini">Night</button></nav>
+<div class="range"><label for="fourth" id="fourthLabel">4D rotation</label><input id="fourth" type="range" min="-180" max="180" value="34" step="1"><output id="fourthOut">34°</output></div>
+<div class="range"><label for="time">Encounter</label><input id="time" type="range" min="0" max="40" step="1" value="0"><output id="timeOut">0 / 40</output></div>
+<div class="range"><label for="cycles">Budget</label><input id="cycles" type="range" min="1" max="100" step="1" value="40"><output id="budgetOut">40 cycles</output></div>
+<footer><button id="play">Pause</button><button id="orbit">Orbit</button><button id="fit">Fit</button><button id="share">Copy link</button><button id="export">JSON</button><button id="fresh" class="primary">New universe</button></footer>
+<div id="legend"></div></div>
+<dialog id="info"><button id="close">Close ×</button><div id="infoBody"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d'),PI=Math.PI;
+const color=['#164d74','#d1842b','#8e355b','#226c59','#703a83','#b24c34','#45999e','#977b26','#424a95','#bb5890','#527830','#5a4a3b'];
+color.forEach(c=>{let d=document.createElement('div');d.className='dot';d.style.background=c;$('legend').append(d)});
+let receipt,worker,mode='all',sliced=false,dark=false,clock=0,playing=true,orbiting=true,yaw=.57,pitch=.34,zoom=1,pan=[0,0],angle=34,plane=0,dirty=true,stat=0,baseScale=1,center=[0,0,0],live=[],memory=[],shadow=[],contacts=[],last=0,seed='',cycles=40,pointers=new Map();
+function rand(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function parse(){let m=location.hash.match(/^#([0-9a-f]{24})-(\d{1,3})$/);if(!m){location.hash=rand()+'-40';return}seed=m[1];cycles=Math.max(1,Math.min(100,+m[2]));$('cycles').value=cycles;$('budgetOut').textContent=cycles+' cycles';launch()}
+function launch(){
+ worker?.terminate();receipt=null;live=[];memory=[];shadow=[];contacts=[];clock=0;playing=true;dirty=true;$('time').max=cycles;$('time').value=0;$('status').textContent='LOTS47 preparing…';$('counts').textContent='';$('message').textContent='Twelve distinct K origins · compulsory encounters';$('audit').disabled=$('langlands').disabled=$('export').disabled=true;
+ worker=new Worker('engine.js');worker.onmessage=e=>{if(e.data.error){$('status').textContent='Error · '+e.data.error;return}if(e.data.progress){$('status').textContent='Calculating cycle '+e.data.progress+' / '+cycles;return}receipt=e.data.receipt;$('audit').disabled=$('langlands').disabled=$('export').disabled=false;clock=0;rebuild();fit();dirty=true};worker.onerror=e=>$('status').textContent='Unable to load · '+e.message;worker.postMessage({seed,cycles});
+}
+function rebuild(){
+ if(!receipt)return;
+ let q=Math.min(cycles,Math.floor(clock)),graph=new Map(),removed=new Map(),future=[],pairs=[],decision=0,actorStats=new Set();
+ for(let e of receipt.events){
+ if(e.cycle>q){if(e.cycle===q+1&&e.type==='decision'&&e.preview.length>1)future.push({actor:e.actor,path:e.preview,accepted:e.accepted});continue}
+ if(e.type==='encounter'){pairs.push(e);continue}
+ decision++;if(e.choice==='stop')actorStats.add(e.actor);
+ for(let a of e.add){let it=graph.get(a.key)||{a:a.a,b:a.b,owners:new Set()};it.owners.add(e.actor);graph.set(a.key,it);removed.delete(a.key)}
+ for(let k of e.remove){let it=graph.get(k);if(it){it.owners.delete(e.actor);if(!it.owners.size){removed.set(k,{a:it.a,b:it.b,owners:new Set([e.actor])});graph.delete(k)}}}
+ }
+ live=[...graph.values()];memory=[...removed.values()];shadow=future;contacts=pairs;
+ $('time').value=q;$('timeOut').textContent=q+' / '+cycles;$('counts').textContent=live.length.toLocaleString()+' edges · '+(12-actorStats.size)+' active';$('status').textContent=receipt.glyphs.length+'/47 glyphs · '+pairs.length+' encounters';
+ $('message').textContent=q===0?'One compulsory encounter each · no mark required':sliced?'Exact W slice · only intersections with this plane':decision+' autonomous choices · '+memory.length+' removed edges';
+ dirty=true;
+}
+function fit(){yaw=.57;pitch=.34;zoom=1;pan=[0,0];dirty=true}
+function project(p,W,H,scale,rot=true){
+ let [x,y,z,w]=p;
+ let t=angle*PI/180,ct=Math.cos(t),st=Math.sin(t);
+ if(!sliced&&rot){let u=x*ct+w*st;w=w*ct-x*st;x=u;let a=z*Math.cos(t*.57)+w*Math.sin(t*.57);z=a}
+ let c=Math.cos(yaw),s=Math.sin(yaw),a=x*c-z*s,b=x*s+z*c;
+ let cp=Math.cos(pitch),sp=Math.sin(pitch),d=b*cp+y*sp,v=b*sp-y*cp;
+ const persp=1/(1+Math.max(-.6,Math.min(.6,d/820)));
+ return [W/2+pan[0]+a*scale*persp,H/2+pan[1]+v*scale*persp,d,persp]
+}
+function draw(){
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(1.65,devicePixelRatio||1);if(!W||!H)return;let ww=Math.round(W*dpr),hh=Math.round(H*dpr);if(cv.width!==ww||cv.height!==hh){cv.width=ww;cv.height=hh}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(!receipt)return;
+ // Stable world-fit based on all committed vertices in the current frame (not preselected final shape).
+ let maxR=50;for(let e of live)for(let p of [e.a,e.b])maxR=Math.max(maxR,Math.hypot(...p));
+ for(let e of shadow)for(let p of e.path)maxR=Math.max(maxR,Math.hypot(...p));let target=Math.min(W,H)*.43/maxR;baseScale=playing?baseScale*.88+target*.12:target;
+ let scale=baseScale*zoom;let strokes=[],points=[];
+ function add(a,b,owners,kind){
+  if(sliced){
+   if(a[3]===plane&&b[3]===plane){}
+   else if(a[3]===plane||b[3]===plane){let p=a[3]===plane?a:b;let v=project(p,W,H,scale);points.push({v,col:color[[...owners][0]],kind});return}
+   else return;
+  }
+  let p=project(a,W,H,scale),q=project(b,W,H,scale);let col=color[[...owners][0]];if(owners.size>1)col=dark?'#f7de99':'#241a0b';
+  strokes.push({p,q,col,kind,depth:(p[2]+q[2])/2,owners:owners.size});
+ }
+ if(mode==='all'||mode==='memory')for(let e of memory)add(e.a,e.b,e.owners,2);
+ if(mode==='all'||mode==='body')for(let e of live)add(e.a,e.b,e.owners,0);
+ if(mode==='all'||mode==='shadow')for(let o of shadow)for(let j=1;j<o.path.length;j++)add(o.path[j-1],o.path[j],new Set([o.actor]),1);
+ // Painter sorting far to near. Round strokes style the projected centreline; no extra graph edge.
+ strokes.sort((a,b)=>b.depth-a.depth);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(let s of strokes){
+ let width=Math.max(.65,Math.min(5.6,scale*.48))*(s.owners>1?1.55:1);if(s.kind===0){
+  ctx.globalAlpha=dark?.65:.91;ctx.strokeStyle=dark?'#060709':'#1115';ctx.lineWidth=width+1.05;
+  ctx.beginPath();ctx.moveTo(s.p[0],s.p[1]);ctx.lineTo(s.q[0],s.q[1]);ctx.stroke();
+  ctx.strokeStyle=s.col;ctx.lineWidth=width;ctx.globalAlpha=1;ctx.stroke();
+  if(width>2.2){ctx.strokeStyle=dark?'#fff7':'#fffc';ctx.lineWidth=.65;ctx.globalAlpha=.55;ctx.stroke()}
+ }else{ctx.strokeStyle=s.kind===2?(dark?'#b8bcc4':'#777b80'):s.col;ctx.globalAlpha=s.kind===2?.22:.43;ctx.lineWidth=Math.max(.6,width*.64);ctx.beginPath();ctx.moveTo(s.p[0],s.p[1]);ctx.lineTo(s.q[0],s.q[1]);ctx.stroke()}
+ }
+ ctx.globalAlpha=1;
+ for(let o of points){ctx.fillStyle=o.col;ctx.globalAlpha=o.kind===0?.8:.28;ctx.beginPath();ctx.arc(o.v[0],o.v[1],Math.max(1.4,Math.min(4,scale*.5)),0,2*PI);ctx.fill()}
+ ctx.globalAlpha=1;
+ if(clock<1||(!live.length&&mode!=='shadow'))for(let i of receipt.initial){if(sliced&&i.point[3]!==plane)continue;let p=project(i.point,W,H,scale);ctx.fillStyle=color[i.actor];ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,2*PI);ctx.fill()}
+ if(!strokes.length&&!points.length&&sliced){ctx.textAlign='center';ctx.fillStyle=dark?'#bbb':'#777';ctx.font='12px system-ui';ctx.fillText('No geometry intersects W = '+plane,W/2,H/2)}
+}
+function tick(t){let dt=Math.min(.08,(t-last)/1000||0);last=t;if(receipt){
+ if(playing){let q=Math.floor(clock);clock=Math.min(cycles,clock+dt*Math.max(.85,cycles/100));if(Math.floor(clock)!==q)rebuild();if(clock>=cycles){playing=false;$('play').textContent='Replay'}}
+ if(orbiting){yaw+=dt*.17;dirty=true}
+ if(dirty&&t-stat>33){draw();dirty=false;stat=t}
+ }requestAnimationFrame(tick)}
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{mode=b.dataset.layer;document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('active',x===b));dirty=true});
+$('slice').onclick=()=>{sliced=!sliced;$('slice').textContent=sliced?'Exact slice':'Projection';$('slice').classList.toggle('active',sliced);$('fourthLabel').textContent=sliced?'W coordinate':'4D rotation';$('fourth').min=sliced?-256:-180;$('fourth').max=sliced?256:180;$('fourth').value=sliced?plane:angle;$('fourthOut').textContent=sliced?'W='+plane:angle+'°';rebuild()};
+$('palette').onclick=()=>{dark=!dark;document.body.classList.toggle('dark',dark);$('palette').textContent=dark?'Day':'Night';dirty=true};
+$('fourth').oninput=e=>{if(sliced)plane=+e.target.value;else angle=+e.target.value;$('fourthOut').textContent=sliced?'W='+plane:angle+'°';dirty=true};
+$('time').oninput=e=>{playing=false;clock=+e.target.value;$('play').textContent='Play';rebuild()};
+$('cycles').oninput=e=>$('budgetOut').textContent=e.target.value+' cycles';
+$('cycles').onchange=e=>{location.hash=seed+'-'+e.target.value};
+$('play').onclick=()=>{if(clock>=cycles){clock=0;rebuild()}playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('orbit').onclick=()=>{orbiting=!orbiting;$('orbit').textContent=orbiting?'Stop orbit':'Orbit'};$('orbit').textContent='Stop orbit';
+$('fit').onclick=fit;$('fresh').onclick=()=>location.hash=rand()+'-'+$('cycles').value;
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Copy link',location.href)}};
+$('export').onclick=()=>{if(!receipt)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...receipt,view:{mode,angle,plane,sliced,cycle:Math.floor(clock)}})],{type:'application/json'}));a.download='Unseen-Body-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
+$('close').onclick=()=>$('info').close();
+function info(which){
+ if(!receipt)return;playing=false;$('play').textContent='Play';let html='';
+ if(which==='k'){html='<h2>12 Langlands origins</h2><p>Exact finite specialisations of the cited definitions. Integer values, integer polynomial coefficients, rational numerator/denominator pairs and quarter-turns. Inputs are local samples, not automorphic forms or proofs of Langlands.</p><table><tr><th>LOTS</th><th>Origin ↗</th><th>Initial K</th></tr>';
+ for(let x of receipt.initial){let [line,name,desc]=receipt.kinfos[x.kid];html+='<tr><td style="color:'+color[x.actor]+'">'+(x.actor+1)+'</td><td><a target="_blank" rel="noopener" href="'+receipt.source+line+'">'+name+'</a><br><small>'+desc+'</small></td><td>'+x.k.join(', ')+'</td></tr>'}
+ html+='</table><p>Each accepted encounter may inherit an exact tensor-product multiset of two prior root signatures and its Euler polynomial. The interpreter chooses adoption, action, anchor and response; these finite signatures are artistic adapters.</p>';
+ }else{
+ let ds=receipt.events.filter(e=>e.type==='decision'),n=ds.filter(e=>e.accepted).length,counts={};for(let e of ds)counts[e.choice]=(counts[e.choice]||0)+1;
+ html='<h2>Encounter record</h2><p>Seed <code>'+seed+'</code>. '+ds.length+' decisions, '+n+' accepted. Six compulsory pairs (each LOTS participates once); all subsequent contact requests are selected by LOTS47. No required marks.</p><table>'+Object.entries(counts).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</table><p>Body: committed integer-lattice edges. Shadow: next-cycle candidate paths, before commit. Memory: edges removed from the live graph. Projection can visually overlap points that differ in W. Exact slice intersects the unrotated integer W plane. Colours identify ownership; dark/gold denotes shared edges.</p><p>Three proposals are generated by the original 47-glyph interpreter, evaluated through a further interpreter execution, and the lowest program score wins. The allowed operation grammar, finite limits, candidate count, K adapters and renderer are fixed externally. The engine is not unrestricted intelligence.</p><p>Download the JSON to replay the exact universe and inspect every candidate, decision, encounter, K transformation and committed edge. Geometry uses exact unit lattice edges (Rust-free and server-free). Stroke appearance is illustrative. No new Lean kernel certification is claimed.</p><a href="README.md" target="_blank">Technical notes</a> · <a href="test-results.json" target="_blank">Test results</a>';
+ }
+ $('infoBody').innerHTML=html;$('info').showModal();
+}
+$('langlands').onclick=()=>info('k');$('audit').onclick=()=>info('audit');
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);orbiting=false;$('orbit').textContent='Orbit'};
+cv.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let [x,y]=pointers.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y,old=[...pointers.values()];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){yaw+=dx*.009;pitch+=dy*.009}else if(pointers.size===2){let n=[...pointers.values()],d=(a)=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoom=Math.max(.35,Math.min(12,zoom*d(n)/Math.max(1,d(old))));pan[0]+=dx/2;pan[1]+=dy/2}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pointers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(12,zoom*Math.exp(-e.deltaY*.001)));dirty=true};
+addEventListener('resize',()=>dirty=true);addEventListener('hashchange',parse);parse();requestAnimationFrame(tick);
+</script></body></html>
