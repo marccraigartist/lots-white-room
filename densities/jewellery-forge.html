@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WHITE ROOM — The Living Goldsmith</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#fff;color:#151515;font:14px Arial,sans-serif}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4vw}header{border-bottom:1px solid #eee}header strong{font-size:11px;letter-spacing:.16em}header small{font-size:10px;letter-spacing:.1em;color:#777}header>div{display:flex;align-items:center;gap:8px}button,a{color:inherit;font:inherit;text-decoration:none;border:1px solid transparent;background:white;cursor:pointer;padding:9px 13px;border-radius:999px;white-space:nowrap}button:hover,a:hover{background:#f3f3f3}button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:2px}button.primary{background:#111;color:white}button:disabled{opacity:.35;cursor:not-allowed}#scene{flex:1;min-height:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none}#empty{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;text-align:center}#empty[hidden]{display:none}#roomInfo{position:absolute;left:4vw;top:16px;font-size:11px;letter-spacing:.09em;color:#555;pointer-events:none}#roomInfo strong{display:block;color:#111;font-size:17px;font-weight:400;letter-spacing:0;margin-bottom:6px}#material{position:absolute;bottom:12px;right:4vw;display:flex;gap:12px;font:11px monospace;color:#555;pointer-events:none}#activity{padding:8px 4vw;border-top:1px solid #eee;min-height:76px}#people{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.person{display:grid;place-content:center;width:25px;height:25px;border:1px solid #ddd;border-radius:50%;font:10px monospace;color:#aaa}.person.current{background:#111;color:white;border-color:#111}.person.peer{border:1px solid #111;color:#111}.person.left{color:#bbb;border-style:dashed}#message{font-size:12px;line-height:1.4;min-height:17px}#trace{font:10px monospace;color:#777;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:4px}#scrub{display:flex;align-items:center;padding:4px 4vw;gap:12px}#scrub input{flex:1;min-width:0;accent-color:#111}#counter{font:10px monospace;color:#777;min-width:57px;text-align:right}footer{padding-top:3px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #eee}footer>div{display:flex;gap:3px;align-items:center}dialog{border:1px solid #aaa;border-radius:12px;padding:22px;width:min(93vw,620px);max-height:88dvh;overflow:auto;line-height:1.6;color:#151515}dialog::backdrop{background:#ffffffc9}dialog h2{font-size:19px;font-weight:500;margin:0 0 8px}dialog p{margin:8px 0}dialog button{border-color:#ddd;margin:4px 0}#ledgerLines{border-top:1px solid #ddd;padding-top:9px;font:11px monospace;white-space:pre-wrap;max-height:30vh;overflow:auto}#closeLedger{float:right}#roomInfo strong{max-width:46vw}@media(max-width:560px){header,footer{padding-left:10px;padding-right:10px}header small{display:none}button,a{padding:8px 9px;font-size:12px}#activity{padding:6px 10px}#people{gap:4px}.person{width:23px;height:23px}#roomInfo{left:12px}#material{right:12px;gap:6px;font-size:10px}#scrub{padding-left:10px;padding-right:10px}#roomInfo strong{font-size:15px}}
+</style></head><body>
+<header><div><strong>WHITE ROOM</strong><small> / MARC CRAIG</small></div><div><a href="jewellery-free.html">Previous room</a><button id="ledger">Ledger</button></div></header>
+<div id="scene"><canvas aria-label="Three-dimensional emergent jewellery; drag to rotate and pinch or scroll to zoom"></canvas>
+<div id="roomInfo"><strong>The Living Goldsmith</strong><span id="status">Opening the room…</span></div><div id="empty">The room is empty.</div><div id="material"><span id="metal">Metal —</span><span id="stones">Stones —</span></div></div>
+<div id="activity"><div id="people" aria-label="Twelve LOTS"></div><div id="message" aria-live="polite">Preparing the first encounters.</div><div id="trace"></div></div>
+<div id="scrub"><input id="timeline" type="range" min="0" max="0" value="0" aria-label="Event history"><span id="counter">0 / 0</span></div>
+<footer><div><button id="play" disabled>Pause</button><button id="spin">Rotate</button><button id="fit">Fit</button></div><div><button id="copy">Copy link</button><button class="primary" id="fresh">New room</button></div></footer>
+<dialog id="book"><button id="closeLedger">Close ×</button><h2>The Living Goldsmith</h2><p>Twelve LOTS encounter one another in six paired meetings. Each then chooses whether to remain. No jewellery type, symmetry, target shape or minimum production is supplied.</p>
+<p>Mutable 47-glyph tapes generate and score candidate actions. The materials are solid, curved metal strips and faceted stones. LOTS choose their width, curvature, twist, attachment and whether to mount or remove a stone. Their opening encounters select one alloy for the shared stock. Every bezel consumes a unit of metal. There are no imposed rings, necklaces, pendants or brooches. Optional arithmetic incorporates complex tensor weights, Euler-factor zeros, and the sum/difference of real Weil weights as artistic mappings.</p>
+<p>The host still supplies the interpreter, glyph-to-material interface, solid geometry, outward-facing bezel convention, inventory, shared-alloy selection rule, encounter scheduling, candidate scoring protocol and 48-round safety ceiling. The solid surfaces and gemstone bezels are rendered from agent outputs, not added afterwards as decoration. Tokens are abstract; fit, strength, real dimensions and manufacturability are untested. This is an experiment in bounded computational agency, not proof of autonomous discovery, consciousness or new Langlands mathematics.</p>
+<p id="sum"></p><button id="download" disabled>Export complete glyph ledger</button><button id="ending" disabled>View final state</button><div id="ledgerLines"></div></dialog>
+<script>
+(()=>{'use strict';
+const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),slider=$('timeline'),book=$('book');
+let result=null,worker=null,index=0,playing=false,orbit=true,yaw=.53,pitch=.48,zoom=1,offset=[0,0],last=0,dirty=true,seed='',drag=new Map(),center=[0,0,0],span=7;
+let cells=Array.from({length:12},(_,i)=>{let p=document.createElement('span');p.className='person';p.textContent=String(i+1).padStart(2,'0');$('people').append(p);return p});
+const emptyState={edges:[],gems:[],metal:144,stones:36,active:12};
+const state=()=>index&&result?result.events[index-1].material:emptyState;
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function load(){
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed)){fresh();return}
+ worker?.terminate();result=null;index=0;playing=false;zoom=1;offset=[0,0];center=[0,0,0];span=7;slider.max=0;slider.value=0;
+ $('play').disabled=true;$('download').disabled=true;$('ending').disabled=true;$('status').textContent='Opening the room…';$('message').textContent='Preparing the first encounters.';$('trace').textContent='';dirty=true;update();
+ worker=new Worker('jewellery-forge-worker.js');
+ worker.onerror=()=>{$('status').textContent='Room could not load';$('message').textContent='Reload or open a new room.'};
+ worker.onmessage=e=>{
+  if(!e.data.ok){$('status').textContent='Run failed';$('message').textContent=e.data.error;return}
+  result=e.data;slider.max=result.events.length;$('play').disabled=false;$('download').disabled=false;$('ending').disabled=false;
+  let pts=result.events.flatMap(e=>e.material.edges.flatMap(x=>x.points));
+  if(pts.length){let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let p of pts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+   center=lo.map((v,k)=>(v+hi[k])/2);span=Math.max(1.3,...lo.map((v,k)=>hi[k]-v))*1.18;}
+  $('sum').textContent=result.events.length+' events · '+result.roundCount+' optional rounds · '+result.stop+' · '+result.final.edges.length+' metal elements · '+result.final.gems.length+' stones · seed '+seed;
+  $('ledgerLines').textContent=result.events.map(e=>'R'+e.round+' / LOTS '+String(e.lot).padStart(2,'0')+(e.peer?' ↔ '+String(e.peer).padStart(2,'0'):'')+' / '+e.action+(e.glyph?' · '+e.glyph:'')+(e.change?' → '+e.change.result:'')).join('\n');
+  index=0;playing=true;last=performance.now();$('play').textContent='Pause';update();
+ };
+ worker.postMessage({seed});
+}
+function update(){
+ let m=state(),e=index&&result?result.events[index-1]:null;
+ slider.value=index;$('counter').textContent=index+' / '+(result?.events.length||0);
+ $('metal').textContent='Metal '+m.metal+'/'+144;$('stones').textContent='Stones '+m.stones+'/'+36;
+ $('empty').hidden=!!(m.edges.length||m.gems.length);
+ const withdrew=new Set();if(result)for(let k=0;k<index;k++){let a=result.events[k];if(a.action==='declined further participation'||a.change?.result==='withdrew'||a.change?.withdrawal)withdrew.add(a.lot)}
+ cells.forEach((p,i)=>{p.className='person'+(withdrew.has(i+1)?' left':'')+(e?.lot===i+1?' current':'')+(e?.peer===i+1?' peer':'')});
+ if(e){$('status').textContent=index===result.events.length?'Room closed · '+result.stop:(e.round===0?'First encounters':'Round '+e.round)+' · '+m.active+' active';
+ $('message').textContent='LOTS '+String(e.lot).padStart(2,'0')+(e.peer?' ↔ '+String(e.peer).padStart(2,'0'):'')+' · '+e.action+(e.change?' · '+e.change.result:'');
+ $('trace').textContent=(e.glyph?'Selected: '+e.glyph+' · ':'')+e.trace.slice(0,16).join(' · ')+(e.trace.length>16?' …':'');}
+ else if(result){$('status').textContent='Before the encounter';$('message').textContent='No material has been used.';$('trace').textContent='';} 
+ dirty=true;
+}
+function project(p,W,H){let x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2],c=Math.cos(yaw),s=Math.sin(yaw),a=x*c-z*s,b=x*s+z*c,cp=Math.cos(pitch),sp=Math.sin(pitch),v=y*cp-b*sp,d=y*sp+b*cp;
+ let scale=Math.min(W,H)*.84/span*zoom;return [W/2+offset[0]+a*scale,H/2+offset[1]-v*scale,d,scale];}
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),norm=a=>Math.hypot(...a),unit=a=>mul(a,1/(norm(a)||1)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const alloys=[[211,175,91],[221,181,164],[205,210,214],[111,120,128]],colors=[[34,164,137],[51,105,192],[183,48,72],[225,159,53],[188,211,224]],TAU=Math.PI*2;
+function curveAt(e,t){if(e.loop){let {center,U,V,N,warp}=e.loop,q=TAU*t;return add(center,add(mul(U,Math.cos(q)),add(mul(V,Math.sin(q)),mul(N,warp*Math.sin(2*q)))))}let p=e.points,u=1-t;return p[0].map((x,i)=>u*u*u*x+3*u*u*t*p[1][i]+3*u*t*t*p[2][i]+t*t*t*p[3][i])}
+function frame(e,t){let p=curveAt(e,t),d=unit(sub(curveAt(e,e.loop?t+.003:Math.min(1,t+.003)),curveAt(e,e.loop?t-.003:Math.max(0,t-.003))));if(norm(d)<.001)d=[1,0,0];let ref=e.loop?e.loop.N:Math.abs(d[2])>.88?[0,1,0]:[0,0,1],s=unit(cross(d,ref)),n=unit(cross(d,s)),theta=e.roll+e.twist*(e.loop?Math.sin(TAU*t):t);
+ return {p,d,s:add(mul(s,Math.cos(theta)),mul(n,Math.sin(theta))),n:add(mul(n,Math.cos(theta)),mul(s,-Math.sin(theta)))};
+}
+function meshPoint(f,s,n,d=0){return add(f.p,add(mul(f.s,s),add(mul(f.n,n),mul(f.d,d))))}
+function cameraNormal(v){let c=Math.cos(yaw),s=Math.sin(yaw),a=v[0]*c-v[2]*s,b=v[0]*s+v[2]*c,cp=Math.cos(pitch),sp=Math.sin(pitch);return [a,v[1]*cp-b*sp,v[1]*sp+b*cp]}
+function shade(color,normal,gem=false,facet=0){
+ let n=unit(cameraNormal(normal));if(n[2]<0)n=mul(n,-1);
+ let light=unit([-.42,.7,.92]),light2=unit([.8,-.2,.62]),diff=Math.max(0,dot(n,light)),shine=Math.pow(Math.max(0,dot(n,unit(add(light,[0,0,1])))),gem?19:31),rim=Math.pow(Math.max(0,dot(n,light2)),10);
+ let band=.5+.5*Math.sin(n[0]*7+n[1]*2.4),lum=gem?.28+.73*diff+.17*band:.39+.60*diff+.18*band;let spec=gem?155:124;
+ let alt=gem?(facet%3===0?18:facet%3===1?-16:5):0;
+ return 'rgb('+color.map(c=>Math.max(0,Math.min(255,Math.round(c*lum+spec*shine+40*rim+alt)))).join(',')+')';
+}
+function meshFaces(m){
+ let faces=[];
+ function face(points,color,gem=false,facet=0){let n=cross(sub(points[1],points[0]),sub(points[2],points[0]));if(norm(n)<1e-8)return;faces.push({points,color,normal:n,gem,facet});}
+ for(let e of m.edges){
+  let rings=[],steps=28,sides=14;
+  for(let k=0;k<=steps;k++){let t=k/steps,f=frame(e,t),width=e.width*(e.taper+(1-e.taper)*Math.sin(Math.PI*t))*.5,th=e.thickness*.5;
+   rings.push(Array.from({length:sides},(_,j)=>{let a=j*TAU/sides;return meshPoint(f,Math.cos(a)*width,Math.sin(a)*th)}));}
+  let c=alloys[e.alloy];
+  for(let k=0;k<steps;k++)for(let j=0;j<sides;j++){let a=rings[k],b=rings[k+1],u=(j+1)%sides;face([a[j],b[j],b[u],a[u]],c);}
+  if(!e.loop){face(rings[0].slice().reverse(),c);face(rings.at(-1),c);}
+ }
+ for(let g of m.gems){let e=m.edges.find(a=>a.id===g.edge);if(!e)continue;let f=frame(e,g.t),r=g.size,n=g.cut,base=e.thickness*.52,h=r*.62,co=colors[g.hue],gold=alloys[e.alloy];if(dot(f.n,f.p)<0){f.n=mul(f.n,-1);f.s=mul(f.s,-1)}
+  function circle(radius,height,count=n,offset=0){return Array.from({length:count},(_,j)=>{let a=j*TAU/count+g.orientation+offset;return meshPoint(f,Math.cos(a)*radius,height,Math.sin(a)*radius)})}
+  // A finite stock metal bezel is a flattened, rounded toroidal seat.
+  let outer=circle(r*1.17,base+r*.13,24),upper=circle(r*1.06,base+r*.34,24),inner=circle(r*.89,base+r*.34,24),bottom=circle(r*1.1,base,24);
+  for(let j=0;j<24;j++){let k=(j+1)%24;face([bottom[j],bottom[k],outer[k],outer[j]],gold);face([outer[j],outer[k],upper[k],upper[j]],gold);face([upper[j],upper[k],inner[k],inner[j]],gold);}
+  let girdle=circle(r,base+r*.38),crown=circle(r*.56,base+r*.84,n,Math.PI/n),table=meshPoint(f,0,base+r*.87,0),point=meshPoint(f,0,base-r*.12,0);
+  for(let j=0;j<n;j++){let k=(j+1)%n;face([girdle[j],girdle[k],point],co,true,j);face([girdle[j],girdle[k],crown[j]],co,true,j);face([girdle[k],crown[k],crown[j]],co,true,j+2);face([crown[j],crown[k],table],co,true,j+3);}
+ }
+ return faces;
+}
+let cacheIndex=-1,cacheRun=null,faces=[];
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;let dpr=Math.min(2,devicePixelRatio||1);if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineJoin='round';ctx.lineCap='round';
+ if(cacheIndex!==index||cacheRun!==result){faces=meshFaces(state());cacheIndex=index;cacheRun=result}
+ if(!faces.length)return;
+ let polys=faces.map(f=>{let p=f.points.map(v=>project(v,W,H));return{...f,p,z:p.reduce((s,v)=>s+v[2],0)/p.length}}).sort((a,b)=>a.z-b.z);
+ let xmin=Infinity,xmax=-Infinity,ymax=-Infinity;for(let f of polys)for(let p of f.p){xmin=Math.min(xmin,p[0]);xmax=Math.max(xmax,p[0]);ymax=Math.max(ymax,p[1])}
+ // Diffuse studio shadow: depth cue only, not a material element.
+ let cx=(xmin+xmax)/2,sx=Math.max(16,(xmax-xmin)*.37),sy=Math.max(5,sx*.12);
+ ctx.save();ctx.translate(cx,ymax+sy*.75);ctx.scale(sx,sy);let gradient=ctx.createRadialGradient(0,0,0,0,0,1);gradient.addColorStop(0,'rgba(45,37,24,.15)');gradient.addColorStop(1,'rgba(45,37,24,0)');ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ for(let f of polys){let p=f.p;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.closePath();let color=shade(f.color,f.normal,f.gem,f.facet);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=.48;ctx.stroke();}
+}
+let lastRotation=0;function tick(t){if(orbit&&result&&t-lastRotation>48){yaw+=.012;dirty=true;lastRotation=t}if(playing&&result&&t-last>165){last=t;if(index<result.events.length){index++;update()}else{playing=false;$('play').textContent='Replay';fitCurrent()}}
+ if(dirty){draw();dirty=false}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!result)return;if(playing){playing=false;$('play').textContent='Resume'}else{if(index===result.events.length){index=0;update()}playing=true;last=performance.now();$('play').textContent='Pause'}};
+$('spin').onclick=()=>{orbit=!orbit;$('spin').textContent=orbit?'Stop rotation':'Rotate'};
+function fitCurrent(){let pts=state().edges.flatMap(e=>Array.from({length:16},(_,i)=>curveAt(e,i/15)));if(pts.length){let lo=[0,1,2].map(k=>Math.min(...pts.map(p=>p[k]))),hi=[0,1,2].map(k=>Math.max(...pts.map(p=>p[k])));center=lo.map((v,k)=>(v+hi[k])/2);span=Math.max(1.2,2*Math.max(...pts.map(p=>norm(sub(p,center)))))*1.18;}zoom=1;offset=[0,0];dirty=true;}
+$('fit').onclick=()=>{pitch=.48;yaw=.53;fitCurrent()};
+$('fresh').onclick=fresh;slider.oninput=()=>{playing=false;index=+slider.value;$('play').textContent='Resume';update()};
+$('ledger').onclick=()=>{playing=false;$('play').textContent='Resume';book.showModal()};$('closeLedger').onclick=()=>book.close();
+$('ending').onclick=()=>{index=result.events.length;playing=false;update();fitCurrent();$('play').textContent='Replay';book.close()};
+$('download').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LOTS47-Living-Goldsmith-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy room link',location.href)}};
+function pinch(){let [a,b]=drag.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+canvas.onpointerdown=e=>{orbit=false;$('spin').textContent='Rotate';canvas.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onpointermove=e=>{if(!drag.has(e.pointerId))return;let p=drag.get(e.pointerId),old=drag.size>1?pinch():0;drag.set(e.pointerId,[e.clientX,e.clientY]);if(old){zoom=Math.max(.25,Math.min(8,zoom*pinch()/old))}else{yaw+=(e.clientX-p[0])*.009;pitch+=(e.clientY-p[1])*.009}dirty=true};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>drag.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(8,zoom*Math.exp(-e.deltaY*.001)));dirty=true};
+window.onresize=()=>dirty=true;window.onhashchange=load;$('spin').textContent='Stop rotation';load();requestAnimationFrame(tick);
+})();
+</script></body></html>
