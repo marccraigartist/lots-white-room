@@ -162,7 +162,7 @@ function decode(k=0){
 $('words').onchange=e=>decode(+e.target.value)
 $('done').onclick=()=>$('reader').close()
 action.onclick=()=>{
- if(mode===2){location.href='jewellery.html#'+seed;return}
+ if(mode===2){location.href='setter.html#'+seed;return}
  if(mode===1){location.href='crochet.html#'+seed;return}
  if(!data)return
  if([12,15].includes(mode)){location.href=$('archive').href+'~original';return}
