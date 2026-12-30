@@ -23,23 +23,28 @@ class BotanicalPlate{
   const depth=mid.reduce((z,v)=>z+v[2],0)/mid.length,normal=this.project(s.v),light=Math.max(.18,Math.min(1,.59+.34*normal[2]+.17*normal[0]));
   return {kind:'leaf',s,g,left,right,mid,depth,light,points:left.concat(right)};
  }
- stem(n,parent,g,w0,w1){const p=this.project(parent.p),q=this.project(this.mix(parent.p,n.p,g)),m=this.project(this.add(this.mix(parent.p,n.p,.5*g),n.bend,g));return {kind:'stem',p,q,m,depth:(p[2]+q[2])*.5,points:[p,q,m],n,w0,w1};}
+ stem(n,parent,g,w0,w1){const p=this.project(parent.p),q=this.project(this.mix(parent.p,n.p,g)),m=this.project(this.add(this.mix(parent.p,n.p,.5*g),n.bend,g));const a=this.project(this.add(parent.p,parent.d,1)),b=this.project(this.add(this.mix(parent.p,n.p,g),this.mix(parent.d,n.d,g),1));return {kind:'stem',p,q,m,pa:[a[0]-p[0],a[1]-p[1]],qa:[b[0]-q[0],b[1]-q[1]],depth:(p[2]+q[2])*.5,points:[p,q,m],n,w0,w1};}
  path(ctx,arr,closed=false){ctx.beginPath();ctx.moveTo(arr[0][0],arr[0][1]);for(let j=1;j<arr.length-1;j++){const p=arr[j],q=arr[j+1];ctx.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);}const q=arr.at(-1);ctx.lineTo(q[0],q[1]);if(closed)ctx.closePath();}
  map(p){return [this.w/2+(p[0]-this.center[0])*this.scale*this.zoom+this.panX,this.h/2+(p[1]-this.center[1])*this.scale*this.zoom+this.panY,p[2]];}
  drawStem(o){
   const x=this.ctx,p=this.map(o.p),q=this.map(o.q),m=this.map(o.m),s=this.scale*this.zoom,dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1,ux=-dy/n,uy=dx/n,r0=Math.max(.45,o.w0*s),r1=Math.max(.35,o.w1*s);
   if(this.skeleton){x.beginPath();x.moveTo(p[0],p[1]);x.quadraticCurveTo(m[0],m[1],q[0],q[1]);x.strokeStyle='#202923';x.lineWidth=Math.max(.7,Math.min(2.3,r0*.3));x.stroke();return;}
-  const hue=o.n.root?44:96,sat=o.n.root?28:34,L=o.n.root?38:31;
+  const hue=o.n.root?42:94,sat=o.n.root?25:34,L=o.n.root?42:32;
+  const nor=d=>{const k=Math.hypot(d[0],d[1])||1;return [-d[1]/k,d[0]/k]};const a=nor(o.pa),b=nor(o.qa),c=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],rm=(r0+r1)*.5;
+  const pL=[p[0]+a[0]*r0,p[1]+a[1]*r0],pR=[p[0]-a[0]*r0,p[1]-a[1]*r0],qL=[q[0]+b[0]*r1,q[1]+b[1]*r1],qR=[q[0]-b[0]*r1,q[1]-b[1]*r1],mL=[m[0]+c[0]*rm,m[1]+c[1]*rm],mR=[m[0]-c[0]*rm,m[1]-c[1]*rm];
   let gradient=x.createLinearGradient(m[0]-ux*r0,m[1]-uy*r0,m[0]+ux*r0,m[1]+uy*r0);
-  gradient.addColorStop(0,this.color(hue,sat,L-9));gradient.addColorStop(.26,this.color(hue,sat,L+8));gradient.addColorStop(.47,this.color(hue,sat-6,L+24));gradient.addColorStop(.66,this.color(hue,sat,L+13));gradient.addColorStop(1,this.color(hue,sat,L-4));
-  x.beginPath();x.moveTo(p[0]+ux*r0,p[1]+uy*r0);x.quadraticCurveTo(m[0]+ux*(r0+r1)/2,m[1]+uy*(r0+r1)/2,q[0]+ux*r1,q[1]+uy*r1);x.quadraticCurveTo(q[0]+dx/n*r1,q[1]+dy/n*r1,q[0]-ux*r1,q[1]-uy*r1);x.quadraticCurveTo(m[0]-ux*(r0+r1)/2,m[1]-uy*(r0+r1)/2,p[0]-ux*r0,p[1]-uy*r0);x.quadraticCurveTo(p[0]-dx/n*r0*.15,p[1]-dy/n*r0*.15,p[0]+ux*r0,p[1]+uy*r0);x.closePath();x.fillStyle=gradient;x.fill();x.strokeStyle=this.color(hue,sat,L-13);x.lineWidth=.6;x.globalAlpha=.55;x.stroke();x.globalAlpha=1;
-  if(r0>2.5){x.beginPath();x.moveTo(p[0]+ux*r0*.16,p[1]+uy*r0*.16);x.quadraticCurveTo(m[0]+ux*r0*.18,m[1]+uy*r0*.18,q[0]+ux*r1*.15,q[1]+uy*r1*.15);x.strokeStyle=this.color(hue,18,L+29);x.lineWidth=Math.max(.4,r0*.075);x.globalAlpha=.48;x.stroke();x.globalAlpha=1;}
+  gradient.addColorStop(0,this.color(hue,sat,L-9));gradient.addColorStop(.27,this.color(hue,sat,L+6));gradient.addColorStop(.46,this.color(hue,sat-4,L+19));gradient.addColorStop(.72,this.color(hue,sat,L+8));gradient.addColorStop(1,this.color(hue,sat,L-5));
+  x.beginPath();x.moveTo(...pL);x.quadraticCurveTo(...mL,...qL);x.lineTo(...qR);x.quadraticCurveTo(...mR,...pR);x.closePath();x.fillStyle=gradient;x.fill();
+  // Join adjacent sections at an identical endpoint radius. Stroke only longitudinal boundaries.
+  x.beginPath();x.moveTo(...pL);x.quadraticCurveTo(...mL,...qL);x.moveTo(...pR);x.quadraticCurveTo(...mR,...qR);x.strokeStyle=this.color(hue,sat,L-10);x.lineWidth=.45;x.globalAlpha=.40;x.stroke();x.globalAlpha=1;
+  if(r0>3){x.beginPath();x.moveTo(p[0]+a[0]*r0*.14,p[1]+a[1]*r0*.14);x.quadraticCurveTo(m[0]+c[0]*rm*.14,m[1]+c[1]*rm*.14,q[0]+b[0]*r1*.14,q[1]+b[1]*r1*.14);x.strokeStyle=this.color(hue,18,L+23);x.lineWidth=Math.max(.35,r0*.05);x.globalAlpha=.4;x.stroke();x.globalAlpha=1;}
+
  }
  drawLeaf(o){
   if(this.skeleton)return;
   const x=this.ctx,s=o.s,l=o.left.map(p=>this.map(p)),r=o.right.map(p=>this.map(p)),m=o.mid.map(p=>this.map(p)),i=Math.floor(l.length/2),scl=this.scale*this.zoom,hw=s.width*o.g*scl;
   if(hw<.15)return;
-  let hue=s.hue,sat=s.radial?46+(s.shade%45):37+(s.shade%23),light=s.radial?45+o.light*24:24+o.light*29;
+  let hue=s.hue,sat=s.radial?41+(s.shade%37):30+(s.shade%22),light=s.radial?53+o.light*22:19+o.light*26;
   if(s.radial&&hue>65&&hue<155)sat*=.72;
   if(this.ink){sat=0;light=s.radial?82:67+o.light*13;}
   const edges=l.concat(r.slice().reverse()),gx=l[i][0],gy=l[i][1];let hx=r[i][0],hy=r[i][1];
@@ -68,7 +73,7 @@ class BotanicalPlate{
   for(let i=run.nodes.length-1;i>=0;i--){const n=run.nodes[i];if(n.born>age)continue;counts[i]+=smooth(age-n.born);if(n.parent>=0)counts[n.parent]+=counts[i];}
   for(const s of run.sheets){if(s.born>=age)continue;counts[s.parent]+=smooth((age-s.born)/s.duration)*.45;}
   for(let i=1;i<run.nodes.length;i++){const n=run.nodes[i],g=smooth(age-n.born);if(!g)continue;const parent=run.nodes[n.parent],root=n.root;
-   const width=(root?.035:.048)+(root?.023:.034)*Math.sqrt(Math.max(0,counts[i])),w0=width*(1.16),w1=width*.83;
+   const radius=j=>(root?.022:.041)+(root?.019:.029)*Math.sqrt(Math.max(0,counts[j]));const w1=radius(i),w0=parent.axis===n.axis&&parent.id!==0?radius(parent.id):w1*1.07;
    const stem=this.stem(n,parent,g,w0,w1);layers.push(stem);visible.push(...stem.points);}
   for(const s of run.sheets){let g=smooth((age-s.born)/s.duration);if(!g)continue;let leaf=this.leaf(s,g);layers.push(leaf);visible.push(...leaf.points);}
   visible.push(this.project([0,0,0]));let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const p of visible){minX=Math.min(minX,p[0]);minY=Math.min(minY,p[1]);maxX=Math.max(maxX,p[0]);maxY=Math.max(maxY,p[1]);}

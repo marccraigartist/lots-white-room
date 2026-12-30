@@ -30,8 +30,10 @@ Ordinary page visits and New seed use fresh cryptographic random 128-bit seeds. 
 
 ## Checks
 
-Run `node audit.cjs 12`. The audit validates 47 glyphs, two or more possible tissue types, one seed, all 12 compulsory first encounters, usable attached sections, finite coordinates and exact lamina attachment positions, finite caps and deterministic repeat runs. Check the actual results in audit.json. No Lean proof or validated biological predictive claim is made. Zero additional cost; all calculations run inside the visitor's browser.
+Run `node audit.cjs 12`. The audit validates 47 glyphs, one seed, all 12 compulsory first encounters, usable attached sections, finite coordinates and exact lamina attachment positions, finite caps and deterministic repeat runs. Check the actual results in audit.json. No Lean proof or validated biological predictive claim is made. Zero additional cost; all calculations run inside the visitor's browser.
 
 Example audited seeds:
 * [Single slender specimen](https://marccraigartist.github.io/lots-white-room/densities/unrepeatable-garden/index.html#8bc0a824d0fd4ef3505bf16d92c4a915)
-* [Branching specimen · Langlands](https://marccraigartist.github.io/lots-white-room/densities/unrepeatable-garden/index.html#b70f9049f60d615dc8f36edad2d4fe13-langlands)
+* [Branching specimen · Langlands](https://marccraigartist.github.io/lots-white-room/densities/unrepeatable-garden/index.html#91e9437530c9d2b54cc7fd9c8a4e8de2-langlands)
+
+Two explicit no-growth witnesses also pass the audit: [OFF](https://marccraigartist.github.io/lots-white-room/densities/unrepeatable-garden/index.html#16bc1faac07a41cb04cf1d9bab4f97b1) and [ON](https://marccraigartist.github.io/lots-white-room/densities/unrepeatable-garden/index.html#09b31ce54f346267d4762f6253918d3d-langlands). Each performs exactly twelve compulsory encounters and then remains as a single seed with zero new sections and sheets. The examples are deliberately selected, not estimates of outcome frequencies.

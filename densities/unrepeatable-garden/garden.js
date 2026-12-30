@@ -53,13 +53,13 @@ const growGarden=(()=>{
    if(!radial&&!root)dir=uni(add(dir,[0,-.18+prof.lift*.32,0]));
    const side=perp(dir,uni(cross(d,rad))),normal=uni(cross(dir,side));
    const scale=(radial?1.2:1)*(t.order===0?1:Math.max(.54,1-t.order*.16));
-   const length=scale*(radial?(1.35+1.4*prof.blossomSize+.6*v[9]/255):(.75+1.9*prof.leafLength+.55*v[9]/255));
-   const ratio=radial?(.12+.48*prof.broadness+.20*v[10]/255):(.065+.46*prof.broadness+.10*v[10]/255);
+   const length=scale*(radial?(2.05+2.0*prof.blossomSize+.85*v[9]/255):(.86+2.15*prof.leafLength+.75*v[9]/255));
+   const ratio=radial?(.12+.44*prof.broadness+.24*v[10]/255):(.035+.40*prof.broadness+.20*v[10]/255);
    const width=length*ratio,owner=t.owner;
    const shape={id:sheets.length,parent:n.id,tip:t.id,base:n.p.slice(),d:dir,u:side,v:normal,length,width,born:r,duration:4+v[11]%5,root,radial,phase:loc.az,
     curvature:(v[12]/255-.48)*.95+(radial?.22:prof.curl*.40),cup:radial?.28+.65*v[13]/255:(v[13]/255-.5)*.48,twist:(v[14]/255-.5)*1.4+prof.twist*.45,
     lobes:1+v[15]%7,ruffle:.035+.22*prof.ruffle*v[16]/255,asym:(v[17]/255-.5)*.40,point:.50+v[18]/255*.75,
-    veins:4+v[19]%8,hue:radial?by(prof.pigment+Math.round((v[20]-128)*.12))*360/256:prof.green+(v[20]-128)*.11,shade:v[21],owner,law:hex(t.tape),channel:math};
+    veins:4+v[19]%8,hue:radial?((prof.pigment/255*247+((prof.pigment/255*247)>58?113:0))+(v[20]-128)*.18+360)%360:prof.green+(v[20]-128)*.11,shade:v[21],owner,law:hex(t.tape),channel:math};
    if(!fit(add(shape.base,shape.d,shape.length)))return null;
    sheets.push(shape);field.push({p:add(n.p,rad,.9),weight:radial?.5:1});statistics.laminae++;if(radial)statistics.radial++;
    emit(r,radial?'radial primordium':'lamina primordium',{sheet:shape.id,node:n.id,tip:t.id,owner:owner+1,ratio,score:loc.score,bytes:v.slice(0,22),math});return shape;

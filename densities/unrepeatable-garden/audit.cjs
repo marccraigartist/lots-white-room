@@ -5,4 +5,4 @@ for(let n of r.nodes){assert(n.p.every(Number.isFinite));assert(n.parent<n.id);i
 for(let s of r.sheets){assert(s.length>0&&s.width>0);assert(s.parent>=0&&s.parent<r.nodes.length);assert.deepEqual(s.base,r.nodes[s.parent].p);assert(s.born>=r.nodes[s.parent].born);}
 if(i<2)assert.equal(JSON.stringify(r),JSON.stringify(ctx.growGarden(seed,{langlands})));
 results.push({seed,langlands,...r.summary});console.log(seed,langlands?'ON':'OFF',JSON.stringify(r.summary));}
-fs.writeFileSync(__dirname+'/audit.json',JSON.stringify({results},null,2));
+const quiet=[['16bc1faac07a41cb04cf1d9bab4f97b1',false],['09b31ce54f346267d4762f6253918d3d',true]].map(([seed,langlands])=>{const g=ctx.growGarden(seed,{langlands});assert.equal(g.nodes.length,1);assert.equal(g.sheets.length,0);assert.equal(g.summary.active,0);assert(g.summary.encounters.every(x=>x===1));return {seed,langlands,...g.summary}});fs.writeFileSync(__dirname+'/audit.json',JSON.stringify({results,quiet},null,2));
