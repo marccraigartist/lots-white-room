@@ -1,0 +1,197 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>WHITE ROOM · The Unwritten Language</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:white;color:#111;font:14px Arial;height:100dvh;display:flex;flex-direction:column;text-align:center}header,footer,nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}header{justify-content:space-between;padding:5px 3%}b,small{font:11px monospace;letter-spacing:1px;text-transform:uppercase}header b{font:bold 11px Arial;letter-spacing:2px}button,a,select,input{color:inherit;font:inherit;background:white;text-decoration:none;border:0;padding:0 11px;line-height:40px;border-radius:24px;cursor:pointer}select,input{border:1px solid #ccc;height:38px;max-width:100%}button:hover,a:hover{background:#eee}.dark{background:#111!important;color:white;padding:0 16px}main{flex:1;min-height:120px;overflow:hidden;position:relative}svg{width:100%;height:100%;display:block;touch-action:none}#sentence{font:clamp(19px,3vw,33px) Georgia;margin:6px 12px;overflow-wrap:anywhere}#meaning{margin:4px 12px 12px}footer{padding:6px 0 max(8px,env(safe-area-inset-bottom))}dialog{text-align:left;border:1px solid #222;width:min(580px,95vw);max-height:85dvh;line-height:1.5}dialog::backdrop{background:#fffd}dialog button,dialog a{text-decoration:underline}dialog button:first-child{float:right}dialog input{width:100%;font-size:16px;cursor:text}#dict{display:grid;grid-template-columns:1fr 1fr}#dict button{text-align:left;font:13px monospace;line-height:30px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{font-size:12px}select{display:block;width:100%;font-size:16px}#msg{color:#555}#meta{padding-top:5px}body.busy footer,body.busy nav,body.busy #guide{pointer-events:none;opacity:.3}
+@media(max-width:620px){button,a{font-size:12px;padding:0 7px}header span{display:none}small{font-size:10px}#sentence{font-size:19px}#dict button{font-size:11px}nav,footer{gap:0}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=guide>Grammar ＋</button></header>
+<small id=meta>12 LOTS WORKING</small>
+<main><svg id=art xmlns="http://www.w3.org/2000/svg" role=img aria-label="Living script. Drag to turn, pinch to zoom" viewBox="-500 -190 1000 380" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round"></svg></main>
+<div id=sentence></div><div id=meaning aria-live=polite></div>
+<div id=answer aria-live=polite></div><nav><button id=compose class=dark>Write</button><button id=read>Translate</button><button id=reply>Swap</button><button id=tell>Teach</button><button id=poem>Next phrase</button></nav>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh class=dark>New language</button></footer>
+<dialog id=editor><button onclick="this.parentNode.close()">Close ×</button><h3>Write a sentence</h3><div id=fields></div><p id=preview></p><button class=dark id=write>Inscribe</button></dialog>
+<dialog id=translator><button onclick="this.parentNode.close()">Close ×</button><h3>Read this language</h3><p>Enter a sentence in this language’s roman spelling. Keep spaces between words. Change a root using the word list below. To carry the meaning across to another language, translate first and then tap New language.</p><input id=entry spellcheck=false autocapitalize=none aria-label="Roman spelling"><p id=msg></p><button id=parse class=dark>Translate</button><button id=clip>Copy words</button><div id=lex></div></dialog>
+<dialog id=book><button onclick="this.parentNode.close()">Close ×</button><h3 id=title></h3><div id=rules></div><div id=dict></div><h3>Three operations</h3>
+<p>The twelve LOTS supply the gestures. I set the meanings and the rules that turn their output into a language. The mathematical operations below are adapted from constantterm/gln.</p>
+<p><a id=ten>Tensor products ↗</a> Eight primes meet six others. Their 48 distinct products assign a consonant and vowel to each root, with one free slot.</p>
+<p><a id=wey>Partial Weyl ↗</a> Three tail reversals put subject, verb and object in order.</p>
+<p><a id=weil>Real Weil ↗</a> For two positive weights at parameter zero, the sum and absolute difference govern the strokes and affixes. Equal weights split the difference into twin marks.</p>
+<button id=trace>Download language + LOTS trace</button></dialog>
+<script>
+const $=id=>document.getElementById(id),TAU=2*Math.PI,{cos,sin}=Math
+const nouns='room thread shadow stone bird mirror tide seed river body door stranger eye forest bridge hand moon wall flower star witness echo flame dream'.split(' '),verbs='hold forget carry follow see touch become hide name cross gather find'.split(' '),adj=['','silent','broken','empty','living','last','invisible','folded','distant','black','white','unwritten'],terms=[...nouns,...verbs,...adj.slice(1)]
+const labels=['Subject','Object','Subject quality','Object quality','Verb','Time','Polarity','Form'],choices=[nouns,nouns,adj,adj,verbs,['present','past','future'],['positive','negative'],['statement','question']]
+const past='held forgot carried followed saw touched became hid named crossed gathered found'.split(' ')
+function english([a,b,c,d,v,t,n,q]){
+ let np=(i,j)=>'the '+(j?adj[j]+' ':'')+nouns[i],aux=['does','did','will'][t],verb=verbs[v],u=np(a,c),o=np(b,d)
+ let s=q?aux+' '+u+(n?' not ':' ')+verb:u+' '+(n||t===2?aux+(n?' not ':' ')+verb:t?past[v]:verb==='carry'?'carries':verb==='cross'?'crosses':verb==='touch'?'touches':verb+'s')
+ return s[0].toUpperCase()+s.slice(1)+' '+o+(q?'?':'.')
+}
+function language(marks){
+ let lots=Array.from({length:12},(_,i)=>marks.filter(m=>m.i===i)),weights=lots.map(g=>g.reduce((x,m)=>m.v.map((z,j)=>(x[j]*31+z+m.symbol)%65521),Array(20).fill(0)))
+ function val(i){return weights[i%12][Math.floor(i/12)%20]}
+ function mix(a,k){a=[...a];for(let i=a.length-1;i;i--){let j=val(k+i)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ let C=mix('ptklmnsrvzfbdgh',0),V=mix(['a','e','i','o','u','ai'],17)
+ let pairs=[2,3,5,7,11,13,17,19].flatMap((x,i)=>[23,29,31,37,41,43].map((y,j)=>({x,y,i,j,z:x*y}))).sort((a,b)=>a.z-b.z)
+ let slots=mix(pairs,29).slice(0,47),roots=slots.map(({i,j})=>C[i]+V[j])
+ let cut=[val(82)%3,val(83)%3,val(81)%3],order=cut.reduce((a,k)=>a.slice(0,k).concat(a.slice(k).reverse()),[0,1,2])
+ let p=1+val(84)%9,h=1+val(85)%9,S=p+h,D=Math.abs(p-h),pre=S%2===0,before=D%2===0
+ let aff=mix(C.slice(8),86).map((c,i)=>c+V[(S+i*D)%6])
+ function forms(a){
+ let [x,y,m,k,v,t,n,q]=a
+ let wrap=(r,f)=>pre?[...f,r]:[r,...f]
+ let noun=(i,j,b)=>{let word=wrap(i,[47+b]);return j?(before?[[35+j],word]:[word,[35+j]]):[word]}
+ let parts=[noun(x,m,0),[wrap(24+v,[49+t,...(n?[52]:[]),...(q?[53]:[])])],noun(y,k,1)]
+ return order.flatMap(i=>parts[i])
+ }
+ let tokens=roots.concat(aff)
+ function encode(a){return forms(a).map(w=>w.map(i=>tokens[i]).join('')).join(' ')}
+ let table=new Map()
+ for(let role=0;role<2;role++)for(let i=0;i<24;i++)table.set(pre?aff[role]+roots[i]:roots[i]+aff[role],[role,i])
+ for(let i=1;i<12;i++)table.set(roots[35+i],[3,i])
+ for(let v=0;v<12;v++)for(let t=0;t<3;t++)for(let n=0;n<2;n++)for(let q=0;q<2;q++){
+ let w=forms([0,0,0,0,v,t,n,q])[order.indexOf(1)]
+ table.set(w.map(i=>tokens[i]).join(''),[2,v,t,n,q])
+ }
+ function decode(s){
+ s=s.trim().toLowerCase().replace(/[?.!]$/,'').replace(/\s+/g,' ')
+ let a=[0,0,0,0,0,0,0,0],W=s.split(' ').map(w=>table.get(w))
+ if(W.some(w=>!w))throw Error('Unknown word. Check the root and its attached endings or beginnings.')
+ for(let i=0;i<W.length;i++){
+ let [k,v,...rest]=W[i]
+ if(k===3){let b=W[i+(before?1:-1)]?.[0];if(!(b<2))throw Error('Put the quality '+(before?'before':'after')+' its noun.');a[2+b]=v}
+ else if(k===2)a.splice(4,4,v,...rest)
+ else a[k]=v
+ }
+ if(encode(a)!==s)throw Error('Check the word order. Use one subject, one verb and one object.')
+ return a
+ }
+ let sample=i=>choices.map((c,j)=>val(99+(i*8+j)%136)%c.length)
+ return {C,V,p,h,S,D,pre,before,cut,order,aff,roots,tokens,slots,forms,encode,decode,sample,val,weights}
+}
+let L,a,seed,worker,trace,seq=0,spin=false,yaw=0,pitch=0,z=1,x=0,y=0,last=0
+function glyphs(L,a,yaw,pitch,z,x,y){
+ let words=L.forms(a),shapes=[],pos=0,style=L.val(24)%5,skew=(L.val(25)%11-5)*.00145
+ const f=n=>Math.round(n*10)/10
+ let widths=words.map(w=>w.reduce((u,i)=>u+(i<47?125:57),0)+48),scale=940/widths.reduce((a,b)=>a+b,0)
+ pos=-470
+ words.forEach((word,j)=>{
+ let wordStart=pos
+ word.forEach((id,k)=>{
+ let small=id>=47,r=small?28:60,{i:c,j:v}=small?{i:id-47,j:(id+L.D)%6}:L.slots[id],X=pos+r*scale,Y=small?(L.pre?-47:47):0
+ let sign=(L.val(130+c)%2?1:-1),b=L.val(150+c)%19/3,turn=2+(L.val(164+c)%5),phase=v*TAU/6,amp=small?.48:1
+ function pt(u,v,w=0){
+ let d=u*cos(yaw)-w*sin(yaw),e=w*cos(yaw)+u*sin(yaw)
+ return f(X+(d+v*skew)*r*scale)+','+f(Y+(v*cos(pitch)-e*sin(pitch))*amp*.84)
+ }
+ function stroke(d,width,fill='none'){shapes.push('<path d="'+d+'" stroke-width="'+f(width)+'" fill="'+fill+'"/>')}
+ let count=small?3:3+L.S%7
+ for(let n=0;n<count;n++){
+ let h=n/(count-1)-.5,d=''
+ let steps=style===1?turn+2:64
+ for(let ii=0;ii<=steps;ii++){
+ let t=ii/steps,T=t*TAU,A=b+T*(1+turn/4)+phase*.34,R=.17+t*.79+.19*h
+ let [u,V]=[
+ [R*cos(A),125*R*sin(A)],
+ [sign*(ii%2?1:-1)*(.48+.39*cos(A))+.3*h,(t-.5)*248+27*h*sin(A)],
+ [.72*sin(T+b+h*.42)+.22*cos(turn*T+phase),110*sin(2*T+phase+.22*h)+26*h],
+ [sign*(t*1.8-.9)+.32*sin(A+h),132*cos(A*.7+h*.28)*(1-.62*t)+40*h],
+ [(.7+.2*h)*cos(T+phase)+.25*sin(A*2),128*sin(T+b)*cos(T*turn/2+.28*h)]
+ ][style]
+ d+=(ii?'L':'M')+pt(u,V,55*sin(A+h))
+ }
+ stroke(d,n===0?2.5:.78)
+ }
+ let top=sign*105
+ stroke('M'+pt(-.84,top)+'Q'+pt(.34,top*.3,26)+' '+pt(.64,-top),1.3)
+ for(let l=0;l<3;l++)if(c&(1<<l))stroke('M'+pt(-.86+l*.27,top)+'l4,-5 4,5 -4,5Z',.8,'black')
+ for(let l=0;l<=v;l++)stroke('M'+pt(.77,-top+sign*l*10)+'l'+(small?4:9)+',-3',1.7)
+ if(!L.D)for(let s of [-1,1])stroke('M'+pt(0,0)+'q'+(s*r*scale)+',-38 0,-48Z',1)
+ pos+=(small?57:125)*scale
+ })
+ let baseline=143+L.D*1.8
+ shapes.push('<path stroke-width=".7" d="M'+f(wordStart)+','+baseline+'h'+f(pos-wordStart)+'"/>')
+ pos+=48*scale
+ })
+ return '<g transform="translate('+x+' '+y+') scale('+z+')">'+shapes.join('')+'</g>'
+}
+const names=['subject','verb','object'],art=$('art')
+const facts=new Map()
+function draw(){if(L)art.innerHTML=glyphs(L,a,yaw,pitch,z,x,y)}
+function reset(){spin=false;$('spin').textContent='Rotate';yaw=pitch=x=y=0;z=1;draw()}
+function show(b){
+ a=b;$('answer').textContent='';$('tell').textContent=a[7]?'Ask':'Teach';history.replaceState(null,'','#'+seed+'-'+a.map(n=>n.toString(36)).join(''))
+ $('sentence').textContent=L.encode(a);$('meaning').textContent=english(a)
+ $('meta').textContent=L.roots.slice(0,2).join('')+'  /  '+L.order.map(i=>names[i][0]).join('')+'  /  12 LOTS'
+ $('back').href='expressions.html#3-'+seed
+ reset()
+}
+function load(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-([a-z0-9]{8}))?$/)
+ if(!m)return fresh()
+ seed=m[1];worker?.terminate();seq=0;document.body.className='busy';$('meta').textContent='12 LOTS WORKING …'
+ worker=new Worker('gln-worker.js')
+ worker.onmessage=e=>{
+ trace=e.data;L=language(trace.marks);let b=m[2]?.split('').map(n=>parseInt(n,36))
+ document.body.className=''
+ show(b&&b.every((n,i)=>n<choices[i].length)?b:L.sample(0))
+ $('title').textContent=L.roots.slice(0,2).join('')+' · grammar'
+ $('rules').textContent=guide()
+ $('dict').replaceChildren(...terms.map((term,i)=>{let el=document.createElement('button');el.textContent=L.roots[i]+' · '+term;el.onclick=()=>{let b=a.slice();b[i<24?0:i<36?4:2]=i<24?i:i<36?i-24:i-35;show(b);$('book').close()};return el}))
+ }
+ worker.onerror=()=>$('meta').textContent='Reload to retry LOTS'
+ worker.postMessage({seed,mode:3,past:''})
+}
+$('tell').onclick=()=>{
+ let key=a.slice(0,6).join('/'),out=$('answer')
+ if(!a[7]){facts.set(key,a[6]);out.textContent='Remembered for this visit · '+facts.size+' facts';return}
+ if(!facts.has(key)){out.textContent='Unknown. Teach a statement with the same nouns, qualities, verb and time.';return}
+ let b=[...a.slice(0,6),facts.get(key),0];out.textContent='↳ '+L.encode(b)+'   /   '+english(b)
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')+(a?'-'+a.map(n=>n.toString(36)).join(''):'')}
+function guide(){
+ let [s,o,p,t,f,n,q]=L.aff
+ return 'Teach a statement, then use Write to ask about it. Facts follow you across languages until reload. A later statement replaces an earlier one about the same relation. Links share only the current sentence. '+L.order.map(i=>names[i]).join(' → ')+'. Qualities go '+(L.before?'before':'after')+' their noun as separate words. Attach markers '+(L.pre?'before':'after')+' each root. Subject '+s+', object '+o+'. Verb markers in order — present '+p+', past '+t+', future '+f+', optional negative '+n+', optional question '+q+'. Smaller signs are markers. Diamonds encode consonant bits, slashes count vowels. Tap a root below to try it in the sentence.'
+}
+choices.forEach((c,i)=>{
+ let label=document.createElement('label'),s=document.createElement('select');label.textContent=labels[i];label.append(s);$('fields').append(label)
+ c.forEach((w,j)=>s.add(new Option(w||'—',j)))
+})
+let fields=[...document.querySelectorAll('select')],values=()=>fields.map(s=>+s.value)
+$('fields').onchange=()=>$('preview').textContent=english(values())+'  /  '+L.encode(values())
+$('compose').onclick=()=>{fields.forEach((s,i)=>s.value=a[i]);$('fields').onchange();$('editor').showModal()}
+$('write').onclick=()=>{show(values());$('editor').close()}
+$('reply').onclick=()=>show([a[1],a[0],a[3],a[2],...a.slice(4)])
+$('poem').onclick=()=>{let b=L.sample(++seq);if(seq>=17)b=choices.map((c,j)=>(L.val((seq+j)%240)+Math.floor(Math.random()*c.length))%c.length);show(b)}
+$('read').onclick=()=>{
+ $('entry').value=L.encode(a);$('msg').textContent=guide().split('sentence. ').at(-1).split(' Smaller')[0];$('lex').textContent=terms.map((w,i)=>L.roots[i]+' = '+w).join('  ·  ');$('translator').showModal()
+}
+$('parse').onclick=()=>{try{show(L.decode($('entry').value));$('translator').close()}catch(e){$('msg').textContent=e.message}}
+$('entry').onkeydown=e=>{if(e.key==='Enter')$('parse').click()}
+$('guide').onclick=()=>$('book').showModal()
+$('fresh').onclick=fresh
+$('fit').onclick=reset
+$('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
+function tick(t){if(spin&&t-last>45){yaw+=.021;last=t;draw()}requestAnimationFrame(tick)}
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f){z=Math.min(10,Math.max(.3,z*f));draw()}
+art.onpointerdown=e=>{spin=false;$('spin').textContent='Rotate';art.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+art.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span(),k=Math.max(1000/art.clientWidth,380/art.clientHeight);x+=(u-q[1])*k;y+=(v-q[2])*k;scale(d/q[0])}
+ else{yaw+=(e.clientX-p[0])*.01;pitch+=(e.clientY-p[1])*.01;draw()}
+}
+art.onpointercancel=art.onpointerup=art.onlostpointercapture=e=>fingers.delete(e.pointerId)
+art.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+$('ten').href=source+4083;$('wey').href=source+'943-L944';$('weil').href=source+'385-L392'
+function save(ext,data,type){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type}));link.download='Unwritten-'+seed+'.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
+$('svg').onclick=()=>save('svg',art.outerHTML.replace('<svg ','<svg width="2000" height="760" ').replace(/<g /,'<rect x="-500" y="-190" width="1000" height="380" fill="white" stroke="none"/><g '),'image/svg+xml')
+$('trace').onclick=()=>save('json',JSON.stringify({seed,source,language:L,terms,guide:guide(),message:L.encode(a),english:english(a),marks:trace.marks,tapes:trace.tapes}),'application/json')
+async function copy(id,s){try{await navigator.clipboard.writeText(s);let b=$(id),old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1100)}catch{prompt('Copy',s)}}
+$('copy').onclick=()=>copy('copy',location.href)
+$('clip').onclick=()=>copy('clip',$('entry').value)
+onhashchange=load;load();requestAnimationFrame(tick)
+</script></html>
