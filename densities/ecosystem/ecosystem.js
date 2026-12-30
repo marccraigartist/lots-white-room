@@ -11,9 +11,35 @@ const ecoByte=n=>n&255, poskey=(x,y,z)=>x+','+y+','+z;
 const hexlaw=t=>t.map(x=>x.toString(16).padStart(2,'0')).join('');
 const glyphTrace=q=>[...new Set(q.steps.flatMap(s=>s.path.map(p=>p.g)))].map(g=>language.names[g]);
 const bdist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.z-b.z));
+// The same three finite artistic translations used in the original Alien Botany.
+// This is not a computation of the Langlands correspondence.
+function langlandsChannels(r,peer){
+ const w=1+r[0]%9, weights=(r[6]&1)?[w,-w]:[0];
+ const polar=t=>[Math.cos(t),Math.sin(t)], product=([a,b],[c,d])=>[a*c-b*d,a*d+b*c];
+ const A=weights.map(n=>polar(n*.24)),B=[polar(r[1]/256*Math.PI*2),polar(peer/256*Math.PI*2)];
+ const tensor=A.flatMap(a=>B.map(b=>product(a,b)));
+ const factor=tensor.reduce((z,[x,y])=>product(z,[1-.53*x,-.53*y]),[1,0]);
+ const fold=Math.min(3.8,Math.hypot(...factor));
+ const mean=tensor.reduce((n,z)=>n+z[0],0)/tensor.length;
+ return {weights,tensorRank:tensor.length,tensorReal:mean,eulerMagnitude:fold,bytes:[weights.length===1?0:128+w,Math.max(0,Math.min(255,Math.round(127.5*(1+mean)))),Math.round(255*fold/3.8)]};
+}
 function runEcosystem(seed, options={}){
  if(!/^[0-9a-f]{24}$/i.test(seed))throw Error('A seed is exactly twelve hexadecimal bytes.');
- const limits={...ABI,...options};
+ const {langlands=false,...overrides}=options,limits={...ABI,...overrides};
+ const math={encounter:{probes:0,used:0},parent:{probes:0,used:0},inheritance:{probes:0,used:0},cell:{probes:0,used:0}};
+ function lawExecute(tape,input,peer,stage){
+  const probe=execute(tape,input);
+  if(!langlands)return probe;
+  math[stage].probes++;
+  // The first native result decides whether to use the optional channel.
+  if(!(probe.r[7]&1))return probe;
+  const channel=langlandsChannels(probe.r,peer),observed=input.slice();
+  [2,3,6].forEach((k,j)=>observed[k]=ecoByte(observed[k]^channel.bytes[j]));
+  const q=execute(tape,observed);math[stage].used++;
+  return {...q,gln:{...channel,input:input.slice(),observed}};
+ }
+ const mathSnapshot=()=>Object.fromEntries(Object.entries(math).map(([k,v])=>[k,{...v}]));
+
  const agents=seed.match(/../g).map((s,i)=>{const a=artist(parseInt(s,16),i);a.tape=bootstrap(a);return {...a,mail:a.memory,retired:false,visits:0,sleep:0}});
  const organisms=[], cells=new Map(), occupied=new Map(), rounds=[], events=[], births=[];
  let cid=0, capHits={cells:0,organisms:0,space:0}, end='observation horizon', maxGen=0, maxCells=0,maxOrgs=0;
@@ -41,7 +67,7 @@ function runEcosystem(seed, options={}){
  founder(0);founder(1);
  const snapshot=(r,encounters=[])=>{
   let live=getLive();maxCells=Math.max(maxCells,cells.size);maxOrgs=Math.max(maxOrgs,live.length);
-  rounds.push({round:r,encounters,alive:live.length,cells:Array.from(cells.values(),c=>[c.id,c.org,c.x,c.y,c.z,c.state,c.form,c.parent,c.born]),organisms:live.map(o=>({id:o.id,parents:o.parents,gen:o.gen,active:o.active,color:o.color,count:o.cellIds.size,law:hexlaw(o.law),version:o.lawVersion})),generation:maxGen,retired:agents.filter(a=>a.retired).length});
+  rounds.push({round:r,encounters,alive:live.length,cells:Array.from(cells.values(),c=>[c.id,c.org,c.x,c.y,c.z,c.state,c.form,c.parent,c.born]),organisms:live.map(o=>({id:o.id,parents:o.parents,gen:o.gen,active:o.active,color:o.color,count:o.cellIds.size,law:hexlaw(o.law),version:o.lawVersion})),generation:maxGen,retired:agents.filter(a=>a.retired).length,...(langlands?{langlands:mathSnapshot()}: {})});
  };
  snapshot(0);
  for(let r=1;r<=limits.rounds;r++){
@@ -56,11 +82,11 @@ function runEcosystem(seed, options={}){
    let input=[a.memory,old[peer].mail,ecoByte(cells.size),ecoByte(start.length),ecoByte(r),i,ecoByte(target.cellIds.size),ecoByte(second.gen)];
    // Synthesise and evaluate successor programs with that LOT's incumbent program.
    const s=synth(a,old[peer],old[peer].mail,ecoByte(cells.size^start.length),ecoByte(r));
-   const q=execute(s.program,input),v=q.r.concat(q.stream,q.next);
+   const q=lawExecute(s.program,input,old[peer].mail,"encounter"),v=q.r.concat(q.stream,q.next);
    a.tape=q.next.slice();a.memory=crossWord(a.memory,q.r[2]);a.mail=q.stream.at(-1);a.visits++;
    if((v[7]&31)===0)a.retired=true;
    else if((v[7]&7)===1)a.sleep=1+(v[6]&1);
-   return {i,peer,target:target.id,second:second.id,v,program:s.program.slice(),law:q.next.slice(),kind:'encounter',chosen:s.chosen,scores:s.alternatives.map(x=>x.score),glyphs:glyphTrace(q),retired:a.retired,sleep:a.sleep};
+   return {i,peer,target:target.id,second:second.id,v,program:s.program.slice(),law:q.next.slice(),kind:'encounter',chosen:s.chosen,scores:s.alternatives.map(x=>x.score),glyphs:glyphTrace(q),retired:a.retired,sleep:a.sleep,...(langlands?{langlands:q.gln??null}: {})};
   });
   // Resolve all proposals in an order specified by the emitted ecoByte (no growth preference).
   const active=plans.filter(p=>p.kind==='encounter').sort((a,b)=>a.v[8]-b.v[8]||a.i-b.i);
@@ -88,10 +114,10 @@ function runEcosystem(seed, options={}){
      const ac=cells.get([...a.cellIds][v[5]%a.cellIds.size]),bc=cells.get([...b.cellIds][v[6]%b.cellIds.size]);
      const dist=bdist(ac,bc);
      // Reproduction is gated by both executable parental laws, not by a fixed fertility rate.
-     const qa=execute(a.law,[ac.state,bc.state,ecoByte(a.cellIds.size),ecoByte(b.cellIds.size),ecoByte(r),v[2],ecoByte(dist),0xB1]);
-     const qb=b===a?qa:execute(b.law,[bc.state,ac.state,ecoByte(b.cellIds.size),ecoByte(a.cellIds.size),ecoByte(r),v[2],ecoByte(dist),0xB1]);
+     const qa=lawExecute(a.law,[ac.state,bc.state,ecoByte(a.cellIds.size),ecoByte(b.cellIds.size),ecoByte(r),v[2],ecoByte(dist),0xB1],bc.state,"parent");
+     const qb=b===a?qa:lawExecute(b.law,[bc.state,ac.state,ecoByte(b.cellIds.size),ecoByte(a.cellIds.size),ecoByte(r),v[2],ecoByte(dist),0xB1],ac.state,"parent");
      let acceptA=!!(qa.r[0]&1),acceptB=!!(qb.r[0]&1);
-     let info={lot,parents:a===b?[a.id]:[a.id,b.id],distance:dist,acceptA,acceptB};
+     let info={lot,parents:a===b?[a.id]:[a.id,b.id],distance:dist,acceptA,acceptB,...(langlands?{langlandsParents:[qa.gln??null,qb.gln??null]}: {})};
      if(!acceptA||!acceptB){result='parental law declined';emit(r,'refusal',info);break;}
      if(organisms.length>=limits.organisms){capHits.organisms++;result='organism capacity';emit(r,'blocked',{...info,reason:result});break;}
      // LOT chooses placement near a parent. Heritable law is recombined by the LOT's own program.
@@ -100,7 +126,7 @@ function runEcosystem(seed, options={}){
       if(cells.size>=limits.cells)capHits.cells++;if(!valid(p0))capHits.space++;
       result='proposed location unavailable';emit(r,'blocked',{...info,reason:result});break;
      }
-     const mix=execute(p.program,[qa.r[1],qb.r[1],a.gen&255,b.gen&255,ac.state,bc.state,v[11],0xC2]);
+     const mix=lawExecute(p.program,[qa.r[1],qb.r[1],a.gen&255,b.gen&255,ac.state,bc.state,v[11],0xC2],qb.r[1],"inheritance");
      const length=Math.max(a.law.length,b.law.length), law=[], inheritance=[];
      for(let j=0;j<length;j++){
       const bitSel=(mix.next[j%mix.next.length]>>(j%8))&1;
@@ -113,7 +139,7 @@ function runEcosystem(seed, options={}){
      const c=put(child,p0,mix.r[4],mix.r[6],null,r);
      if(!c)throw Error('validated birth failed');
      maxGen=Math.max(maxGen,gen);result='offspring '+(child.id+1)+' · generation '+gen;
-     const birth={...info,child:child.id,generation:gen,cell:c.id,inheritance,law:hexlaw(law),parentLaws:[hexlaw(a.law),hexlaw(b.law)],active:child.active};
+     const birth={...info,child:child.id,generation:gen,cell:c.id,inheritance,law:hexlaw(law),parentLaws:[hexlaw(a.law),hexlaw(b.law)],active:child.active,...(langlands?{langlandsInheritance:mix.gln??null}: {})};
      births.push({round:r,...birth});emit(r,'birth',birth);
      break;
     }
@@ -137,7 +163,7 @@ function runEcosystem(seed, options={}){
     let t=oldSpace.get(poskey(c.x+dx,c.y+dy,c.z+dz));
     if(t!==undefined){let n=cells.get(t);if(n.org===c.org)own++;else foreign++;signal^=n.state;}
    }
-   let q=execute(o.law,[c.state,own,foreign,signal,ecoByte(r-c.born),ecoByte(o.gen),ecoByte(c.x^c.y^c.z),0xD3]);
+   let q=lawExecute(o.law,[c.state,own,foreign,signal,ecoByte(r-c.born),ecoByte(o.gen),ecoByte(c.x^c.y^c.z),0xD3],signal,"cell");
    const v=q.r,mode=v[0]&7;
    for(const g of q.steps[0].path)seen.add(g.g);
    let dir=DIRS[v[1]%26],p={x:c.x+dir[0],y:c.y+dir[1],z:c.z+dir[2]};
@@ -160,12 +186,12 @@ function runEcosystem(seed, options={}){
    for(const d of destinations)if(put(o,d,v[2],v[3],c.id,r))counts.add++;else counts.blocked++;
   }
   if(writes.length)emit(r,'development',{...counts,executions:writes.length,glyphs:[...seen].map(g=>language.names[g])});
-  for(const p of plans)trace.push(p.kind==='encounter'?{lot:p.i+1,peer:p.peer+1,kind:p.kind,target:p.target,action:p.action,result:p.result,chosen:p.chosen,scores:p.scores,glyphs:p.glyphs,retired:p.retired,sleep:p.sleep}: {lot:p.i+1,kind:p.kind});
+  for(const p of plans)trace.push(p.kind==='encounter'?{lot:p.i+1,peer:p.peer+1,kind:p.kind,target:p.target,action:p.action,result:p.result,chosen:p.chosen,scores:p.scores,glyphs:p.glyphs,retired:p.retired,sleep:p.sleep,...(langlands?{langlands:p.langlands}: {})}: {lot:p.i+1,kind:p.kind});
   snapshot(r,trace);
   if(!cells.size){end='extinction';break;}
   if(agents.every(a=>a.retired)&&!getLive().some(o=>o.active)){end='all LOTS retired; dormant world';break;}
  }
- const summary={seed,rounds:rounds.length-1,maxCells,maxOrgs,maxGeneration:maxGen,totalBirths:births.length,crossBirths:births.filter(b=>b.parents.length===2).length,cellAdditions:events.filter(e=>e.type==='development').reduce((a,b)=>a+b.add,0),encounters:agents.map(a=>a.visits),end,capHits,finalCells:cells.size,finalOrgs:getLive().length};
+ const summary={seed,rounds:rounds.length-1,maxCells,maxOrgs,maxGeneration:maxGen,totalBirths:births.length,crossBirths:births.filter(b=>b.parents.length===2).length,cellAdditions:events.filter(e=>e.type==='development').reduce((a,b)=>a+b.add,0),encounters:agents.map(a=>a.visits),end,capHits,finalCells:cells.size,finalOrgs:getLive().length,...(langlands?{langlands:mathSnapshot()}: {})};
  return {seed,abi:limits,glyphs:language.names.slice(),summary,rounds,events,births};
 }
-if(typeof self!=='undefined')self.onmessage=e=>{try{self.postMessage({ok:true,run:runEcosystem(e.data.seed)});}catch(e){self.postMessage({ok:false,error:String(e)});}};
+if(typeof self!=='undefined')self.onmessage=e=>{try{self.postMessage({ok:true,run:runEcosystem(e.data.seed,{langlands:e.data.langlands===true})});}catch(e){self.postMessage({ok:false,error:String(e)});}};
