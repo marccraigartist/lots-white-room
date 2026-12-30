@@ -1,0 +1,186 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>09 · Museum of Broken Knowledge — WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;color:#111;background:white;font:14px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;padding: max(9px,env(safe-area-inset-top)) 3% max(12px,env(safe-area-inset-bottom))}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:5px}a,button,select{color:inherit;font:inherit;background:white;border:none;text-decoration:none;cursor:pointer;padding:10px 6px}b,header a{letter-spacing:.14em;font-size:11px;font-weight:bold}main{position:relative;flex:1;min-height:0}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}h1{text-align:center;font:normal clamp(23px,4vw,42px) Georgia;margin:7px 0}small,output{display:block;text-align:center;font:11px monospace;letter-spacing:.09em}nav,footer{justify-content:center;flex-wrap:wrap}nav button{border-bottom:1px solid #ddd;color:#666}button.active,footer button:last-child{background:#111;color:white;border-radius:30px;padding:11px 16px}input{accent-color:black;width:min(590px,90%);margin:9px auto}dialog{width:min(550px,94vw);max-height:84dvh;overflow:auto;border:1px solid;padding:21px;line-height:1.5}dialog a{text-decoration:underline;padding:0}dialog::backdrop{background:#fffc}table{font:12px monospace;width:100%;text-align:left}td{border-bottom:1px solid #ddd;padding:5px 0}#hint{font:14px Georgia;text-align:center;min-height:20px;margin:5px auto}select{max-width:43vw}button{touch-action:manipulation}@media(max-width:540px){body{font-size:12px;padding-inline:1%}nav,footer{gap:1px}button.active,footer button:last-child{padding:10px 9px}header a{letter-spacing:.04em}#hint{font-size:13px}}@media(max-height:520px){h1,small{display:none}button,select{padding-block:5px}input{margin:1px auto}}
+@media(max-width:540px){h1{font-size:20px}footer button{font-size:11px;padding-inline:4px}}#hint{overflow-wrap:anywhere}dialog{overflow-wrap:anywhere}</style>
+<header><a id=back>← WHITE ROOM</a><select id=paper aria-label="Paper"></select><button id=notes>12 LOTS ＋</button></header>
+<h1>Museum of Broken Knowledge</h1><small>09　 /　 MARC CRAIG</small>
+<main><canvas aria-label="Drag to turn, pinch to zoom, two fingers to pan"></canvas></main>
+<output id=status>READING THE PAPER</output><div id=hint>Drag to turn · Pinch to zoom</div>
+<nav id=phases><button>Belief</button><button>Fracture</button><button>Void</button><button>Repair</button><button>Second body</button></nav>
+<input type=range min=0 max=32 step=.01 value=0 aria-label="Time" id=time>
+<footer><button id=play>Pause</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=next>Next paper</button><button id=share>Copy link</button><button id=fresh>New attempt</button></footer>
+<dialog id=info><button style="float:right" onclick="this.parentNode.close()">Close ×</button><div id=report></div></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),buttons=[...$('phases').children]
+const {sin,cos,PI}=Math,T=2*PI,cl=x=>Math.min(1,Math.max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+const papers=[{"title": "Palaeoclimate constraints on the impact of 2 °C anthropogenic warming and beyond", "url": "https://doi.org/10.1038/s41561-018-0146-0", "notice": "https://doi.org/10.1038/s41561-018-0196-3", "field": "Palaeoclimate", "where": "Ice cover · reference number", "bad": "010", "fix": "107", "pool": [], "y": 0.86, "sig": [[89, 12, 17, -6.946808], [121, 219, 16, -10.453151], [125, 83, 17, -5.513878], [117, 145, 16, -7.777487], [96, 112, 13, -5.783869], [98, 187, 9, -7.305413], [86, 124, 12, -9.48244], [97, 184, 13, -2.740239], [98, 240, 7, -2.592114], [107, 19, 16, -6.956549], [119, 223, 17, -3.020611], [86, 0, 7, -2.597396]], "words": 226, "links": 80}, {"title": "Ocean heat forced West Antarctic Ice Sheet retreat after the Last Glacial Maximum", "url": "https://doi.org/10.1038/s41467-026-68949-5", "notice": "https://doi.org/10.1038/s41467-026-72192-3", "field": "Glaciology", "where": "Figure 1 · sediment core PS75/", "bad": "191", "fix": "192", "pool": [], "y": 0.27, "sig": [[66, 139, 4, 0.453619], [81, 50, 2, 0.8942], [81, 202, 3, 0.686832], [90, 87, 5, 0.490434], [67, 103, 2, 0.816966], [74, 221, 3, 0.8413], [55, 196, 7, 0.145516], [70, 107, 3, 0.7355], [67, 90, 1, 0.9471], [107, 251, 4, 0.61656], [68, 79, 2, 0.816966], [75, 112, 6, 0.292452]], "words": 174, "links": 21}, {"title": "In the observational record half a degree matters", "url": "https://doi.org/10.1038/nclimate3320", "notice": "https://doi.org/10.1038/s41558-017-0055-z", "field": "Climate observations", "where": "Figure 1 · HadEX2 legend", "bad": "red", "fix": "blue", "pool": ["red", "blue", "grey", "green", "violet", "orange", "black", "pink", "gold", "cyan", "white", "brown"], "y": 0.31, "sig": [[17, 22, 0, 1.0], [16, 165, 0, 1.0], [17, 252, 0, 1.0], [12, 20, 0, 1.0], [9, 190, 0, 1.0], [16, 191, 0, 1.0], [10, 4, 0, 1.0], [11, 161, 0, 1.0], [15, 56, 0, 1.0], [19, 248, 0, 1.0], [22, 64, 0, 1.0], [18, 179, 0, 1.0]], "words": 32, "links": 0}, {"title": "Immunisation of koalas against Chlamydia pecorum results in significant protection against chlamydial disease and mortality", "url": "https://doi.org/10.1038/s41541-024-00938-5", "notice": "https://doi.org/10.1038/s41541-026-01419-7", "field": "Wildlife health", "where": "Abstract · vaccinated koalas", "bad": "165", "fix": "163", "pool": [], "y": 0.12, "sig": [[57, 221, 2, 0.7884], [63, 116, 0, 1.0], [60, 206, 5, 0.403373], [69, 165, 4, 0.366702], [56, 181, 5, -0.016893], [61, 230, 7, -0.089146], [45, 55, 2, 0.816966], [63, 89, 4, 0.246251], [74, 224, 6, -0.016893], [71, 107, 6, 0.156354], [53, 243, 3, 0.126605], [69, 235, 2, 0.7884]], "words": 132, "links": 23}, {"title": "Chromosome-level genome assembly of Jiaobai (Zizania latifolia, Poceace)", "url": "https://doi.org/10.1038/s41597-025-04853-9", "notice": "https://doi.org/10.1038/s41597-025-05007-7", "field": "Plant genomics", "where": "Figure 2 · Zizania species", "bad": "palustris", "fix": "latifolia", "pool": ["palustris", "latifolia", "aquatica", "texana"], "y": 0.43, "sig": [[65, 51, 2, 0.816966], [41, 83, 2, 0.8942], [57, 233, 0, 1.0], [53, 211, 3, 0.766864], [63, 110, 5, 0.592226], [41, 2, 3, 0.766864], [26, 146, 0, 1.0], [69, 203, 1, 0.9471], [46, 57, 2, 0.816966], [52, 85, 3, 0.686832], [78, 254, 2, 0.8942], [82, 51, 3, 0.766864]], "words": 130, "links": 13}, {"title": "Gate controlling of quantum interference and direct observation of anti-resonances in single molecule charge transport", "url": "https://doi.org/10.1038/s41563-018-0280-5", "notice": "https://doi.org/10.1038/s41563-019-0552-8", "field": "Nanoelectronics", "where": "Subthreshold swing · mV per decade", "bad": "017", "fix": "170", "pool": [], "y": 0.52, "sig": [[84, 106, 10, -1.4836], [60, 31, 8, -0.494472], [71, 211, 6, -1.216147], [57, 240, 7, -0.701117], [65, 236, 6, -0.67089], [69, 237, 4, 0.61656], [84, 115, 11, -1.20395], [83, 195, 9, -1.314697], [82, 85, 2, 0.7884], [68, 153, 5, -1.216147], [64, 251, 5, 0.566458], [91, 24, 1, 0.9471]], "words": 149, "links": 37}, {"title": "Polygonal motion and adaptable phototaxis via flagellar beat switching in the microswimmer Euglena gracilis", "url": "https://doi.org/10.1038/s41567-018-0277-7", "notice": "https://doi.org/10.1038/s41567-018-0336-0", "field": "Biophysics", "where": "Figure 4a · amplitude oscillation", "bad": "ζ", "fix": "ξ", "pool": ["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ", "λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "τ", "υ", "φ", "χ", "ψ", "ω"], "y": 0.68, "sig": [[97, 227, 5, 0.274894], [89, 143, 1, 0.9471], [79, 54, 3, 0.8413], [97, 38, 7, 0.040504], [80, 193, 4, 0.7884], [93, 209, 6, 0.135482], [93, 227, 3, 0.592226], [114, 188, 6, 0.074704], [104, 197, 3, 0.592226], [102, 242, 2, 0.816966], [81, 184, 3, 0.592226], [111, 205, 7, -0.164514]], "words": 174, "links": 25}, {"title": "Energy investment needs for fulfilling the Paris Agreement and achieving the Sustainable Development Goals", "url": "https://doi.org/10.1038/s41560-018-0179-z", "notice": "https://doi.org/10.1038/s41560-018-0215-z", "field": "Energy economics", "where": "Supplement · electricity capacity unit", "bad": "EJ/yr", "fix": "GW", "pool": ["EJ/yr", "GW", "MW", "kW", "TJ", "W", "kWh", "GJ", "PJ", "TW", "EJ", "TWh"], "y": 0.91, "sig": [[77, 186, 11, -0.655994], [84, 36, 2, -0.049536], [70, 106, 2, 0.633932], [78, 198, 0, 1.0], [79, 143, 2, 0.633932], [61, 245, 4, -0.818739], [81, 232, 0, 1.0], [82, 203, 4, 0.274894], [62, 131, 0, 1.0], [64, 194, 4, 0.274894], [68, 157, 8, -0.976093], [70, 93, 7, -0.976093]], "words": 159, "links": 22}, {"title": "HAWC observations of the acceleration of very-high-energy cosmic rays in the Cygnus Cocoon", "url": "https://doi.org/10.1038/s41550-021-01318-y", "notice": "https://doi.org/10.1038/s41550-021-01361-9", "field": "Astrophysics", "where": "Figure 2b · black triangle unit", "bad": "TeV", "fix": "GeV", "pool": ["TeV", "GeV", "keV", "MeV", "PeV", "eV", "EeV", "meV"], "y": 0.48, "sig": [[65, 81, 13, -3.593787], [80, 109, 5, -0.371178], [81, 200, 7, -3.394358], [81, 167, 1, 0.9471], [69, 212, 7, -1.868548], [73, 220, 4, -0.981602], [72, 247, 12, -3.481937], [76, 218, 8, -2.78099], [74, 16, 13, -3.603844], [93, 35, 13, -3.586087], [86, 241, 3, -0.305572], [91, 86, 10, -2.682635]], "words": 192, "links": 48}, {"title": "Semantic memory disorganization linked to social functioning in patients with schizophrenia", "url": "https://doi.org/10.1038/s41537-025-00615-z", "notice": "https://doi.org/10.1038/s41537-026-00740-3", "field": "Psychiatry", "where": "Methods · recruitment start, YYYYMM", "bad": "201312", "fix": "201406", "pool": [], "y": 0.34, "sig": [[109, 202, 22, -100.055864], [104, 9, 17, -50.543131], [102, 152, 29, 159.219119], [98, 35, 15, -60.858235], [107, 28, 19, -120.06223], [119, 47, 3, 0.226158], [106, 17, 23, -130.498213], [107, 167, 22, 159.219119], [97, 153, 26, 159.219119], [67, 247, 17, 32.661587], [94, 55, 32, 159.219119], [109, 30, 33, 159.219119]], "words": 191, "links": 129}, {"title": "Optimal Pruning for Neural Architectures using Fisher Information Distances", "url": "https://arxiv.org/pdf/2609.16129v1#page=9", "notice": "https://matharena.ai/literature_mistakes/", "field": "Machine learning", "where": "Equation 3.5 · straight path, unit Fisher factor", "bad": "x", "fix": "|x|", "pool": [], "y": 0.51, "sig": [[103, 254, 20, 0.35244], [91, 94, 9, -17.698184], [106, 149, 18, -19.190223], [100, 173, 15, -19.779381], [110, 71, 22, 0.340862], [117, 143, 13, -6.238089], [119, 41, 11, -9.25742], [74, 162, 7, -9.568367], [123, 132, 13, 0.35244], [130, 83, 3, -0.35151], [119, 21, 16, 0.35244], [109, 198, 9, -9.568367]], "words": 223, "links": 78}, {"title": "An O(n)-Algorithm for the Higher-Order Kinematics and Inverse Dynamics of Serial Manipulators using Spatial Representation of Twists", "url": "https://arxiv.org/pdf/2506.10686v1#page=3", "notice": "https://matharena.ai/literature_mistakes/", "field": "Robotics", "where": "Algorithm 1 · gravity in the screw derivative", "bad": "Motion + gravity", "fix": "Motion only", "pool": [], "y": 0.24, "sig": [[60, 34, 0, 1.0], [63, 138, 1, 0.9471], [56, 150, 1, 0.9471], [65, 105, 1, 0.9471], [57, 242, 3, 0.686832], [61, 190, 3, 0.686832], [62, 66, 3, 0.766864], [70, 130, 4, 0.6826], [72, 26, 2, 0.7884], [49, 139, 3, 0.766864], [66, 143, 1, 0.9471], [54, 68, 0, 1.0]], "words": 136, "links": 11}] 
+papers.forEach((p,i)=>$('paper').add(new Option(String(i+1).padStart(2,'0')+' · '+p.field,i)))
+let index,p,seed,job,data,mesh,age,yaw,pitch,zoom,dx,dy,playing,spin=false,dirty=true,last=0
+function fit(){yaw=0;pitch=.25;zoom=1;dx=dy=0;dirty=true}
+function fresh(n){location.hash=n+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){
+ let m=location.hash.match(/^#([0-9]|1[01])-([a-f0-9]{24})$/)
+ if(!m)return fresh(crypto.getRandomValues(new Uint8Array(1))[0]%12)
+ index=+m[1];p=papers[index];seed=m[2];$('back').href='expressions.html#9-'+seed;$('paper').selectedIndex=index
+ fit();age=0;playing=true;data=null;job?.terminate();job=new Worker('kiln.js');$('notes').disabled=true;$('status').textContent='READING THE PAPER';cv.width=cv.width
+ job.onmessage=e=>{data=e.data;mesh=build();$('notes').disabled=false;last=performance.now();dirty=true}
+ job.onerror=()=>$('status').textContent='Unable to load · Try New attempt'
+ job.postMessage({seed,index,p})
+}
+let hits=[],tap
+function build(){
+ let A=data.clay,S=p.sig,F=(i,j=0)=>A[i%12][j]/255
+ let h=1.5+1.38*F(0)+.28*Math.min(1,p.words/200),width=.79+.46*F(3),turn=5*(F(6)-.5),flutes=2+S[2][1]%7
+ let N=72,M=64,origin=Math.round(p.y*M),rows=[]
+ let hash=Array.from(p.where+p.bad).reduce((a,c)=>(a*31+c.charCodeAt(0))%104729,0)
+ for(let j=0;j<=M;j++){
+ let v=j/M,b=v*11,i=Math.floor(b),k=Math.min(11,i+1),q=ease(b-i)
+ let blend=fn=>fn(i)*(1-q)+fn(k)*q
+ let bulge=blend(l=>.14*(F(l,1)-.5)+.09*Math.tanh(1-S[l][3]))
+ let r=width*(.55+.54*sin(PI*v**(.52+1.31*F(4)))+.24*cos(T*v*(1+F(7))+T*F(5))+.22*(2*F(2)-1)*v+bulge)
+ let cut=(.13+.16*F(10))*sin((3+hash%10)*v+hash)+(.03+.09*F(2))*sin((15+hash%23)*v+hash)+.033*sin((66+hash%74)*v+hash)+.016*sin(216*v+hash)+.14*blend(l=>F(l,2)-.5)
+ let points=[]
+ for(let l=0;l<=N;l++){
+ let t=T*l/N+cut,d=Math.max(.24,r)*(1+(.032+.14*F(9))*cos(flutes*t+turn*v)+.075*sin(3*t-7*v))
+ points.push([d,t,.21*(F(1)-.5)*sin(PI*v)*2,h*(v-.5)])
+ }
+ rows.push(points)
+ }
+ return {rows,origin,N,M}
+}
+function render(){
+ let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio)
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);ctx.translate(W/2+dx,H/2+dy);ctx.lineJoin='round'
+ let phase=age<5?0:age<10?1:age<15?2:age<27?3:4,round=Math.min(4,Math.floor(cl((age-15)/12)*5)),step=data.steps[round],ok=!step.error
+ let scale=Math.min(W,H)*zoom/3.86,ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+ let {rows,origin,N,M}=mesh,list=[]
+ hits=[]
+ function project([x,y,z]){
+ let l=x*sa+z*ca
+ return [(x*ca-z*sa)*scale,(-y*cp+l*sp)*scale,y*sp+l*cp]
+ }
+ function add(ps,w=0){list.push([ps.reduce((a,b)=>a+b[2],0)/ps.length+(w?.025:0),ps,w])}
+ let prev
+ for(let j=0;j<=M;j++){
+ let lot=Math.min(11,Math.floor(j*12/(M+1))),distance=Math.abs(j-origin)/M
+ let fracture=ease((age-5-5*distance)/1.2),seal=ease((age-15-7*distance)/4)
+ let score=step.error/data.error,depth=fracture*(1-seal*(1-.48*score))
+ let gap=depth*(.16+.36*Math.exp(-6*distance)+.06*sin(j*2))
+ let line=rows[j].map(([r,t,x,y],l)=>{
+ let angle=t+gap*(1-2*l/N)
+ return project([x+r*sin(angle),y+.065*sin(angle*3+7*j/M)*(j/M)**4,r*cos(angle)])
+ })
+ if(prev)for(let l=0;l<N;l++){
+ add([prev[l],prev[l+1],line[l+1],line[l]])
+ if(j===M)add([line[l],line[l+1]],1.3)
+ if(j===1)add([prev[l],prev[l+1]],1)
+ }
+ if(fracture&&prev){
+ for(let l of [0,N]){
+ add([prev[l],line[l]],.95+seal*.76)
+ if(line[l][2]>0)hits.push([line[l][0]+W/2+dx,line[l][1]+H/2+dy])
+ }
+ let row=step.row[lot],weight=data.steps.slice(0,round+1).filter(s=>!s.row[lot].error).length
+ if(seal&&j%2===0&&(ok||row.error===0)){
+ let span=1+(weight>2?1:0)
+ add([line[span],prev[N-span]],(.65+weight*.25)*seal)
+ }
+ if(j===origin){
+ let [x,y,z]=line[0],r=3/scale
+ add(Array.from({length:17},(_,l)=>[x+r*scale*cos(T*l/16),y+r*scale*sin(T*l/16),z]),1.9)
+ }
+ }
+ prev=line
+ }
+ list.sort((a,b)=>a[0]-b[0])
+ ctx.fillStyle='white'
+ for(let [,p,w] of list){
+ ctx.beginPath();for(let q of p)ctx.lineTo(q[0],q[1])
+ if(!w){ctx.closePath();ctx.fill()}
+ ctx.strokeStyle=w?'black':'white';ctx.lineWidth=w||.91;ctx.stroke()
+ }
+ // Outline the visible porcelain, including all exposed fracture boundaries.
+ if(silhouette.width!==cv.width||silhouette.height!==cv.height){silhouette.width=cv.width;silhouette.height=cv.height}
+ let ink=silhouette.getContext('2d')
+ ink.clearRect(0,0,cv.width,cv.height);ink.drawImage(cv,0,0);ink.globalCompositeOperation='source-in'
+ ink.fillStyle='black';ink.fillRect(0,0,cv.width,cv.height);ink.globalCompositeOperation='source-over'
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over'
+ for(let [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])ctx.drawImage(silhouette,x*d,y*d)
+ ctx.globalCompositeOperation='source-over'
+ $('time').value=age;$('play').textContent=age>=32?'Replay':playing?'Pause':'Play'
+ buttons.forEach((b,i)=>b.classList.toggle('active',i===phase))
+ $('status').textContent=['I　 /　 THE CLAIM','II　 /　 ONE FRACTURE','III　 /　 THE VOID','IV　 /　 ROUND '+(round+1)+' OF 5','V　 /　 '+(ok?(index<10?'NOTICE MATCHED':'LOCAL CHECK PASSED'):'UNRESOLVED')][phase]
+ $('hint').textContent=[p.where,'Printed · '+showBad(), 'Touch the scar to read the evidence.', '12 proposals · Best error '+step.error,ok?'Mended · '+showFix():'The search ended with a gap.'][phase]
+}
+function tick(t){
+ let dt=Math.min(.25,(t-last)/1000);last=t
+ if(data){
+ if(playing){age=Math.min(32,age+dt);if(age===32)playing=false;dirty=true}
+ if(spin){yaw+=dt*.33;dirty=true}
+ if(dirty){render();dirty=false}
+ }
+ requestAnimationFrame(tick)
+}
+const silhouette=document.createElement('canvas')
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+
+function display(b){return index>=10?'['+b.join(', ')+']':p.pool.length?p.pool[b[0]]:String(Number(b.join('')))}
+const pretty=s=>/^0\d/.test(s)?String(Number(s)):s,showBad=()=>pretty(p.bad),showFix=()=>pretty(p.fix)
+$('notes').onclick=()=>{
+ let final=data.steps[4]
+ playing=false;spin=false;$('spin').textContent='Rotate';dirty=true
+ $('report').innerHTML='<h2>'+p.field+'</h2><a target="_blank" href="'+p.url+'">'+p.title+' ↗</a><p>'+p.where+'</p><h3>'+showBad()+' → '+showFix()+'</h3><a target="_blank" href="'+p.notice+'">'+(index<10?'Publisher correction':'MathArena discussion')+' ↗</a><p>'+(index<10?
+ 'One documented change selected from the correction. The LOTS try one digit or one label at a time. The published answer scores each proposal by mismatches. A match restores the record. It cannot verify the underlying experiment.':
+ index===10?'At x = −2 with unit Fisher factor, the printed distance is −2. The integral of absolute steps is 2. The two slopes for positive and negative x are checked at +1 and −1, which determine both linear pieces through zero.':
+ 'A stationary axis along x under a fictitious z acceleration acquires a false y term from z × x. The four coefficients route motion and gravity into geometry and effective acceleration. Both unit inputs are checked against motion alone and motion plus gravity, respectively.')+'</p><h3>Five rounds · '+data.count+' glyphs</h3><p>'+display(data.start)+' → '+display(final.best)+' · Error '+data.error+' → '+final.error+'. '+(final.error?'Unresolved.':'Matched within this check.')+' The search runs before playback. No whole-paper proof.</p><table><tr><th>LOT</th><th>Langlands input</th><th>Best try</th><th>Error</th></tr>'+data.deck.map((k,i)=>{
+ let [line,name]=rules[k],a=data.steps.map(s=>s.row[i]).sort((a,b)=>a.error-b.error)[0]
+ return '<tr><td>'+(i+1)+'</td><td><a target="_blank" href="'+source+line+'">'+name+'</a></td><td>'+display(a.b)+'</td><td>'+a.error+'</td></tr>'
+ }).join('')+'</table><h3>How the paper becomes clay</h3><p>'+p.words+' tokens from the '+(index===2?'publisher’s opening summary':'abstract')+' form twelve bands from foot to lip. Repeated words longer than three characters connect bands, with '+p.links+' shared-word links including multiplicities. For each band we use the product of (1 − 0.23λ) over eigenvalues of its local word-overlap graph. This borrows the Euler factor form. It measures textual overlap, not logical validity.</p><p>Word lengths, character sums and overlap feed a fixed LOTS47 encounter. The selected field sets the marked height by hand. Its label and printed value steer the fracture. A fresh attempt changes the twelve numerical assignments and messages. Heavy stitches record repeated matches.</p><p>Edition '+seed+'</p><a href="kintsugi.html">Original two vessels ↗</a>'
+ $('info').showModal()
+}
+$('next').onclick=()=>fresh((index+1)%12)
+$('paper').onchange=e=>location.hash=e.target.selectedIndex+'-'+seed
+$('fresh').onclick=()=>fresh(index)
+$('play').onclick=()=>{if(age===32){age=0;playing=true}else playing=!playing;dirty=true}
+$('fit').onclick=fit;$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1400)}catch{prompt('Copy this link',location.href)}}
+function seek(t){age=t;playing=false;dirty=true}
+buttons.forEach((b,i)=>b.onclick=()=>seek([2,8.5,13,20,32][i]))
+$('time').oninput=e=>seek(+e.target.value)
+const pts=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])
+cv.onpointerdown=e=>{tap=pts.size?null:[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return
+ let old=[...pts.values()],[x,y]=pts.get(e.pointerId),u=e.clientX-x,v=e.clientY-y
+ pts.set(e.pointerId,[e.clientX,e.clientY])
+ if(pts.size===1){yaw+=.01*u;pitch+=.01*v}
+ else{zoom=Math.min(9,Math.max(.3,zoom*dist([...pts.values()])/Math.max(1,dist(old))));dx+=u/2;dy+=v/2}
+ dirty=true
+}
+cv.onpointerup=e=>{
+ pts.delete(e.pointerId)
+ if(tap&&data&&Math.hypot(tap[0]-e.clientX,tap[1]-e.clientY)<7){
+ let b=cv.getBoundingClientRect()
+ if(hits.some(([x,y])=>Math.hypot(x+b.left-e.clientX,y+b.top-e.clientY)<22))$('notes').click()
+ }
+ tap=null
+}
+cv.onpointercancel=cv.onlostpointercapture=e=>pts.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();zoom=Math.min(9,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)
+</script></html>
