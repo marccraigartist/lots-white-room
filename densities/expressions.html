@@ -1,0 +1,76 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Expressions · WHITE ROOM · Marc Craig</title>
+<style>
+*{box-sizing:border-box}body{font:13px Arial,sans-serif;margin:0;color:#111;background:white;overflow:hidden}header,footer,nav,section{display:flex;align-items:center;justify-content:center}header,footer{position:fixed;left:3vw;right:3vw;justify-content:space-between}header{top:max(8px,env(safe-area-inset-top))}footer{bottom:max(10px,env(safe-area-inset-bottom))}b{font-size:11px;letter-spacing:2px}a,button,select{font:inherit;border:none;background:white;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;padding:0 12px;height:40px;border-radius:25px}a:hover,button:hover{text-decoration:underline}nav{position:fixed;left:50%;top:52px;transform:translateX(-50%);border:1px solid #ccc;border-radius:25px;padding:3px;white-space:nowrap}nav>*{height:32px;font-size:12px}strong,#fresh{background:#111;color:white;border-radius:23px;display:flex;align-items:center;padding:0 15px}section{position:fixed;top:94px;width:100%}select{width:min(69vw,270px);text-align:center;font-size:14px}section button{font-size:19px}main{position:fixed;inset:139px 0 83px;overflow:hidden;touch-action:none;cursor:grab}svg{width:100%;height:100%;transform-origin:center;user-select:none}small{font:11px monospace}#caption{position:fixed;bottom:62px;width:100%;text-align:center;font:10px monospace;letter-spacing:1px}dialog{border:1px solid;width:min(420px,90vw);line-height:1.55;padding:22px}dialog::backdrop{background:#fffe}#close{float:right}.clean :is(header,nav,section,footer,#caption){display:none}.clean main{inset:0}
+@media(max-width:680px){header span,footer small{display:none}footer{justify-content:center}footer button{font-size:12px;padding:0 8px}#fresh{padding:0 11px}}@media(max-height:520px){header,nav{display:none}section{top:0}main{inset:42px 0 58px}#caption{display:none}}
+</style>
+<header><div><b>WHITE ROOM</b>　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
+<nav><a id=draw>Drawing</a><a id=loom>Weave</a><a id=wear>Dress</a><strong>Expressions</strong></nav>
+<section><button id=prev aria-label="Previous experiment">←</button><select id=menu aria-label="Choose experiment"></select><button id=next aria-label="Next experiment">→</button></section>
+<main id=stage><svg xmlns="http://www.w3.org/2000/svg" id=art stroke-linejoin="round" stroke-linecap="round"></svg></main>
+<div id=caption aria-live=polite></div>
+<footer><small id=serial></small><div><button id=spin>Rotate</button><button id=fit>Fit</button><button id=save>SVG</button><button id=copy>Copy link</button><button id=fresh>New version</button></div></footer>
+<dialog id=details><button id=close>Close ×</button><h3 id=title></h3><p id=note></p><p>Twelve LOTS use the 47-glyph interpreter. Each writes several proposals, scores them with its own evolving program and passes a signal to the others. After six rounds each can stop. The limit is 24 rounds. The connection rules, drawing techniques and limits are programmed by the artist’s software.</p><p id=audit></p><p>Pinch to zoom. Drag to move. Tap the drawing to hide or show controls. Rotate turns the sheet. SVG saves the full composition.</p><button id=log>Save encounter data ↓</button></dialog>
+<script src="ink.js"></script>
+<script>
+const $=s=>document.getElementById(s),art=$('art'),stage=$('stage')
+const names=['Living Lace','Impossible Jewellery','The Unwritten Language','Negative Space','Alien Botany','Invisible Architecture','Mathematical Fossils','The Impossible City','Computational Kintsugi','The Fourth Shadow','Anatomy of an Encounter','The Infinite Tapestry','Collective Blind Drawing','Mathematical Weather','The Self-Portrait']
+const notes=['Each maker threads a route towards its last contact. Knots gather where the routes overlap.','Twelve open bands curve around an empty centre. The first instructions set their span and the reach of their coils.','A new symbol takes its shape from its first maker. The next LOTS can repeat it, combine it with another symbol or send a new one. Read across the rows.','The white strokes remove material from a black field. No maker adds black.','Each shoot grows from the tip of the mark it encountered. Follow a vein back to its source.','Each group spans the gaps between two anchors. The marks decide the height of each arch.','Each round changes the radius inherited from the previous layer. Earlier contours remain visible.','Makers sample their six closest neighbouring marks. Each site claims the ground closer to it than to any other site.','Twelve pieces separate. Their new edges are laced together across the gaps.','Four coordinates are projected into three dimensions and then onto the page. Press Orbit to change the view.','Encounter signals determine how far paired lines extend from a shared spine.','New version carries the twelve final memory bytes into the next weave. Each generation adds a band. Copy link preserves this lineage.','Each maker receives signals only from marks within 57 units of its current position on a 256-unit field.','Twelve centres pull on the lines. Each maker sets the direction and strength of its current.','Lines trace the glyphs executed in selected proposals. Their length comes from the final program. Arcs connect the makers who exchanged signals.']
+const two=n=>String(n).padStart(2,'0')
+names.forEach((s,i)=>$('menu').add(new Option(two(i+1)+'   '+s,i+1)))
+let mode,seed,past,data,worker,z=1,x=0,y=0,angle=0,running=false,frame=0,last=0,box
+function go(i,s=seed,h=''){location.hash=((i+14)%15+1)+'-'+s+(h?'-'+h:'')}
+function fresh(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
+function paint(){
+ let p=render(mode,data,mode===10?angle:0,past)
+ art.innerHTML=p.drawing
+ let b=art.getBBox(),r=Math.max(1,b.width,b.height)*.535
+ box=mode===10?[-420,-420,840,840]:[b.x+b.width/2-r,b.y+b.height/2-r,2*r,2*r]
+ art.setAttribute('viewBox',box.join(' '));view()
+}
+function view(){art.style.transform='translate('+x+'px,'+y+'px) scale('+z+') rotate('+(mode===10?0:angle)+'rad)'}
+function stopSpin(){running=false;cancelAnimationFrame(frame);$('spin').textContent=mode===10?'Orbit':'Rotate'}
+function tick(t){if(!running)return
+ if(t-last>(mode===10?110:24)){angle+=Math.min(t-last,160)*.00032;last=t;if(mode===10)paint();else view()}
+ frame=requestAnimationFrame(tick)}
+function read(){
+ let m=location.hash.match(/^#([1-9]|1[0-5])-([a-f0-9]{24})(?:-((?:[a-f0-9]{24})+))?$/)
+ if(!m)return go(1,fresh())
+ mode=+m[1];seed=m[2];past=mode===12?m[3]||'':''
+ worker?.terminate();stopSpin();data=null;x=y=angle=0;z=1;art.innerHTML=''
+ $('menu').value=mode;$('title').textContent=names[mode-1];$('note').textContent=notes[mode-1];$('audit').textContent=''
+ $('draw').href='./#free-100-'+seed;$('loom').href='weave.html#'+seed+'-free-face';$('wear').href='dress.html#6-'+seed
+ $('caption').textContent='12 LOTS WORKING …';$('serial').textContent=seed.slice(0,8)
+ let w=worker=new Worker('encounter.js')
+ w.onerror=()=>{$('caption').textContent='Unable to draw · try New version'}
+ w.onmessage=e=>{
+ if(w!==worker)return
+ w.terminate();data=e.data;paint()
+ let glyphs=new Set(data.marks.flatMap(o=>o.trace))
+ $('caption').textContent=(mode===12?'GENERATION '+(past.length/24+1)+' · ':'')+data.rounds+' ROUNDS · '+data.marks.length+' MARKS'
+ $('audit').textContent=glyphs.size+' of 47 glyphs in the selected programs. Marks by LOTS 01–12 — '+data.tapes.map((_,i)=>data.marks.filter(o=>o.i===i).length).join(' / ')
+ }
+ w.postMessage({mode,seed,past})
+}
+$('menu').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(mode-1);$('next').onclick=()=>go(mode+1)
+$('fresh').onclick=()=>go(mode,fresh(),mode===12?past+(data?.next||''):'')
+$('spin').onclick=()=>{if(!data)return;if(running)return stopSpin();running=true;$('spin').textContent='Stop';frame=requestAnimationFrame(tick)}
+$('fit').onclick=()=>{stopSpin();x=y=angle=0;z=1;if(data)paint()}
+$('about').onclick=()=>$('details').showModal();$('close').onclick=()=>$('details').close()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1300)}catch{prompt('Copy link',location.href)}}
+function download(content,type,ext){let a=document.createElement('a');a.download='WR-'+two(mode)+'-'+seed+'.'+ext;a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('log').onclick=()=>{if(data)download(JSON.stringify({mode,seed,past,...data}),'application/json','json')}
+$('save').onclick=()=>{if(!data)return;let s=art.cloneNode(true);s.removeAttribute('style');s.setAttribute('width',1600);s.setAttribute('height',1600);download(new XMLSerializer().serializeToString(s),'image/svg+xml','svg')}
+let hands=new Map(),tap
+function pos(){let [a,b=a]=hands.values();return [(a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))]}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);hands.set(e.pointerId,e);tap=hands.size===1?e:null}
+stage.onpointermove=e=>{
+ if(!hands.has(e.pointerId))return
+ if(tap&&Math.hypot(tap.x-e.x,tap.y-e.y)>4)tap=null
+ let [a,b,d]=pos();hands.set(e.pointerId,e)
+ let [u,v,r]=pos(),rect=stage.getBoundingClientRect(),k=Math.min(18,Math.max(.5,z*r/d))/z
+ x+=(u-a)+(1-k)*(a-rect.width/2-x);y+=(v-b)+(1-k)*(b-rect.top-rect.height/2-y);z*=k;view()
+}
+stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{if(tap&&e.type==='pointerup')document.body.classList.toggle('clean');tap=null;hands.delete(e.pointerId)}
+stage.onwheel=e=>{e.preventDefault();z=Math.min(18,Math.max(.5,z*Math.exp(-e.deltaY*.002)));view()}
+onhashchange=read;read()
+</script></html>
