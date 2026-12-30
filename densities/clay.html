@@ -1,0 +1,149 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WHITE ROOM · The clay remembers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;color:#101010;font:13px Arial;background:white;text-align:center}header,nav,footer,section{display:flex;justify-content:center;align-items:center;gap:3px}header{justify-content:space-between;padding:4px 3%}b{font-size:11px;letter-spacing:2px}button,a,select{background:white;border:0;color:inherit;text-decoration:none;border-radius:30px;padding:0 13px;font:inherit;line-height:40px;cursor:pointer}button:hover,a:hover{background:#eee}button.active,#fresh{background:#111;color:white}canvas{width:100%;flex:1;min-height:80px;touch-action:none;object-fit:contain}output,small{font:11px monospace;letter-spacing:.4px}output{min-height:24px}small{margin:7px}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}input{width:min(40vw,440px);accent-color:#111}select{height:34px;border:1px solid #ddd}dialog{width:min(94vw,500px);border:1px solid;padding:24px;text-align:left;line-height:1.55}dialog::backdrop{background:#fffd}dialog a,dialog button{text-decoration:underline;padding:0 6px}#detail{font:12px/1.6 monospace;white-space:pre-line}#close{float:right}body.busy :is(nav,section,footer,#info){opacity:.4;pointer-events:none}
+@media(max-width:580px){header span{display:none}button,a,select{font-size:12px;padding:0 7px}footer,section{gap:0}small,output{font-size:10px}section input{width:35vw}}@media(max-height:480px){header{position:absolute;left:0;right:0;pointer-events:none}header a,header button{pointer-events:auto}header a,header span{display:none}nav button,footer button{line-height:30px}small{margin:1px}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Cut ledger ＋</button></header>
+<nav><button class=active id=positive>Clay</button><button id=negative>Removed</button><button id=section>Section</button></nav>
+<small id=stats>12 LOTS ARE ENTERING THE ROOM</small>
+<canvas aria-label="Clay sculpture. Drag to turn and pinch to zoom."></canvas>
+<output id=caption aria-live=off>Preparing clay…</output>
+<section><button id=play>Pause</button><button id=prev aria-label="Previous contact">−</button><input aria-label="Contact number" id=time type=range min=0 max=0 value=0><button id=next aria-label="Next contact">＋</button><select aria-label="Speed" id=speed><option value="700">Slow</option><option selected value="270">Live</option><option value="90">Fast</option></select></section>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=png>PNG</button><button id=copy>Copy link</button><button id=fresh>New clay</button></footer>
+<dialog><button id=close>Close ×</button><b>THE CLAY REMEMBERS</b><p id=detail></p>
+<p>Twelve LOTS start with the same lump. Each reads the remaining volume, its own memory and, when available, an earlier message. Each runs its LOTS47 programme to compare possible gestures. The first twelve contacts together set the range of tools and a preferred axis. A contact can end without a cut.</p>
+<p>I translated three definitions from the Langlands source into cutting rules. Restriction gives one weight or a signed pair. The exponent t + k/2 steers each channel. A lower triangular block matrix shears both transverse coordinates with depth.</p>
+<a id=l1>Restriction ↗</a><a id=l2>Exponent ↗</a><a id=l3>Block ↗</a>
+<p>The material is a finite grid. No gravity or smoothing of detached pieces. Section opens the upper half at the fixed middle plane. Removed shows the exact complement inside the original lump. A cut must leave at least 13.5% of the clay. A LOT can retire after six rounds. The hard stop is 24 rounds.</p>
+<button id=log>Download LOTS47 record</button></dialog><script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),book=document.querySelector('dialog')
+function surface(clay,level,negative){
+ const {field:f,N}=clay,M=N*N,mid=(N-1)/2,pts=[],solid=new Uint8Array(f.length)
+ for(let i=0;i<f.length;i++)solid[i]=negative===2?Math.floor(i/N)%N>=mid&&f[i]>level:negative?f[i]>0&&f[i]<=level:f[i]>level
+ for(let i=M;i<f.length-M;i++){
+ if(!solid[i]||solid[i-1]&&solid[i+1]&&solid[i-N]&&solid[i+N]&&solid[i-M]&&solid[i+M])continue
+ pts.push(i%N-mid,Math.floor(i/N)%N-mid,Math.floor(i/M)-mid)
+ }
+ return new Float32Array(pts)
+}
+function render(pts,W,H,yaw,pitch,zoom,X,Y){
+ const scale=Math.min(W,H)/141*zoom,depth=new Float32Array(W*H),img=new Uint8ClampedArray(W*H*4)
+ img.fill(255)
+ let C=Math.cos(yaw),S=Math.sin(yaw),A=Math.cos(pitch),B=Math.sin(pitch)
+ let R=Math.max(1.1,1.12*scale),corners=[]
+ for(let j=-Math.floor(R);j<=R;j++)for(let i=-Math.floor(R);i<=R;i++){
+ let d=R*R-i*i-j*j
+ if(d>=0)corners.push(i,j,Math.sqrt(d)/scale)
+ }
+ for(let k=0;k<pts.length;k+=3){
+ let x=pts[k],y=pts[k+1],z=pts[k+2],u=x*C+z*S,v=z*C-x*S
+ let px=Math.round(W*.5+X+scale*u),py=Math.round(H*.5+Y+scale*(y*A-v*B)),w=100+v*A+y*B
+ if(px<-R||py<-R||px>=W+R||py>=H+R)continue
+ for(let j=0;j<corners.length;j+=3){
+ let a=px+corners[j],b=py+corners[j+1],q=b*W+a
+ if(a>=0&&b>=0&&a<W&&b<H&&depth[q]<w+corners[j+2])depth[q]=w+corners[j+2]
+ }
+ }
+ let r=Math.max(2,Math.round(1.65*scale)),step=Math.max(1,Math.round(scale*.23))
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ let i=y*W+x,d=depth[i]
+ if(!d)continue
+ let u=0,v=0,occ=0,edge=0
+ for(let j=0;j<8;j++){
+ let dx=[1,1,0,-1,-1,-1,0,1][j],dy=[0,1,1,1,0,-1,-1,-1][j]
+ let h=depth[i+step*(dx+dy*W)]
+ if(!h||d-h>3)edge=1
+ let s=depth[i+r*(dx+dy*W)]||d
+ let diff=Math.min(3,Math.max(-3,s-d))
+ u+=dx*diff;v+=dy*diff
+ if(s>d+3)occ++
+ }
+ let light=(u*.46+v*.72+4.1)/Math.hypot(u,v,6)
+ let density=Math.max(0,Math.min(1,.64-light*.77+occ*.067+(112-d)*.004))
+ let hatch=(x+y*2+Math.floor(d*.68))%9
+ let val=edge?0:255-75*density-(hatch<density*6&&density>.12?147*density:0)-(density>.6&&(2*x-y+3*H)%7<2?42:0)
+ img[4*i]=img[4*i+1]=img[4*i+2]=val
+ }
+ return img
+}
+let run,worker,seed,level=0,view=0,points,yaw,pitch,zoom,X,Y,playing,orbit,dirty=true,last=0,turn=0,settled=false
+function reset(){yaw=.63;pitch=.32;zoom=1;X=Y=0;dirty=true}
+function start(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-(\d+)-([012]))?$/)
+ if(!m)return fresh()
+ seed=m[1];worker?.terminate();run=null;reset();document.body.className='busy'
+ $('back').href='expressions.html#4-'+seed
+ $('stats').textContent='12 LOTS · PREPARING THE CLAY'
+ $('caption').textContent='Reading the room…'
+ ctx.clearRect(0,0,cv.width,cv.height)
+ worker=new Worker('earth.js')
+ worker.onerror=()=>{$('caption').textContent='Unable to start. Reload to retry.';document.body.className=''}
+ worker.onmessage=e=>{
+ run=e.data;document.body.className=''
+ $('time').max=run.marks.length
+ let n=run.clay.total
+ for(let o of run.marks)o.left=n-=o.cut.removed
+ setView(+(m[3]||0));setLevel(+(m[2]||0));setOrbit(!m[2]);play(!m[2]);last=performance.now()+900
+ }
+ worker.postMessage({mode:4,seed,past:''})
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function play(b){playing=b;last=performance.now();$('play').textContent=b?'Pause':level===run.marks.length?'Replay':'Play'}
+function setOrbit(b){orbit=b;$('spin').textContent=b?'Stop turn':'Rotate'}
+function setView(v){view=v;['positive','negative','section'].forEach((id,i)=>$(id).classList.toggle('active',v===i));points=null;dirty=true}
+function setLevel(l){
+ level=Math.max(0,Math.min(run.marks.length,l));$('time').value=level;points=null;dirty=true
+ let o=run.marks[level-1],c=o?.cut,t=run.clay.total
+ $('stats').textContent=level+' / '+run.marks.length+' CONTACTS　 ·　 '+(100*(o?.left??t)/t).toFixed(1)+'% CLAY LEFT'
+ $('caption').textContent=o?'LOTS '+String(o.i+1).padStart(2,'0')+'  /  '+o.glyph+'  /  '+(c.declined?'DECLINED':c.limit?'LIMIT':c.removed.toLocaleString('en-GB')+' CELLS REMOVED'):'ONE UNTOUCHED LUMP'
+ if(level===run.marks.length)play(false)
+}
+function paint(large=false){
+ if(!run||!cv.clientWidth||!cv.clientHeight)return
+ points??=surface(run.clay,level,view)
+ let size=Math.round(Math.min(cv.clientWidth,cv.clientHeight)),n=large?1600:Math.min(playing||orbit||fingers.size?510:960,Math.round(size*devicePixelRatio))
+ if(cv.width!==n){cv.width=cv.height=n}
+ ctx.putImageData(new ImageData(render(points,n,n,yaw,pitch,zoom,X*n,Y*n),n,n),0,0)
+}
+function tick(t){
+ if(run&&!book.open){
+ if(playing&&t-last>=+$('speed').value){last=t;setLevel(level+1)}
+ if(orbit&&t-turn>55){yaw+=Math.min(.045,(t-turn)*.00037);turn=t;dirty=true}
+ if(dirty){paint();dirty=false;settled=false}
+ else if(!settled&&!playing&&!orbit&&!fingers.size){paint();settled=true}
+ }
+ requestAnimationFrame(tick)
+}
+function seek(n){play(false);setLevel(n);play(false)}
+$('play').onclick=()=>{if(!playing&&level===run.marks.length)setLevel(0);play(!playing)}
+$('time').oninput=e=>seek(+e.target.value)
+$('prev').onclick=()=>seek(level-1);$('next').onclick=()=>seek(level+1)
+$('spin').onclick=()=>setOrbit(!orbit)
+$('fit').onclick=()=>{setOrbit(false);reset()}
+$('fresh').onclick=fresh
+;['positive','negative','section'].forEach((id,i)=>$(id).onclick=()=>setView(i))
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f){zoom=Math.min(5,Math.max(.35,zoom*f));dirty=true}
+cv.onpointerdown=e=>{setOrbit(false);cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span(),k=Math.min(cv.clientWidth,cv.clientHeight);X+=(u-q[1])/k;Y+=(v-q[2])/k;scale(d/q[0])}
+ else{yaw+=(e.clientX-p[0])*.009;pitch-=(e.clientY-p[1])*.009;dirty=true}
+}
+cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+$('info').onclick=()=>{
+ let o=run.marks[level-1],c=o?.cut
+ $('detail').textContent=$('caption').textContent+'\n'+(o?'Contact '+level+' · round '+(o.r+1)+'\nPoint '+c.contact.join(', ')+' · weights '+c.weights.join(', ')+'\nExponents '+c.pz.join(', ')+' · shear '+c.shear.map(n=>n.toFixed(2)).join(', ')+'\nGlyph trace · '+o.trace.map(i=>run.names[i]).join(' → '):run.clay.total+' cells')
+ book.showModal()
+}
+$('close').onclick=()=>book.close()
+for(let [i,l] of ['825-L828','830','937-L941'].entries())$('l'+(i+1)).href='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+l
+function save(ext,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='White-Room-'+seed+'-'+level+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('log').onclick=()=>{let {clay,...rest}=run;save('json',new Blob([JSON.stringify({seed,level,view,total:clay.total,...rest})],{type:'application/json'}))}
+$('png').onclick=()=>{paint(true);cv.toBlob(b=>save('png',b));dirty=true}
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+level+'-'+view;try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}}
+onhashchange=start;onresize=()=>dirty=true;start();requestAnimationFrame(tick)
+</script></html>
