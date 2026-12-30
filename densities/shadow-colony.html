@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>WHITE ROOM · TWELVE SHADOW FOSSILS</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111;font:14px Arial,sans-serif}body{display:flex;flex-direction:column;height:100dvh}header,nav,footer,.controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 3% 0}header b{font-size:11px;letter-spacing:1.6px}button,a,select{border:0;border-radius:24px;color:inherit;background:white;font:inherit;text-decoration:none;padding:10px 12px;cursor:pointer;min-height:40px}button:hover,a:hover{background:#f0f0f0}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #555;outline-offset:2px}button:disabled{opacity:.35;cursor:default}#new,#play{background:#111;color:white}h1{font:normal clamp(25px,4.2vw,45px) Georgia,serif;text-align:center;margin:12px 0 0;letter-spacing:-.02em}.sub{font:11px monospace;letter-spacing:1px;color:#555;text-align:center;margin:7px 0 4px}main{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#hint{position:absolute;bottom:9px;width:100%;text-align:center;color:#777;pointer-events:none;font:11px Arial}#status{font:11px/1.5 monospace;text-align:center;min-height:19px;padding:0 4px;color:#333}input{accent-color:#111}input[type=range]{width:min(35vw,430px)}#rounds{width:90px}#roundN{font:12px monospace;min-width:26px}label{font:11px monospace;color:#444}footer{padding:1px 0 max(9px,env(safe-area-inset-bottom))}nav{gap:4px}footer button{padding:8px 10px}dialog{width:min(620px,92vw);max-height:85dvh;overflow:auto;border:1px solid #bbb;background:#fff;padding:22px;line-height:1.55}dialog::backdrop{background:#fffd}dialog h2{font:normal 25px Georgia;margin:4px 0}dialog p{color:#333}#close{float:right}#sources{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}#sources a{display:block;border-radius:0;padding:7px 0;text-decoration:underline;min-height:0;font-size:12px}#sources p{margin:0;font:11px/1.4 monospace}#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#choices button{font:11px monospace;white-space:normal;min-height:42px;border:1px solid #ddd;padding:4px 5px}#choices button.selected{color:white;background:#111}#trace{font:11px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:24vh;overflow:auto}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:12px monospace;color:#666;pointer-events:none}#empty[hidden]{display:none}#controls{border-top:1px solid #eee;padding-top:4px}#speed{border:1px solid #ddd;min-height:32px;padding:3px 7px}#clean{position:absolute;top:0;right:3%;font:11px monospace}body.gallery header,body.gallery h1,body.gallery .sub,body.gallery #status,body.gallery #controls,body.gallery footer,body.gallery #hint{display:none}body.gallery #clean{background:#fff9} @media(max-width:550px){header b{font-size:10px;letter-spacing:.7px}header button,header a{font-size:12px;padding:8px 6px}h1{margin-top:5px}button,select{font-size:12px;padding:8px}footer{gap:0}footer button{padding:8px 7px}#rounds{width:66px}#sources{grid-template-columns:1fr}#hint{font-size:10px}#status{font-size:10px}#choices{grid-template-columns:repeat(2,1fr)}}@media(max-height:520px){h1{display:none}.sub{margin:0}header{padding-top:0}header button,header a,footer button{min-height:29px;padding:5px 8px}#hint{display:none}#controls{padding:0}nav button{min-height:28px;padding:5px 7px}}
+
+#roomSelect{max-width:min(49vw,250px);border:1px solid #ddd;min-height:32px;padding:5px 9px} #status{padding:4px 2px} #contacts{white-space:pre-line;font:11px/1.6 monospace;max-height:23vh;overflow:auto} #roomsTable{display:flex;flex-direction:column;gap:5px} #roomsTable button{border:1px solid #ddd;border-radius:5px;text-align:left} #sources{max-height:43vh;overflow:auto} #trace{max-height:20vh} .controls{gap:5px} @media(max-width:430px){#roomSelect{max-width:40vw}footer button{font-size:11px;padding:7px 6px}}
+</style></head><body>
+<header><a href="shadow-fossil.html">← Shadow Fossil</a><b>MARC CRAIG · LOTS47</b><button id="info">Encounters ＋</button></header>
+<h1>Twelve Shadow Fossils</h1><div class="sub">144 LOTS47 · TWELVE ROOMS · ONE POSSIBLE BODY</div>
+<main><canvas id="canvas" aria-label="Twelve independent shadow fossils touching and growing together. Drag to rotate, pinch to zoom, two fingers to move."></canvas><div id="empty">Twelve rooms enter the void.</div><button id="clean" aria-label="Toggle full canvas">Full screen</button><div id="hint">Drag to turn · Pinch to zoom · Two fingers to move</div></main>
+<output id="status" aria-live="polite">Reading the rooms…</output>
+<div id="controls"><nav><button id="play" disabled>Play</button><button id="prev" aria-label="Previous round">−</button><input id="time" type="range" min="0" max="40" step=".01" value="0" aria-label="Time"><button id="next" aria-label="Next round">＋</button><select id="speed" aria-label="Playback speed"><option value="2">Slow</option><option value="1.05" selected>Live</option><option value=".28">Fast</option></select></nav>
+<div class="controls"><select id="roomSelect" aria-label="Focus room"><option value="-1">All rooms</option></select><label for="rounds">Rounds</label><input id="rounds" type="range" min="1" max="100" step="1" value="40"><span id="roundN">40</span><button id="apply">Grow</button></div></div>
+<footer><button id="orbit">Rotate</button><button id="fit">Fit</button><button id="save">Save PNG</button><button id="copy">Copy link</button><button id="new">New universe</button></footer>
+<dialog id="reader"><button id="close">Close ×</button><h2>Encounters</h2><p id="summary"></p><details open><summary>Physical bindings</summary><div id="contacts"></div></details><details><summary>Twelve material grammars and their twelve K inputs</summary><div id="roomsTable"></div><div id="sources"></div></details><details><summary>One encounter</summary><p>Choose a room and a LOT from the current round.</p><select id="traceRoom" aria-label="Room"></select><div id="choices"></div><pre id="trace"></pre></details>
+<button id="log">Download encounter log</button><details><summary>How the sculpture emerges</summary><p>Each White Room has twelve independent LOTS47 and a distinct starting material palette. Each room uses all twelve pinned Lean definitions in a different assignment and a different seed. The palette varies deposition length, curvature, branching, thickness, flattening, corrugation, membrane, porosity and directional bias. The LOTS generate actual values through the existing glyph interpreter, not from preset fossil shapes.</p><p>Rooms are isolated for the first five growth rounds by spacing; after this, occupied components drift towards nearby occupied material. At sampled core contact the components weld irreversibly, exchanging signals at the point of contact. Cross-room encounters become available only inside a welded component. These alter both programmes and material palettes, so the new growth can embody both parents and further mutations. Previously deposited material remains intact.</p><p>Contact is a bounded numerical approximation using sampled overlapping core spheres. Ribbons or decorative edges can visually overlap before the structural cores bind. Physical drift, initial palettes and geometry decoding are host-defined. Only the first encounter of each of the 144 LOTS is compulsory; all later encounters and all deposits can be declined. The mathematics here is a finite specialization of Lean definitions, not a Langlands proof.</p></details></dialog>
+<script src="colony-view.js"></script>
+<script>
+'use strict';const $=id=>document.getElementById(id),cv=$('canvas'),dialog=$('reader'),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let view;
+try{view=new ColonyView(cv)}catch(e){$('empty').textContent='3D renderer unavailable. Try another browser. '+e.message}
+let seed='',rounds=40,worker,run=null,age=0,playing=false,orbit=false,dirty=true,last=0,yaw=.54,pitch=.23,zoom=1,panX=0,panY=0,focus=-1,then=0;
+function freshSeed(){return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function setPlay(on){playing=on;last=performance.now();$('play').textContent=on?'Pause':age>=rounds?'Replay':'Play';dirty=true}
+function seek(n){age=clamp(n,0,rounds);setPlay(false);dirty=true}
+function resetView(){yaw=.54;pitch=.23;zoom=1;panX=panY=0;dirty=true}
+function setOrbit(on){orbit=on;$('orbit').textContent=on?'Stop':'Rotate';dirty=true}
+function start(s,n,keepAge=0){
+ if(worker)worker.terminate();seed=s;rounds=clamp(n|0,1,100);run=null;age=0;setPlay(false);view?.clear();
+ history.replaceState(null,'','#'+seed+'-'+rounds);$('rounds').value=rounds;$('roundN').textContent=rounds;$('time').max=rounds;$('time').value=0;
+ $('play').disabled=true;$('info').disabled=true;$('save').disabled=true;$('apply').disabled=true;$('status').textContent='144 LOTS are entering twelve White Rooms…';$('empty').hidden=false;$('empty').textContent='Preparing twelve different material grammars…';dirty=true;
+ worker=new Worker('shadow-colony.js');worker.onmessage=e=>{
+  if(e.data.error){$('empty').textContent='Could not finish the run.';$('status').textContent=e.data.error;$('apply').disabled=false;return}
+  if(e.data.progress){$('status').textContent='Computing encounters · '+e.data.progress+'/'+rounds+' · '+e.data.components+' bodies';return}
+  if(!e.data.result)return;
+  run=e.data.result;$('status').textContent='Building the emerging material…';
+  requestAnimationFrame(()=>{try{
+   view?.load(run);
+   $('roomSelect').replaceChildren(new Option('All rooms','-1'));$('traceRoom').replaceChildren();
+   for(let r of run.roomInfo){let name='Room '+String(r.room).padStart(2,'0')+' · '+r.palette;$('roomSelect').append(new Option(name,r.room-1));$('traceRoom').append(new Option(name,r.room-1))}
+   $('roomSelect').value=focus;age=Math.min(rounds,keepAge);$('empty').hidden=true;$('play').disabled=false;$('info').disabled=false;$('save').disabled=false;$('apply').disabled=false;setPlay(true);last=performance.now()+350;
+  }catch(e){$('status').textContent='Renderer error: '+e.message;$('empty').textContent='Could not display the material. Try a shorter run.';$('apply').disabled=false}})
+ };worker.onerror=()=>{$('empty').textContent='Unable to read the rooms. Try New universe.';$('status').textContent='Worker unavailable.';$('apply').disabled=false};
+ worker.postMessage({seed,rounds});
+}
+let lastStatus='';
+function paint(){
+ if(!view)return;let result=view.draw(age,focus,yaw,pitch,zoom,panX,panY);
+ if(!run)return;
+ $('time').value=age;
+ let r=Math.min(rounds,Math.ceil(age)),complete=age>=rounds,phase=complete?'DONE':result.components===1?'ONE BODY · GROWING':result.components<12?'BINDING':r?'INDEPENDENT GROWTH':'VOID';
+ let label=phase+' · '+r+'/'+rounds+' rounds · '+result.components+' '+(result.components===1?'body':'bodies')+' · '+result.visible.toLocaleString()+' deposits · '+result.hybrids.toLocaleString()+' hybrid exchanges';
+ if(lastStatus!==label){$('status').textContent=label;lastStatus=label}
+ $('empty').hidden=result.visible>0||age>0;if(!age)$('empty').textContent='Twelve rooms enter the void.';
+}
+function tick(t){if(run&&!dialog.open){if(playing&&t>last){age=Math.min(rounds,age+Math.min(100,t-last)/(1000*+$('speed').value));last=t;dirty=true;if(age>=rounds)setPlay(false)}if(orbit){yaw+=Math.min(80,t-then)*.00028;dirty=true}}else last=t;then=t;if(dirty){paint();dirty=false}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!run)return;if(!playing&&age>=rounds)age=0;setPlay(!playing)};
+$('prev').onclick=()=>seek(Math.ceil(age)-1);$('next').onclick=()=>seek(Math.floor(age)+1);$('time').oninput=e=>seek(+e.target.value);
+$('rounds').oninput=e=>$('roundN').textContent=e.target.value;$('apply').onclick=()=>{let n=+$('rounds').value;if(n!==rounds)start(seed,n,age)};
+$('roomSelect').onchange=e=>{focus=+e.target.value;resetView()};
+$('new').onclick=()=>{focus=-1;resetView();setOrbit(false);start(freshSeed(),+$('rounds').value)};
+$('fit').onclick=()=>{setOrbit(false);resetView()};$('orbit').onclick=()=>setOrbit(!orbit);
+$('clean').onclick=()=>{document.body.classList.toggle('gallery');$('clean').textContent=document.body.classList.contains('gallery')?'Exit full screen':'Full screen';dirty=true};
+const fingers=new Map();function span(){let [a,b]=[...fingers.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1])||1,(a[0]+b[0])/2,(a[1]+b[1])/2]}
+cv.onpointerdown=e=>{setOrbit(false);cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId),before=fingers.size>=2?span():null;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(before){let now=span();zoom=clamp(zoom*now[0]/before[0],.25,18);panX+=now[1]-before[1];panY+=now[2]-before[2]}else{yaw+=(e.clientX-old[0])*.009;pitch=clamp(pitch+(e.clientY-old[1])*.009,-1.56,1.56)}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
+cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.25,18);dirty=true};
+new ResizeObserver(()=>dirty=true).observe(cv);cv.addEventListener('webglcontextlost',e=>{$('status').textContent='Graphics memory exhausted. Reload with fewer rounds.';e.preventDefault();setPlay(false)});
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('save').onclick=()=>{paint();cv.toBlob(blob=>{if(blob)download(blob,'Twelve-Shadow-Fossils-'+seed+'.png')},'image/png')};
+$('copy').onclick=async()=>{let path=location.href;try{await navigator.clipboard.writeText(path);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch(e){prompt('Copy this link',path)}};
+function loadSources(room){
+ let info=run.roomInfo[room];$('sources').replaceChildren();let head=document.createElement('p');head.textContent=info.palette+' · '+info.profile.map(x=>x.toFixed(2)).join(' / ');$('sources').append(head);
+ for(let k of info.inputs){let d=document.createElement('div'),a=document.createElement('a'),p=document.createElement('p');a.textContent='LOT '+k.lot+' · '+k.name+' ↗';a.href=k.url;a.target='_blank';a.rel='noopener';p.textContent=k.model;d.append(a,p);$('sources').append(d)}
+}
+function traces(){
+ let h=run.history[Math.max(0,Math.min(rounds-1,Math.ceil(age)-1))],room=+$('traceRoom').value;
+ $('choices').replaceChildren();for(let e of h.events.filter(x=>Math.floor(x.actor/12)===room)){let b=document.createElement('button');b.textContent='LOT '+(e.actor%12+1)+' · '+e.action;b.onclick=()=>{for(let el of $('choices').children)el.classList.toggle('selected',el===b);let k=run.roomInfo[room].inputs[e.actor%12];$('trace').textContent='K: '+k.name+' · Lean line '+k.line+'\n'+(e.peer===null?'Optional encounter declined.':(e.compulsory?'Compulsory':'Voluntary')+' encounter with Room '+(Math.floor(e.peer/12)+1)+' / LOT '+(e.peer%12+1)+(e.crossRoom?' · hybrid exchange':'')+'\nK bytes: '+e.field.join(', ')+'\nGlyphs: '+e.glyph.join(' › ')+'\nOutput: '+e.output.join(', ')+'\nMaterial: '+e.profile.map(x=>x.toFixed(3)).join(', '))};$('choices').append(b)}
+ $('choices').firstElementChild?.click();
+}
+$('traceRoom').onchange=traces;
+$('info').onclick=()=>{
+ if(!run)return;setPlay(false);let r=Math.max(1,Math.min(rounds,Math.ceil(age))),h=run.history[r-1];$('summary').textContent='Round '+r+' · '+h.components+' bodies · '+h.exchanges+' exchanges · '+h.count+' deposits';
+ let bonds=run.bonds.filter(b=>b.round<=r);$('contacts').textContent=bonds.length?bonds.map(b=>'Round '+b.round+' · Rooms '+b.rooms.join(' + ')+' · core overlap '+(b.radii.reduce((a,c)=>a+c,0)-b.distance).toFixed(4)+' · '+b.components+' bodies left').join('\n'):'No physical bindings yet.';
+ $('roomsTable').replaceChildren();for(let k of run.roomInfo){let b=document.createElement('button');b.textContent='Room '+String(k.room).padStart(2,'0')+' · '+k.palette;b.onclick=()=>loadSources(k.room-1);$('roomsTable').append(b)}
+ loadSources(focus<0?0:focus);$('traceRoom').value=focus<0?0:focus;traces();dialog.showModal();
+};
+$('close').onclick=()=>dialog.close();$('log').onclick=()=>{if(run)download(new Blob([JSON.stringify(run)],{type:'application/json'}),'Twelve-Shadow-Fossils-'+seed+'.json')};
+let m=location.hash.match(/^#([0-9a-f]{24})-(\d{1,3})$/);start(m?m[1]:freshSeed(),m?+m[2]:40);requestAnimationFrame(tick);
+</script></body></html>
