@@ -64,7 +64,7 @@ void main(){
 const T=Territory;
 function make(canvas,onDirty){
  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,preserveDrawingBuffer:false});
- if(!gl)throw Error('WebGL 2 is needed for the anatomical studio. Please use a current Safari or Chrome.');
+ if(!gl)return HumanSoftware.make(canvas,onDirty);
  function shader(t,s){let q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q;}
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  const a={},u={};for(let x of ['aPos','aNorm','aUV','aCap'])a[x]=gl.getAttribLocation(program,x);for(let x of ['uRot','uCenter','uScale','uPan','uTex','uMode','uColor','uEye','uRadius'])u[x]=gl.getUniformLocation(program,x);
