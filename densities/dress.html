@@ -1,0 +1,236 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dress · White Room · Marc Craig</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:13px Arial,sans-serif;color:#090909;background:white}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}header,footer{position:fixed;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(10px,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom))}button,select{pointer-events:auto;font:inherit;color:inherit;border:none;background:white;height:42px;padding:0 11px;border-radius:24px;cursor:pointer}button:hover{text-decoration:underline}b{font-size:11px;letter-spacing:2px}small{font:11px monospace}#controls{position:fixed;left:50%;transform:translateX(-50%);top:51px;text-align:center;white-space:nowrap}nav{display:flex;border:1px solid #ccc;border-radius:28px;background:white;padding:3px;margin:0 auto 6px;width:max-content}nav button,select{height:34px;font-size:12px}#new,.chosen{background:#111;color:white}#new{padding:0 16px}select{width:210px;text-align:center}#name{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;text-transform:uppercase;text-align:center;white-space:nowrap}dialog{max-width:min(400px,90vw);line-height:1.6;border:1px solid;padding:24px}dialog::backdrop{background:#fffe}.clean header,.clean footer,.clean #controls,.clean #name{display:none}#close{float:right}
+@media(max-width:710px){header span{display:none}footer{justify-content:center}footer small{display:none}button{padding:0 9px;font-size:12px}nav button{font-size:11px;padding:0 7px}}@media(max-width:410px){nav button{font-size:10px;padding:0 5px}}@media(max-height:530px){#controls{top:5px}header div{display:none}header{justify-content:flex-end}#name{display:none}footer small{display:none}footer{justify-content:center}}
+</style>
+<canvas aria-label="Drag to rotate. Pinch to zoom. Tap once to hide controls."></canvas>
+<header><div><b>WHITE ROOM</b>　 Dress　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
+<div id=controls><nav><button id=direct>Direct control</button><button id=line>Continuous line</button><button id=weave>Weave</button><button id=free>Free LOTS</button><button class=chosen>Dress</button></nav>
+<nav><button id=prev aria-label="Previous room">←</button><select id=rooms aria-label="Room"></select><button id=next aria-label="Next room">→</button></nav></div>
+<div id=name></div><footer><small id=status></small><div><button id=turn>Turn</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=new>New look</button></div></footer>
+<dialog><button id=close>Close ×</button><h2 id=title></h2><p id=note></p><p>Each look uses a programmed cut inspired by a room. Twelve Free LOTS use the 47-glyph engine to generate 144 gestures. Their movements alter the folds, broken edges, threadwork and balance of the garment. These are digital studies, not sewing patterns or proofs.</p><p>Use the arrows to carry the same encounter through all fifteen rooms. New look changes the encounter. Drag to turn, pinch to zoom and move two fingers to pan. Tap once to hide the controls.</p><p id=info></p></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Information theory','Combinatorics','Dynamical systems','Distributed computing','Complexity science','Graph theory','Artificial life','Reversible computation','Quantum contextuality','Mathematical biology','Topology','Number theory','Conservation of encounter','LOTS itself','P versus NP']
+const titles=['Six, two, none','Inside twelve','Two trees','The fifth bell','Parallax','Six orbits','Quarter turn','Inside the 64','Last triangle','Disappearance of uncertainty','Seven threads','Thirty-six doors','The last 78','Twenty outcomes','What the future requires']
+const notes=['An open ring tilts above a hollow skirt.','Twelve strands cross at each shoulder.','Two branching fans spread above a dome.','Five tiered rings answer five waves in the hem.','Three lobes slip past one another as you turn.','Six ribbons meet at eleven positions. Two share a single point. The open bodice is a new network.','The sleeve turns a quarter circle beside a broken checkerboard.','Eight coils wrap around the body in one direction.','Twin cages echo the triangle above a three-pointed skirt.','An interrupted lattice surrounds a swelling cocoon.','Seven undulating bands wrap the torso.','Thirty-six trailing threads frame the vertical channels.','A narrow waist opens into a double cone.','A rotating aperture becomes an open overskirt.','A sequence of fine loops carries the earlier curves down the body.']
+const {sin,cos,PI,pow,abs,max,min,floor}=Math,T=2*PI
+function make(rows,n){
+const panels=[], R=i=>rows[(i+1440)%144],g=i=>R(i).action/255
+function signal(i,t,k=0){let m=R(i),f=((t-floor(t))*48)%48,j=floor(f);return m.samples[j][k]*(1-f+j)+m.samples[(j+1)%48][k]*(f-j)}
+function surface(U,V,fn,ink){
+ let prev
+ for(let j=0;j<=V;j++){
+ let ring=[]
+ for(let i=0;i<=U;i++){
+ ring.push(fn(i/U,j/V))
+ if(i&&j){let c=ink(i-1,j-1);if(c!==null)panels.push([prev[i-1],prev[i],ring[i],ring[i-1],c?1:0])}
+ }
+ prev=ring
+ }
+}
+function cyl(a,r,y,z=1){return [r*sin(a),y,r*cos(a)*z]}
+const phase=T*g(n),p=g(n+37),q=g(111-n),drift=1.8*(g(2*n)-.5),petals=[0,6,12,2,5,3,6,4,8,3,2,7,12,6,10,5][n]
+const folds=petals*(petals<=3?5:2),swirl=[0,.4,.8,-.2,.3,1.65,.36,.8,2.7,0,.48,-.93,.36,.15,1.32,-.5][n]+drift*.36
+function dress(u,t){
+ let a=T*u+swirl*t,f=sin(folds*T*u-3*t),m=signal(n*7,u,1),d=sin(a*petals+phase+t*3),l=sin(t*PI),r=.43,h=.12+3.14*t
+ switch(n){
+ case 1:r+=.48*t+1.09*l*l;break
+ case 2:r+=1.32*t+.22*sin(T*t);break
+ case 3:r+=1.41*pow(t,.53)+.32*l;h-=.62*t;break
+ case 4:r+=1.14*t+.38*abs(sin(5*PI*t));break
+ case 5:r+=.45*t+.86*t*t+.24*d*t;break
+ case 6:r+=.36*l+1.45*t*t;break
+ case 7:r+=.34+floor(t*4)*.19-.34*pow(1-t,6);h-=.9*t;break
+ case 8:r+=t*(1.04+.4*cos(2*a));break
+ case 9:r+=t*(1.09+.52*cos(3*a));h-=.55*t;break
+ case 10:r+=.23*t+1.26*pow(max(l,0),.8);break
+ case 11:r+=.65*t+.42*l+.2*d*t;break
+ case 12:r+=.78*t+.24*sin(2*PI*t);break
+ case 13:r+=1.34*(1-abs(2*t-1))+.33*t;break
+ case 14:r+=1.32*t+.27*d*t;break
+ case 15:r+=.6*l+.82*t*t;break
+ }
+ r+=(.025+.125*t)*f+t*(.12*m+.16*d+.32*(p-.5)+.16*sin(a+phase))
+ h+=t*t*((.2+q*.36)*sin(a+phase)+.19*d+.18*m+.11*sin(7*a+phase))
+ let v=cyl(a,r,h,.89);v[0]+=drift*t*t*.46;return v
+}
+function cut(u,t){
+ let h=u*folds,j=floor(h),w=h-j
+ return t>.24+g(j+22)*.65&&w<.05+t*.22*g(j+2)||t>.84+.15*g(j+8)&&w<.48
+}
+surface(288,144,dress,(i,j)=>{
+ let u=i/288,t=j/144,a=T*u,m=rows[j],v=signal(j,u*(1+m.tool%3),2)
+ if(cut(u,t))return null
+ let wave=sin(petals*a+7*t+phase+1.7*sin(3*a-5*t)+signal(8,t))+.68*sin((14+15*q)*t-4*a+signal(68,u)*2)
+ let b=(u*folds)%1
+ if(n===7)return (floor(i/9)+floor(j/9))%2?i%3===0:j%9===0
+ if(n===8)return i%9===0||j%32<2||b<.14
+ if(n===12)return i%8<2||j%24<2||i%24<8&&j%12===1
+ if(n===11)return b<.09||(sin(7*a+13*t+v)>.55&&(j+i)%3!==0)
+ return j<2||j===143||b<.086||((i+j)%3!==0&&wave+v*.65>.57)||((i-j)%4===0&&wave<-.95)
+})
+function torso(u,t){
+ let a=u*T+.24*drift*t,r=.43+.32*pow(sin(t*PI*.72),2)-.44*pow(t,5)
+ let h=.14-1.78*t+.31*pow(t,3)*pow(abs(sin(a)),3)+.13*t*sin(a+phase)
+ return cyl(a,r+.025*sin(24*a+4*t)+.06*t*signal(n,u),h,.79+.1*t)
+}
+surface(180,64,torso,(i,j)=>j>10&&j<55&&sin(i*T/180+phase)>.72&&i%5!==0?null:j<5||j>60||i%6===0||((i+floor(j/2))%6<2&&j<36))
+surface(96,8,(u,t)=>cyl(u*T,.23+.06*t,-1.56-.25*t,.9),(i,j)=>j!==5)
+function band(fn,k=1,num=72){surface(14,num,(u,t)=>fn(t,2*u-1),(i,j)=>i===0||i===13||i===7||i<6&&j%k!==0)}
+function petal(k,t,u){
+ let s=max(0,sin(PI*t)),a0=(k-1)*T/petals+.265,a1=k*T/petals
+ if(n===6&&k===1)a0=0
+ let a=a0+(a1-a0)*(.5-.5*cos(PI*t))+.83*pow(s,1.14)
+ let w=u*(.14+.22*p)*pow(s,.76),twist=1.13*sin(T*t)+.42*cos(PI*t)+signal(k*11,t)*.6
+ let r=.39+(1.18+.65*g(k+11))*s+w*cos(twist)
+ let y=-1.28-.58*s-.15*sin(T*t)+.18*cos(a)*s+w*sin(twist)
+ if(n===14){a+=1.35*s;y=.1+.98*s+w*cos(twist)}
+ if(n===1){y=-1.27-.86*sin(a)*s+w*sin(twist);r*=.87}
+ return cyl(a,r,y)
+}
+if([1,6,14].includes(n))for(let k=0;k<petals;k++)band((t,u)=>petal(k,t,u),5,96)
+if(n===6)for(let i=0;i<129;i++){
+ let v=torso(i/129,.28),a=torso(((i+R(i).tool+1)%129)/129,.87)
+ surface(1,16,(u,t)=>{let b=torso((i+t*(R(i).tool+1))/129+u*.0017,.28+.59*t);return [b[0]*1.06,b[1],b[2]*1.06]},(_,j)=>R(i).action%2||j%2?1:null)
+}
+if(n===3||n===9){
+ for(let side of [-1,1])for(let k=0;k<18;k++){
+ band((t,u)=>{let s=sin(PI*t),a=k*T/18+.8*t,rad=n===9?1/(1+.29*cos(3*a)):1
+ return [side*(.51+.65*s+.63*s*rad*sin(a))+.012*u,-1.22-.7*s*cos(a)-.48*s+.39*t+.013*u,.57*s*sin(a+1.57)]},2,32)
+ }
+}
+if([2,7,10,12].includes(n))for(let side of [-1,1]){
+ let count=n===12?18:12
+ for(let i=0;i<count;i++)band((t,u)=>{
+ let k=i/count,a=T*k+t*(n===7?PI/2:1.1),s=sin(t*PI),m=signal(i+11,t)
+ let r=(n===10?.56:.29)*s+.08+.06*m
+ return [side*(.57+t*(n===2?1.45:.6)+r*sin(a)+.06*u),-1.28+t*(n===2?.34:1.78+g(i)*.65)-.33*s+.1*m+.05*u,r*cos(a)+.12*u]
+ },3,45)
+}
+if([4,5,8,11,13,15].includes(n)){
+ let count=n===15?16:petals
+ for(let k=0;k<count;k++)band((t,u)=>{
+ let a=t*T+phase+1.9*k,s=k/count,h=signal(k+55,t)
+ let r=.51+.93*s+.06*u+.13*h
+ let y=-1.46+.55*s+.09*u+.24*sin(2*a+s)+.12*h
+ if(n===4)y=-1.72+.85*s+.08*u+.2*sin(a)
+ if(n===5){r=.83+.53*s+.26*sin(3*a)+.13*u;y+=.58*sin(a+k*.6)}
+ if(n===8){r=.39+1.3*t+.07*u;a+=t*T;y=-1.4+1.9*t+.05*u+.13*h}
+ if(n===11){y=-1.3+1.42*s+.54*sin(a)+.08*u;r+=.17*sin(a*3)}
+ if(n===13){y=.13+.58*sin(a)+.15*u;r=.56+.84*s+.15*u}
+ if(n===15){y=-1.34+s*2.21+.81*sin(a+phase)+.022*u;r=.68+.58*sin(s*PI)+.03*u}
+ return cyl(a,r,y)
+ },4,108)
+}
+for(let i=0;i<144;i++){
+ let m=R(i),u=i/144,t0=1
+ while(cut(u,t0)&&t0>.2)t0-=.015
+ let a=dress(u,t0),len=.07+.43*g(i)+.1*signal(i,.4)
+ surface(1,10,(s,t)=>[a[0]+s*.007+t*.09*signal(i,t),a[1]+t*len,a[2]+t*.09*sin(m.action)+s*.004],()=>1)
+}
+for(let i=0;i<24;i++){
+ let m=R(i),d=i/24
+ surface(1,40,(s,t)=>{
+ let v=dress(d+.006*sin(T*t),t),r=sin(PI*t)*(.15+.36*g(i))
+ return [v[0]+r*sin(d*T)+s*.008,v[1]+r*.26,v[2]+r*cos(d*T)+s*.005]
+ },()=>1)
+}
+return panels
+}
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{antialias:true,alpha:false})
+let install; if(gl){
+ const p=gl.createProgram()
+ function attach(k,s){let h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+ attach(gl.VERTEX_SHADER,'attribute vec4 v;uniform vec4 r;uniform vec4 q;varying lowp float ink;void main(){float x=v.x*r.x+v.z*r.y;float z=v.z*r.x-v.x*r.y;float y=v.y-0.85;gl_Position=vec4(x*q.x+q.z,-(y*r.z+z*r.w)*q.y+q.w,(y*r.w-z*r.z)/8.,1.);ink=v.w;}')
+ attach(gl.FRAGMENT_SHADER,'precision mediump float;varying lowp float ink;void main(){gl_FragColor=vec4(vec3(1.-ink),1.);}')
+ gl.linkProgram(p);gl.useProgram(p)
+ let data,mesh=gl.createBuffer()
+ gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
+ install=panels=>{
+  let j=0;data=new Float32Array(24*panels.length)
+ for(let f of panels)for(let i of [0,1,2,2,3,0]){data.set(f[i],j);data[j+3]=f[4];j+=4}
+ gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+z=1;x=y=0;a=.12;b=.13;draw()
+ }
+  let v=gl.getAttribLocation(p,'v'),r=gl.getUniformLocation(p,'r'),q=gl.getUniformLocation(p,'q')
+ gl.enableVertexAttribArray(v);gl.vertexAttribPointer(v,4,gl.FLOAT,false,0,0)
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(1,1,1,1)
+ let a=.12,b=.13,z=1,x=0,y=0,run=false,last=0,pts=new Map()
+ function draw(){if(!data)return;
+ let w=innerWidth,h=innerHeight,k=min(w/6.3,max(80,h-(h<530?145:224))/8.25)*2*z
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ gl.uniform4f(r,cos(a),sin(a),cos(b),sin(b));gl.uniform4f(q,k/w,k/h,2*x/w,-2*(y+(h<530?18:26))/h)
+ gl.drawArrays(gl.TRIANGLES,0,data.length/4)
+ }
+ onresize=()=>{canvas.width=innerWidth*min(2.5,devicePixelRatio);canvas.height=innerHeight*min(2.5,devicePixelRatio);gl.viewport(0,0,canvas.width,canvas.height);draw();canvas.style.visibility='visible'}
+ onresize()
+ function tick(t){if(run){a+=min(50,t-last)*.00028;draw()}last=t;requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)
+ let turn=$('turn')
+ function play(k){run=k;turn.textContent=k?'Pause':'Turn'}
+ turn.onclick=()=>play(!run)
+ document.querySelector('#fit').onclick=()=>{a=.12;b=.13;z=1;x=y=0;draw()}
+ function pair(){let [i,h]=pts.values();return [(i.x+h.x)/2,(i.y+h.y)/2,Math.hypot(i.x-h.x,i.y-h.y)]}
+ let tap;canvas.onpointerdown=e=>{tap=pts.size?null:e;play(false);canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
+ canvas.onpointermove=e=>{
+ if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>4)tap=null;let old=pts.get(e.pointerId);if(!old)return
+ let m=pts.size===2?pair():null;pts.set(e.pointerId,e)
+ if(m){let n=pair(),s=max(.6,min(12,z*n[2]/max(1,m[2])));x=n[0]-innerWidth/2+(x-m[0]+innerWidth/2)*s/z;y=n[1]-innerHeight/2+(y-m[1]+innerHeight/2)*s/z;z=s}
+ else{a+=(e.x-old.x)*.009/z;b+=(e.y-old.y)*.009/z}
+ draw()
+ }
+ canvas.onpointerup=canvas.onpointercancel=e=>{if(tap&&e.type==='pointerup')document.body.classList.toggle('clean');tap=null;pts.delete(e.pointerId)}
+ canvas.onwheel=e=>{e.preventDefault();z=min(12,max(.6,z*Math.exp(-e.deltaY*.002)));draw()}
+}
+else{
+ const ctx=canvas.getContext('2d');let faces=[],a=.12,z=1,run=false,drag
+ function draw(){
+ let w=innerWidth,h=innerHeight,k=z*min(w/6.3,max(90,h-200)/8.25)
+ ctx.clearRect(0,0,w,h)
+ const x=cos(a),y=sin(a)
+ let sorted=faces.map(f=>[(f[0][2]+f[2][2])*x-(f[0][0]+f[2][0])*y,f]).sort((a,b)=>a[0]-b[0])
+ for(let [,f] of sorted){ctx.fillStyle=f[4]?'black':'white';ctx.beginPath();for(let i=0;i<4;i++){let [u,v,b]=f[i];ctx.lineTo(w/2+k*(u*x+b*y),h/2+24+k*(v-.85+.13*(b*x-u*y)))}ctx.fill()}
+ }
+ install=f=>{faces=f;draw()};onresize=()=>{canvas.width=innerWidth;canvas.height=innerHeight;draw()};onresize()
+ canvas.onpointerdown=e=>{drag=e.x;canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointermove=e=>{if(drag!=null){a+=.01*(e.x-drag);drag=e.x;draw()}}
+ canvas.onpointerup=()=>drag=null;$('fit').onclick=()=>{a=.12;draw()};$('turn').onclick=()=>{a+=PI/4;draw()}
+}
+let room=6,id='',rows=[],worker,ready=false
+const two=i=>String(i).padStart(2,'0')
+names.forEach((name,i)=>$('rooms').add(new Option(two(i+1)+' · '+name,i+1)))
+function show(){
+ $('rooms').value=room;$('title').textContent=two(room)+' · '+names[room-1];$('note').textContent=notes[room-1]
+ if(!ready)return
+ $('name').textContent=titles[room-1]
+ $('info').textContent=id+' · '+new Set(rows.map(m=>m.artist)).size+' contributors'
+ $('status').textContent='144 gestures · '+id.slice(0,6)
+ install(make(rows,room))
+}
+function go(n,key=id){location.hash=((n+14)%15+1)+'-'+key}
+function fresh(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
+function read(){
+ let m=location.hash.match(/^#([1-9]|1[0-5])-([a-f0-9]{24})$/)
+ if(!m){go(6,fresh());return}
+ room=+m[1]
+ if(m[2]===id){show();return}
+ worker?.terminate();id=m[2];ready=false;rows=[];show()
+ $('name').textContent='Making look '+two(room)+' …';$('info').textContent=''
+ let w=worker=new Worker('../selvedge/loom.js')
+ w.onerror=()=>{$('name').textContent='Refresh to retry'}
+ w.onmessage=e=>{
+ if(w!==worker)return
+ rows.push(...e.data);$('status').textContent=rows.length+' / 144 gestures'
+ if(rows.length===144){w.terminate();ready=true;show()}
+ }
+ w.postMessage({mode:'free',id,limit:144})
+}
+$('rooms').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(room-1);$('next').onclick=()=>go(room+1)
+$('new').onclick=()=>go(room,fresh())
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Look link',location.href)}}
+$('about').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close()
+for(let m of ['free','line','direct'])$(m).onclick=()=>location.href='./?look=15#'+m+'-100-'+id
+$('weave').onclick=()=>location.href='weave.html?v=15#'+id+'-free-face'
+onhashchange=read;read()
+</script></html>
