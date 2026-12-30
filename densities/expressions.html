@@ -103,7 +103,7 @@ function grow(){
  let weather=mode===14
  let groups=art.querySelectorAll(weather?'[data-storm]':'[data-grow]')
  if(!groups.length)return
- action.textContent='Finish'
+ action.textContent=mode===5?'Grow':'Finish'
  groups.forEach((g,i)=>{
  let delay= (weather?4700:8200)*i/groups.length
  if(weather){
@@ -118,7 +118,7 @@ function grow(){
  }
  })
  let end=animations.at(-1)
- end.onfinish=()=>{if(animations.at(-1)===end){clearAnimation();action.textContent='Replay'}}
+ end.onfinish=()=>{if(animations.at(-1)===end){clearAnimation();action.textContent=mode===5?'Grow':'Replay'}}
 }
 function read(){
  let m=location.hash.match(/^#([1-9]|1[0-6])-([a-f0-9]{24})(?:-((?:[a-f0-9]{24})+))?(~original)?$/)
@@ -131,8 +131,8 @@ function read(){
  if(mode===16)angle=.35
  $('enter').classList.toggle('chosen',mode===16)
  $('about').disabled=true
- $('oldRead').hidden=mode!==3;action.hidden=![1,2,3,4,5,12,14,15].includes(mode)
- action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Language':mode===4?'Free stone':mode===5||mode===14?'Replay':classic?'New style':'Original'
+ $('oldRead').hidden=![3,5].includes(mode);$('oldRead').textContent=mode===5?'Replay original growth':'Read original phrases';action.hidden=![1,2,3,4,5,12,14,15].includes(mode)
+ action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Language':mode===4?'Free stone':mode===5?'Grow':mode===14?'Replay':classic?'New style':'Original'
  $('menu').value=mode;$('title').textContent=names[mode-1];$('note').textContent=notes[mode-1];$('audit').textContent=''
  $('draw').href='./#free-100-'+seed;$('loom').href='weave.html#'+seed+'-free-face';$('wear').href='dress.html#6-'+seed
  caption.textContent='12 LOTS WORKING …';$('serial').textContent=seed.slice(0,8)
@@ -162,16 +162,18 @@ function decode(k=0){
 $('words').onchange=e=>decode(+e.target.value)
 $('done').onclick=()=>$('reader').close()
 action.onclick=()=>{
+ if(mode===5){location.href='botany.html#'+seed;return}
  if(mode===4){location.href='encounter.html#'+seed;return}
  if(mode===3){location.href='language.html#'+seed;return}
  if(mode===2){location.href='setter.html#'+seed;return}
  if(mode===1){location.href='crochet.html#'+seed;return}
  if(!data)return
  if([12,15].includes(mode)){location.href=$('archive').href+'~original';return}
- if(animations.length){clearAnimation();action.textContent='Replay'}else grow()
+ if(animations.length){clearAnimation();action.textContent=mode===5?'Grow':'Replay'}else grow()
 }
 $('oldRead').onclick=()=>{
  $('details').close()
+ if(mode===5){clearAnimation();grow();action.textContent='Grow';return}
  if(mode===3){
  $('words').replaceChildren(...data.sentences.map((o,i)=>new Option('Phrase '+two(i+1),i)))
  decode();return
