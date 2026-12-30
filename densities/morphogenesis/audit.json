@@ -1,0 +1,824 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "seed": "267140533df7735dd3f18566",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 4,
+      "maxBridges": 87,
+      "maxGeneration": 1,
+      "totalBirths": 2,
+      "crossBirths": 1,
+      "cellAdditions": 465,
+      "encounters": [
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        3,
+        2,
+        14
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 991,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 0
+      },
+      "finalCells": 360,
+      "finalOrgs": 4,
+      "mode": "lots47",
+      "largestAttached": 26,
+      "deepestAttached": 8,
+      "attachedObservations": 6117,
+      "junctionObservations": 2124,
+      "anatomyActions": 945,
+      "distinctProfiles": 769,
+      "maxExtent": 39.6,
+      "showcaseRound": 35,
+      "showcaseScore": 98.1,
+      "traceHash": "44a9e90d74ad0436424f4f36be075e8de397fe073fc1700d0006ea70fe027376"
+    },
+    {
+      "seed": "9c6fc2bb0820428fabb275e7",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 3,
+      "maxBridges": 100,
+      "maxGeneration": 1,
+      "totalBirths": 1,
+      "crossBirths": 0,
+      "cellAdditions": 457,
+      "encounters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        8,
+        1,
+        1
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 1554,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 80
+      },
+      "finalCells": 360,
+      "finalOrgs": 3,
+      "langlands": {
+        "encounter": {
+          "probes": 21,
+          "used": 10
+        },
+        "parent": {
+          "probes": 11,
+          "used": 6
+        },
+        "inheritance": {
+          "probes": 1,
+          "used": 0
+        },
+        "cell": {
+          "probes": 5322,
+          "used": 3500
+        }
+      },
+      "mode": "langlands",
+      "largestAttached": 27,
+      "deepestAttached": 6,
+      "attachedObservations": 8057,
+      "junctionObservations": 4155,
+      "anatomyActions": 1359,
+      "distinctProfiles": 985,
+      "maxExtent": 30.6,
+      "showcaseRound": 21,
+      "showcaseScore": 98,
+      "traceHash": "d5c8928b207c1515360806b1a75f0f02a0c9adb59c75616bf6c9189115bd8388"
+    },
+    {
+      "seed": "56974f55ca84c51d9d492675",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 12,
+      "maxBridges": 100,
+      "maxGeneration": 4,
+      "totalBirths": 10,
+      "crossBirths": 2,
+      "cellAdditions": 519,
+      "encounters": [
+        7,
+        1,
+        37,
+        1,
+        2,
+        1,
+        1,
+        41,
+        2,
+        1,
+        1,
+        3
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 1781,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 85
+      },
+      "finalCells": 360,
+      "finalOrgs": 11,
+      "mode": "lots47",
+      "largestAttached": 47,
+      "deepestAttached": 6,
+      "attachedObservations": 8609,
+      "junctionObservations": 4753,
+      "anatomyActions": 1580,
+      "distinctProfiles": 1124,
+      "maxExtent": 33.53,
+      "showcaseRound": 11,
+      "showcaseScore": 122.2,
+      "traceHash": "091af7f78c5e4abae3385394b7f4a2ec8c83e9ca44909c57fff9261c2a5a2ddd"
+    },
+    {
+      "seed": "4a1efda5b3bb8f9017dfab1a",
+      "rounds": 5,
+      "maxCells": 5,
+      "maxOrgs": 5,
+      "maxBridges": 0,
+      "maxGeneration": 1,
+      "totalBirths": 3,
+      "crossBirths": 0,
+      "cellAdditions": 0,
+      "encounters": [
+        4,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        2,
+        4,
+        1,
+        2
+      ],
+      "end": "all LOTS retired; dormant world",
+      "capHits": {
+        "cells": 0,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 0
+      },
+      "finalCells": 5,
+      "finalOrgs": 5,
+      "langlands": {
+        "encounter": {
+          "probes": 26,
+          "used": 11
+        },
+        "parent": {
+          "probes": 7,
+          "used": 6
+        },
+        "inheritance": {
+          "probes": 3,
+          "used": 0
+        },
+        "cell": {
+          "probes": 6,
+          "used": 4
+        }
+      },
+      "mode": "langlands",
+      "largestAttached": 1,
+      "deepestAttached": 0,
+      "attachedObservations": 0,
+      "junctionObservations": 0,
+      "anatomyActions": 1,
+      "distinctProfiles": 4,
+      "maxExtent": 6.95,
+      "showcaseRound": 3,
+      "showcaseScore": 13.6,
+      "traceHash": "62cdf972279b60f11169d269f7a48178b66683ffc7d1070ab0f2d044f49243cf"
+    },
+    {
+      "seed": "2b3ee88d85e3d1b10bf8d63d",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 7,
+      "maxBridges": 100,
+      "maxGeneration": 3,
+      "totalBirths": 5,
+      "crossBirths": 1,
+      "cellAdditions": 526,
+      "encounters": [
+        1,
+        1,
+        1,
+        1,
+        6,
+        4,
+        1,
+        13,
+        10,
+        2,
+        1,
+        4
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 1639,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 27
+      },
+      "finalCells": 360,
+      "finalOrgs": 7,
+      "mode": "lots47",
+      "largestAttached": 28,
+      "deepestAttached": 6,
+      "attachedObservations": 7894,
+      "junctionObservations": 3880,
+      "anatomyActions": 1347,
+      "distinctProfiles": 1073,
+      "maxExtent": 34.55,
+      "showcaseRound": 21,
+      "showcaseScore": 101,
+      "traceHash": "9441680aa259a06b2e49f5d8082175f6cff3bd0636fd7446c7991d9a22fbc6b1"
+    },
+    {
+      "seed": "533b1032ee9740dfe78dcaf9",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 4,
+      "maxBridges": 100,
+      "maxGeneration": 2,
+      "totalBirths": 2,
+      "crossBirths": 0,
+      "cellAdditions": 444,
+      "encounters": [
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        9,
+        5,
+        1,
+        1,
+        1
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 1455,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 36
+      },
+      "finalCells": 360,
+      "finalOrgs": 4,
+      "langlands": {
+        "encounter": {
+          "probes": 27,
+          "used": 8
+        },
+        "parent": {
+          "probes": 6,
+          "used": 3
+        },
+        "inheritance": {
+          "probes": 2,
+          "used": 1
+        },
+        "cell": {
+          "probes": 4998,
+          "used": 3178
+        }
+      },
+      "mode": "langlands",
+      "largestAttached": 22,
+      "deepestAttached": 9,
+      "attachedObservations": 7001,
+      "junctionObservations": 2937,
+      "anatomyActions": 1346,
+      "distinctProfiles": 1014,
+      "maxExtent": 27.84,
+      "showcaseRound": 30,
+      "showcaseScore": 89.8,
+      "traceHash": "0a150474fe15be78abf046e5808553981e9b9fa735cb09d86ef024066128005a"
+    },
+    {
+      "seed": "804cba49589a30fc68c40049",
+      "rounds": 12,
+      "maxCells": 7,
+      "maxOrgs": 4,
+      "maxBridges": 0,
+      "maxGeneration": 2,
+      "totalBirths": 2,
+      "crossBirths": 1,
+      "cellAdditions": 3,
+      "encounters": [
+        1,
+        8,
+        3,
+        2,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "end": "all LOTS retired; dormant world",
+      "capHits": {
+        "cells": 0,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 0
+      },
+      "finalCells": 7,
+      "finalOrgs": 4,
+      "mode": "lots47",
+      "largestAttached": 3,
+      "deepestAttached": 2,
+      "attachedObservations": 6,
+      "junctionObservations": 0,
+      "anatomyActions": 3,
+      "distinctProfiles": 7,
+      "maxExtent": 9.48,
+      "showcaseRound": 11,
+      "showcaseScore": 24.4,
+      "traceHash": "c29406c7d3572513ec095025b69b1e0e15a3f4ff9934693d56fde3020ad36b6b"
+    },
+    {
+      "seed": "f85866607362987fe0d7b28e",
+      "rounds": 16,
+      "maxCells": 9,
+      "maxOrgs": 5,
+      "maxBridges": 1,
+      "maxGeneration": 2,
+      "totalBirths": 3,
+      "crossBirths": 2,
+      "cellAdditions": 6,
+      "encounters": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        8,
+        3,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "end": "all LOTS retired; dormant world",
+      "capHits": {
+        "cells": 0,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 0
+      },
+      "finalCells": 9,
+      "finalOrgs": 5,
+      "langlands": {
+        "encounter": {
+          "probes": 24,
+          "used": 13
+        },
+        "parent": {
+          "probes": 12,
+          "used": 9
+        },
+        "inheritance": {
+          "probes": 3,
+          "used": 2
+        },
+        "cell": {
+          "probes": 24,
+          "used": 15
+        }
+      },
+      "mode": "langlands",
+      "largestAttached": 4,
+      "deepestAttached": 2,
+      "attachedObservations": 51,
+      "junctionObservations": 13,
+      "anatomyActions": 5,
+      "distinctProfiles": 11,
+      "maxExtent": 8.67,
+      "showcaseRound": 6,
+      "showcaseScore": 21.9,
+      "traceHash": "c60af2d8ca66fabfa939e393373172d884ecec61073aa1957b06f701030a91eb"
+    },
+    {
+      "seed": "96032b817727d49c94fc3770",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 2,
+      "maxBridges": 81,
+      "maxGeneration": 0,
+      "totalBirths": 0,
+      "crossBirths": 0,
+      "cellAdditions": 447,
+      "encounters": [
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 564,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 0
+      },
+      "finalCells": 360,
+      "finalOrgs": 2,
+      "mode": "lots47",
+      "largestAttached": 52,
+      "deepestAttached": 6,
+      "attachedObservations": 7119,
+      "junctionObservations": 2311,
+      "anatomyActions": 794,
+      "distinctProfiles": 755,
+      "maxExtent": 28.52,
+      "showcaseRound": 21,
+      "showcaseScore": 110,
+      "traceHash": "2205d36f57a4de269c69a2ea513e0ac116f8cf0e8f08d72c74e3393352d70f4a"
+    },
+    {
+      "seed": "5609e40557f0715e91b69d5a",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 10,
+      "maxBridges": 100,
+      "maxGeneration": 2,
+      "totalBirths": 8,
+      "crossBirths": 1,
+      "cellAdditions": 454,
+      "encounters": [
+        8,
+        6,
+        15,
+        2,
+        1,
+        3,
+        1,
+        1,
+        8,
+        1,
+        1,
+        3
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 1715,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 98
+      },
+      "finalCells": 360,
+      "finalOrgs": 9,
+      "langlands": {
+        "encounter": {
+          "probes": 50,
+          "used": 29
+        },
+        "parent": {
+          "probes": 23,
+          "used": 18
+        },
+        "inheritance": {
+          "probes": 8,
+          "used": 2
+        },
+        "cell": {
+          "probes": 5180,
+          "used": 3369
+        }
+      },
+      "mode": "langlands",
+      "largestAttached": 49,
+      "deepestAttached": 8,
+      "attachedObservations": 9306,
+      "junctionObservations": 4582,
+      "anatomyActions": 1388,
+      "distinctProfiles": 985,
+      "maxExtent": 33.29,
+      "showcaseRound": 16,
+      "showcaseScore": 135.4,
+      "traceHash": "2fec197596d87fa7543934a5349f49833c1be667dc541261e76ed4df021c4b49"
+    },
+    {
+      "seed": "a34fad631af8058f045e3f8b",
+      "rounds": 64,
+      "maxCells": 198,
+      "maxOrgs": 2,
+      "maxBridges": 34,
+      "maxGeneration": 1,
+      "totalBirths": 2,
+      "crossBirths": 0,
+      "cellAdditions": 230,
+      "encounters": [
+        1,
+        1,
+        2,
+        2,
+        15,
+        1,
+        3,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 0,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 0
+      },
+      "finalCells": 198,
+      "finalOrgs": 2,
+      "mode": "lots47",
+      "largestAttached": 23,
+      "deepestAttached": 6,
+      "attachedObservations": 1605,
+      "junctionObservations": 494,
+      "anatomyActions": 254,
+      "distinctProfiles": 333,
+      "maxExtent": 26.98,
+      "showcaseRound": 61,
+      "showcaseScore": 106.8,
+      "traceHash": "8f75c338702e8e636896ed0cd81b2b78b245191d6d934d19a84f975ad314ab17"
+    },
+    {
+      "seed": "7d5607c93d3584cfbb6eae0c",
+      "rounds": 64,
+      "maxCells": 360,
+      "maxOrgs": 3,
+      "maxBridges": 100,
+      "maxGeneration": 1,
+      "totalBirths": 1,
+      "crossBirths": 0,
+      "cellAdditions": 452,
+      "encounters": [
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "end": "observation horizon",
+      "capHits": {
+        "cells": 1087,
+        "organisms": 0,
+        "space": 0,
+        "bridges": 39
+      },
+      "finalCells": 360,
+      "finalOrgs": 3,
+      "langlands": {
+        "encounter": {
+          "probes": 16,
+          "used": 3
+        },
+        "parent": {
+          "probes": 11,
+          "used": 8
+        },
+        "inheritance": {
+          "probes": 1,
+          "used": 0
+        },
+        "cell": {
+          "probes": 4651,
+          "used": 3119
+        }
+      },
+      "mode": "langlands",
+      "largestAttached": 24,
+      "deepestAttached": 7,
+      "attachedObservations": 7767,
+      "junctionObservations": 3745,
+      "anatomyActions": 1321,
+      "distinctProfiles": 971,
+      "maxExtent": 34.9,
+      "showcaseRound": 24,
+      "showcaseScore": 105.6,
+      "traceHash": "b8adbb32eeef8c7f3816eec66900af8b8bb43451e5f87ca893581da4c1e4962b"
+    }
+  ],
+  "showcase": {
+    "seed": "5609e40557f0715e91b69d5a",
+    "rounds": 64,
+    "maxCells": 360,
+    "maxOrgs": 10,
+    "maxBridges": 100,
+    "maxGeneration": 2,
+    "totalBirths": 8,
+    "crossBirths": 1,
+    "cellAdditions": 454,
+    "encounters": [
+      8,
+      6,
+      15,
+      2,
+      1,
+      3,
+      1,
+      1,
+      8,
+      1,
+      1,
+      3
+    ],
+    "end": "observation horizon",
+    "capHits": {
+      "cells": 1715,
+      "organisms": 0,
+      "space": 0,
+      "bridges": 98
+    },
+    "finalCells": 360,
+    "finalOrgs": 9,
+    "langlands": {
+      "encounter": {
+        "probes": 50,
+        "used": 29
+      },
+      "parent": {
+        "probes": 23,
+        "used": 18
+      },
+      "inheritance": {
+        "probes": 8,
+        "used": 2
+      },
+      "cell": {
+        "probes": 5180,
+        "used": 3369
+      }
+    },
+    "mode": "langlands",
+    "largestAttached": 49,
+    "deepestAttached": 8,
+    "attachedObservations": 9306,
+    "junctionObservations": 4582,
+    "anatomyActions": 1388,
+    "distinctProfiles": 985,
+    "maxExtent": 33.29,
+    "showcaseRound": 16,
+    "showcaseScore": 135.4,
+    "traceHash": "2fec197596d87fa7543934a5349f49833c1be667dc541261e76ed4df021c4b49"
+  },
+  "zeroOff": {
+    "seed": "7832fd3b74be5ac8bb1a5433",
+    "rounds": 3,
+    "maxCells": 2,
+    "maxOrgs": 2,
+    "maxBridges": 0,
+    "maxGeneration": 0,
+    "totalBirths": 0,
+    "crossBirths": 0,
+    "cellAdditions": 0,
+    "encounters": [
+      1,
+      1,
+      1,
+      2,
+      3,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "end": "all LOTS retired; dormant world",
+    "capHits": {
+      "cells": 0,
+      "organisms": 0,
+      "space": 0,
+      "bridges": 0
+    },
+    "finalCells": 2,
+    "finalOrgs": 2,
+    "mode": "lots47",
+    "largestAttached": 1,
+    "deepestAttached": 0,
+    "attachedObservations": 0,
+    "junctionObservations": 0,
+    "anatomyActions": 0,
+    "distinctProfiles": 1,
+    "maxExtent": 5.02,
+    "showcaseRound": 0,
+    "showcaseScore": 10.1,
+    "traceHash": "724e22674b6016eeb253fd2d596926c64f828e68040f35018b051899692ee67c"
+  },
+  "zeroOn": {
+    "seed": "1b0f3de626eb20f2a8acfbe6",
+    "rounds": 9,
+    "maxCells": 2,
+    "maxOrgs": 2,
+    "maxBridges": 0,
+    "maxGeneration": 0,
+    "totalBirths": 0,
+    "crossBirths": 0,
+    "cellAdditions": 0,
+    "encounters": [
+      2,
+      1,
+      5,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      1,
+      4,
+      2
+    ],
+    "end": "all LOTS retired; dormant world",
+    "capHits": {
+      "cells": 0,
+      "organisms": 0,
+      "space": 0,
+      "bridges": 0
+    },
+    "finalCells": 2,
+    "finalOrgs": 2,
+    "langlands": {
+      "encounter": {
+        "probes": 23,
+        "used": 7
+      },
+      "parent": {
+        "probes": 5,
+        "used": 3
+      },
+      "inheritance": {
+        "probes": 0,
+        "used": 0
+      },
+      "cell": {
+        "probes": 8,
+        "used": 7
+      }
+    },
+    "mode": "langlands",
+    "largestAttached": 1,
+    "deepestAttached": 0,
+    "attachedObservations": 0,
+    "junctionObservations": 0,
+    "anatomyActions": 1,
+    "distinctProfiles": 1,
+    "maxExtent": 5.54,
+    "showcaseRound": 8,
+    "showcaseScore": 11.1,
+    "traceHash": "e2d85f1cb4d188bb9c97ab6689676b9f14a5f1f5a8daed02e8f248c050ed848a"
+  }
+}
