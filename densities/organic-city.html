@@ -7,14 +7,14 @@
 <h1>The Organic City</h1><div id="stage">TWELVE LOTS ENTER THE ROOM</div>
 <main><canvas aria-label="A growing three-dimensional city; drag to orbit, pinch to zoom or pan with two fingers"></canvas><div id="error" hidden></div></main>
 <output id="stats" aria-live="polite">Preparing twelve mathematical inputs…</output>
-<nav><button id="play">Pause</button><input id="time" type="range" min="0" max="84" step=".1" value="0" aria-label="Growth round"><button id="speed">1×</button></nav>
+<nav><button id="play">Pause</button><input id="time" type="range" min="0" max="84" step=".1" value="0" aria-label="Growth round"><button id="speed">1×</button><button id="lang" class="active" aria-pressed="true">Langlands on</button></nav>
 <footer><button id="origins">Origins</button><button id="fusion">Fusion</button><button id="rotate">Rotate</button><button id="plan">Plan</button><button id="fit">Fit</button><button id="svg">SVG</button><button id="copy">Copy link</button><button id="fresh">New city</button></footer>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM · TWO FINGERS TO PAN</div>
-<dialog><button id="close">Close ×</button><h2>Architectural alchemy.</h2><p>Twelve LOTS, twelve mathematical inputs, twelve distinct architectural grammars. Each LOT independently executes the original 47-glyph interpreter as its building grows. Its own numerical rule affects the structure, not just the outline.</p><p>After the independent phase, two growing structures approach a junction. At contact, their inherited grammars and mathematical signals produce a third grammar: a combination of both parents plus a new morphological term. The two original towers change their next growth in response, and their joint structure develops its own evolving grammar. Later encounters can transmit inherited features further.</p><p>Origins shows the twelve initial forms individually; Fusion reveals the final city. The glyph interpreter and numerical rules are inherited. The twelve architectural grammars, mapping and compulsory connectivity are designed constraints; this is not a Langlands proof or an engineering simulation.</p><p id="facts"></p><div id="rules"></div></dialog>
+<dialog><button id="close">Close ×</button><h2>Architectural alchemy.</h2><p>Twelve LOTS, twelve mathematical inputs, twelve distinct architectural grammars. Each LOT independently executes the original 47-glyph interpreter as its building grows. Its own numerical rule affects the structure, not just the outline.</p><p>After the independent phase, two growing structures approach a junction. At contact, their inherited grammars and mathematical signals produce a third grammar: a combination of both parents plus a new morphological term. The two original towers change their next growth in response, and their joint structure develops its own evolving grammar. Later encounters can transmit inherited features further.</p><p>Origins shows the twelve initial forms individually; Fusion reveals the final city. Switch Langlands off to hold the seed and original architectural grammars constant while disabling all twelve numerical mathematical pulses. The glyph interpreter and numerical rules are inherited. The twelve architectural grammars, mapping and compulsory connectivity are designed constraints; this is not a Langlands proof or an engineering simulation.</p><p id="facts"></p><div id="rules"></div></dialog>
 <script id="city-worker" type="text/plain">
 onmessage=({data})=>{
 try{
- importScripts(data.engine,data.deck); const {seed}=data,rounds=84, N=12, TAU=Math.PI*2;
+ importScripts(data.engine,data.deck); const {seed}=data,langlands=data.langlands!==false,rounds=84, N=12, TAU=Math.PI*2;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  const mix=(a,b,t)=>a.map((v,j)=>lerp(v,b[j],t));
  const one=i=>Array.from({length:N},(_,j)=>i===j?1:0),norm=g=>{let total=g.reduce((x,y)=>x+y,0)||1;return g.map(x=>x/total)},blend=(a,b,t)=>norm(mix(a,b,t));
@@ -99,7 +99,7 @@ try{
    let q=execute(a.tape,input),raw=q.r.concat(q.stream,q.next).slice(0,20);
    a.memory=crossWord(a.memory,q.r[3]);a.mail=q.stream.at(-1);a.tape=q.next;
    for(let s of q.steps)for(let g of s.path)glyphs.add(language.names[g.g]);
-   decisions++; const p=Deal12.pulse(t.rule,raw[0],raw[5],raw[10]),p2=Deal12.pulse(t.rule,raw[11],raw[4],raw[6]);
+   decisions++; const p=langlands?Deal12.pulse(t.rule,raw[0],raw[5],raw[10]):0,p2=langlands?Deal12.pulse(t.rule,raw[11],raw[4],raw[6]):0;
    t.signal=p;t.last=raw;
    let bonds=links.filter(L=>L.end<=r&&(L.a===i||L.b===i));
    if(bonds.length){
@@ -148,7 +148,7 @@ try{
  }
  const check=Array.from({length:N},(_,i)=>i);links.filter(L=>L.end<=rounds).forEach(L=>join(check,L.a,L.b));
  if(new Set(check.map((_,i)=>root(check,i))).size!==1)throw Error('Connection invariant failed');
- postMessage({seed,deck,rounds,towers:towers.map(({peers,...t})=>t),links,shared,decisions,glyphs:[...glyphs]});
+ postMessage({seed,deck,rounds,langlands,towers:towers.map(({peers,...t})=>t),links,shared,decisions,glyphs:[...glyphs]});
 }catch(e){postMessage({error:String(e.stack||e)})}
 }
 </script>
@@ -157,7 +157,7 @@ try{
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),dialog=document.querySelector('dialog');
 const RULES=[[782,'Half sum · ρ','(n−1)/2 − a'],[794,'Real character','sgn(x)ᵉ |x|ᵘ'],[796,'Complex character','r²ᵘ cos(kθ)'],[798,'Rotation','x cos θ + y sin θ'],[830,'Holomorphic exponent','u + k/2'],[832,'Conjugate exponent','u − k/2'],[4050,'Isobaric rank','Σ ranks'],[4055,'Satake shift','z · 2⁻ˣ'],[4058,'Infinitesimal shift','z + x'],[4081,'Euler polynomial','∏(1 − zᵢ X)'],[4083,'Tensor product','{aᵢ bⱼ}'],[4085,'Local power','2⁻ˢ']];
 const TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let n=Math.hypot(...a)||1;return a.map(v=>v/n)};
-let projectionCache=null;
+let projectionCache=null,langlands=new URLSearchParams(location.search).get("lang")!=="0";
 let seed,model=null,worker,faces=[],age=0,playing=true,spin=false,plan=false,gallery=false,zoom=1,pan=[0,0],yaw=.72,tilt=.54,speed=1,dirty=true,last=0,lastPaint=0,points=new Map(),focusBounds=[];
 const STYLE_NAMES=['Terraced citadel','Gothic skeleton','Cellular colony','Folded sail','Twin helix','Cantilever strata','Diagrid exoskeleton','Fluted fan','Portal megastructure','Cloud chambers','Crystal needles','Branching canopy'];
 const NODES=12,oneStyle=i=>Array.from({length:NODES},(_,j)=>i===j?1:0),W=(node,i)=>node.style?.[i]||0;
@@ -316,22 +316,24 @@ function view(save=false){
  $('origins').classList.toggle('active',gallery);$('time').value=age;$('play').textContent=playing?'Pause':age>=84?'Replay':'Play';$('rotate').textContent=spin?'Stop':'Rotate';$('plan').textContent=plan?'City':'Plan';
 }
 function fit(){zoom=1;pan=[0,0];yaw=.72;tilt=.54;dirty=true}
+function langLabel(){$("lang").textContent=langlands?"Langlands on":"Langlands off";$("lang").classList.toggle("active",langlands);$("lang").setAttribute("aria-pressed",String(langlands))}
 function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
-function start(){
+function start(preserve=false){
  let match=location.hash.match(/^#([a-f0-9]{24})(?:-(\d+(?:\.\d+)?))?$/);if(!match){fresh();return}
- seed=match[1];age=match[2]?clamp(+match[2],0,84):0;playing=!match[2];spin=false;plan=false;gallery=false;fit();model=null;faces=[];$('error').hidden=true;
- $('stats').textContent='Preparing twelve mathematical inputs…';$('stage').textContent='TWELVE LOTS ENTER THE ROOM';ctx.clearRect(0,0,canvas.width,canvas.height);
+ seed=match[1];langlands=new URLSearchParams(location.search).get("lang")!=="0";langLabel();if(preserve!==true){age=match[2]?clamp(+match[2],0,84):0;playing=!match[2];spin=false;plan=false;gallery=false;fit()}model=null;faces=[];$('error').hidden=true;
+ $('stats').textContent=langlands?'Preparing twelve mathematical inputs…':'Recomputing with Langlands off…';$('stage').textContent='TWELVE LOTS ENTER THE ROOM';ctx.clearRect(0,0,canvas.width,canvas.height);
  if(worker)worker.terminate();const url=URL.createObjectURL(new Blob([$('city-worker').textContent],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);
  worker.onerror=e=>fail(e.message);worker.onmessage=({data})=>{
   if(data.error){fail(data.error);return}model=data;build(model);
-  $('facts').textContent=model.decisions+' native encounters · '+model.glyphs.length+'/47 distinct glyphs executed · '+model.links.length+' completed grafts · '+model.shared.reduce((n,s)=>n+(s.sprouts||[]).length,0)+' new shoots · seed '+seed;
+  $('facts').textContent=model.decisions+' native encounters · '+model.glyphs.length+'/47 distinct glyphs executed · '+model.links.length+' completed grafts · '+model.shared.reduce((n,s)=>n+(s.sprouts||[]).length,0)+' new shoots · Langlands '+(model.langlands?'on':'off')+' · seed '+seed;
   $('rules').replaceChildren();model.deck.forEach((id,i)=>{let [line,name,eq]=RULES[id],a=document.createElement('a'),span=document.createElement('span');a.href='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+line;a.target='_blank';a.rel='noopener';a.textContent='LOTS '+String(i+1).padStart(2,'0')+' · '+STYLE_NAMES[id];span.textContent=name+' ↗';a.append(span);$('rules').append(a)});
   dirty=true;last=performance.now();
  };
- worker.postMessage({seed,engine:new URL('create.js',location.href).href,deck:new URL('tree12.js',location.href).href});
+ worker.postMessage({seed,langlands,engine:new URL('create.js',location.href).href,deck:new URL('tree12.js',location.href).href});
 }
 function fail(msg){$('error').hidden=false;$('error').textContent='Unable to grow this city. Try New city. '+msg;$('stats').textContent='Growth interrupted';playing=false}
 function tick(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(model&&!dialog.open){if(playing){age=Math.min(84,age+dt*1.55*speed);if(age===84)playing=false;dirty=true}if(spin&&!plan){yaw+=dt*.18;dirty=true}if(dirty&&now-lastPaint>48){view();lastPaint=now;dirty=false}}requestAnimationFrame(tick)}
+$('lang').onclick=()=>{let url=new URL(location.href);langlands=!langlands;url.searchParams.set('lang',langlands?'1':'0');if(seed)url.hash=seed+'-'+age.toFixed(1);history.replaceState(null,'',url);langLabel();start(true)};
 $('origins').onclick=()=>{gallery=!gallery;age=24;playing=false;spin=false;plan=false;dirty=true};$('fusion').onclick=()=>{gallery=false;age=84;playing=false;dirty=true};$('fresh').onclick=fresh;$('fit').onclick=fit;$('play').onclick=()=>{gallery=false;if(age>=84){age=0;playing=true}else playing=!playing;dirty=true};$('time').oninput=e=>{gallery=false;age=+e.target.value;playing=false;dirty=true};$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=speed+'×'};$('rotate').onclick=()=>{spin=!spin;plan=false;dirty=true};$('plan').onclick=()=>{gallery=false;plan=!plan;spin=false;dirty=true};$('about').onclick=()=>dialog.showModal();$('close').onclick=()=>{dialog.close();dirty=true};
 $('svg').onclick=()=>{if(!model)return;let url=URL.createObjectURL(new Blob([view(true)],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='Organic-City-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
 $('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+age.toFixed(1);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}};
