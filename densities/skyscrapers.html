@@ -10,14 +10,197 @@ header,nav,footer{display:flex;align-items:center;justify-content:center;gap:5px
 <canvas aria-label="Drag to turn the tower, pinch to zoom and pan"></canvas>
 <output id=stats>Reading the nearest six marks…</output>
 <nav><button id=play>Pause</button><input id=time type=range min=0 max=32 step=.05 value=0 aria-label="Tower age"><button id=lang>Langlands on</button></nav>
-<footer><button id=plan>Plan</button><button id=rotate>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New tower</button></footer>
+<footer><button id=mode>Classic</button><button id=plan>Plan</button><button id=rotate>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New tower</button></footer>
 <dialog><button id=close>Close ×</button><h2>A city in the sky</h2>
-<p>Twelve LOTS exchange signals with their six nearest neighbours in five waves. Their combined outputs set the number of shafts, the façade, twist, taper and height. The drawing uses six families of tower profiles.</p>
+<p>Twelve LOTS exchange signals with their six nearest neighbours in five waves. Their combined outputs set the number of shafts, the façade, twist, taper and height. Wild uses eight architectural families. Classic keeps the original six. Compare both with the same LOTS signals.</p>
 <p>The first 24 levels carry ledges whose lengths record the 24 digits of the design code. New tower checks the codes stored in this browser. A shared link deliberately repeats a design. Storage can be cleared and other devices keep their own records.</p>
 <p id=facts></p>
-<p>Pause and switch Langlands on or off. Rank sets the rhythm of setbacks, Satake scaling changes width and height, shifted parameters turn the shafts, and Euler factors shape the crowns and bridges. These are artistic translations.</p>
-<a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L4045-L4081" target="_blank">See the four definitions ↗</a></dialog>
+<p>Pause and switch Langlands on or off. Rank sets the rhythm of setbacks, Satake scaling changes width and height, shifted parameters turn the shafts, and Euler factors shape the crowns and bridges. Wild also evaluates 2 raised to a changing complex power. Pairwise products of these waves from adjacent sites push shafts sideways as the tower rises. These are artistic translations.</p>
+<a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L4045-L4086" target="_blank">See the six definitions ↗</a></dialog>
 <script>
+function wildTower(city,t,on,yaw,tilt,draw,plan=false){
+ const {cos:C,sin:S,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+ let {plots}=city,all=[],bounds=[Infinity,Infinity,-Infinity,-Infinity],raised=0,links=0
+ const mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k)
+ const project=([x,y,z])=>{
+ let u=x*C(yaw)-y*S(yaw),v=x*S(yaw)+y*C(yaw)
+ return [u,v*S(tilt)-z*C(tilt),v*C(tilt)+z*S(tilt)]
+ }
+ function face(points,fill='white',k=.82,bias=0){
+ let q=points.map(project),depth=0
+ for(let [x,y,z] of q){
+ depth+=z;bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)
+ }
+ let list=[[q,fill,k]]
+ all.push({d:depth/q.length+bias,list})
+ return (points,w=.52,f='none')=>list.push([points.map(project),f,w])
+ }
+ const key=city.key,rows=city.history.flat(),sig=k=>rows.reduce((s,o)=>s+o.v[k],0)%256,f=k=>sig(k)/256
+ const tau=PI*2,form=sig(0)%8,cores=[2,3,1,4,2,1,3,2][form],facets=[4,6,8,5][sig(4)%4]
+ const M=plots.slice(0,12).map(p=>p.math)
+ const levels=46+sig(3)%31,H=(24+f(5)*6)*(on?.84+.17*M[0][1]:1),progress=plan?levels:levels*cl(t/28)
+ const phase=tau*f(1),arm=4.3+f(2)*3.4,hand=f(8)>.5?1:-1,style=sig(9)%4
+ const point=(x,y,z,r,b)=>[x+r*C(b),y+r*S(b),z]
+ const rt=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]]
+ // q^-s at q=2 with the imaginary component rising along the building
+ function qs(real,im){let r=2**(-real),a=-Math.LN2*im;return [r*C(a),r*S(a)]}
+ const modes=Array.from({length:cores},(_,i)=>{
+ let a=plots[i],b=plots[a.near[0]]
+ return [a.v[1],a.v[4]].flatMap(x=>[b.v[2],b.v[5]].map(y=>[x/256,y/256]))
+ })
+ function field(u,c){
+ if(!on)return [0,0]
+ let x=0,y=0
+ for(let [a,b] of modes[c]){
+ let z=rt(qs(a,10*a*u),qs(b,15*b*u))
+ x+=z[0];y+=z[1]
+ }
+ return [x*.5,y*.5]
+ }
+ const label=['The Eye','The Braid','Hanging Gardens','The Cathedral','The Fracture','Cloud Atlas','The Root','Double Orbit'][form]
+ city.label=label
+ const caps=Array.from({length:cores},(_,c)=>Math.round(levels*(c&&[1,3,6].includes(form)?.64+.32*rows[c].v[1]/255:1)))
+ function axis(u,c){
+ let [X,Y]=field(u,c),s=c?1:-1,q=u*tau,b=phase+tau*c/cores
+ let x=0,y=0,rad=1.2,a=hand*q*(.15+f(10))+.57*X
+ switch(form){
+ case 0:{
+ let loop=Math.pow(Math.max(0,S(PI*u)),.72)
+ x=s*arm*loop;y=s*2.1*S(q);rad=.83+1.36*(1-loop)+.48*S(3*PI*u)**2;break}
+ case 1:{
+ let r=1.1+arm*.65*S(PI*u)**2
+ b+=q*hand*(.77+f(11)*.8)+Y*.62;x=r*C(b);y=r*S(b);rad=1.06+.42*C(3*q+b);break}
+ case 2:x=2.5*S(q+phase);y=1.45*C(2*q);rad=1.12+.56*S(PI*u);break
+ case 3:{
+ let r=arm*(.13+.89*(1-u)**2+.17*S(3*PI*u)**2)
+ b+=a*.36;x=r*C(b);y=r*S(b);rad=.55+1.44*(1-u)**1.5;break}
+ case 4:{
+ let stair=(Math.floor(u*7)/7-.5)
+ x=s*(1.88+arm*.39*S(PI*u))+stair*4;y=s*1.2;rad=1.29+.85*(1-u);a=.12*X;break}
+ case 5:x=2.5*S(q+phase);y=1.7*C(q);rad=.85+.46*C(2*q);break
+ case 6:{
+ let r=arm*(.1+.92*u**1.55)
+ b+=hand*u*1.35;x=r*C(b);y=r*S(b);rad=.86+1.32*S(PI*u)**3;break}
+ case 7:{
+ let r=arm*.92*S(q);x=s*r;y=s*1.7*C(2*q);rad=.94+.31*C(3*q);break}
+ }
+ let power=on?(.73+M[c][2]*.28):1
+ return [x*power+1.42*X,y+1.42*Y,u*H,a,rad*(on?.8+.19*M[c][1]:1)]
+ }
+ function ring(p,r,n=facets,a=p[3]||0,h=0,stretch=1){
+ return Array.from({length:n},(_,i)=>{
+ let b=tau*i/n,dx=r*C(b)*stretch,dy=r*S(b)
+ return [p[0]+C(a)*dx-S(a)*dy,p[1]+S(a)*dx+C(a)*dy,p[2]+h]
+ })
+ }
+ function prism(lo,hi,j,roof=true){
+ for(let i=0;i<lo.length;i++){
+ let k=(i+1)%lo.length,A=lo[i],B=lo[k],D=hi[i],F=hi[k]
+ let [a,b,c]=[A,B,D].map(project)
+ if((b[0]-a[0])*(c[1]-a[1])<(b[1]-a[1])*(c[0]-a[0]))continue
+ let P=(u,v)=>mix(mix(A,B,u),mix(D,F,u),v),ink=face([A,B,F,D],'white',.76)
+ let shade=a[2]<b[2],N=shade?7:3
+ for(let m=1;m<N;m++)ink([P(m/N,0),P(m/N,1)],shade?.55:.37)
+ if(style===1||style===3)ink([P(j%2,0),P(1-j%2,1)],1.12)
+ if(j%5===0)ink([P(0,.19),P(1,.19)],1.2)
+ }
+ if(roof)face(hi,'white',.81,.02)
+ }
+ function deck(A,B,w,up,n=11){
+ let a=Math.atan2(B[1]-A[1],B[0]-A[0])+PI/2
+ let P=(u,s,h)=>{let [x,y,z]=mix(A.slice(0,3),B.slice(0,3),u);return point(x,y,z+up*S(PI*u)+h,w*s,a)}
+ for(let i=0;i<n;i++){
+ let u=i/n,v=(i+1)/n
+ let ink=face([P(u,-1,0),P(v,-1,0),P(v,1,0),P(u,1,0)],'white',.72)
+ for(let s of [-1,1])ink([P(u,s,0),P(u,s,.32),P(v,s,.32)],.52)
+ }
+ }
+ let base=ring([0,0,0],form===3?arm+1.6:5.4,32)
+ face(base,'white',1)
+ face(ring([0,0,0],4.95,32),'none',.54,.02)
+ let fitted=[]
+ for(let c=0;c<cores;c++){
+ let cap=caps[c],stop=Math.min(cap,progress),M0=M[c]
+ let step=on?M0[0]+2:8
+ const nodes=Array.from({length:cap+1},(_,j)=>axis(j/levels,c))
+ fitted.push(...nodes)
+ for(let j=0;j<Math.ceil(stop);j++){
+ let P=nodes[j],Q=mix(P,nodes[j+1],cl(stop-j)),[x,y,z,a,r]=P
+ let lo=ring(P,r),hi=ring(Q,Q[4])
+ prism(lo,hi,j)
+ if(c===0&&j<24){
+ let m=.18+parseInt(key[j],16)*.035
+ face([lo[0],point(x,y,z,r+m,a),point(x,y,z,r+m,a+tau/facets),lo[1]],'white',.73,.05)
+ }
+ if(j%step===0)face(ring(P,r*1.23),'white',.83,.04)
+ if(form===2&&j%4===1||form===4&&j%6===2||form===6&&j>cap*.54&&j%5===1){
+ let b=form===4?(c?0:PI):a+j*.51,L=(2.1+rows[j%60].v[3]/60)*ease((progress-j)/3)
+ let E=point(x,y,z,L,b),centre=mix([x,y,z],E,.5)
+ 
+ function box(h){return [[-.6,-1],[1,-1],[1,1],[-.6,1]].map(([u,v])=>[x+u*L*C(b)-v*S(b),y+u*L*S(b)+v*C(b),z+h])}
+ prism(box(0),box(.82),j)
+ for(let k of [1,2])face([box(0)[k],nodes[Math.max(0,j-5)]],'none',1)
+ }
+ if(form===5&&j%7===3){
+ let R=(2.3+3.55*rows[j%60].v[5]/255)*ease((progress-j)/4)
+ if(R>.1){
+ let O=point(x,y,z,R*.51,j*.33)
+ for(let k=0;k<5;k++){
+ let F=d=>ring(O,R*(.55+.45*S(PI*d/5)),16,a,.34*d)
+ prism(F(k),F(k+1),k)
+ }
+ }
+ }
+ if(cores>1&&c===0&&j>2&&j%step===1){
+ for(let b=1;b<cores;b++)if(j<caps[b]){
+ let B=axis(j/levels,b)
+ if(Math.hypot(x-B[0],y-B[1])>2.8)deck(P,B,.26,on?1.38*(1-M[j%12][3]):.18)
+ }
+ }
+ if([0,7,1,6].includes(form)&&j%step===0&&j>3&&c===0){
+ let top=Math.min(cap,caps[1],j+step+3)
+ for(let k=0;k<13;k++){
+ let q=(j+(top-j)*k/13),b=Math.min(top,j+step*(1-k/13))
+ let A=axis(q/levels,0),B=axis(b/levels,1),u=cl((stop-Math.max(q,b))/4)
+ if(u&&Math.hypot(A[0]-B[0],A[1]-B[1])>3.4&&(j/step+form)%2===0)face([A,mix(A,B,u)],'none',.54)
+ }
+ }
+ if(form===3&&j%9===2&&j+8<stop){
+ let Q=nodes[j+8]
+ for(let k=0;k<6;k++)face([point(x,y,z,r,a+k*.14),point(Q[0],Q[1],Q[2],Q[4],Q[3]+k*.13)],'none',.9)
+ }
+ }
+ if(stop===cap){
+ let p=nodes[cap],g=plan?1:ease((t-27)/5),h=g*(1.7+f(11)*3.5)*(on?1.25-M0[3]:1)
+ let tip=(d,l,r)=>point(p[0],p[1],p[2]+l*h,r,p[3]+d)
+ let type=(sig(13)+form+c)%5
+ if(type===0||form===3){
+ for(let q of ring(p,p[4],facets))face([q,tip(0,1,0)],'none',.91)
+ face([p,tip(0,1.18,0)],'none',1.55)
+ }else if(type===1){
+ for(let i=0;i<14;i++){
+ let b=tau*i/14
+ face([tip(b,0,p[4]),tip(b,.66+.27*S(b*3),p[4]*(1+g*.92)),tip(b+.4,.23,p[4]*.6)],'white',.94)
+ }
+ }else if(type===2){
+ for(let i=0;i<5;i++)prism(ring(p,p[4]*(1-i*.16),6,p[3],i*h*.12),ring(p,p[4]*(1-i*.16),6,p[3],(i+1)*h*.12),i)
+ }else if(type===3){
+ for(let b of [0,PI/2,PI,PI*1.5])face([tip(b,0,p[4]*.8),tip(b,.55+.4*C(b),p[4]*.8)],'none',1.4)
+ }
+ if([0,1,7].includes(form)&&c===0){
+ let radius=.4+g*1.45
+ for(let i=0;i<3;i++)face(Array.from({length:45},(_,k)=>[p[0]+radius*C(tau*k/44),p[1]+.38*i,p[2]+h*.43+radius*S(tau*k/44)]),'none',1.05)
+ }
+ }
+ }
+ for(let [x,y,z,a,r] of fitted)for(let s of [-1,1]){
+ let [u,v]=project([x,y,z+(z===H?4:0)])
+ let margin=r+1
+ bounds[0]=Math.min(bounds[0],u-margin);bounds[1]=Math.min(bounds[1],v-margin);bounds[2]=Math.max(bounds[2],u+margin);bounds[3]=Math.max(bounds[3],v+margin)
+ }
+ all.sort((a,b)=>a.d-b.d);draw(bounds,all);return [Math.ceil(progress),levels]
+}
+
 function district(city,t,on,yaw,tilt,draw,plan=false){
  const {cos:C,sin:S,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>cl(x)**2*(3-2*cl(x))
  let {plots}=city,all=[],bounds=[Infinity,Infinity,-Infinity,-Infinity],raised=0,links=0
@@ -109,7 +292,7 @@ function district(city,t,on,yaw,tilt,draw,plan=false){
  return [Math.ceil(progress),levels]
 }
 const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),book=document.querySelector('dialog'),points=new Map()
-let city,age=0,playing=true,spin=false,plan=false,on=true,yaw,tilt,zoom,X,Y,dirty=true,last=0,frame=0,seed,worker
+let wild=true,city,age=0,playing=true,spin=false,plan=false,on=true,yaw,tilt,zoom,X,Y,dirty=true,last=0,frame=0,seed,worker
 function reset(){yaw=.56;tilt=.16;zoom=1;X=Y=0;dirty=true}
 let registry='Checking local history',pending=false
 async function register(id){
@@ -132,12 +315,12 @@ async function fresh(){
  pending=true
  let id
  do{id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}while(id===seed||!await register(id))
- pending=false;location.hash=id
+ pending=false;location.hash=(wild?"w":"")+id
 }
 function start(){
- let m=location.hash.match(/^#([a-f0-9]{24})(?:-([01])-([0-9]+))?$/)
+ let m=location.hash.match(/^#w?([a-f0-9]{24})(?:-([01])-([0-9]+))?$/)
  if(!m)return fresh()
- seed=m[1];register(seed);on=m[2]!=='0';age=Math.min(32,Number(m[3]||0)/100);playing=!m[3];plan=spin=false;reset()
+ wild=location.hash.startsWith("#w");seed=m[1];register(seed);on=m[2]!=='0';age=Math.min(32,Number(m[3]||0)/100);playing=!m[3];plan=spin=false;reset()
  $('back').href='city.html#'+seed
  city=null;worker?.terminate();worker=new Worker('borough.js')
  $('stats').textContent='Reading the nearest six marks…'
@@ -154,7 +337,7 @@ function render(save=false){
  if(!city)return
  let w=canvas.clientWidth,h=canvas.clientHeight,pix=Math.min(2,devicePixelRatio,2100/Math.max(w,h)),out=''
  if(canvas.width!==Math.round(w*pix)||canvas.height!==Math.round(h*pix)){canvas.width=Math.round(w*pix);canvas.height=Math.round(h*pix)}
- let [count,links]=district(city,age,on,plan?0:yaw,plan?Math.PI/2:tilt,([x,y,R,B],groups)=>{
+ let [count,links]=(wild?wildTower:district)(city,age,on,plan?0:yaw,plan?Math.PI/2:tilt,([x,y,R,B],groups)=>{
  let s=.96*zoom*Math.min(w/(R-x),h/(B-y)),tx=w/2+X-s*(x+R)/2,ty=h/2+Y-s*(y+B)/2
  if(save)out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w*3+'" height="'+h*3+'"><rect width="100%" height="100%" fill="white"/><g stroke="black" stroke-linejoin="round" transform="translate('+tx+' '+ty+') scale('+s+')">'
  else{c.setTransform(pix,0,0,pix,0,0);c.clearRect(0,0,w,h);c.translate(tx,ty);c.scale(s,s);c.lineJoin='round';c.strokeStyle='#101010'}
@@ -168,7 +351,8 @@ function render(save=false){
  },plan)
  if(save)return out+'</g></svg>'
  $('story').textContent=plan?'ROOF PLAN':age<6?'I　 /　 FOUNDATIONS':age<27?'II　 /　 ASCENT':age<32?'III　 /　 THE CROWN':'IV　 /　 ABOVE THE CITY'
- $('stats').textContent=count+' / '+links+' LEVELS　·　'+seed.toUpperCase()
+ $('mode').textContent=wild?'Classic':'Wild'
+ $('stats').textContent=(wild?city.label.toUpperCase()+' · ':'')+count+' / '+links+' LEVELS　·　'+seed.slice(-6).toUpperCase()
  $('play').textContent=playing?'Pause':age===32?'Replay':'Play'
  $('plan').textContent=plan?'Tower':'Plan';$('rotate').textContent=spin?'Stop':'Rotate'
  $('lang').textContent=on?'Langlands on':'Langlands off';$('lang').classList.toggle('active',on);$('time').value=age
@@ -182,6 +366,7 @@ function tick(now){
  }
  requestAnimationFrame(tick)
 }
+$('mode').onclick=()=>{wild=!wild;history.replaceState(null,'','#'+(wild?'w':'')+seed);dirty=true}
 $('plan').onclick=()=>{plan=!plan;dirty=true}
 $('play').onclick=()=>{if(plan){plan=false;playing=false}if(age===32)age=0;playing=!playing;dirty=true}
 $('time').oninput=e=>{plan=false;age=+e.target.value;playing=false;dirty=true}
@@ -190,8 +375,8 @@ $('rotate').onclick=()=>{plan=false;spin=!spin;dirty=true}
 $('fit').onclick=()=>{reset();spin=false}
 $('fresh').onclick=fresh
 $('about').onclick=()=>book.showModal();$('close').onclick=()=>book.close()
-$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+Number(on)+'-'+Math.round(age*100);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1600)}catch{prompt('Copy link',url)}}
-$('svg').onclick=()=>{if(!city)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([render(true)],{type:'image/svg+xml'}));a.download='Skyscraper-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+(wild?'w':'')+seed+'-'+Number(on)+'-'+Math.round(age*100);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1600)}catch{prompt('Copy link',url)}}
+$('svg').onclick=()=>{if(!city)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([render(true)],{type:'image/svg+xml'}));a.download='Skyscraper-'+(wild?'Wild-':'Classic-')+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function scale(k){zoom=Math.max(.4,Math.min(10,zoom*k));dirty=true}
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);spin=false;dirty=true}
