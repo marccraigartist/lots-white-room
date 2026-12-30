@@ -1,0 +1,9 @@
+# WHITE ROOM — WILD LATTICE
+
+Twelve LOTS on one shared triangular (FCC) lattice. One seed plus precisely twelve lattice sites every round. 72 rounds by default, selectable 24/48/72/100. Each LOT has compulsory peer encounter, native LOTS47 execution and one physical site addition per round. A site cannot be rejected: an exhausted local meristem must reach an available frontier. The eight generic botanical interpretations (shoot, blade, tendril, lateral branch, bloom, root, graft and sheath) are selected from executable glyph results; those results also select attachment and direction, triangular laminae and cross-owner graft opportunities. All actual edges have squared length 2 and all actual faces are triangles of three such edges. Colour distinguishes contributing LOTS; ink and exact lattice views are optional.
+
+Each LOT has one specific live finite numerical interpretation from the pinned [Langlands formalization](https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean). The twelve channels and their source lines are displayed in the artwork; they populate observation register 6 on every compulsory encounter. Turning Langlands off replaces that input with zero and replays the same seed. Numerical analogues are creative translations, not formal claims of equivalence or biological validity.
+
+The host supplies the lattice, growth action vocabulary, attachment scoring, compulsory additions, limits, and rendering aesthetic. The LOTS provide the native decisions within that environment. Curved surfaces and strokes are visualization, not additional vertices. Unlike the earlier experiment, dormancy before the chosen limit is disallowed by design.
+
+No external packages, paid APIs, or backend are needed to run the artwork. Run `node audit.cjs` to repeat computational checks.

@@ -1,0 +1,440 @@
+{
+  "tests": 17,
+  "longRun": {
+    "rounds": 100,
+    "nodes": 1201,
+    "edges": 2406,
+    "faces": 865,
+    "active": 12,
+    "encounters": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "fusions": 141,
+    "terminal": "compulsory observation boundary"
+  },
+  "replays": 8,
+  "checks": [
+    "12 compulsory additions and distinct channels every round",
+    "native glyph execution",
+    "Langlands off channel zero",
+    "FCC parity",
+    "all edge lengths squared 2",
+    "each triangle has three edges",
+    "connected body",
+    "caps",
+    "deterministic replay"
+  ],
+  "results": [
+    {
+      "seed": "7bc77f845dd1d909cf92f93d94d75090",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1207,
+        "faces": 454,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 114,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1187,
+        "faces": 442,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 93,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "5302ac085a07c155dcb78d987fa9fe6a",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1101,
+        "faces": 378,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 65,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1225,
+        "faces": 453,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 97,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "97a9185ba3e8d36e01f96708e8a9596b",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1147,
+        "faces": 411,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 84,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1170,
+        "faces": 398,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 106,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "9cab5a0e03a9583e768033c0fe03d552",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1132,
+        "faces": 421,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 64,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1166,
+        "faces": 418,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 100,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "cf698f3839ab457fb953887b5b55f843",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1211,
+        "faces": 444,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 120,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1177,
+        "faces": 427,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 89,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "5b6ba8229ae49dda8ac9b538e6b2294f",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1137,
+        "faces": 417,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 79,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1149,
+        "faces": 405,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 89,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "6750baeeee8641382dd4710ebe2108a7",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1147,
+        "faces": 422,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 74,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1171,
+        "faces": 427,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 92,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    },
+    {
+      "seed": "ae15095bf667afaa9eacad02e5ff13e0",
+      "on": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1159,
+        "faces": 418,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 77,
+        "terminal": "compulsory observation boundary"
+      },
+      "off": {
+        "rounds": 48,
+        "nodes": 577,
+        "edges": 1186,
+        "faces": 428,
+        "active": 12,
+        "encounters": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "fusions": 93,
+        "terminal": "compulsory observation boundary"
+      },
+      "different": true
+    }
+  ]
+}
