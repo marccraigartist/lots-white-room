@@ -1,0 +1,138 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>10 · The Fourth Shadow — WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;color:#111;background:white;font:14px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;padding: max(9px,env(safe-area-inset-top)) 3% max(12px,env(safe-area-inset-bottom))}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:5px}a,button,select{color:inherit;font:inherit;background:white;border:none;text-decoration:none;cursor:pointer;padding:10px 6px}b,header a{letter-spacing:.14em;font-size:11px;font-weight:bold}main{position:relative;flex:1;min-height:0}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}h1{text-align:center;font:normal clamp(23px,4vw,42px) Georgia;margin:7px 0}small,output{display:block;text-align:center;font:11px monospace;letter-spacing:.09em}nav,footer{justify-content:center;flex-wrap:wrap}nav button{border-bottom:1px solid #ddd;color:#666}button.active,footer button:last-child{background:#111;color:white;border-radius:30px;padding:11px 16px}input{accent-color:black;width:min(590px,90%);margin:9px auto}dialog{width:min(550px,94vw);max-height:84dvh;overflow:auto;border:1px solid;padding:21px;line-height:1.5}dialog a{text-decoration:underline;padding:0}dialog::backdrop{background:#fffc}table{font:12px monospace;width:100%;text-align:left}td{border-bottom:1px solid #ddd;padding:5px 0}#hint{font:14px Georgia;text-align:center;min-height:20px;margin:5px auto}select{max-width:43vw}button{touch-action:manipulation}@media(max-width:540px){body{font-size:12px;padding-inline:1%}nav,footer{gap:1px}button.active,footer button:last-child{padding:10px 9px}header a{letter-spacing:.04em}#hint{font-size:13px}}@media(max-height:520px){h1,small{display:none}button,select{padding-block:5px}input{margin:1px auto}}
+@media(max-width:540px){h1{font-size:20px}footer button{font-size:11px;padding-inline:4px}}#hint{overflow-wrap:anywhere}dialog{overflow-wrap:anywhere}</style>
+<header><a id=back>← WHITE ROOM</a><b>10　/　MARC CRAIG</b><button id=notes>12 LOTS ＋</button></header>
+<h1>The Fourth Shadow</h1><small id=reading>TWELVE ENCOUNTERS</small>
+<main><canvas aria-label="Drag to rotate, pinch to zoom and pan"></canvas></main>
+<output id=status>ENTERING FOUR DIMENSIONS</output><div id=hint></div>
+<nav><button>Body</button><button>Shadow</button><button>Memory</button><button>All three</button></nav>
+<input id=time aria-label="Encounter timeline" type=range min=0 max=96 step=.01 value=0>
+<footer><button id=play>Pause</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=fresh>New universe</button></footer>
+<dialog id=info><button style="float:right" onclick="this.parentNode.close()">Close ×</button><div id=report></div></dialog>
+<script>
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),buttons=[...document.querySelectorAll('nav button')]
+const {sin,cos,PI}=Math,T=2*PI,actions=['Follow','Hold','Reverse','Turn','Join'],modes=['Body','Shadow','Memory','All three']
+let seed,data,worker,clock=0,playing=true,spin=false,yaw,pitch,zoom,dx,dy,dirty=true,last=0,mode=3,frame=0
+function fit(){yaw=.1;pitch=.13;zoom=1;dx=dy=0;dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){
+ seed=location.hash.slice(1);if(!/^[0-9a-f]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html#10-'+seed
+ clock=0;frame=0;playing=true;fit();data=null;$('notes').disabled=true;$('status').textContent='READING THE ROOM'
+ worker?.terminate();worker=new Worker('fourth-engine.js')
+ worker.onmessage=e=>{data=e.data;last=performance.now();dirty=true;$('notes').disabled=false}
+ worker.onerror=()=>$('status').textContent='Unable to load · Try New universe'
+ worker.postMessage(seed)
+}
+const ease=x=>x*x*(3-2*x),mix=(x,y,u)=>x+(y-x)*u
+function view(){
+ let n=Math.min(95,Math.floor(clock)),u=ease(clock-n),f=data.frames[n]
+ let body=f.pos.map((p,i)=>p.map((v,j)=>mix(v,f.next[i][j],u)))
+ return {n,f,u,body}
+}
+function draw(){
+ let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio)
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H)
+ let {n,f,u,body}=view(),layers=[],bounds=[Infinity,Infinity,-Infinity,-Infinity]
+ let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+ function sheet(points,theta,kind,num){
+ let ct=cos(theta),st=sin(theta),paths=Array.from({length:num},()=>[])
+ let freq=2+data.deck[2]%6,turn=1+data.deck[5]%4
+ for(let j=0;j<=360;j++){
+ let i=Math.floor(j/30)%12,b=j%30/30,t=T*j/360
+ let a=points[(i+11)%12],p=points[i],q=points[(i+1)%12],r=points[(i+2)%12]
+ let v=p.map((x,k)=>x+.5*b*((q[k]-a[k])+b*(2*a[k]-5*x+4*q[k]-r[k]+b*(3*x-3*q[k]+r[k]-a[k]))))
+ let angle=turn*t+v[3]*2,wide=.09+.28*(.5+.5*cos(freq*t+v[2]))+.11*Math.abs(v[1])
+ for(let k=0;k<num;k++){
+ let zeta=2*k/(num-1)-1,amp=zeta*wide,phi=angle+zeta*.82
+ let x=v[0]+amp*cos(phi),y=v[1]+amp*sin(phi),z=v[2]+amp*cos(t*3-phi),w=v[3]+amp*sin(t*2+phi)
+ let m=2.9/Math.max(.5,2.9-(w*ct-x*st)),X=(x*ct+w*st)*m,Y=y*m,Z=z*m
+ let l=X*sy+Z*cy,U=X*cy-Z*sy,V=l*sp-Y*cp
+ paths[k].push([U,V]);bounds[0]=Math.min(bounds[0],U);bounds[1]=Math.min(bounds[1],V);bounds[2]=Math.max(bounds[2],U);bounds[3]=Math.max(bounds[3],V)
+ }
+ }
+ layers.push({paths,kind})
+ }
+ if((mode===2||mode===3)&&clock>0){
+ for(let h of [9,5,2,1])if(n>=h)sheet(data.frames[n-h].pos,.138*(n-h),2,mode===2?9:3)
+ sheet(f.pos,.138*n,2,mode===2?19:3)
+ }
+ if(mode===1||mode===3)sheet(f.plan,.138*(n+1),1,mode===1?21:5)
+ if(mode===0||mode===3)sheet(body,.138*(n+u),0,mode===0?25:15)
+ if(layers.length){
+ let [x,y,X,Y]=bounds,target=[(x+X)/2,(y+Y)/2,.88*Math.min(W/(X-x),H/(Y-y))]
+ if(!frame||!playing)frame=target
+ else frame=target.map((v,k)=>mix(frame[k],v,k===2&&v<frame[k]?.45:.11))
+ let [mx,my,s]=frame;s*=zoom
+ ctx.translate(W/2+dx,H/2+dy);ctx.lineJoin='round'
+ for(let {paths,kind} of layers){
+ ctx.strokeStyle=kind===2?(mode===3?'#bcbcbc':'#474747'):kind===1&&mode===3?'#505050':'#080808'
+ ctx.setLineDash(kind===1?[3,3]:[])
+ paths.forEach((path,i)=>{
+ ctx.lineWidth=i===0||i===paths.length-1?1.1:.55
+ ctx.beginPath();for(let [u,v] of path)ctx.lineTo((u-mx)*s,(v-my)*s);ctx.stroke()
+ })
+ }
+ }
+ $('time').value=clock;$('play').textContent=clock===96?'Replay':playing?'Pause':'Play'
+ $('reading').textContent='ENCOUNTER　'+String(n+1).padStart(2,'0')+' / 96'
+ $('status').textContent=f.decisions.filter(a=>a.choice!==a.blind).length+' / 12 CHANGED RESPONSE WITH PREVIEW'
+ $('hint').textContent=['The move being made','The next move proposed before feedback',clock?'Earlier positions of the body':'No past yet','Solid body　·　dashed proposal　·　pale memory'][mode]
+ buttons.forEach((el,i)=>el.classList.toggle('active',i===mode))
+}
+function tick(now){
+ let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now
+ if(data){
+ if(playing){clock=Math.min(96,clock+dt/1.85);if(clock===96)playing=false;dirty=true}
+ if(spin){yaw+=dt*.29;dirty=true}
+ if(dirty){dirty=false;draw()}
+ }
+ requestAnimationFrame(tick)
+}
+buttons.forEach((el,i)=>el.onclick=()=>{mode=i;frame=0;dirty=true})
+$('time').oninput=e=>{clock=+e.target.value;playing=false;dirty=true}
+$('play').onclick=()=>{if(clock===96){clock=0;frame=0;playing=true}else playing=!playing;dirty=true}
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('fit').onclick=()=>{fit();frame=0}
+$('fresh').onclick=fresh
+$('notes').onclick=()=>{
+ playing=spin=false;$('spin').textContent='Rotate';dirty=true
+ let {n,f}=view()
+ $('report').innerHTML='<h2>Encounter '+(n+1)+'</h2><p>Each LOT proposes a position in four dimensions. We rotate the first and fourth coordinates, then project into three dimensions. The LOT reads its projected coordinates, distance travelled and separation from its neighbour’s proposal. A second LOTS47 execution selects a response.</p><p>For comparison we give the same program its current position in place of its preview, keeping the neighbour’s proposal. Only the preview response is committed.</p><table><tr><th>LOT</th><th>Input ↗</th><th>Without own</th><th>Preview</th></tr>'+data.deck.map((k,i)=>{
+ let [l,name]=rules[k],a=f.decisions[i]
+ return '<tr><td>'+(i+1)+'</td><td><a target="_blank" href="'+source+l+'">'+name+'</a></td><td>'+actions[a.blind]+'</td><td>'+actions[a.choice]+'</td></tr>'
+ }).join('')+'</table><p>Follow the proposal, hold still, reverse, turn through the coordinate axes or join a neighbour’s direction. All twelve commit together. These choices and the woven surface are programmed. Links show the Lean definitions used as numerical inputs.</p><p>'+data.glyphs+' glyphs used · '+data.changed+' of 1,152 decisions changed in this replay. The shadow is a possible move, not a prediction of a known future. Memory samples earlier positions.</p>'
+ $('info').showModal()
+}
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1400)}catch{prompt('Copy this link',location.href)}}
+const pts=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return
+ let old=[...pts.values()],[x,y]=pts.get(e.pointerId),u=e.clientX-x,v=e.clientY-y
+ pts.set(e.pointerId,[e.clientX,e.clientY])
+ if(pts.size===1){yaw+=.01*u;pitch+=.01*v}
+ else{zoom=Math.min(9,Math.max(.3,zoom*dist([...pts.values()])/Math.max(1,dist(old))));dx+=u/2;dy+=v/2}
+ dirty=true
+}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pts.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();zoom=Math.min(9,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)
+</script></html>
