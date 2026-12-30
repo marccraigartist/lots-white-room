@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WHITE ROOM — UNWRITTEN BIOSPHERE</title>
+<style>
+:root{color-scheme:light;--ink:#161817;--muted:#6e7670;--line:#e5e8e4;--paper:#fafbf9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif}button,input,a{font:inherit}button{cursor:pointer;color:inherit;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 15px;white-space:nowrap}button:hover{background:#edf0ed}button.primary{background:#171b18;color:white;border-color:#171b18}button[aria-pressed=true]{background:#171b18;color:white}button:disabled{opacity:.4;cursor:default}a{color:inherit}header{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:18px 4vw;border-bottom:1px solid var(--line)}header small{font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:650;color:var(--muted)}h1{font-size:clamp(20px,3.8vw,33px);font-weight:500;letter-spacing:-.045em;margin:2px 0 0}main{max-width:1600px;margin:auto;padding:20px 4vw 48px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}.stat{background:#fff;padding:12px 15px}.stat span{color:var(--muted);font:10px system-ui;text-transform:uppercase;letter-spacing:.09em}.stat strong{font-size:27px;font-weight:450;display:block;font-variant-numeric:tabular-nums;line-height:1.25}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}.gallery{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden;min-width:0}.scene{position:relative;height:min(64vh,650px);min-height:330px;background:radial-gradient(ellipse at 50% 43%,#fff 20%,#f6f8f4 75%,#eef1ec);overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}.stage-label{position:absolute;top:15px;left:17px;max-width:84%;pointer-events:none;font:11px/1.4 ui-monospace,SFMono-Regular,monospace;color:#59635c;letter-spacing:.03em}.hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;pointer-events:none;font-size:11px;color:#7c847d}.loading{position:absolute;inset:0;display:grid;place-content:center;background:#fcfdfbde;text-align:center;padding:30px;z-index:1}.loading[hidden]{display:none}.loading strong{font-size:21px;font-weight:400}.loading p{color:var(--muted);font-size:12px}.transport{padding:13px 15px;display:flex;flex-wrap:wrap;align-items:center;gap:9px;border-top:1px solid var(--line)}.transport input{flex:1;min-width:90px;accent-color:#1f3c2f}.transport output{font:12px ui-monospace,monospace;color:var(--muted);min-width:53px;text-align:center}.modes{display:flex;gap:6px;padding:0 15px 15px;flex-wrap:wrap}.panel{border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:12px;max-height:calc(min(64vh,650px) + 115px);overflow:auto}.panel h2{font-weight:550;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin:0}.panel h3{font-size:14px;font-weight:600;margin:0 0 4px}.panel p{margin:0;color:var(--muted);font-size:12px}.line{border-top:1px solid var(--line);padding-top:12px}.seed{font:11px ui-monospace,monospace;overflow-wrap:anywhere;color:#535c57}.lineage{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}.org{width:100%;border:1px solid #e8ebe8;border-radius:8px;display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;text-align:left;padding:8px;background:white}.dot{height:10px;width:10px;border-radius:50%;display:inline-block}.org b{font-weight:550;font-size:12px}.org small{display:block;font-size:10px;color:var(--muted)}.org.selected{border-color:#202923;background:#f0f5f0}.org .count{font-size:12px;color:#48574b}.encounters{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.lot{border-radius:8px;padding:7px 4px;font-size:10px;text-align:center}.lot.rest{color:#8b918b;background:#f1f3ef}.lot.action{color:#fff;background:#385a46}.lot.active{border-color:#83938a}.details{word-break:break-word;max-height:150px;overflow:auto;color:#3e5747;font-size:11px}.details strong{color:#161817}.note{font-size:12px;color:#626c65;margin-top:14px}details.about{margin-top:18px;background:white;border:1px solid var(--line);border-radius:12px;padding:15px}summary{font-weight:550;cursor:pointer}details p{color:#59635d;max-width:85ch}#new{background:#202820;color:white}.sheet{display:flex;flex-wrap:wrap;gap:7px}
+@media(max-width:850px){main{padding:13px 3vw 25px}header{padding:12px 3vw}.workspace{grid-template-columns:1fr}.panel{max-height:none;display:grid;grid-template-columns:1fr 1fr;align-items:start}.scene{height:54vh;min-height:320px}.panel .full{grid-column:1/-1}.stat{padding:8px 9px}.stat strong{font-size:22px}.stat span{font-size:9px}}
+@media(max-width:480px){.panel{display:flex}.scene{height:50vh;min-height:310px}.transport{gap:6px;padding:10px}.modes{padding:0 10px 10px}.modes button{padding:7px 10px;font-size:12px}header button{padding:8px 11px}.hint{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div><small>White Room · LOTS47</small><h1>Unwritten Biosphere</h1></div><button id="new">New seed</button></header>
+<main>
+<div class="stats"><div class="stat"><span>Generation</span><strong id="gen">0</strong></div><div class="stat"><span>Organisms</span><strong id="orgs">2</strong></div><div class="stat"><span>Cells</span><strong id="cells">2</strong></div><div class="stat"><span>Cross births</span><strong id="crosses">0</strong></div></div>
+<div class="workspace">
+<section class="gallery">
+<div class="scene"><canvas id="view" aria-label="Rotatable three dimensional ecosystem"></canvas><div class="stage-label" id="stageLabel">TWO FOUNDERS · ONE ENCOUNTER EACH</div><div class="hint">Drag to rotate · pinch or scroll to zoom · tap a cell</div><div class="loading" id="loading"><strong>Two cells enter the room.</strong><p>Twelve LOTS calculate their own laws. No growth is compulsory.</p></div></div>
+<div class="transport"><button class="primary" id="play" aria-label="Play or pause">Play</button><button id="back" aria-label="Previous round">−</button><button id="next" aria-label="Next round">+</button><input type="range" id="time" min="0" max="1" value="0" aria-label="Observation round"><output id="round">0 / 0</output></div>
+<div class="modes"><button id="orbit" aria-pressed="true">Rotate</button><button id="lineage" aria-pressed="false">Lineage</button><button id="mono" aria-pressed="false">Monochrome</button><button id="fit">Fit</button><button id="save">Export PNG</button></div>
+</section>
+<aside class="panel">
+<div><h2>Life in the room</h2><p id="status">Waiting for the first encounter.</p></div>
+<div class="line"><h2>Living organisms</h2><div id="organisms" class="lineage"></div></div>
+<div class="line"><h2>Selected organism</h2><div id="bio" class="details">Tap a cell or organism to inspect its inherited law.</div></div>
+<div class="line"><h2>Twelve LOTS</h2><p id="visits">Encounter trace</p><div class="encounters" id="lots"></div><div class="details" id="lotDetail">Select a LOT to read its actual decision and glyphs.</div></div>
+<div class="line full"><h2>Reproduce this room</h2><div class="seed" id="seedOut">—</div><div class="sheet"><button id="copy">Copy link</button><button id="download">Download trace</button><button id="example">Seven generations</button><button id="quiet">No growth</button></div></div>
+</aside>
+</div>
+<details class="about"><summary>About the experiment</summary><p>Two independently seeded digital founders share a sparse three-dimensional world. Twelve LOTS enter a compulsory first encounter; after that they may rest, retire, revise executable biological laws, activate or suspend them, or propose reproduction. A proposed birth requires consent from the parents' own laws. An offspring inherits program bytes from its parent or parents, with optional program-directed edits. No final species, division count, fitness criterion or reproductive objective is prescribed.</p><p>The substrate supplies bounded local placement, relocation, erasure, state changes, executable-law installation and reproductive inheritance. These are experimental computational primitives, not authentic living cells or a biological simulation. Every room has a 64-round observation horizon, space boundary, 480 live-cell capacity and 96-organism record limit. These host constraints are distinct from LOTS decisions. The original 47-glyph interpreter is preserved verbatim apart from removal of the prior artwork's message handler. The default seed is a documented seven-generation witness, deliberately selected to demonstrate the possibility rather than represent a typical run. Choose New seed for an unselected room.</p><p><a href="https://github.com/marccraigartist/lots-white-room/tree/main/densities/ecosystem">Source, engine and reproducible audit</a> · <a href="../botany.html">Original Alien Botany</a></p></details>
+<p class="note">A still or empty room is an outcome, not an error.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
+const DEMO='dd6fd0f5157da943e1b528ba', QUIET='2e4b948b911e07817350d176';
+let run=null,worker=null,seed='',index=0,playing=false,spinning=true,lines=false,mono=false,selected=null,selectedLot=0,angle=-.42,pitch=.32,zoom=1,drag=null,last=0,shown=[],dirty=true,viewW=1,viewH=1,frameCenter=[0,0,0],frameScale=1;
+const valid=s=>/^[0-9a-f]{24}$/i.test(s);
+const fresh=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+const hue=o=>o?.id===0?143:o?.id===1?27:(o?.color??0)*360/256;
+function color(o,s=52,l=45){return mono?'hsl(0 0% '+l+'%)':'hsl('+hue(o)+' '+s+'% '+l+'%)'}
+function stateMessage(s){$('loading').hidden=false;$('loading').innerHTML='';const b=document.createElement('strong');b.textContent=s;$('loading').append(b);}
+function start(s){
+ seed=s;location.hash=seed;run=null;playing=false;selected=null;index=0;$('seedOut').textContent=seed;stateMessage('The LOTS are encountering…');$('play').disabled=true;
+ worker?.terminate();worker=new Worker('ecosystem.js');
+ worker.onmessage=e=>{if(!e.data.ok){stateMessage('Cannot run this seed: '+e.data.error);return;}run=e.data.run;window.ecosystemRun=run;$('loading').hidden=true;$('time').max=run.rounds.length-1;$('play').disabled=false;index=0;playing=true;last=performance.now();update();};
+ worker.onerror=()=>stateMessage('Unable to start. Reload or choose a new seed.');
+ worker.postMessage({seed});
+}
+function fit(){
+ if(!run)return;
+ // Keep the whole recorded spatial envelope in view; don't resize as life grows.
+ let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(const f of run.rounds)for(const c of f.cells)for(let k=0;k<3;k++){min[k]=Math.min(min[k],c[2+k]);max[k]=Math.max(max[k],c[2+k]);}
+ frameCenter=min.map((x,k)=>(x+max[k])/2);frameScale=Math.max(5,Math.hypot(...max.map((x,k)=>x-min[k])));zoom=1;dirty=true;
+}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);viewW=r.width;viewH=r.height;dirty=true;}
+new ResizeObserver(resize).observe(canvas);
+function project(x,y,z){
+ const [cx,cy,cz]=frameCenter, a=x-cx,b=y-cy,c=z-cz;
+ const px=a*Math.cos(angle)-c*Math.sin(angle),pz=a*Math.sin(angle)+c*Math.cos(angle),py=b*Math.cos(pitch)-pz*Math.sin(pitch),depth=b*Math.sin(pitch)+pz*Math.cos(pitch);
+ const base=Math.min(viewW,viewH)*.85/frameScale*zoom, t=1+depth/(frameScale*5);
+ return {x:viewW/2+px*base*t,y:viewH/2+py*base*t,z:depth,s:base*t};
+}
+function draw(){
+ if(!run)return;const frame=run.rounds[index],org=new Map(frame.organisms.map(o=>[o.id,o]));ctx.clearRect(0,0,viewW,viewH);
+ let data=frame.cells.map(c=>({c,p:project(c[2],c[3],c[4]),o:org.get(c[1])})).sort((a,b)=>a.p.z-b.p.z);
+ const byId=new Map(data.map(d=>[d.c[0],d]));shown=data;
+ // Delicate material strands connect actual surviving cell-parent relations.
+ for(const d of data){const p=byId.get(d.c[7]);if(!p)continue;ctx.beginPath();ctx.moveTo(p.p.x,p.p.y);ctx.lineTo(d.p.x,d.p.y);ctx.strokeStyle=color(d.o,32,lines?29:45);ctx.globalAlpha=lines?.7:.24;ctx.lineWidth=Math.max(1,d.p.s*(lines?.05:.29));ctx.lineCap='round';ctx.stroke();}
+ ctx.globalAlpha=1;
+ for(const d of data){
+  let {p,c,o}=d,rad=Math.max(1.7,p.s*(.31+.21*c[6]/255)),k=(selected!==null&&selected!==o.id) ? .27 : 1;
+  if(lines){ctx.globalAlpha=k;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2,rad*.37),0,Math.PI*2);ctx.fillStyle=color(o,50,34);ctx.fill();continue;}
+  // Stereographic cell membranes: appearance only, geometry follows actual recorded occupancy.
+  ctx.globalAlpha=k;ctx.save();ctx.translate(p.x,p.y);ctx.rotate((c[5]/255-.5)*1.8+angle*.25);
+  const ry=rad*(.78+.28*(c[5]&31)/31);
+  const g=ctx.createRadialGradient(-rad*.32,-ry*.4,rad*.06,rad*.12,ry*.15,rad*1.2);
+  g.addColorStop(0,color(o,25,94));g.addColorStop(.24,color(o,34,78));g.addColorStop(.62,color(o,43,47));g.addColorStop(1,color(o,34,15));
+  ctx.beginPath();ctx.ellipse(0,0,rad,ry,0,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=color(o,27,29);ctx.lineWidth=Math.max(.3,rad*.028);ctx.stroke();
+  if(rad>4){ctx.beginPath();ctx.ellipse(-rad*.13,-ry*.08,rad*.45,ry*.46,.3,Math.PI*.85,Math.PI*1.78);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=Math.max(.45,rad*.035);ctx.stroke();}
+  ctx.restore();
+ }
+ ctx.globalAlpha=1;
+ if(!data.length){ctx.font='15px system-ui';ctx.fillStyle='#777';ctx.textAlign='center';ctx.fillText('No living cells',viewW/2,viewH/2);}
+}
+function update(){
+ if(!run)return;const f=run.rounds[index];
+ if(index===0)fit();
+ $('gen').textContent=f.generation;$('orgs').textContent=f.alive;$('cells').textContent=f.cells.length;$('crosses').textContent=run.births.filter(b=>b.round<=f.round&&b.parents.length===2).length;
+ $('round').textContent=index+' / '+(run.rounds.length-1);$('time').value=index;$('play').textContent=playing?'Pause':'Play';
+ $('back').disabled=index===0;$('next').disabled=index===run.rounds.length-1;
+ $('stageLabel').textContent='ROUND '+index+' · '+f.alive+' LIVING ORGANISM'+(f.alive===1?'':'S')+' · '+f.retired+' LOTS RETIRED';
+ const births=run.births.filter(b=>b.round===index);
+ $('status').textContent=index===0?'Two dormant founders. No reproduction is required.':births.length?births.length+' new offspring in this round.':index===run.rounds.length-1?'Observation ended: '+run.summary.end+'.':'No birth in this round.';
+ if(selected!==null&&!f.organisms.some(o=>o.id===selected))selected=null;
+ const list=$('organisms');list.replaceChildren();
+ for(const o of f.organisms){
+  const b=document.createElement('button');b.className='org'+(o.id===selected?' selected':'');b.innerHTML='<span class="dot"></span><span><b></b><small></small></span><span class="count"></span>';b.querySelector('.dot').style.background=color(o);b.querySelector('b').textContent='Organism '+(o.id+1);b.querySelector('small').textContent='G'+o.gen+' · '+(o.active?'active':'dormant')+(o.parents.length?' · '+o.parents.map(p=>p+1).join(' + '):' · founder');b.querySelector('.count').textContent=o.count+' cells';b.onclick=()=>{selected=selected===o.id?null:o.id;update();};list.append(b);
+ }
+ const bio=$('bio'),o=f.organisms.find(o=>o.id===selected);bio.replaceChildren();
+ if(o){const b=document.createElement('strong');b.textContent='Organism '+(o.id+1)+' · G'+o.gen;bio.append(b,document.createElement('br'),document.createTextNode('Parents: '+(o.parents.length?o.parents.map(x=>x+1).join(' + '):'independent founder')+' · Law revision '+o.version),document.createElement('br'),document.createTextNode('Executable law: '+o.law));const birth=run.births.find(b=>b.child===o.id);if(birth){const counts={};birth.inheritance.forEach(p=>counts[p]=(counts[p]||0)+1);bio.append(document.createElement('br'),document.createTextNode('Inherited bytes: '+Object.entries(counts).map(([p,n])=>(+p<0?'edited':'organism '+(+p+1))+' × '+n).join(' · ')));}}
+ else bio.textContent='Tap a cell or organism to inspect its inherited law.';
+ const lots=$('lots');lots.replaceChildren();
+ for(let i=0;i<12;i++){const p=f.encounters[i],b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0');b.className='lot '+(p?.kind==='encounter'?(p.action==='observe'?'active':'action'):'rest');b.onclick=()=>{selectedLot=i;update();};b.setAttribute('aria-label','LOT '+(i+1));lots.append(b);}
+ const p=f.encounters[selectedLot];$('lotDetail').textContent=p?p.kind==='encounter'?'LOT '+p.lot+' heard LOT '+p.peer+' · '+p.action+' · '+p.result+' · selected proposal '+(p.chosen+1)+' of '+p.scores.length+' · Glyphs: '+p.glyphs.join(' → '):'LOT '+p.lot+' · '+p.kind:'The first encounters have not yet happened.';
+ $('visits').textContent=f.encounters.filter(p=>p.kind==='encounter').length+' encounters this round';
+ dirty=true;
+}
+function step(n){if(!run)return;index=Math.max(0,Math.min(run.rounds.length-1,index+n));if(index===run.rounds.length-1)playing=false;update()}
+function loop(t){requestAnimationFrame(loop);if(run&&playing&&t-last>450){last=t;step(1);}if(spinning&&run&&!drag){angle+=.003;dirty=true;}if(dirty){dirty=false;draw();}}requestAnimationFrame(loop);
+$('new').onclick=()=>start(fresh());$('play').onclick=()=>{if(!run)return;if(index===run.rounds.length-1)index=0;playing=!playing;last=performance.now();update();};$('back').onclick=()=>{playing=false;step(-1)};$('next').onclick=()=>{playing=false;step(1)};$('time').oninput=e=>{playing=false;index=+e.target.value;update()};
+$('orbit').onclick=()=>{spinning=!spinning;$('orbit').setAttribute('aria-pressed',spinning)};
+$('lineage').onclick=()=>{lines=!lines;$('lineage').setAttribute('aria-pressed',lines);dirty=true};$('mono').onclick=()=>{mono=!mono;$('mono').setAttribute('aria-pressed',mono);update()};$('fit').onclick=fit;
+let pointers=new Map(),pinch=0;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,dx:0};if(pointers.size===2){const [a,b]=[...pointers.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);}};
+canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom=Math.max(.3,Math.min(8,zoom*d/(pinch||d)));pinch=d;drag.dx+=10;}else if(drag){let dx=e.clientX-old[0],dy=e.clientY-old[1];angle+=dx*.008;pitch+=dy*.008;drag.dx+=Math.abs(dx)+Math.abs(dy);}dirty=true;};
+function release(e){pointers.delete(e.pointerId);if(!pointers.size&&drag){if(drag.dx<6&&e.type==='pointerup'&&run){const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;const hit=shown.slice().reverse().find(d=>Math.hypot(d.p.x-x,d.p.y-y)<Math.max(6,d.p.s*.55));if(hit){selected=selected===hit.c[1]?null:hit.c[1];update();}}drag=null;}}
+canvas.onpointerup=release;canvas.onpointercancel=release;canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(8,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true},{passive:false});
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+$('download').onclick=()=>{if(run)download('biosphere-'+seed+'.json',new Blob([JSON.stringify(run)],{type:'application/json'}))};$('save').onclick=()=>{if(run){draw();canvas.toBlob(blob=>download('biosphere-'+seed+'-round-'+index+'.png',blob));}};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy this link',location.href)}};
+$('example').onclick=()=>start(DEMO);$('quiet').onclick=()=>start(QUIET);
+start(valid(location.hash.slice(1))?location.hash.slice(1):DEMO);
+</script>
+</body>
+</html>
