@@ -11,8 +11,8 @@
 <nav><button id=play>Pause</button><input id=time type=range min=0 max=25 step=".05" value=0 aria-label="Life to excavation"><button id=lang>Langlands on</button></nav>
 <footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=save>SVG</button><button id=fresh>New life</button><button id=go>Excavate</button></footer>
 <dialog><b>What can a fossil tell us?</b>
-<p>One group of 12 LOTS shapes a creature. Their signals change its spine, ribs, fins and scars. It dies and the soft parts disappear. Brush the stone. Stop whenever you like.</p>
-<p>Another 12 start from scratch. They receive only the position, rib length and curve of each exposed bone. They fit a new spine to those measurements and invent the missing details. They share the same drawing rules, including a head, fins and a tail. Look for what they got wrong.</p>
+<p>One group of 12 LOTS shapes a creature. Their signals shape a body that may coil, spread into arms, grow wings or swim. It dies and the soft parts disappear. Brush the stone. Stop whenever you like.</p>
+<p>Another 12 start from scratch. They receive only the position, rib length and curve of each exposed bone. Each proposes an animal. The programme compares all twelve proposals with your evidence and fits the closest contender to the bones. Both groups use the same seven families. The original family is kept secret. Look for what they got wrong.</p>
 <p>I set the anatomy, 12 exchanges per group and the life clock. The drawing is an imagined natural history. No animal is being simulated scientifically.</p>
 <p>Langlands changes preservation and the hardness of the stone for the same life. A finite model of K(3), inertia invariants and the inverse local factor controls these effects. <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L1191-L1241" target="_blank">Read the definitions ↗</a></p>
 <p>Swipe to turn, pinch to zoom. During excavation, swipe to dig. A fresh visit starts a new life. Save the drawing before leaving.</p><button id=close>Close ×</button></dialog>
@@ -32,13 +32,72 @@ function specimen(a,t,angle=0,pitch=0,scale=1){
  }
  let seq=(n,fn)=>Array.from({length:n+1},(_,j)=>fn(j/n))
  function oval(x,y,z,w,h,k=1,f='white',l=1){line(seq(24,u=>[x+w*C(2*PI*u),y+h*S(2*PI*u),z]),k,f,l)}
- let n=bone?data.length:Math.max(1,Math.ceil(growth*41))
+ let n=bone?data.length:Math.max(1,Math.ceil(growth*data.length))
  let B=data.slice(0,n).map(({x,y,w,r,z=0},i)=>({x,y:y+move*(8+24*i/41)*S(t*2+i*.18)+(!bone?cl((t-14)/4)*48:0),w:w*(bone?1:(.78+.22*life))*(1+.03*move*S(t*5+i*.3)),z:z*life,r}))
  let h=B[0],end=B.at(-1)
  if(!bone&&t<1.1){
  for(let i=0;i<6;i++)oval(0,0,0,11+t*22+i*2,11+t*19+i*1.6,.75)
  oval(4,0,0,6,6,1,'black')
  return out
+ }
+ if(!bone&&a.kind){
+ const K=a.kind,scar=i=>t>8&&a.marks.includes(i)
+ function append(p,dx,dy,dz,bow,num,fan=0){
+ for(let j=0;j<num;j++){
+ let k=j/Math.max(1,num-1)-.5
+ line(seq(15,u=>[p.x+dx*u+k*fan*u+bow*S(u*PI),p.y+dy*u+move*12*u*S(p.x*.03+3*t+u*4)+k*fan*.25*u,p.z+dz*u+bow*S(u*PI*2)]),j===0||j===num-1?1.55:.65,'none',life)
+ }
+ }
+ if(K===4)for(let s of [-1,1])for(let j=0;j<2;j++){
+ let root=B[j?19:10]
+ if(!root)continue
+ let wing=(u,v)=>[root.x+u*((j?172:-74)+(v-.45)*(j?173:242))+48*S(PI*u),root.y+s*u*(j?175:241)*(1-.44*v*v)*(.8+.2*fin),root.z+u*(50+move*114*S(4*t))+(v-.5)*40]
+ line([wing(0,0),...seq(24,v=>wing(1,v)),...seq(10,u=>wing(1-u,1))],1.4,'white',life)
+ for(let m=0;m<=17;m++)line(seq(10,u=>wing(u,m/17)),m%4?.58:1.5,'none',life)
+ for(let m=1;m<8;m++)line(seq(22,v=>wing(Math.sqrt(m/8),v)),.5,'none',life)
+ }
+ if(K===5){
+ for(let j=0;j<n;j+=2){
+ let p=B[j],L=(scar(j)?.4:1)*(154+154*p.r)
+ append(p,p.x*(veil-.5)*.6,L-p.y-55,76*C(j),22*S(j+move*t),3,12)
+ }
+ if(n>2)for(let j=0;j<10;j++)line(B.map(p=>[p.x,p.y*(1-j/11)+j*2,p.z+j*4]),.85,'none',life)
+ }
+ if(K===3)for(let j=3;j<n;j+=3)for(let s of [-1,1]){
+ let p=B[j],x=p.x,y=p.y,z=p.z,w=p.w*(scar(j)?.5:1)
+ let foot=[x+80*legs,y+s*(w+84),z-45]
+ for(let m of [-1,1])line([[x,y,z],[x-24+m*6,y+s*(w+28),z+32],foot,[foot[0]+34,foot[1]+s*18,z]],1.5,'none',life)
+ if(j===3)for(let m of [-1,1])append(p,-160,105*s,35,44*m,5,21)
+ }
+ let stride=K===2?8:data.length
+ for(let j=0;j<n;j+=stride){
+ let piece=B.slice(j,j+stride)
+ for(let i=0;i<piece.length;i++){
+ let p=piece[i],q=piece[i-1]||p,v=piece[i+1]||p,theta=Math.atan2(v.y-q.y,v.x-q.x)
+ let local=(u,b,z)=>[p.x+u*C(theta)-b*S(theta),p.y+u*S(theta)+b*C(theta),p.z+z]
+ let rib=(u,k)=>local(k+S(u*PI)*p.w*(K===3?.6:.24),p.w*(2*u-1),p.w*.5*S(u*PI))
+ if(i)line([[q.x,q.y,q.z],[p.x,p.y,p.z]],3)
+ line([...seq(10,u=>rib(u,-6)),...seq(10,u=>rib(1-u,6))],1.15,'white')
+ for(let m of [-3,0,3])line(seq(10,u=>rib(u,m)),.57)
+ if(K===1||K===2||K===6)for(let s of [-1,1]){
+ let L=p.w*(1.18+horn*p.r)
+ line([local(-4,p.w*s,0),local(8,L*s,8),local(4,p.w*s,0)],.86,'white',life)
+ }
+ if(scar(i+j))line([rib(.1,-7),rib(.35,7)],3.4,'none',life)
+ oval(p.x,p.y,p.z,4+4*p.r,4,1.15,p.r>.6?'black':'white')
+ }
+ }
+ if(K===1)for(let i=0;i<14;i++)append(end,(-.5+tail)*237+115*C(i*.4),85*S(i*.4),30*C(i),20,2,9)
+ if(K===2)for(let i=0;i<10;i++)oval(0,0,0,6+i*3,6+i*3,.9,i===0?'black':'none',life)
+ if([3,4,6].includes(K)){
+ let R=K===6?26:37
+ oval(h.x,h.y,h.z,R+14,R,1.4,'white',life)
+ for(let s of [-1,1]){
+ oval(h.x-19,h.y+s*R*.52,h.z,9,7,1,'black',life)
+ append(h,-88,s*(horn*80+21),14,-16,2,8)
+ }
+ }
+ return '<g transform="scale('+scale*(.12+.88*growth)+')">'+out+'</g>'
  }
  if(!bone){
  let edge=(p,s)=>[p.x,p.y+s*p.w,p.z]
@@ -90,7 +149,7 @@ const $=id=>document.getElementById(id),scene=$('scene'),cv=document.querySelect
 let a,b,keys,lang=true,worker,t=0,playing=true,spin=false,yaw=0,tilt=0,zoom=1,found=[],mode='wait',last=0,prev=0,brushes=new Map(),dirty=true,cover
 function team(payload,done){
  worker?.terminate()
- worker=new Worker('fieldwork.js')
+ worker=new Worker('fauna.js')
  worker.onmessage=e=>{worker.terminate();done(e.data)}
  worker.onerror=()=>{$('story').textContent='Could not load the LOTS. Tap New life to retry.'}
  worker.postMessage(payload)
@@ -102,11 +161,13 @@ function layout(n){
  for(let i=1;i<n;i++)scene.insertBefore(original.cloneNode(true),cv)
  scene.className=n===3?'trio':''
 }
+let avoid=-1;try{avoid=Number(sessionStorage.getItem('lastFamily')??-1)}catch{}
 function begin(same=false){
+ if(!same&&a)avoid=a.kind
  if(!same)keys=crypto.getRandomValues(new Uint8Array(12))
  mode='wait';layout(1);fit();t=0;a=b=null;playing=true;found=[];cv.hidden=true;original.firstElementChild.innerHTML=''
  $('go').disabled=true;$('title').textContent='One cell';$('story').textContent='Twelve LOTS meet for the first time.';$('count').textContent=''
- team({keys,lang},o=>{a=o;mode='life';$('go').disabled=false;last=performance.now();stone();dirty=true})
+ team({keys,lang,avoid},o=>{a=o;try{sessionStorage.setItem('lastFamily',String(o.kind))}catch{};mode='life';$('go').disabled=false;last=performance.now();stone();dirty=true})
 }
 function stone(){
  cover=document.createElement('canvas');cover.width=1650;cover.height=990
@@ -155,10 +216,10 @@ function reconstruct(){
 function draw(){
  if(!a||mode==='wait')return
  let dig=mode==='dig',compare=mode==='compare',life=mode==='life'
- let index=compare?5:dig?4:t<1.1?0:t<14?1:t<18?2:3
+ let names=['Swimmer','Coiled shell','Radial','Armoured','Winged','Drifter','Serpentine'];let index=compare?5:dig?4:t<1.1?0:t<14?1:t<18?2:3
  $('stage').textContent=['01　 Birth','02　 Life','03　 Death','04　 Fossilisation','05　 Your discovery','06　 A second group of 12 LOTS'][index]
  $('title').textContent=['One cell','A body takes shape','The last movement','Time presses down','Brush away the stone','How close did they get?'][index]
- $('story').textContent=['Twelve LOTS begin a new creature.',t<8?'Watch the ribs grow along the spine.':a.marks.length?'Look for the scars where the fins were damaged.':'Watch the body move through the water.','The creature sinks. Its soft tissue disappears.','The bones break apart. Layers of sediment cover what survives.',found.length?'Keep digging or let the new group work with these fragments.':'Rub the slab with your finger or mouse. Look for bones.', 'The second group received only measurements from the middle drawing.'][index]
+ $('story').textContent=['Twelve LOTS begin a new creature.',t<8?'Watch the body grow from the first cell.':a.marks.length?'Look for the scars left by its encounters.':'Watch how the creature moves.','The creature sinks. Its soft tissue disappears.','The bones break apart. Layers of sediment cover what survives.',found.length?'Keep digging or let the new group work with these fragments.':'Rub the slab with your finger or mouse. Look for bones.', 'The second group received only measurements from the middle drawing.'][index]
  $('count').textContent=compare?found.length+' of '+a.bones.length+' surviving fragments recovered':dig?a.bones.length?found.length+' fragments uncovered':'Nothing survived · Try New life':t<18?'Drag to turn · Pinch to zoom':Math.round((t-18)*12500).toLocaleString()+' imagined years'
  $('go').textContent=compare?'Dig again':dig?'Reconstruct':'Excavate'
  $('go').disabled=dig&&!found.length
@@ -173,7 +234,7 @@ function draw(){
  let v=specimen(model,compare?11:t,yaw,tilt,zoom)
  if(life&&t>=18&&t<20)v='<g opacity="'+((20-t)/2)+'">'+specimen(a,18,0,0)+'</g><g opacity="'+((t-18)/2)+'">'+v+'</g>'
  svg.innerHTML=v
- p.lastElementChild.textContent=compare?['01　Original life','02　Your fossil','03　Their guess'][i]:''
+ p.lastElementChild.textContent=compare?['Original · '+names[a.kind],'Your fossil','Guess · '+names[b.kind]][i]:''
  })
  scene.style.cursor=dig?'crosshair':'grab';cv.hidden=!(dig||life&&t>=20)
  if(life&&t>=20){ctx.clearRect(0,0,1650,990);ctx.drawImage(cover,0,0,1650,990*(t-20)/5,0,0,1650,990*(t-20)/5)}
