@@ -3,12 +3,11 @@
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font:13px Arial,sans-serif;color:#090909;background:white}main{position:fixed;inset:0;width:100%;height:auto;top:145px;bottom:89px;touch-action:none;cursor:grab}header,footer{position:fixed;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(10px,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom))}button,select{pointer-events:auto;font:inherit;color:inherit;border:none;background:white;height:42px;padding:0 11px;border-radius:24px;cursor:pointer}button:hover{text-decoration:underline}b{font-size:11px;letter-spacing:2px}small{font:11px monospace}#controls{position:fixed;left:50%;transform:translateX(-50%);top:51px;text-align:center;white-space:nowrap}nav{display:flex;border:1px solid #ccc;border-radius:28px;background:white;padding:3px;margin:0 auto 6px;width:max-content}nav button,select{height:34px;font-size:12px}#new,.chosen{background:#111;color:white}#new{padding:0 16px}select{width:210px;text-align:center}#name{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;text-transform:uppercase;text-align:center;white-space:nowrap}dialog{max-width:min(400px,90vw);line-height:1.6;border:1px solid;padding:24px}dialog::backdrop{background:#fffe}.clean header,.clean footer,.clean #controls,.clean #name{display:none}#close{float:right}
 @media(max-width:710px){header span{display:none}footer{justify-content:center}footer small{display:none}button{padding:0 9px;font-size:12px}nav button{font-size:11px;padding:0 7px}}@media(max-width:410px){nav button{font-size:10px;padding:0 5px}}@media(max-height:530px){#controls{top:5px}header div{display:none}header{justify-content:flex-end}#name{display:none}footer small{display:none}footer{justify-content:center}}
 select{width:min(190px,36vw);padding:0 3px}#name{white-space:normal;width:94%;pointer-events:none}@media(max-width:460px){select{font-size:10px;width:34vw}#prev,#next{padding:0 6px}button{padding:0 7px}}@media(max-height:530px){main{top:95px;bottom:60px}}</style>
-<main><svg id="art" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" stroke="black" stroke-linejoin="round" stroke-linecap="round"><g id="ink"></g></svg></main>
-<header><div><b>WHITE ROOM</b>　 Dress　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
+<main><canvas style="width:100%;height:100%;touch-action:none" id=art aria-label="Drag to rotate, pinch to zoom"></canvas></main><header><div><b>WHITE ROOM</b>　 Dress　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
 <div id=controls><nav><button id=direct>Direct control</button><button id=line>Continuous line</button><button id=weave>Weave</button><button id=free>Free LOTS</button><button class=chosen>Dress</button></nav>
 <nav><button id=prev aria-label="Previous room">←</button><select id=rooms aria-label="Room"></select><span style="line-height:34px">＋</span><select id=other aria-label="Second room"><option value="0">Solo</option></select><button id=next aria-label="Next room">→</button></nav></div>
-<div id=name></div><footer><small id=status></small><div><button id=body>Back</button><button id=turn>SVG</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=new>New look</button></div></footer>
-<dialog><button id=close>Close ×</button><h2 id=title></h2><p id=note></p><p>Outfit studies. Each pair feeds spatial coordinates into LOTS47. The drawing measures the resulting sculpture at 25 heights to shape the panels and sleeves. Selected trajectories become folded trim. Dashed lines suggest stitching. These studies are unscaled. Back reverses the projection and raises the neckline.</p><p>Pinch to zoom, drag to pan. SVG saves the full drawing. New look starts another encounter.</p><p id=info></p></dialog>
+<div id=name></div><footer><small id=status></small><div><button id=body>Rotate</button><button id=turn>SVG</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=new>New look</button></div></footer>
+<dialog><button id=close>Close ×</button><h2 id=title></h2><p id=note></p><p>After 144 gestures, the twelve LOTS sample the sculpture. Each proposes and ranks alternatives for the main shape, sleeves, lower sections, wrap, collar, legs and individual sleeves. Lowest total rank wins each round. The construction options and voting method are programmed. These are unscaled 3D studies.</p><p>Drag to turn or press Rotate. Pinch to zoom and use two fingers to pan. SVG saves the current angle.</p><p id=info></p></dialog>
 <script>
 const $=id=>document.getElementById(id)
 const names=['Information theory','Combinatorics','Dynamical systems','Distributed computing','Complexity science','Graph theory','Artificial life','Reversible computation','Quantum contextuality','Mathematical biology','Topology','Number theory','Conservation of encounter','LOTS itself','P versus NP']
@@ -96,104 +95,112 @@ function make(rows,n,m=0,body=true){
  for(let f of panels)for(let p of f.slice(0,4))if(!p.done){p[0]/=size;p[2]/=size;p[1]=.85+(p[1]-.85)/size;p.done=true}
  return panels
 }
-function flat(rows,n,m,back){
- const paths=make(rows,n,m,false),g=i=>rows[i%144].action/255
- let points=paths.map(f=>[(back?-1:1)*f[0][0],f[0][1],f[0][2]])
- const Y=points.map(p=>p[1]),lo=min(...Y),hi=max(...Y),seq=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1),i))
- let slices=seq(25,t=>{
- let a=points.filter(p=>abs((p[1]-lo)/(hi-lo)-t)<.049)
- return [-1,1].map(s=>{let xs=a.map(p=>s*p[0]).sort((a,b)=>a-b);return max(0,xs[floor(xs.length*.965)]||0)})
+function build(plan,cloud){
+ let faces=[],get=(j,i)=>plan[j].bytes[i]%256,F=(j,i)=>get(j,i)/255
+ let [root,arm,lower,outer,neck]=plan.map(p=>p.bytes[0])
+ let start=[0,38,154,215][root%4],end=start+100+F(0,1)*(start>125?310:215)
+ let sleeves=arm%4,split=lower%3,high=start<100
+ function sheet(j,y,len,rad,flare,side=0,offset=0,reach=0,arc=1){
+ let f=i=>F(j,i),turn=(f(3)-.5)*4,tilt=(f(4)-.5)*len*.57,fold=3+get(j,5)%10
+ let M=fold*4,N=22,prev
+ for(let i=0;i<=N;i++){
+ let t=i/N,p=[]
+ for(let k=0;k<=M;k++){
+ let u=k/M,a=(u-.5)*T*arc+turn*t+f(8)*T
+ let q=cloud[(get(j,6)+i*3)%cloud.length],wave=sin(fold*a+t*5)
+ let r=rad+(flare-rad)*t+(high&&j===0?56*sin(PI*min(1,t*len/115)):0)
+ r*=1+(.04+.13*f(7))*wave+.13*sin(3*a+q[0]/48)+.14*sin(t*7+q[1]/90)
+ let X=side*(offset+t*reach)+r*sin(a),Z=r*cos(a)*.76
+ let Y=y+t*len+sin(a)*tilt*t+cos(2*a+f(9)*T)*len*.12*t*t+q[2]/18*sin(t*PI)
+ p.push([X,Y,Z])
+ if(i&&k)faces.push([prev[k-1],prev[k],p[k],p[k-1],k%4===0?1.35:k%2===0?.64:.28,i===1,i===N,k===1,k%4===1])
+ }
+ prev=p
+ }
+ }
+ sheet(0,start,end-start,high?42:91,65+135*F(0,2))
+ if(split===1)for(let s of [-1,1])sheet(s<0?5:6,end-45,160+F(2,1)*180,52,26+F(2,2)*78,s,44,34)
+ if(split===2)sheet(2,end-64,110+245*F(2,1),86,115+138*F(2,2),0,0,0,.59+.4*F(2,10))
+ for(let s of [-1,1])if(sleeves&(s<0?1:2)){
+ let j=s<0?7:8
+ sheet(j,high?start+40:start-56,70+305*F(j,1),39,16+99*F(j,2),s,87,35+118*F(j,10))
+ }
+ if(outer%4)sheet(3,start+F(3,1)*67,85+F(3,2)*325,high?66:110,146+118*F(3,11),0,0,0,.22+.72*F(3,10))
+ if(neck%2)sheet(4,start-28-64*F(4,1),99,55+76*F(4,2),high?54:101,0,0,0,.81)
+ return faces
+}
+function project(mesh,a){
+ let c=cos(a),s=sin(a)
+ return mesh.map(f=>{
+ let z=0,p=f.slice(0,4).map(([x,y,b])=>{let d=b*c-x*s;z+=d;return [x*c+b*s,y+.15*d]})
+ return [z,p,f]
+ }).sort((l,r)=>l[0]-r[0])
+}
+function trace(mesh,a,paint){
+ for(let [,p,f] of project(mesh,a)){
+ paint(p,0,true)
+ paint([p[1],p[2]],f[4])
+ if(f[5])paint([p[0],p[1]],1.7)
+ if(f[6])paint([p[2],p[3]],1.7)
+ if(f[7])paint([p[0],p[3]],1.5)
+ if(f[8])paint([p[0],p[3]].map((q,i)=>q.map((x,d)=>x*.78+p[i+1][d]*.22)),.65,false,true)
+ }
+}
+let art=$('art'),ctx=art.getContext('2d'),hands=new Map(),cloud,mesh,angle=0,zoom=1,x=0,y=0,auto=false,last=0,cx,cy,radius
+function draw(){
+ if(!mesh)return
+ let w=art.width,h=art.height,k=min(w,h)*zoom/(2*radius)
+ ctx.resetTransform();ctx.clearRect(0,0,w,h)
+ ctx.translate(w/2+x*2,h/2+y*2);ctx.scale(k,k);ctx.translate(0,-cy)
+ ctx.lineJoin='round'
+ trace(mesh,angle,(p,width,fill,d)=>{
+ ctx.beginPath();for(let q of p)ctx.lineTo(...q)
+ ctx.setLineDash(d?[3,3]:[])
+ ctx.lineWidth=fill?.7/k:width
+ ctx.strokeStyle=fill?'white':'black'
+ if(fill){ctx.closePath();ctx.fillStyle='white';ctx.fill()}
+ ctx.stroke()
  })
- function edge(s,t){
- let u=min(23.999,max(0,t*24)),i=floor(u),j=+(s>0)
- return slices[i][j]*(1-u+i)+slices[i+1][j]*(u-i)
- }
- let svg='',pt=p=>p.map(x=>x.toFixed(2)).join(','),line=a=>'M'+a.map(pt).join(' L')
- function pen(d,w=1,fill='none',dash=''){svg+='<path d="'+d+'" stroke-width="'+w+'" fill="'+fill+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>'}
- function band(fn,count=12){
- let seam=(u,start=0,end=1)=>seq(65,t=>fn(u,start+t*(end-start)))
- pen(line([...seam(0),...seam(1).reverse()])+'Z',1.65,'white')
- pen(line(seam(.035)),.85,'none','4 3');pen(line(seam(.965)),.85,'none','4 3')
- for(let i=1;i<count;i++){
- let u=i/count
- pen(line(seam(u*u,.025,.99)),i%5?.58:1.4)
- }
- for(let t of [.016,.981])pen(line(seq(33,u=>fn(u,t))),.85,'none','3 2')
- }
- const side=g(4)>.5?1:-1,H=410+260*g(5),drop=back?14:35+90*g(17)
- for(let s of [-1,1]){
- let j=s<0?8:19,len=95+350*g(j),reach=45+118*g(j+1),cuff=16+76*g(j+2)
- band((u,t)=>{
- let w=(36*(1-t)+cuff*t+20*edge(s,t)*sin(PI*t))*(2*u-1)
- return [s*(85+reach*t+w+22*sin(PI*t)),100+len*t-w*(1-t*.65)+29*sin(PI*t)*sin(u*PI)]
- },5+floor(g(j+3)*13))
- }
- let N=4+floor(5*g(3))
- function cloth(v,t){
- let s=v<0?-1:1,w=103-30*sin(PI*t)+t*(20+48*g(10))+50*edge(s,t)*sin(PI*t)
- return [v*w+32*sin(t*5)*sin(PI*t)*side+16*cos(PI*v)*t,65+28*abs(v)+drop*max(0,1-abs(v)*3.1)**1.6*(1-t)+H*t+v*side*t*79+21*sin(8*v)*t*t]
- }
- pen('M-39 77 Q0 12 39 77 L0 200Z',1.5,'white')
- band((u,t)=>cloth(2*u-1,t*.71),7)
- for(let i=0;i<N;i++){
- let j=30+i*4,l=1-.28*g(j),twist=(g(j+1)-.5)*1.5
- band((u,t)=>{
- let v=-1+2*(i+u)/N
- let f=t*(l+.16*u*g(j+2))
- return cloth(v+twist*sin(f*PI)*(1-v*v)*.56,f)
- },3+floor(13*g(j+3)))
- }
- // Carry a selection of the original spatial trajectories across the cut.
- let ribbons=paths.filter((p,i)=>paths[i+1]?.[0]===p[1] || paths[i-1]?.[1]===p[0])
- for(let i=0;i<3+floor(g(12)*5);i++){
- let idx=84*floor(g(57+i)*143),arc=ribbons.slice(idx,idx+80).map(f=>f[0])
- let start=cloth(side*(g(73+i)-.5),.08+.53*g(97+i))
- band((u,t)=>{
- let p=arc[floor(t*79)],w=(u-.5)*(17+52*g(101+i))*sin(.08+3*t)
- return [start[0]+(back?-1:1)*91*(p[0]-arc[0][0])+w,start[1]+108*(p[1]-arc[0][1])+75*t+(.65*w)]
- },6)
- }
- pen('M-34 75 Q0 '+(59+2*drop)+' 34 75',2)
- pen('M-35 80 Q0 '+(69+2*drop)+' 35 80',1,'none','3 2')
- return svg
 }
-const art=$('art'),ink=$('ink'),hands=new Map()
-let box,zoom=1,dx=0,dy=0
-function view(){
- if(!box)return
- let w=box.width/zoom,h=box.height/zoom
- art.setAttribute('viewBox',[box.x+(box.width-w)/2+dx,box.y+(box.height-h)/2+dy,w,h].join(' '))
-}
-function fit(){zoom=1;dx=dy=0;view()}
-function install(svg){
- ink.innerHTML=svg
- let b=ink.getBBox()
- box={x:b.x-17,y:b.y-17,width:b.width+34,height:b.height+34}
+function install(plan){
+ mesh=build(plan,cloud)
+ let lo=Infinity,hi=-Infinity,r=0
+ for(let f of mesh)for(let [u,v,b] of f.slice(0,4)){
+ let h=Math.hypot(u,b);r=max(r,h);lo=min(lo,v-.15*h);hi=max(hi,v+.15*h)
+ }
+ cy=(hi+lo)/2;radius=max(r,(hi-lo)/2)*1.04
+ $('info').textContent+=' · '+['Sleeveless','Left sleeve','Right sleeve','Two sleeves'][plan[1].bytes[0]%4]+' · Selected LOTS in order: '+plan.map(p=>two(p.winner+1)).join(' / ')
  fit()
 }
+function fit(){angle=.1;zoom=1;x=y=0;draw()}
+onresize=()=>{art.width=2*art.clientWidth;art.height=2*art.clientHeight;draw()}
+onresize()
 $('fit').onclick=fit
+function frame(t){if(!auto)return;let dt=t-last;if(dt>40){angle+=min(dt,100)*.00056;last=t;draw()}requestAnimationFrame(frame)}
+function toggle(){auto=!auto;$('body').textContent=auto?'Stop':'Rotate';if(auto)requestAnimationFrame(frame)}
+$('body').onclick=toggle
 $('turn').onclick=()=>{
  if(!ready)return
- let a=document.createElement('a'),s=art.cloneNode(true)
- s.setAttribute('viewBox',Object.values(box).join(' '))
- s.setAttribute('width',Math.ceil(box.width*2));s.setAttribute('height',Math.ceil(box.height*2))
- a.download='White-Room-'+location.hash.slice(1)+(back?'-back':'-front')+'.svg'
- a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}))
- a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ let svg='',a=document.createElement('a')
+ trace(mesh,angle,(p,w,fill,d)=>svg+='<path d="M'+p.map(q=>q.map(v=>v.toFixed(2)).join(',')).join('L')+(fill?'Z':'')+'" fill="'+(fill?'white':'none')+'" stroke-width="'+w+'" '+(d?'stroke-dasharray="3 3"':'')+'/>')
+ a.download='White-Room-'+location.hash.slice(1)+'.svg'
+ a.href=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" stroke="black" stroke-linejoin="round" viewBox="'+[-radius,cy-radius,radius*2,radius*2].join(' ')+'">'+svg+'</svg>'],{type:'image/svg+xml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function pos(){
  let [a,b=a]=hands.values()
  return [(a.x+b.x)/2,(a.y+b.y)/2,max(1,Math.hypot(a.x-b.x,a.y-b.y))]
 }
-art.onpointerdown=e=>{hands.set(e.pointerId,e);art.setPointerCapture(e.pointerId)}
+art.onpointerdown=e=>{if(auto)toggle();hands.set(e.pointerId,e);art.setPointerCapture(e.pointerId)}
 art.onpointermove=e=>{
- if(!hands.has(e.pointerId)||!box)return
- let [x,y,d]=pos();hands.set(e.pointerId,e)
- let [u,v,r]=pos(),k=art.getScreenCTM().a
- dx+=(x-u)/k;dy+=(y-v)/k;zoom=min(12,max(1,zoom*r/d));view()
+ if(!hands.has(e.pointerId)||!mesh)return
+ let [a,b,d]=pos();hands.set(e.pointerId,e)
+ let [u,v,r]=pos()
+ if(hands.size===1)angle+=(u-a)*.012
+ else{x+=u-a;y+=v-b;zoom=min(12,max(.7,zoom*r/d))}
+ draw()
 }
 art.onlostpointercapture=art.onpointercancel=art.onpointerup=e=>hands.delete(e.pointerId)
-art.onwheel=e=>{e.preventDefault();zoom=min(12,max(1,zoom*Math.exp(-e.deltaY*.002)));view()}
+art.onwheel=e=>{e.preventDefault();zoom=min(12,max(.7,zoom*Math.exp(-e.deltaY*.002)));draw()}
 let other=0,back=false,room=6,id='',rows=[],worker,ready=false
 const two=i=>String(i).padStart(2,'0')
 names.forEach((name,i)=>$('rooms').add(new Option(two(i+1)+' · '+name,i+1)))
@@ -207,7 +214,7 @@ function show(){
  $('name').textContent=titles[room-1]+(other?' × '+titles[other-1]:'')
  $('info').textContent=id+' · '+new Set(rows.map(m=>m.artist)).size+' contributors'
  $('status').textContent='144 gestures · '+id.slice(0,6)
- install(flat(rows,room,other,back))
+ 
 }
 function go(n,key=id,b=other){n=(n+14)%15+1;if(n===b)b=room===n?0:room;location.hash=n+(b?'-'+b:'')+'-'+key}
 function fresh(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
@@ -218,16 +225,21 @@ function read(){
  other=+m[2]||0
  worker?.terminate();id=m[3];ready=false;rows=[];show()
  $('name').textContent='Making look '+two(room)+' …';$('info').textContent=''
- let w=worker=new Worker('wear.js')
+ let w=worker=new Worker('council.js')
  w.onerror=()=>{$('name').textContent='Refresh to retry'}
  w.onmessage=e=>{
  if(w!==worker)return
+ if(e.data.plan){w.terminate();ready=true;show();install(e.data.plan);return}
  rows.push(...e.data);$('status').textContent=rows.length+' / 144 gestures'
- if(rows.length===144){w.terminate();ready=true;show()}
+ if(rows.length===144){
+ cloud=make(rows,room,other,false).filter((_,j)=>j%31===0).map(f=>f[0].map(x=>Math.round(128+x*30)&255))
+ $('name').textContent='12 LOTS choosing the cut …'
+ w.postMessage({cloud})
+ }
  }
  w.postMessage({first:room,second:other,mode:'free',id,limit:144})
 }
-$('body').onclick=()=>{back=!back;$('body').textContent=back?'Front':'Back';show()};$('other').onchange=e=>go(room,id,+e.target.value);$('rooms').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(room-1);$('next').onclick=()=>go(room+1)
+$('other').onchange=e=>go(room,id,+e.target.value);$('rooms').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(room-1);$('next').onclick=()=>go(room+1)
 $('new').onclick=()=>go(room,fresh())
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Look link',location.href)}}
 $('about').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close()
