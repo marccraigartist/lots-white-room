@@ -1,0 +1,172 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WHITE ROOM · INVISIBLE ARCHITECTURE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;color:#101010;font:13px Arial;background:white;text-align:center}header,nav,footer,section{display:flex;justify-content:center;align-items:center;gap:3px}header{justify-content:space-between;padding:4px 3%}b{font-size:11px;letter-spacing:2px}button,a,select{background:white;border:0;color:inherit;text-decoration:none;border-radius:30px;padding:0 13px;font:inherit;line-height:40px;cursor:pointer}button:hover,a:hover{background:#eee}button.active,#fresh{background:#111;color:white}canvas{width:100%;flex:1;min-height:80px;touch-action:none;object-fit:contain}output,small{font:11px monospace;letter-spacing:.4px}output{min-height:24px}small{margin:7px}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}input{width:min(40vw,440px);accent-color:#111}select{height:34px;border:1px solid #ddd}dialog{width:min(94vw,500px);border:1px solid;padding:24px;text-align:left;line-height:1.55}dialog::backdrop{background:#fffd}dialog a,dialog button{text-decoration:underline;padding:0 6px}#detail{font:12px/1.6 monospace;white-space:pre-line}#close{float:right}body.busy :is(nav,section,footer,#info){opacity:.4;pointer-events:none}
+@media(max-width:580px){header span{display:none}button,a,select{font-size:12px;padding:0 7px}footer,section{gap:0}small,output{font-size:10px}section input{width:33vw}}@media(max-height:480px){header{position:absolute;left:0;right:0;pointer-events:none}header a,header button{pointer-events:auto}header a,header span{display:none}nav button,footer button{line-height:30px}small{margin:1px}}
+#both{display:flex;flex:1;min-height:100px;align-items:stretch;justify-content:center}article{width:50%;display:flex;flex-direction:column;min-width:0}article+article{border-left:1px solid #eee}canvas{min-height:0;width:100%;height:0}article b{font:12px monospace;letter-spacing:1px}#stats{margin:12px 2px}#caption{padding:10px 0;min-height:36px}#detail{max-height:34vh;overflow:auto}#detail button{font:12px monospace;display:block;text-decoration:none}#detail button:hover{background:#eee}#choice{font:12px/1.6 monospace;overflow-wrap:anywhere}dialog{width:min(600px,94vw)}@media(max-height:480px){header{position:static}header button{pointer-events:auto}#stats{display:none}#caption{padding:1px;min-height:16px}header button,section button{line-height:28px}}@media(max-width:540px){article b{font-size:10px}#stats{font-size:9px}#caption{font-size:10px}footer button{padding:0 6px}}
+#detail{display:grid;grid-template-columns:1fr 1fr;max-height:28vh}#detail button{line-height:1.4;padding:8px 3px;text-align:left}#detail button.active{background:black;color:white}#choice{white-space:pre-line;font-size:12px}#summary{padding-right:5px}dialog{max-height:88dvh}#caption{min-height:32px} @media(max-width:520px){#detail button{font-size:10px}footer button{padding:0 5px;font-size:11px}#caption{font-size:10px}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Decisions ＋</button></header>
+<small id=stats>12 LOTS ARE ENTERING THE ROOM</small>
+<canvas id=stone aria-label="Architecture. Drag to turn and pinch to zoom."></canvas>
+<output id=caption>Empty room…</output>
+<section><button id=play>Pause</button><button id=prev aria-label="Previous round">−</button><input aria-label="Round" id=time type=range min=0 max=0 value=0><button id=next aria-label="Next round">＋</button><select aria-label="Speed" id=speed><option value="1800">Slow</option><option selected value="810">Live</option><option value="370">Fast</option></select></section>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=section>X-ray</button><button id=png>SVG</button><button id=copy>Copy link</button><button id=fresh>New seed</button></footer>
+<dialog><button id=close>Close ×</button><b>INVISIBLE ARCHITECTURE</b><p id=summary></p><div id=detail></div><p id=choice></p>
+<button id=log>Download encounters</button><details><summary>How it works</summary>
+<p>All twelve read the space once. They can rest, extend from an existing endpoint, open a shell or dismantle a part. A removed part leaves its neighbours suspended. The room stops on a quiet round or after 32 rounds.</p>
+<p>The WHITE ROOM glyph interpreter runs each LOT’s changing programme with local density, memory and a peer signal. I supplied the thresholds, five drawing forms and the following translations of real isobaric sums, using q = 2 and repeated scalar inputs.</p>
+<p><a id=math>Challenge.lean · lines 4045–4058 ↗</a><br>Rank adds the two multiplicities to count bays. Satake scaling averages z × 2⁻ˣ across them for span. Infinitesimal character shifts average z + x to select a turn.</p>
+</details></dialog><script>
+const $=id=>document.getElementById(id),cv=$('stone'),ctx=cv.getContext('2d'),book=document.querySelector('dialog')
+function city(run,t,yaw,pitch,view){
+ let layers=[],{cos:C,sin:S}=Math,lo=Infinity,hi=-Infinity,top=Infinity,bot=-Infinity
+ for(let p of run.parts){
+ let {angle:a,base:[x,y,z],length:L,dy,w,h,rank:n,type}=p
+ let f=Math.min(1,t-p.r+1,p.end?p.end-t:1)
+ if(f<=0)continue
+ let open=view||p.open<=t
+ function path(points,k=.84,fill='none'){
+ let depth=0,d=''
+ for(let [u,v,b] of points){
+ let X=x+f*u*L*C(a)-b*S(a),Y=y+v+dy*u*f,Z=z+f*u*L*S(a)+b*C(a)
+ let A=X*C(yaw)-Z*S(yaw),B=X*S(yaw)+Z*C(yaw),H=Y*C(pitch)-B*S(pitch)
+ depth+=B*C(pitch)+Y*S(pitch)
+ lo=Math.min(lo,A);hi=Math.max(hi,A);top=Math.min(top,H);bot=Math.max(bot,H)
+ d+=(d?'L':'M')+A.toFixed(4)+' '+H.toFixed(4)
+ }
+ layers.push({z:depth/points.length,paths:[[d+(fill==='none'?'':'Z'),k,fill]]})
+ }
+ function sheet(q,k=1,col='white'){path([...q,q[0]],k,open?'none':col)}
+ let floor=(u,v,b)=>[u,v,b*w/2]
+ sheet([floor(0,0,-1),floor(1,0,-1),floor(1,0,1),floor(0,0,1)])
+ sheet([floor(0,0,-1),floor(1,0,-1),floor(1,.06,-1),floor(0,.06,-1)],.7,'black')
+ if(type===0||type===4){
+ for(let side of [-1,1]){
+ let roof=side=>type===4?-h*(1+side*.75):-h
+ sheet([floor(0,0,side),floor(1,0,side),floor(1,roof(side),side),floor(0,roof(side),side)])
+ for(let j=1;j<n*2;j++)path([floor(j/(2*n),0,side),floor(j/(2*n),roof(side),side)],.46)
+ }
+ sheet([floor(0,-h*(type===4?.25:1),-1),floor(1,-h*(type===4?.25:1),-1),floor(1,-h*(type===4?1.75:1),1),floor(0,-h*(type===4?1.75:1),1)])
+ }
+ for(let j=0;j<=n;j++){
+ let u=j/n
+ if(type===1)path([floor(u,0,-1),floor(u,-h,-1),floor(u,-h,1),floor(u,0,1)],1.3)
+ if(type===2&&j<n){
+ let v=-(j+1)*h/n,b=(j+1)/n
+ sheet([floor(u,v,-1),floor(b,v,-1),floor(b,v,1),floor(u,v,1)])
+ path([floor(u,0,-1),floor(u,v,-1),floor(u,v-.4,-1)],.7)
+ }
+ if(type===3){
+ let e=Math.sin(u*3.14159)*h
+ path([floor(u,0,-1),floor(.5,-h*1.6,0),floor(u,0,1)],.6)
+ path([floor(u,0,-1),floor(u,e,0),floor(u,0,1)],.7)
+ }
+ }
+ if(type===2)path([floor(0,-.4-h/n,-1),floor(1,-h-.4,-1)])
+ }
+ return layers.length?{layers:layers.sort((a,b)=>a.z-b.z),width:Math.max(5,hi-lo,bot-top)*1.16,cx:(hi+lo)/2,cy:(top+bot)/2}:{layers,width:5,cx:0,cy:0}
+}
+let seed,run,worker,age=0,limit=1,view=0,playing=false,orbit=false,yaw,pitch,zoom,X,Y,dirty=true,last=0,then=0
+function reset(){yaw=.37;pitch=.46;zoom=1;X=Y=0;dirty=true}
+function play(b){playing=b;last=performance.now();$('play').textContent=b?'Pause':age>=limit?'Replay':'Play';dirty=true}
+function setOrbit(b){orbit=b;$('spin').textContent=b?'Stop':'Rotate';dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function setView(v){view=v;$('section').classList.toggle('active',!!v);dirty=true}
+function start(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-(\d+)-([01]))?$/)
+ if(!m)return fresh()
+ seed=m[1];worker?.terminate();run=null;reset();document.body.className='busy'
+ $('back').href='expressions.html#6-'+seed
+ $('stats').textContent='12 LOTS · EMPTY SPACE';$('caption').textContent='Reading the room…';cv.width=1
+ worker=new Worker('space.js')
+ worker.onerror=()=>{$('caption').textContent='Unable to start. Reload to retry.';document.body.className=''}
+ worker.onmessage=e=>{
+ run=e.data;limit=run.history.length
+ document.body.className='';$('time').max=limit;age=Math.min(limit,+(m[2]||0))
+ setView(+(m[3]||0));setOrbit(false);play(!m[2]);last=performance.now()+750
+ }
+ worker.postMessage({seed})
+}
+function paint(svg=false){
+ if(!run)return
+ let o=city(run,age,yaw,pitch,view,!svg&&(playing||orbit||fingers.size>0))
+ let {cx,cy,width:w,layers}=o
+ if(svg){
+ let s=zoom*1000/w
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="2400" height="2400"><rect width="100%" height="100%" fill="white"/><g stroke="black" stroke-linecap="round" stroke-linejoin="round" transform="translate('+(500+X*1000)+' '+(500+Y*1000)+') scale('+s+') translate('+(-cx)+' '+(-cy)+')">'+layers.map(l=>l.paths.map(([d,k,f])=>'<path d="'+d+'" fill="'+f+'" stroke-width="'+k*w/850+'"/>').join('')).join('')+'</g></svg>'
+ }
+ let n=Math.max(1,Math.min(1600,Math.round(Math.min(cv.clientWidth,cv.clientHeight)*devicePixelRatio)))
+ if(cv.width!==n||cv.height!==n)cv.width=cv.height=n
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='white';ctx.fillRect(0,0,n,n)
+ ctx.translate(n*(.5+X),n*(.5+Y));ctx.scale(n*zoom/w,n*zoom/w);ctx.translate(-cx,-cy)
+ ctx.lineJoin='round';ctx.lineCap='round'
+ for(let l of layers)for(let [d,k,f] of l.paths){
+ let path=new Path2D(d)
+ if(f!=='none'){ctx.fillStyle=f;ctx.fill(path)}
+ ctx.strokeStyle='#080808';ctx.lineWidth=k*w/Math.min(860,Math.max(490,n));ctx.stroke(path)
+ }
+ let r=Math.min(run.history.length,Math.ceil(age)),h=run.history[r-1]
+ $('stats').textContent='INVISIBLE ARCHITECTURE　 /　 '+(age>=limit?(h.r===32&&h.batch.some(o=>!["rest","defer"].includes(o.action))?'LIMIT REACHED':'AT REST'):'ROUND '+r+' OF '+run.history.length)
+
+ $('caption').textContent=!r?'EMPTY ROOM':!run.parts.length?'12 ENCOUNTERS · ALL RESTED':h.count+' PARTS · '+h.batch.filter(o=>o.action==='remove').length+' REMOVED · '+h.batch.filter(o=>o.action==='open').length+' OPENED'
+ $('time').value=age
+}
+function tick(t){
+ if(run&&!book.open){
+ if(playing&&t>=last){
+ age=Math.min(limit,age+Math.min(180,t-last)/+$('speed').value)
+ last=t;dirty=true;if(age>=limit)play(false)
+ }
+ if(orbit){yaw+=Math.min(120,t-then)*.00036;dirty=true}
+ if(dirty){paint();dirty=false}
+ }else last=t
+ then=t;requestAnimationFrame(tick)
+}
+function seek(a){age=Math.min(limit,Math.max(0,a));play(false)}
+$('play').onclick=()=>{if(!playing&&age>=limit)age=0;play(!playing)}
+$('time').oninput=e=>seek(+e.target.value)
+$('prev').onclick=()=>seek(Math.ceil(age)-1);$('next').onclick=()=>seek(Math.floor(age)+1)
+$('spin').onclick=()=>setOrbit(!orbit)
+$('fit').onclick=()=>{setOrbit(false);reset()}
+$('fresh').onclick=fresh
+$('section').onclick=()=>setView(1-view)
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f){zoom=Math.min(12,Math.max(.35,zoom*f));dirty=true}
+cv.onpointerdown=e=>{setOrbit(false);cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span(),k=Math.min(cv.clientWidth,cv.clientHeight);X+=(u-q[1])/k;Y+=(v-q[2])/k;scale(d/q[0])}
+ else{yaw+=(e.clientX-p[0])*.009;pitch-=(e.clientY-p[1])*.009;dirty=true}
+}
+cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+
+const src='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+
+$('math').href=src+'4045-L4058'
+$('info').onclick=()=>{
+ if(!run)return
+ let h=run.history[Math.min(run.history.length,Math.max(1,Math.ceil(age)))-1]
+ $('summary').textContent=(age?'Round ':'First planned round ')+h.r+' · Select a LOT to inspect the encounter.'
+ $('detail').replaceChildren()
+ for(let o of h.batch){
+ let b=document.createElement('button')
+ b.textContent='LOT '+String(o.i+1).padStart(2,'0')+' · '+o.action
+ b.onclick=()=>{
+ for(let item of $('detail').children)item.classList.toggle('active',item===b)
+ let p=run.parts[o.id]
+ $('choice').textContent=['Heard LOT '+(o.peer+1)+' · '+(o.target==null?'origin':'part '+o.target),p?'Part '+o.id+' · rank '+p.rank+' · scale '+p.span.toFixed(3)+' · shift '+p.shift.toFixed(3):o.action,o.g.join(' › ')].join('\n')
+ }
+ $('detail').append(b)
+ }
+ $('detail').children[0].click();book.showModal()
+}
+$('close').onclick=()=>book.close()
+function save(ext,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Invisible-Architecture-'+seed+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('log').onclick=()=>save('json',new Blob([JSON.stringify({seed,src,...run})],{type:'application/json'}))
+$('png').onclick=()=>save('svg',new Blob([paint(true)],{type:'image/svg+xml'}))
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+Math.ceil(age)+'-'+view;try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}}
+onhashchange=start;onresize=()=>dirty=true;start();requestAnimationFrame(tick)
+</script></html>
