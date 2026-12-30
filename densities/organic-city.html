@@ -1,0 +1,228 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WHITE ROOM · The Organic City</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#141414;font:14px Arial,sans-serif}body{display:flex;flex-direction:column;min-height:0;height:100dvh}header,nav,footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:5px 12px}header{justify-content:space-between}a,button{color:inherit;background:white;border:0;border-radius:25px;padding:10px 13px;font:inherit;text-decoration:none;cursor:pointer}a:hover,button:hover{background:#eee}button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:2px}#fresh,button.active{background:#111;color:white}h1{font:normal clamp(25px,4vw,42px) Georgia,serif;letter-spacing:-1.5px;text-align:center;margin:1px 0 5px}#stage,output{display:block;text-align:center;font:11px monospace;letter-spacing:.5px;min-height:14px}#stage{margin:0 0 3px}main{min-height:0;flex:1;position:relative;display:flex}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}output{padding:6px 4px;min-height:26px}input[type=range]{width:min(49vw,540px);accent-color:#111;cursor:pointer}footer{padding-bottom:max(9px,env(safe-area-inset-bottom))}dialog{max-height:86dvh;max-width:min(540px,94vw);border:1px solid #111;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffd}dialog h2{font:normal 27px Georgia;margin:6px 0 14px}dialog a{border-radius:0;padding:0;text-decoration:underline}#rules a{display:block;padding:6px 0;border-bottom:1px solid #ddd;text-decoration:none;font:12px monospace}#rules span{float:right;max-width:50%;text-align:right}#close{float:right}#hint{font:10px monospace;color:#666;text-align:center;margin:2px 0 8px}#error{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:#fff;line-height:1.5}#error[hidden]{display:none}
+@media(max-width:600px){a,button{padding:9px 8px;font-size:12px}header,footer,nav{gap:1px;padding-left:4px;padding-right:4px}#stage,output{font-size:10px;letter-spacing:0}h1{margin:0}#hint{display:none}}
+@media(max-height:490px){h1{font-size:23px}header,nav,footer{padding-top:0;padding-bottom:0}a,button{padding:6px 10px}#hint{display:none}output{padding:1px;min-height:15px}#stage{margin:0}}
+</style></head><body>
+<header><a href="skyscrapers.html?deal=1">← Skyscrapers</a><button id="about">The rules ＋</button></header>
+<h1>The Organic City</h1><div id="stage">TWELVE LOTS ENTER THE ROOM</div>
+<main><canvas aria-label="A growing three-dimensional city; drag to orbit, pinch to zoom or pan with two fingers"></canvas><div id="error" hidden></div></main>
+<output id="stats" aria-live="polite">Preparing twelve mathematical inputs…</output>
+<nav><button id="play">Pause</button><input id="time" type="range" min="0" max="60" step=".1" value="0" aria-label="Growth round"><button id="speed">1×</button></nav>
+<footer><button id="rotate">Rotate</button><button id="plan">Plan</button><button id="fit">Fit</button><button id="svg">SVG</button><button id="copy">Copy link</button><button id="fresh">New city</button></footer>
+<div id="hint">DRAG TO ORBIT · PINCH TO ZOOM · TWO FINGERS TO PAN</div>
+<dialog><button id="close">Close ×</button><h2>Twelve become one.</h2><p>Twelve LOTS, twelve distinct mathematical inputs, twelve foundations. Each LOT executes the existing 47-glyph interpreter in every round. Its own mathematical rule and its neighbours' messages determine its next level, direction, rotation and width.</p><p>After independent growth, the city must become connected. A local encounter chooses nearby towers in separate growing components. Two structural shoots approach a common junction; they count as joined only when both reach it. The joined LOTS exchange messages and grow a shared structure above the junction. Additional encounters may make loops. The original foundations remain distinct.</p><p>The interpreter and twelve numerical interpretations are inherited from the existing White Room. The physical growth, connection obligation and visual mapping are designed for this experiment, not structural engineering or a proof about Langlands.</p><p id="facts"></p><div id="rules"></div></dialog>
+<script id="city-worker" type="text/plain">
+onmessage=({data})=>{
+try{
+ importScripts(data.engine,data.deck); const {seed}=data,rounds=60, N=12, TAU=Math.PI*2;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ const mix=(a,b,t)=>a.map((v,j)=>lerp(v,b[j],t));
+ const hex=seed.match(/../g).map(x=>parseInt(x,16)),deck=Deal12.order(seed);
+ let randomState=0x811c9dc5; for(const c of seed)randomState=Math.imul(randomState^c.charCodeAt(0),16777619)>>>0;
+ const rand=()=>{randomState^=randomState<<13;randomState^=randomState>>>17;randomState^=randomState<<5;return (randomState>>>0)/4294967296;};
+ let people=hex.map((s,i)=>{let a=artist(s,i);a.tape=bootstrap(a);a.mail=a.memory;return a});
+ let towers=[],links=[],shared=[],glyphs=new Set(),decisions=0;
+ const planned=Array.from({length:N},(_,i)=>i),root=(p,i)=>p[i]===i?i:(p[i]=root(p,p[i])),join=(p,a,b)=>{p[root(p,a)]=root(p,b)};
+ // Each foundation occupies a distinct maximin plot; no existing skyline is imposed.
+ for(let i=0;i<N;i++){
+  let a=people[i],best=-1,p;
+  for(let j=0;j<50;j++){
+   let angle=TAU*rand(),r=29*Math.sqrt(rand()),q=[r*Math.cos(angle),r*Math.sin(angle),0],s=towers.length?Math.min(...towers.map(t=>dist(q,t.nodes[0].p))):29-r;
+   if(s>best){best=s;p=q}
+  }
+  let v=a.tape,rule=deck[i],s=2.0+v[0]/255*2.35;
+  towers.push({i,rule,n:[4,8,9,6,5,7,4,10,6,8,5,9][rule],base:s,angle:TAU*v[2]/255,drift:[0,0],rise:.68+v[3]/255*.72,form:rule,signal:0,nodes:[{p,r:s,a:TAU*v[2]/255,birth:0}],last:v.slice(0,20),peers:new Set()});
+ }
+ function point(p,r,a,birth){return {p,r,a,birth}}
+ function growShared(L,r){
+  let t=L.shared,prev=t.nodes.at(-1),a=towers[L.a],b=towers[L.b],u=(r-L.end)/(rounds-L.end||1),p1=a.signal,p2=b.signal;
+  if(u>t.extent)return;
+  let angle=prev.a+.22*(p1-p2)+.16*Math.sin(r*.42+L.phase),w=1.05+Math.sin(Math.PI*u)*.52;
+  let pos=[prev.p[0]+Math.cos(angle+L.phase)*(.26+.37*p1),prev.p[1]+Math.sin(angle+L.phase)*(.26+.37*p2),prev.p[2]+(.62+.27*(p1+p2))*w];
+  let radius=Math.max(.36,t.width*(1-.64*u)*(1+.24*Math.sin(r*.63+L.phase)+.14*p1));
+  t.nodes.push(point(pos,radius,angle,r));
+ }
+ function beginLink(a,b,r,extra){
+  let A=towers[a],B=towers[b],ra=A.nodes.at(-1),rb=B.nodes.at(-1),u= A.last[4]/255,v=B.last[8]/255;
+  // The junction is mutually determined, not a pre-existing bridge or target.
+  let t=.25+.5*(u+v)/2,pa=ra.p,pb=rb.p,d=dist(pa,pb),phase=TAU*(A.last[2]^B.last[3])/255;
+  let dx=pb[0]-pa[0],dy=pb[1]-pa[1],len=Math.hypot(dx,dy)||1,sign=(A.last[7]&1)?1:-1;
+  let knot=[lerp(pa[0],pb[0],t)-dy/len*sign*d*(.08+.20*Math.abs(A.signal)),lerp(pa[1],pb[1],t)+dx/len*sign*d*(.08+.20*Math.abs(B.signal)),Math.max(pa[2],pb[2])+d*(.04+.22*v)];
+  let duration=5+(A.last[10]^B.last[10])%5,end=r+duration;
+  let size=Math.max(.65,Math.min(ra.r,rb.r)*(.56+.38*u)),L={a,b,r,end,extra,phase,knot,arms:[],shared:null};
+  for(let [T,P,Q,other] of [[A,pa,pb,B],[B,pb,pa,A]]){
+   let path=[],steps=10+T.last[0]%7,curve=(T.last[5]/255-.5)*d*.5,angle=T.angle;
+   for(let j=0;j<=steps;j++){
+    let u=j/steps,f=Math.sin(Math.PI*u),p=mix(P,knot,u),tw=phase+u*Math.PI*(1+T.signal);
+    p[0]+=Math.cos(tw)*curve*f;p[1]+=Math.sin(tw)*curve*f;
+    p[2]+=f*d*(.11+.18*Math.abs(T.signal))*((T.last[6]&1)?1:-.42);
+    if(j===0)p=P.slice();if(j===steps)p=knot.slice();
+    let rad=lerp(Math.min(T.nodes.at(-1).r*.82,size*1.4),size,u)*(1+.23*f*Math.sin(phase+u*TAU));
+    path.push(point(p,rad,angle+u*(.5+T.signal),r+duration*u));
+   }
+   L.arms.push({n:5+T.rule%3,nodes:path,owner:T.i});
+  }
+  L.shared={n:5+(A.rule+B.rule)%4,nodes:[point(knot,size,phase,end)],extent:.60+.39*u,width:size*(1.05+.65*v),owner:[a,b]};
+  shared.push(L.shared);links.push(L);
+  if(!extra)join(planned,a,b);
+ }
+ for(let r=1;r<=rounds;r++){
+  // Contact changes what each LOT can hear on later encounters.
+  for(let L of links)if(L.end===r){towers[L.a].peers.add(L.b);towers[L.b].peers.add(L.a)}
+  let old=people.map(a=>a.mail),snapshot=towers.map(t=>t.nodes.at(-1));
+  for(let i=0;i<N;i++){
+   let a=people[i],t=towers[i],pos=snapshot[i].p;
+   let near=towers.filter(o=>o.i!==i).sort((u,v)=>(t.peers.has(u.i)?-1000:dist(pos,snapshot[u.i].p))-(t.peers.has(v.i)?-1000:dist(pos,snapshot[v.i].p))).slice(0,6);
+   let input=[a.memory,r,...near.map(o=>(old[o.i]^Math.round(dist(pos,snapshot[o.i].p)*7)^(t.peers.has(o.i)?128:0))&255)];
+   let q=execute(a.tape,input),raw=q.r.concat(q.stream,q.next).slice(0,20);
+   a.memory=crossWord(a.memory,q.r[3]);a.mail=q.stream.at(-1);a.tape=q.next;
+   for(let s of q.steps)for(let g of s.path)glyphs.add(language.names[g.g]);
+   decisions++; const p=Deal12.pulse(t.rule,raw[0],raw[5],raw[10]),p2=Deal12.pulse(t.rule,raw[11],raw[4],raw[6]);
+   t.signal=p;t.last=raw;
+   let u=r/rounds,theta=t.angle+r*(.10+.026*(t.rule%5)),base=t.base;
+   let target=near[raw[7]%Math.min(near.length,3)],to=snapshot[target.i].p,delta=[to[0]-pos[0],to[1]-pos[1]],d=Math.hypot(...delta)||1;
+   let attract=r>10?(t.peers.has(target.i)?.18:.07)+.11*p:0;
+   let curl=(.10+.035*(t.rule%6))*Math.sin(Math.PI*u);
+   let x=t.drift[0]*.78+.30*p*Math.cos(theta)+.23*p2*Math.cos(theta*.64+t.rule)+curl*Math.cos(theta*.52)+attract*delta[0]/d;
+   let y=t.drift[1]*.78+.30*p*Math.sin(theta)+.23*p2*Math.sin(theta*.64+t.rule)+curl*Math.sin(theta*.52)+attract*delta[1]/d;
+   let origin=t.nodes[0].p,dr=Math.hypot(pos[0]-origin[0],pos[1]-origin[1]);
+   if(dr>8){x+=(origin[0]-pos[0])*.035;y+=(origin[1]-pos[1])*.035}
+   t.drift=[x,y];
+   let z=pos[2]+t.rise*(.85+.19*p+.27*raw[9]/255),ang=snapshot[i].a+(raw[8]/255-.5)*.18+.13*p+(t.rule-5.5)*.007;
+   // Mathematical rule, inherited signal and agent bytes shape every storey.
+   let shape=[1-.58*u,.69+.31*Math.cos(TAU*u),.78+.35*Math.sin(Math.PI*u),1-.32*u+.23*Math.sin(3*Math.PI*u),1-.62*u*u,.63+.30*Math.sin(2*Math.PI*u+.7),1-.33*Math.floor(u*4)/4,.85+.18*Math.cos(5*Math.PI*u),.76+.33*Math.sin(3*Math.PI*u),1-.46*u+.29*Math.sin(2*Math.PI*u),.64+.35*Math.cos(4*Math.PI*u),.85-.43*u+.23*Math.sin(6*Math.PI*u)][t.form];
+   let wanted=clamp(base*shape*(1+.15*p+.10*p2),.46,5.2);
+   let rad=lerp(snapshot[i].r,wanted,.40);
+   if(r>55&&[1,3,4,7,10,11].includes(t.rule))rad*=1-(r-55)*.035;
+   t.nodes.push(point([pos[0]+x,pos[1]+y,z],rad,ang,r));
+  }
+  // Candidate scores use the current native outputs and the distance between growing tips.
+  if(r>=13&&r<=44&&r%2===1){
+   let choices=[];
+   for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){
+    if(root(planned,a)===root(planned,b))continue;
+    let A=towers[a],B=towers[b],d=dist(A.nodes.at(-1).p,B.nodes.at(-1).p);
+    choices.push({a,b,s:d*(.73+.31*Math.abs(A.signal-B.signal))+(A.last[12]^B.last[13])/45});
+   }
+   choices.sort((x,y)=>x.s-y.s);
+   if(choices.length){let {a,b}=choices[0];beginLink(a,b,r,false)}
+   else if(links.length<18&&((towers[(r+hex[0])%12].last[4]^hex[r%12])&7)>2){
+    let more=[];for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)if(!links.some(l=>l.a===a&&l.b===b)&&(towers[a].last[2]^towers[b].last[2])>125)more.push({a,b,d:dist(towers[a].nodes.at(-1).p,towers[b].nodes.at(-1).p)});
+    more.sort((x,y)=>x.d-y.d);if(more.length){let {a,b}=more[0];beginLink(a,b,r,true)}
+   }
+  }
+  for(let L of links)if(r>L.end)growShared(L,r);
+ }
+ const check=Array.from({length:N},(_,i)=>i);links.filter(L=>L.end<=rounds).forEach(L=>join(check,L.a,L.b));
+ if(new Set(check.map((_,i)=>root(check,i))).size!==1)throw Error('Connection invariant failed');
+ postMessage({seed,deck,towers:towers.map(({peers,...t})=>t),links,shared,decisions,glyphs:[...glyphs]});
+}catch(e){postMessage({error:String(e.stack||e)})}
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),dialog=document.querySelector('dialog');
+const RULES=[[782,'Half sum · ρ','(n−1)/2 − a'],[794,'Real character','sgn(x)ᵉ |x|ᵘ'],[796,'Complex character','r²ᵘ cos(kθ)'],[798,'Rotation','x cos θ + y sin θ'],[830,'Holomorphic exponent','u + k/2'],[832,'Conjugate exponent','u − k/2'],[4050,'Isobaric rank','Σ ranks'],[4055,'Satake shift','z · 2⁻ˣ'],[4058,'Infinitesimal shift','z + x'],[4081,'Euler polynomial','∏(1 − zᵢ X)'],[4083,'Tensor product','{aᵢ bⱼ}'],[4085,'Local power','2⁻ˢ']];
+const TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let n=Math.hypot(...a)||1;return a.map(v=>v/n)};
+let seed,model=null,worker,faces=[],age=0,playing=true,spin=false,plan=false,zoom=1,pan=[0,0],yaw=.72,tilt=.54,speed=1,dirty=true,last=0,lastPaint=0,points=new Map(),focusBounds=[];
+function ring(node,n,dir=[0,0,1],vertical=true){
+ let U=vertical?[1,0,0]:unit(cross(Math.abs(dir[2])>.89?[0,1,0]:[0,0,1],dir)),V=vertical?[0,1,0]:unit(cross(dir,U));
+ return Array.from({length:n},(_,i)=>{let a=TAU*i/n+node.a,r=node.r*(1+(n%2?.08:0)*Math.cos(a*3));return node.p.map((p,k)=>p+r*(U[k]*Math.cos(a)+V[k]*Math.sin(a)))});
+}
+function build(m){
+ faces=[];focusBounds=[];let unique=new Set();
+ function face(p,birth,kind,lines=[],fill=1){let normal=unit(cross(p[1].map((x,i)=>x-p[0][i]),p[2].map((x,i)=>x-p[0][i])));faces.push({p,birth,kind,lines,fill,normal});for(let v of p)unique.add(v)}
+ function pipe(path,n,kind,vertical=true){
+  let rings=path.map((v,i)=>ring(v,n,unit(path[Math.min(i+1,path.length-1)].p.map((x,j)=>x-path[Math.max(0,i-1)].p[j])),vertical));
+  for(let j=1;j<rings.length;j++){
+   let birth=path[j].birth;
+   for(let k=0;k<n;k++){
+    let i=(k+1)%n,A=rings[j-1][k],B=rings[j-1][i],C=rings[j][i],D=rings[j][k],lines=[];
+    let at=(u,v)=>mix(mix(A,B,u),mix(D,C,u),v);
+    for(let s of [.33,.66])lines.push([at(s,.04),at(s,.96)]);
+    if((j+kind)%5===0)lines.push([at(.05,0),at(.95,1)]);
+    if(kind!==0&&j%3===0)lines.push([at(0,.52),at(1,.52)]);
+    face([A,B,C,D],birth,kind,lines);
+   }
+   if(j===rings.length-1)face(rings[j],birth,kind,[]);
+  }
+ }
+ for(let t of m.towers){
+  let root=t.nodes[0],base={...root,r:root.r*1.27,a:root.a};
+  let R=ring(base,t.n);face(R,0,0,[],1);
+  pipe(t.nodes,t.n,0);
+  // Roof fins rise from the actual final storey.
+  let p=t.nodes.at(-1),rule=t.rule;if([1,3,4,7,10,11].includes(rule)){let crown=[p,{p:[p.p[0]+.25*Math.cos(p.a),p.p[1]+.25*Math.sin(p.a),p.p[2]+1.8+2.6*Math.abs(t.signal)],a:p.a+.2,r:.07,birth:60}];pipe(crown,t.n,2)}else if([2,5,9].includes(rule)){let cap=[p,{p:[p.p[0],p.p[1],p.p[2]+.6],a:p.a+.1,r:p.r*1.18,birth:60},{p:[p.p[0],p.p[1],p.p[2]+1.4],a:p.a+.2,r:p.r*.78,birth:60}];pipe(cap,t.n,2)}
+ }
+ for(let l of m.links){
+  for(let p of l.arms)pipe(p.nodes,p.n,1,false);
+  if(l.shared.nodes.length>1)pipe(l.shared.nodes,l.shared.n,2);
+ }
+ focusBounds=[...unique];
+ // Ground marks are the twelve foundations, not a preset city grid.
+}
+function project(v,yaw0,t0){let c=Math.cos(yaw0),s=Math.sin(yaw0),a=v[0]*c-v[1]*s,b=v[0]*s+v[1]*c;return[a,b*Math.sin(t0)-v[2]*Math.cos(t0),b*Math.cos(t0)+v[2]*Math.sin(t0)]}
+function view(save=false){
+ if(!model)return '';
+ let w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return '';
+ let pix=Math.min(devicePixelRatio||1,2,2400/Math.max(w,h));if(canvas.width!==Math.round(w*pix)||canvas.height!==Math.round(h*pix)){canvas.width=Math.round(w*pix);canvas.height=Math.round(h*pix)}
+ let y=plan?0:yaw,t=plan?Math.PI/2:tilt,B=[Infinity,Infinity,-Infinity,-Infinity],cy=Math.cos(y),sy=Math.sin(y),ct=Math.cos(t),st=Math.sin(t);
+ let proj=v=>{let a=v[0]*cy-v[1]*sy,b=v[0]*sy+v[1]*cy;return[a,b*st-v[2]*ct,b*ct+v[2]*st]};
+ for(let v of focusBounds){let [x,z]=proj(v);B[0]=Math.min(B[0],x);B[1]=Math.min(B[1],z);B[2]=Math.max(B[2],x);B[3]=Math.max(B[3],z)}
+ let s=.94*zoom*Math.min(w/Math.max(1,B[2]-B[0]),h/Math.max(1,B[3]-B[1])),tx=w/2+pan[0]-s*(B[0]+B[2])/2,ty=h/2+pan[1]-s*(B[1]+B[3])/2;
+ let screen=p=>[tx+p[0]*s,ty+p[1]*s],out=save?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w*3+'" height="'+h*3+'"><rect width="100%" height="100%" fill="white"/>':'';
+ if(!save){ctx.setTransform(pix,0,0,pix,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';ctx.lineCap='round'}
+ function drawPath(q,fill,stroke,width,closed=false){
+  if(save){out+='<path d="M'+q.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L')+(closed?'Z':'')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"/>';return}
+  ctx.beginPath();ctx.moveTo(...q[0]);for(let i=1;i<q.length;i++)ctx.lineTo(...q[i]);if(closed)ctx.closePath();if(fill!=='none'){ctx.fillStyle=fill;ctx.fill()}if(width){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+ }
+ let shown=[];
+ for(let f of faces){
+  if(f.birth>age+.001)continue;
+  let q=f.p.map(p=>proj(p)),d=q.reduce((v,p)=>v+p[2],0)/q.length;
+  let a=q[0],b=q[1],c=q[2],area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  if(area<.0001)continue;
+  // Cull back-facing surfaces, then depth-sort the visible exterior.
+  shown.push({f,q,d,area});
+ }
+ shown.sort((a,b)=>a.d-b.d);
+ let lw=clamp(.45*Math.sqrt(zoom)*Math.sqrt(Math.min(1.5,w/700)),.30,.95),detail=save||s>4;
+ for(let {f,q,area} of shown){
+  let normal=f.normal,shade=Math.abs(normal[0]*.36-normal[1]*.5+normal[2]*.78);
+  let c=Math.round((f.kind===1?231:f.kind===2?241:245)-18*shade),color='rgb('+c+','+c+','+c+')';
+  drawPath(q.map(screen),color,'#292929',lw,true);
+  if(detail)for(let line of f.lines)drawPath(line.map(p=>screen(proj(p))),'none','#646464',lw*.56);
+ }
+ if(save)return out+'</svg>';
+ const ready=model.links.filter(l=>l.end<=age),parent=Array.from({length:12},(_,i)=>i),root=i=>parent[i]===i?i:root(parent[i]);
+ ready.forEach(l=>parent[root(l.a)]=root(l.b));let groups=new Set(parent.map((_,i)=>root(i))).size;
+ $('stats').textContent='12 TOWERS  ·  '+ready.length+' ENCOUNTERS  ·  '+groups+(groups===1?' CONNECTED CITY':' SEPARATE BODIES')+'  ·  ROUND '+Math.floor(age)+'/60';
+ $('stage').textContent=age<13?'I  /  TWELVE INDEPENDENT BODIES':groups>1?'II  /  ENCOUNTER & GRAFT':age<60?'III  /  SHARED GROWTH':'IV  /  ONE CITY';
+ $('time').value=age;$('play').textContent=playing?'Pause':age>=60?'Replay':'Play';$('rotate').textContent=spin?'Stop':'Rotate';$('plan').textContent=plan?'City':'Plan';
+}
+function fit(){zoom=1;pan=[0,0];yaw=.72;tilt=.54;dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){
+ let match=location.hash.match(/^#([a-f0-9]{24})(?:-(\d+(?:\.\d+)?))?$/);if(!match){fresh();return}
+ seed=match[1];age=match[2]?clamp(+match[2],0,60):0;playing=!match[2];spin=false;plan=false;fit();model=null;faces=[];$('error').hidden=true;
+ $('stats').textContent='Preparing twelve mathematical inputs…';$('stage').textContent='TWELVE LOTS ENTER THE ROOM';ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(worker)worker.terminate();const url=URL.createObjectURL(new Blob([$('city-worker').textContent],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);
+ worker.onerror=e=>fail(e.message);worker.onmessage=({data})=>{
+  if(data.error){fail(data.error);return}model=data;build(model);
+  $('facts').textContent=model.decisions+' native encounters · '+model.glyphs.length+'/47 distinct glyphs executed · '+model.links.length+' completed grafts · seed '+seed;
+  $('rules').replaceChildren();model.deck.forEach((id,i)=>{let [line,name,eq]=RULES[id],a=document.createElement('a'),span=document.createElement('span');a.href='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+line;a.target='_blank';a.rel='noopener';a.textContent='LOTS '+String(i+1).padStart(2,'0')+' · '+name;span.textContent=eq+' ↗';a.append(span);$('rules').append(a)});
+  dirty=true;last=performance.now();
+ };
+ worker.postMessage({seed,engine:new URL('create.js',location.href).href,deck:new URL('tree12.js',location.href).href});
+}
+function fail(msg){$('error').hidden=false;$('error').textContent='Unable to grow this city. Try New city. '+msg;$('stats').textContent='Growth interrupted';playing=false}
+function tick(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(model&&!dialog.open){if(playing){age=Math.min(60,age+dt*1.55*speed);if(age===60)playing=false;dirty=true}if(spin&&!plan){yaw+=dt*.18;dirty=true}if(dirty&&now-lastPaint>48){view();lastPaint=now;dirty=false}}requestAnimationFrame(tick)}
+$('fresh').onclick=fresh;$('fit').onclick=fit;$('play').onclick=()=>{if(age>=60){age=0;playing=true}else playing=!playing;dirty=true};$('time').oninput=e=>{age=+e.target.value;playing=false;dirty=true};$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=speed+'×'};$('rotate').onclick=()=>{spin=!spin;plan=false;dirty=true};$('plan').onclick=()=>{plan=!plan;spin=false;dirty=true};$('about').onclick=()=>dialog.showModal();$('close').onclick=()=>{dialog.close();dirty=true};
+$('svg').onclick=()=>{if(!model)return;let url=URL.createObjectURL(new Blob([view(true)],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='Organic-City-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+age.toFixed(1);try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}};
+function scale(k){zoom=clamp(zoom*k,.4,12);dirty=true}
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);spin=false};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId);
+canvas.onpointermove=e=>{let p=points.get(e.pointerId);if(!p)return;let x=e.clientX,y=e.clientY,dx=x-p[0],dy=y-p[1];if(points.size>1){let [u,v]=[...points].find(([id])=>id!==e.pointerId)[1];scale(Math.hypot(x-u,y-v)/(Math.hypot(p[0]-u,p[1]-v)||1));pan[0]+=dx/2;pan[1]+=dy/2}else if(plan){pan[0]+=dx;pan[1]+=dy}else{yaw+=dx*.009;tilt=clamp(tilt+dy*.008,-.10,Math.PI/2-.02)}points.set(e.pointerId,[x,y]);dirty=true};
+onhashchange=start;onresize=()=>dirty=true;start();requestAnimationFrame(tick);
+</script></body></html>
