@@ -193,3 +193,5 @@ $('log').onclick=()=>save('json',new Blob([JSON.stringify({seed,src,...run})],{t
 $('png').onclick=()=>save('svg',new Blob([paint(true)],{type:'image/svg+xml'}))
 $('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+Math.ceil(age)+'-'+view+(run.on?'':'~off');try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}}
 onhashchange=start;onresize=()=>dirty=true;start();requestAnimationFrame(tick)
+
+</script></html>
