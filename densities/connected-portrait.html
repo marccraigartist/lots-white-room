@@ -1,0 +1,198 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WHITE ROOM · SELF PORTRAIT II · CONNECTION</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;color:#101010;font:13px Arial;background:white;text-align:center}header,nav,footer,section{display:flex;justify-content:center;align-items:center;gap:3px}header{justify-content:space-between;padding:4px 3%}b{font-size:11px;letter-spacing:2px}button,a,select{background:white;border:0;color:inherit;text-decoration:none;border-radius:30px;padding:0 13px;font:inherit;line-height:40px;cursor:pointer}button:hover,a:hover{background:#eee}button.active,#fresh{background:#111;color:white}canvas{width:100%;flex:1;min-height:80px;touch-action:none;object-fit:contain}output,small{font:11px monospace;letter-spacing:.4px}output{min-height:24px}small{margin:7px}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}input{width:min(40vw,440px);accent-color:#111}select{height:34px;border:1px solid #ddd}dialog{width:min(94vw,500px);border:1px solid;padding:24px;text-align:left;line-height:1.55}dialog::backdrop{background:#fffd}dialog a,dialog button{text-decoration:underline;padding:0 6px}#detail{font:12px/1.6 monospace;white-space:pre-line}#close{float:right}body.busy :is(nav,section,footer,#info){opacity:.4;pointer-events:none}
+@media(max-width:580px){header span{display:none}button,a,select{font-size:12px;padding:0 7px}footer,section{gap:0}small,output{font-size:10px}section input{width:33vw}}@media(max-height:480px){header{position:absolute;left:0;right:0;pointer-events:none}header a,header button{pointer-events:auto}header a,header span{display:none}nav button,footer button{line-height:30px}small{margin:1px}}
+#both{display:flex;flex:1;min-height:100px;align-items:stretch;justify-content:center}article{width:50%;display:flex;flex-direction:column;min-width:0}article+article{border-left:1px solid #eee}canvas{min-height:0;width:100%;height:0}article b{font:12px monospace;letter-spacing:1px}#stats{margin:12px 2px}#caption{padding:10px 0;min-height:36px}#detail{max-height:34vh;overflow:auto}#detail button{font:12px monospace;display:block;text-decoration:none}#detail button:hover{background:#eee}#choice{font:12px/1.6 monospace;overflow-wrap:anywhere}dialog{width:min(600px,94vw)}@media(max-height:480px){header{position:static}header button{pointer-events:auto}#stats{display:none}#caption{padding:1px;min-height:16px}header button,section button{line-height:28px}}@media(max-width:540px){article b{font-size:10px}#stats{font-size:9px}#caption{font-size:10px}footer button{padding:0 6px}}
+#detail{display:grid;grid-template-columns:1fr 1fr;max-height:28vh}#detail button{line-height:1.4;padding:8px 3px;text-align:left}#detail button.active{background:black;color:white}#choice{white-space:pre-line;font-size:12px}#summary{padding-right:5px}dialog{max-height:88dvh}#caption{min-height:32px} @media(max-width:520px){#detail button{font-size:10px}footer button{padding:0 5px;font-size:11px}#caption{font-size:10px}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Decisions ＋</button></header>
+<div style="font:12px monospace;letter-spacing:2px;margin:8px 0">SELF PORTRAIT II — CONNECTION</div><small id=stats>12 LOTS ARE ENTERING THE ROOM</small>
+<canvas id=stone aria-label="One marble sculpture. Drag to turn and pinch to zoom."></canvas>
+<output id=caption>Preparing marble…</output>
+<section><button id=play>Pause</button><button id=prev aria-label="Previous round">−</button><input aria-label="Round" id=time type=range min=0 max=0 value=0><button id=next aria-label="Next round">＋</button><select aria-label="Speed" id=speed><option value="3200">Slow</option><option selected value="1450">Live</option><option value="370">Fast</option></select></section>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=section>Slice</button><button id=png>PNG</button><button id=copy>Copy link</button><button id=fresh>New run</button></footer>
+<dialog><button id=close>Close ×</button><b>THE FIRST ENCOUNTER</b><p id=summary></p><div id=detail></div><p id=choice></p>
+<button id=log>Download decisions</button><details><summary>How the carving works</summary>
+<p><strong>K commission:</strong> Sculpt yourselves and connect to the space. One block. Each of the twelve LOTS must create one opening between the exterior void and a previously enclosed interior cell. Each chooses its own cut from valid LOTS47-generated tools. Subsequent contact, rest and retirement are optional. Each LOT can read live bytes from its own or another LOT’s tape and memory through programme-selected addresses. No reference likeness is supplied. The digital marble is BODY A. The space opened by removal is BODY X. The two remain in one coordinate system.</p>
+<p>Each evolving LOTS47 programme generates its probes, message and listening masks, a temporary affiliation, a tool expression and a scoring programme. Each group combines its tapes. Each member can propose doing nothing. A joint programme made from all twelve contributions determines permissions and tests whether to end before cutting.</p>
+<p>The interpreter fixes how bytes become rays, finite tool operations, message packets and group addresses. Scores favour the highest byte, with no action first on ties. The joint programme specifies a register, mask and target for stopping. Overlapping cuts remove a cell once, credited to the first LOT in index order.</p>
+<p>The only compulsory constraint is an exterior-connected opening by each of the twelve LOTS. A proposed opening is accepted only when it exposes at least one previously enclosed cell and all removed cells connect to the preexisting exterior void. There is no required volume or aesthetic criterion. After the twelve connections, no further cut is required. Loose pieces remain at their coordinates. The run ends on a joint stop, unanimous retirement, exhaustion of material or the external limit of 64 rounds. Failure to generate an admissible compulsory opening in 16 attempts is reported, not replaced with a fabricated cut. This is a self-state-driven digital experiment, not evidence of consciousness or semantic self-recognition. Rewinding changes the view only.</p>
+<a id=pair>Self Portrait I ↗</a></details></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=$('stone'),ctx=cv.getContext('2d'),book=document.querySelector('dialog')
+function surface(){
+ const {N}=run,M=N*N,mid=(N-1)/2,p=[]
+ for(let i=M;i<field.length-M;i++){
+ if(field[i]!==1)continue
+ let y=Math.floor(i/N)%N
+ if(view&&y<mid)continue
+ if(!(view&&y===80)&&field[i-1]===1&&field[i+1]===1&&field[i-N]===1&&field[i+N]===1&&field[i-M]===1&&field[i+M]===1)continue
+ p.push(i%N-mid,y-mid,Math.floor(i/M)-mid)
+ }
+ return new Float32Array(p)
+}
+function render(pts,W,H,yaw,pitch,zoom,X,Y){
+ const scale=Math.min(W,H)/202*zoom,depth=new Float32Array(W*H),img=new Uint8ClampedArray(W*H*4)
+ img.fill(255)
+ let C=Math.cos(yaw),S=Math.sin(yaw),A=Math.cos(pitch),B=Math.sin(pitch)
+ let R=Math.max(1.1,1.12*scale),corners=[]
+ for(let j=-Math.floor(R);j<=R;j++)for(let i=-Math.floor(R);i<=R;i++){
+ let d=R*R-i*i-j*j
+ if(d>=0)corners.push(i,j,Math.sqrt(d)/scale)
+ }
+ for(let k=0;k<pts.length;k+=3){
+ let x=pts[k],y=pts[k+1],z=pts[k+2],u=x*C+z*S,v=z*C-x*S
+ let px=Math.round(W*.5+X+scale*u),py=Math.round(H*.5+Y+scale*(y*A-v*B)),w=120+v*A+y*B
+ if(px<-R||py<-R||px>=W+R||py>=H+R)continue
+ for(let j=0;j<corners.length;j+=3){
+ let a=px+corners[j],b=py+corners[j+1],q=b*W+a
+ if(a>=0&&b>=0&&a<W&&b<H&&depth[q]<w+corners[j+2])depth[q]=w+corners[j+2]
+ }
+ }
+ let r=Math.max(2,Math.round(2.7*scale)),step=Math.max(1,Math.round(scale*.23))
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ let i=y*W+x,d=depth[i]
+ if(!d)continue
+ let u=0,v=0,occ=0,edge=0
+ for(let j=0;j<8;j++){
+ let dx=[1,1,0,-1,-1,-1,0,1][j],dy=[0,1,1,1,0,-1,-1,-1][j]
+ let h=depth[i+step*(dx+dy*W)]
+ if(!h||d-h>6)edge=1
+ let s=depth[i+r*(dx+dy*W)]||d
+ let diff=Math.min(3,Math.max(-3,s-d))
+ u+=dx*diff;v+=dy*diff
+ if(s>d+3)occ++
+ }
+ let light=(u*.46+v*.72+4.1)/Math.hypot(u,v,6)
+ let density=Math.max(0,Math.min(1,.64-light*.77+occ*.067+(132-d)*.004))
+ let hatch=(x+y*2+Math.floor(d*.68))%9
+ let val=edge?0:255-75*density-(hatch<density*6&&density>.12?147*density:0)-(density>.6&&(2*x-y+3*H)%7<2?42:0)
+ img[4*i]=img[4*i+1]=img[4*i+2]=val
+ }
+ return img
+}
+let field,run,worker,seed,level=0,view=0,points,yaw,pitch,zoom,X,Y,playing,orbit,dirty=true,last=0,turn=0,settled=false
+function reset(){yaw=.45;pitch=.22;zoom=1;X=Y=0;dirty=true}
+function start(){
+ let m=location.hash.match(/^#([a-f0-9]{24})(?:-(\d+)-([012]))?$/)
+ if(!m){location.hash='000102030405060708090a0b';return}
+ seed=m[1];worker?.terminate();run=null;reset();document.body.className='busy'
+ $('back').href='expressions.html#4-'+seed
+ $('stats').textContent='12 LOTS · PREPARING MARBLE'
+ $('caption').textContent='Reading the room…'
+ cv.width=1;$('pair').href='self-portrait.html#'+seed
+ worker=new Worker('connected-portrait.js')
+ worker.onerror=()=>{$('caption').textContent='Unable to start. Reload to retry.';document.body.className=''}
+ let requested=m[2]?+m[2]:null
+ worker.onmessage=e=>{
+ let d=e.data
+ if(d.error){$('caption').textContent=d.error;document.body.className='';return}
+ if(d.initial){
+ run={...d,history:[],done:false};field=run.initial.slice();level=0;document.body.className=''
+ $('time').max=0;setView(m[3]==='1'?1:0);setLevel(0);setOrbit(!m[2]);play(!m[2]);last=performance.now()+900
+ }else{
+ if(d.row)run.history.push(d.row)
+ if(d.done)run.done=true
+ $('time').max=run.history.length
+ if(requested!==null&&(run.done||requested<=run.history.length)){setLevel(requested);requested=null;play(false)}
+ else if(run.done||!level)setLevel(level)
+ }
+ }
+ worker.postMessage({mode:4,seed,past:''})
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function play(b){playing=b;last=performance.now();$('play').textContent=b?'Pause':run.done&&level===run.history.length?'Replay':'Play'}
+function setOrbit(b){orbit=b;$('spin').textContent=b?'Stop':'Rotate'}
+function setView(v){
+ view=v;points=null;dirty=true
+ $('section').classList.toggle('active',v===1)
+}
+function setLevel(l){
+ let target=Math.max(0,Math.min(run.history.length,l))
+ while(level!==target){
+ let row=level<target?run.history[level++]:run.history[--level]
+ for(let id of row.changes)field[id]=3-field[id]
+ }
+ $('time').value=level;points=null;dirty=true
+ let h=run.history[level-1],n=h?.amount??run.total,fmt=n=>n.toLocaleString('en-GB')
+ let ending=run.done&&level===run.history.length
+ let state=h?.compulsory?'CONNECTION '+h.connection+' / 12':h?.end==='retired'?'ALL RETIRED':h?.end==='cap'?'64 ROUND LIMIT':h?.end==='empty'?'STONE EXHAUSTED':h?.end==='settled'?(n===run.total?'UNTOUCHED':'SETTLED'):level?'12 LOTS':'READY'
+ $('stats').textContent='STEP '+level+(run.done?' / '+run.history.length:'')+'　 ·　 '+state+'　 ·　 '+(100*n/run.total).toFixed(1)+'% STONE'
+ $('caption').textContent=h?(h.compulsory?'LOT '+String(h.actor+1).padStart(2,'0')+' · '+fmt(h.changes.length)+' REMOVED':h.end==='retired'?'ALL RETIRED':h.end==='settled'?'JOINT STOP':fmt(h.changes.length)+' REMOVED')+'　 /　 '+fmt(n)+' LEFT':'12 LOTS · ONE COMPULSORY OPENING EACH'
+ if(ending)play(false)
+ $('log').disabled=!run.done;$('log').textContent=run.done?'Download decisions':'Computing decisions…'
+}
+function paint(large=false){
+ if(!run||!cv.clientWidth||!cv.clientHeight)return
+ points??=surface()
+ let size=Math.min(cv.clientWidth,cv.clientHeight),n=large?1500:Math.min(playing||orbit||fingers.size?520:960,Math.round(size*devicePixelRatio))
+ if(cv.width!==n||cv.height!==n)cv.width=cv.height=n
+ ctx.putImageData(new ImageData(render(points,n,n,yaw,pitch,zoom,X*n,Y*n),n,n),0,0)
+}
+function tick(t){
+ if(run&&!book.open){
+ if(playing&&level<run.history.length&&t-last>=+$('speed').value){last=t;setLevel(level+1)}
+ if(orbit&&t-turn>55){yaw+=Math.min(.045,(t-turn)*.00037);turn=t;dirty=true}
+ if(dirty){paint();dirty=false;settled=false}
+ else if(!settled&&!playing&&!orbit&&!fingers.size){paint();settled=true}
+ }
+ requestAnimationFrame(tick)
+}
+function seek(n){play(false);setLevel(n);play(false)}
+$('play').onclick=()=>{if(!playing&&run.done&&level===run.history.length)setLevel(0);play(!playing)}
+$('time').oninput=e=>seek(+e.target.value)
+$('prev').onclick=()=>seek(level-1);$('next').onclick=()=>seek(level+1)
+$('spin').onclick=()=>setOrbit(!orbit)
+$('fit').onclick=()=>{setOrbit(false);setView(0);reset()}
+$('fresh').onclick=fresh
+$('section').onclick=()=>{setView(view===1?0:1);if(view===1)pitch=-.74}
+
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f){zoom=Math.min(5,Math.max(.35,zoom*f));dirty=true}
+cv.onpointerdown=e=>{setOrbit(false);cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span(),k=Math.min(cv.clientWidth,cv.clientHeight);X+=(u-q[1])/k;Y+=(v-q[2])/k;scale(d/q[0])}
+ else{yaw+=(e.clientX-p[0])*.009;pitch-=(e.clientY-p[1])*.009;dirty=true}
+}
+cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
+$('info').onclick=()=>{
+ let row=run.history[level-1]
+ let rule=row?.rule
+ let list=items=>items.map(k=>String(k+1).padStart(2,'0')).join(', ')||'none'
+ $('summary').textContent=row?.compulsory?'Connection '+row.connection+' / 12 · LOT '+list([row.actor])+' · '+row.changes.length.toLocaleString('en-GB')+' cells removed.':row?'Step '+level+' · '+(row.end==='retired'?'All LOTS retired':row.end==='settled'?'Joint stop before proposals':row.changes.length.toLocaleString('en-GB')+' cells removed')+'. Stop test '+(rule.reading&rule.mask)+' / target '+rule.target+'.':'Initial block · No material removed.'
+ $('detail').replaceChildren();$('choice').textContent=''
+ for(let i=0;i<12;i++){
+ let o=row?.moves[i],b=document.createElement('button'),c=o?.contact||run.encounters[i]
+ let result=!o?(row?.compulsory?'not this step':'ready'):o.chosen===null?o.status:o.chosen===0&&!row?.compulsory?'rest':!o.permit?'withheld':o.moved?o.moved.toLocaleString('en-GB')+' cut':'no change'
+ b.textContent='LOT '+list([i])+' · '+result
+ b.onclick=()=>{
+ for(let item of $('detail').children)item.classList.toggle('active',item===b)
+ let lines=['LOT '+list([i])+' · surface ['+c.P.join(', ')+'] · '+c.rays.length+' probes']
+ if(o){
+ lines.push('Participation · '+o.status,'Participation scores · '+o.participationScores.map(p=>p.mode+':'+p.score).join(', '),'Self / peer reads · '+o.reflection.map(r=>'LOT '+list([r.peer])+' @ '+r.start+' ['+r.reading.join(', ')+']').join(' / '),'Identity · '+(o.group.length>1?'group '+list(o.group):'solo'),'Messages · sent to '+list(o.sent)+' / heard '+list(o.inbox))
+ if(o.chosen!==null){
+ let win=o.options[o.chosen]
+ lines.push('Proposal · '+(win.parts.map(p=>['join','subtract','intersect','exclusive or'][p.op]).join(' → ')||'rest'),
+ 'Value · register '+o.evaluator.register+' / scores '+o.options.map(p=>p.rank).join(', '),
+ row?.compulsory?'Certificate · '+o.certificate.reachable+' exterior-connected cells; enclosed cell '+o.certificate.interior:'Permission · bit '+rule.bit+' of register '+rule.port+' / '+(o.permit?'open':'closed'))
+ }
+ if(!row?.compulsory)lines.push('Completion · register '+rule.register+' masked by '+rule.mask+' gives '+(rule.reading&rule.mask)+' / target '+rule.target)
+ }
+ if(!o&&!row)lines.push('Self / peer reads · '+c.reflection.map(r=>'LOT '+list([r.peer])+' @ '+r.start+' ['+r.reading.join(', ')+']').join(' / '));lines.push('Glyphs · '+(o?.trace||c.trace).map(g=>run.names[g]).join(' → '))
+ $('choice').textContent=lines.join('\n')
+ }
+ $('detail').append(b)
+ }
+ $('detail').children[row?.compulsory?row.actor:0].click();book.showModal()
+}
+$('close').onclick=()=>book.close()
+function save(ext,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Self-Portrait-Connection-'+seed+'-'+level+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('log').onclick=()=>{let {initial,history,...rest}=run;save('json',new Blob([JSON.stringify({seed,level,view,...rest,history:history.map(({changes,...h})=>({...h,changes:Array.from(changes)}))})],{type:'application/json'}))}
+$('png').onclick=()=>{paint(true);cv.toBlob(b=>save('png',b));dirty=true}
+$('copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+seed+'-'+level+'-'+view;try{await navigator.clipboard.writeText(url);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',url)}}
+onhashchange=start;onresize=()=>dirty=true;start();requestAnimationFrame(tick)
+</script></html>
