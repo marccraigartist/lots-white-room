@@ -10,7 +10,9 @@
 const canvas=document.querySelector('canvas'),status=document.querySelector('#status'),detail=document.querySelector('#detail'),spin=document.querySelector('#spin'),fresh=document.querySelector('#new');
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
 let worker,yaw=.82,elev=.29,zoom=1,rotate=true,mesh=null,seed,pointers=new Map();
-if(!gl){status.textContent='This view needs WebGL 2. Try opening it in a recent Safari or Chrome.';fresh.disabled=true;spin.disabled=true;}else{
+{
+const software=!gl;let ctx=software?canvas.getContext('2d',{alpha:false}):null,softMesh=null,lastDraw=0,dirty=true;
+if(software&&!ctx){status.textContent='This browser could not start the sculpture viewer.';throw Error('No rendering context')}
 const vs=`#version 300 es
 in vec3 position;in vec3 normal;uniform vec3 u,v,e;uniform vec2 fit;out vec3 n;out vec3 p;
 void main(){p=vec3(dot(position,u),dot(position,v),dot(position,e));n=vec3(dot(normal,u),dot(normal,v),dot(normal,e));gl_Position=vec4(p.xy*fit,-p.z*.38,1.);}`;
@@ -18,21 +20,49 @@ const fs=`#version 300 es
 precision highp float;in vec3 n;in vec3 p;out vec4 result;
 void main(){vec3 N=normalize(n),L=normalize(vec3(-.65,.85,1.2)),F=normalize(vec3(.8,-.35,.4));float d=max(0.,dot(N,L)),f=max(0.,dot(N,F));float shine=pow(max(0.,dot(N,normalize(L+vec3(0,0,1)))),36.);float edge=pow(1.-max(0.,N.z),3.);float vein=sin(22.*p.x+14.*p.y+3.*sin(8.*p.z))*sin(5.*p.x-9.*p.y);vec3 marble=vec3(.78,.765,.73)+.014*vein;vec3 c=marble*(.29+.67*d+.16*f)+.16*shine+.04*edge;result=vec4(c,1.);}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
-const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+let prog;if(gl){prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);}
 let buffers=[];const uniform=n=>gl.getUniformLocation(prog,n);
-function clearMesh(){for(let b of buffers)gl.deleteBuffer(b);buffers=[];mesh=null}
-function upload(m){clearMesh();for(let [name,data] of [['position',m.vertices],['normal',m.normals]]){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);let loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);mesh=m.indices.length}
+function clearMesh(){if(gl)for(let b of buffers)gl.deleteBuffer(b);buffers=[];mesh=null;softMesh=null;dirty=true}
+function upload(m){clearMesh();if(software){softMesh=m;mesh=m.indices.length;dirty=true;return}for(let [name,data] of [['position',m.vertices],['normal',m.normals]]){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);let loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);mesh=m.indices.length}
 let last=performance.now();
-function frame(t){let dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);gl.clearColor(.980,.976,.969,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(rotate&&mesh)yaw+=Math.min(50,t-last)*.00034;last=t;
-if(mesh){let sy=Math.sin(yaw),cy=Math.cos(yaw),se=Math.sin(elev),ce=Math.cos(elev);gl.uniform3f(uniform('u'),-sy,cy,0);gl.uniform3f(uniform('v'),-cy*se,-sy*se,ce);gl.uniform3f(uniform('e'),cy*ce,sy*ce,se);let k=.88*zoom;gl.uniform2f(uniform('fit'),k*Math.min(1,h/w),k*Math.min(1,w/h));gl.drawElements(gl.TRIANGLES,mesh,gl.UNSIGNED_INT,0)}requestAnimationFrame(frame)}
+function renderSoftware(w,h){
+ const img=ctx.createImageData(w,h),pix=img.data,depth=new Float32Array(w*h);depth.fill(-Infinity);
+ for(let k=0;k<pix.length;k+=4){pix[k]=250;pix[k+1]=249;pix[k+2]=247;pix[k+3]=255}
+ if(softMesh){
+  const {vertices:P,normals:N,indices:I}=softMesh,n=P.length/3,px=new Float32Array(n),py=new Float32Array(n),pz=new Float32Array(n),shade=new Float32Array(n);
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),se=Math.sin(elev),ce=Math.cos(elev),scale=.44*zoom*Math.min(w,h);
+  for(let j=0;j<n;j++){
+   let i=3*j,x=P[i],y=P[i+1],z=P[i+2],nx=N[i],ny=N[i+1],nz=N[i+2];
+   px[j]=w/2+(-sy*x+cy*y)*scale;py[j]=h/2-(-cy*se*x-sy*se*y+ce*z)*scale;pz[j]=cy*ce*x+sy*ce*y+se*z;
+   let a=-sy*nx+cy*ny,b=-cy*se*nx-sy*se*ny+ce*nz,c=cy*ce*nx+sy*ce*ny+se*nz;
+   shade[j]=.29+.67*Math.max(0,(-.65*a+.85*b+1.2*c)/1.61)+.16*Math.max(0,(.8*a-.35*b+.4*c)/.96)+.16*Math.pow(Math.max(0,(-.28*a+.37*b+.88*c)),36)+.04*Math.pow(1-Math.max(0,c),3);
+  }
+  for(let t=0;t<I.length;t+=3){
+   let a=I[t],b=I[t+1],c=I[t+2],ax=px[a],ay=py[a],bx=px[b],by=py[b],cx=px[c],cy=py[c],det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(det)<1e-9)continue;
+   let xmin=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),xmax=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)-.5)),ymin=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),ymax=Math.min(h-1,Math.floor(Math.max(ay,by,cy)-.5));
+   for(let y=ymin;y<=ymax;y++)for(let x=xmin;x<=xmax;x++){
+    let u=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/det,v=((cy-ay)*(x+.5-cx)+(ax-cx)*(y+.5-cy))/det,q=1-u-v;if(u<-.00001||v<-.00001||q<-.00001)continue;
+    let z=u*pz[a]+v*pz[b]+q*pz[c],k=y*w+x;if(z<=depth[k])continue;depth[k]=z;let light=u*shade[a]+v*shade[b]+q*shade[c];pix[4*k]=Math.min(255,199*light);pix[4*k+1]=Math.min(255,195*light);pix[4*k+2]=Math.min(255,186*light);
+   }
+  }
+ }ctx.putImageData(img,0,0)
+}
+function frame(t){
+ let dpr=software?Math.min(1,560/Math.max(canvas.clientWidth,canvas.clientHeight)):Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
+ if(rotate&&mesh){yaw+=Math.min(50,t-last)*.00034;dirty=true}last=t;
+ if(software){if(dirty&&t-lastDraw>70){renderSoftware(w,h);lastDraw=t;dirty=false}}
+ else{gl.viewport(0,0,w,h);gl.clearColor(.980,.976,.969,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(mesh){let sy=Math.sin(yaw),cy=Math.cos(yaw),se=Math.sin(elev),ce=Math.cos(elev);gl.uniform3f(uniform('u'),-sy,cy,0);gl.uniform3f(uniform('v'),-cy*se,-sy*se,ce);gl.uniform3f(uniform('e'),cy*ce,sy*ce,se);let k=.88*zoom;gl.uniform2f(uniform('fit'),k*Math.min(1,h/w),k*Math.min(1,w/h));gl.drawElements(gl.TRIANGLES,mesh,gl.UNSIGNED_INT,0)}}
+ requestAnimationFrame(frame)
+}
 requestAnimationFrame(frame);
 function setRotation(v){rotate=v;spin.textContent=v?'Pause rotation':'Rotate'}
 spin.onclick=()=>setRotation(!rotate);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);setRotation(false)};
-canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId),now=[e.clientX,e.clientY],other=[...pointers].find(([id])=>id!==e.pointerId);if(other){let p=other[1],a=Math.hypot(old[0]-p[0],old[1]-p[1]),b=Math.hypot(now[0]-p[0],now[1]-p[1]);if(a>0)zoom=clamp(zoom*b/a,.45,3)}else{yaw+=(now[0]-old[0])*.008;elev=clamp(elev-(now[1]-old[1])*.008,-1.5,1.5)}pointers.set(e.pointerId,now)};
+canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId),now=[e.clientX,e.clientY],other=[...pointers].find(([id])=>id!==e.pointerId);if(other){let p=other[1],a=Math.hypot(old[0]-p[0],old[1]-p[1]),b=Math.hypot(now[0]-p[0],now[1]-p[1]);if(a>0)zoom=clamp(zoom*b/a,.45,3)}else{yaw+=(now[0]-old[0])*.008;elev=clamp(elev-(now[1]-old[1])*.008,-1.5,1.5)}pointers.set(e.pointerId,now);dirty=true};
 canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
-canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.45,3)};
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.45,3);dirty=true};
 function randomSeed(){return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function start(s){if(worker)worker.terminate();clearMesh();seed=s;history.replaceState(null,'','#'+s);zoom=1;setRotation(true);status.textContent='12 LOTS connecting to the space…';detail.textContent='12 LOTS · one compulsory connection each';worker=new Worker('one-body-worker.js');worker.onerror=e=>{status.textContent='The sculpture could not be generated. '+(e.message||'Try a new portrait.');};worker.onmessage=e=>{let m=e.data;
 if(m.phase==='connection')status.textContent='Connection '+m.number+' of 12';
