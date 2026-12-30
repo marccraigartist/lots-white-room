@@ -1,0 +1,158 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>WHITE ROOM — The Root Setter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px Arial;color:#111;display:flex;flex-direction:column;height:100dvh;background:white}header,footer,section{display:flex;align-items:center;justify-content:center;gap:6px}header{justify-content:space-between;padding:0 3vw}b{letter-spacing:2px;font-size:11px}button,a{font:inherit;color:inherit;cursor:pointer;border:none;background:white;padding:0 10px;line-height:42px;border-radius:32px;text-decoration:none}button:hover,a:hover{background:#eee}#fresh{background:#111;color:white;padding:0 18px}canvas{display:block;flex:1;min-height:0;width:100%;touch-action:none}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}section{font:11px monospace}input{accent-color:black;width:min(28vw,230px)}dialog{width:min(92vw,480px);border:1px solid;padding:24px;line-height:1.6}dialog a,dialog button{text-decoration:underline;padding:0 5px}dialog::backdrop{background:#fffD}#rows{max-height:22vh;overflow:auto;overflow-wrap:anywhere}#stats{text-align:center;font:11px monospace} @media(max-width:560px){button,a,#fresh{font-size:11px;padding:0 6px}header span{display:none}footer{gap:1px}b{font-size:10px}}
+</style>
+<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Ledger ＋</button></header>
+<div id=stats>12 LOTS WORKING …</div>
+<canvas aria-label="Jewellery sculpture. Drag to rotate, pinch to zoom."></canvas>
+<section><button id=play>Replay</button><input type=range min=0 value=0 aria-label="LOT"><output></output></section>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=copy>Copy link</button><button id=fresh>New version</button></footer>
+<dialog><button id=closeBook style="float:right">Close ×</button><b>THE ROOT SETTER</b>
+<p>Rotate grows successive pieces. Drag to keep one. Pause holds its growth while it turns.</p>
+<p>Twelve LOTS supply complex numbers A and a second set B. Each pairing gives c = ab. Each zero X = 1/c of the Euler polynomial ∏(1 − cX) sets a stone. The two coordinates bend into a different plane for each mounting. The fine wires fan from that mounting to the setting. Hanging stones are additional ornaments.</p>
+<p>Concept drawings only. The ledger records the complex roots before projection. Fit, clearances and strength have not been tested.</p>
+<a id=sat>Tensor product ↗</a><a id=wey>Euler factor ↗</a>
+<p id=key></p><div id=rows></div><button id=txt>Coordinates ↓</button><button id=json>LOTS trace ↓</button></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),slider=document.querySelector('input'),tau=2*Math.PI,{cos,sin,PI}=Math
+function build(marks){
+ let rings=[],rows=[],r=0
+ const byte=k=>marks.reduce((s,m)=>s+m.v[k],0)%256,M=Array.from({length:12},(_,i)=>marks.filter(m=>m.i===i)).map((g,i)=>g[byte(i)%g.length].v)
+ const mode=byte(0)%4,name=['SIGNET','EAR DROP','BROOCH','TORC'][mode],N=2+byte(2)%3
+ let polar=(t,d)=>[cos(t)*d,sin(t)*d],mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c]
+ let A=M.map((v,i)=>polar(tau*(i+v[0]/320)/12,.6+v[1]/215)),B=M.slice(0,N).map((v,i)=>polar(tau*(i+v[4]/300)/N,.8+v[3]/360))
+ function path(n,f,fill='none'){rings.push({pts:Array.from({length:n+1},(_,i)=>f(i/n)),r,fill})}
+ function line(a,b){path(1,t=>t?b:a)}
+ function loop(x,y,z,d,e=d,f=0){path(32,t=>[x+d*cos(t*tau),y+f*sin(t*tau),z+e*sin(t*tau)])}
+ function gem([x,y,z],d,e,k){
+ let vertex=(i,h,l)=>[x+h*d*cos(tau*i/k),y+l*d,z+h*e*sin(tau*i/k)]
+ for(let i=0;i<k;i++){
+ let a=vertex(i,1,0),b=vertex(i+1,1,0),c=vertex(i+.5,.52,-.48),u=vertex(i-.5,.52,-.48)
+ for(let face of [[a,b,c],[a,c,u],[a,b,[x,y+d,z]],[u,c,[x,y-d*.48,z]]])path(3,t=>face[Math.round(3*t)%3],i%4===0&&face[1]===b?'black':'white')
+ }
+ for(let j=0;j<3;j++)loop(x,y+.03*j,z,d*(1.12+j*.04),e*(1.12+j*.04))
+ }
+ const base=t=>[2.5*sin(t),-2.5*cos(t),.22*cos(2*t)]
+ for(let j=-5;j<=5;j++){
+ let h=j*.024
+ if(mode===0)loop(0,h,-1.65,1.65+h*.46)
+ if(mode===1)path(50,t=>[.42*cos(t*4.8-1.57)+h*.43,.12*sin(t*3),2.8+.54*sin(t*4.8-1.57)-1.1*t**6])
+ if(mode===2)line([-1.95,.6+h,0],[1.95,.6+h,0])
+ if(mode===3)path(96,t=>{let [x,y,z]=base((t-.5)*5.2);return [x,y,z+h]})
+ }
+ if(mode===2)for(let i of [-1,1])loop(1.9*i,.6,0,.15)
+ if(mode===1)for(let j=0;j<3;j++)loop(0,0,2.21,.12+j*.023)
+ if(mode===3)for(let i of [-1,1])gem(base(i*2.6),.13,.16,8)
+ let sweep=(byte(7)/255-.5)*4,stretch=.45+byte(8)/230
+ A.forEach((a,i)=>{
+ r=i+1
+ let v=M[i],roots=[],anchor=mode===0?[0,0,0]:mode===1?[0,0,2.24]:mode===2?[3.8*(i/11-.5),.6,0]:base((i/11-.5)*4.7)
+ B.forEach((b,j)=>{
+ let c=mul(a,b),q=c[0]**2+c[1]**2,X=[c[0]/q,-c[1]/q], [u,w]=X
+ roots.push({c,X})
+ let end=[[u*1.3,.74*w,1.55+w*.69],[u*stretch,.5*w,w*1.26-.42],[u*1.55,-.3-v[6]/320,w*stretch],[anchor[0]+u*.61,anchor[1]-.35*w,anchor[2]+w*.75-.25-M[i][9]/210]][mode]
+ let [x,y,z]=anchor,[l,m,n]=end,d=.054+v[(j+5)%20]/1750,e=d*(1+v[12]/150),s=(v[13]/255-.5)*2.4
+ function wire(t,h){
+ let k=sin(PI*t),angle=sweep*t+i*.7+j*2,rad=k*(s+h*(.28+v[15]/300))
+ return [x+(l-x)*t+rad*cos(angle),y+(m-y)*t+rad*sin(angle),z+(n-z)*t+k*(h*.5+s*sin(angle))]
+ }
+ let count=4+v[10]%10
+ for(let k=0;k<count;k++)path(32,t=>wire(t,k/(count-1)-.5))
+ for(let k=1;k<13;k++)if((v[7]+k)%3===0)line(wire(k/14,-.5),wire((k+1)/14,.5))
+ gem(end,d,e,5+v[11]%6)
+ if(v[(j+8)%20]%4===0){
+ let length=.22+v[17]/165,K=Math.ceil(length/.095)
+ for(let k=0;k<K;k++)loop(l,m,n-e-k*.095-.05,k%2?.014:.047,.073,k%2?.045:0)
+ gem([l,m,n-e-K*.095-.12],.085,.19,6)
+ }
+ })
+ rows.push({i:r,anchor,roots})
+ })
+ return {rings,rows,name,A,B,total:12*N}
+}
+function view(rings,yaw,pitch){
+ let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
+ let paths=rings.map(({pts,r,fill})=>{
+ let depth=0,d=pts.map(([x,y,z])=>{
+ let a=x*cos(yaw)-y*sin(yaw),b=x*sin(yaw)+y*cos(yaw),h=b*cos(pitch)-z*sin(pitch)
+ depth+=z*cos(pitch)+b*sin(pitch)
+ lo[0]=Math.min(lo[0],a);lo[1]=Math.min(lo[1],h);hi[0]=Math.max(hi[0],a);hi[1]=Math.max(hi[1],h)
+ return a.toFixed(4)+','+h.toFixed(4)
+ }).join('L')
+ return {d:'M'+d,z:depth/pts.length,r,fill}
+ })
+ return {paths:paths.sort((a,b)=>a.z-b.z),cx:(lo[0]+hi[0])/2,cy:(lo[1]+hi[1])/2,w:hi[0]-lo[0],h:hi[1]-lo[1]}
+}
+let seed,work,worker,trace,pattern,yaw,pitch,zoom,dx,dy,orbit=false,play=false,last=0,start,dirty=false,scene
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+$('sat').href=source+4083;$('wey').href=source+4081
+function reset(){yaw=.36;pitch=1.18;zoom=1;dx=dy=0;scene=null;dirty=true}
+function stop(){orbit=play=false;$('spin').textContent='Rotate';$('play').textContent='Replay'}
+let cycling=false,advance=false,deadline=0
+function run(from=0){start=performance.now()-430*from;slider.value=from;dirty=play=true;deadline=0;$('play').textContent='Pause'}
+function load(){
+ let resume=advance;advance=false;stop();cycling=resume;orbit=resume;deadline=0;$('spin').textContent=orbit?'Stop':'Rotate';reset();worker?.terminate();work=null;ctx.clearRect(0,0,cv.width,cv.height)
+ seed=location.hash.slice(1)
+ if(!/^[a-f0-9]{24}$/.test(seed)){fresh();return}
+ $('back').href='expressions.html#2-'+seed
+ $('stats').textContent='12 LOTS WORKING …'
+ document.querySelector('output').textContent=''
+ worker=new Worker('gln-worker.js')
+ worker.onerror=()=>$('stats').textContent='Could not load LOTS. Reload to retry.'
+ worker.onmessage=e=>{
+ trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true;if(cycling)run()
+ $('stats').textContent=work.name+'   /   '+work.total+' roots   /   '+seed.slice(0,8)
+ $('key').textContent='Setting ledger · real and imaginary coordinates'
+ let lines=work.rows.map(o=>'LOT '+o.i+' / '+o.roots.map(({X})=>X.map(v=>v.toFixed(3)).join(', ')).join('  ·  '))
+ $('rows').replaceChildren(...lines.map(l=>{let p=document.createElement('p');p.textContent=l;return p}))
+ pattern=location.href+'\nDigital study · unfabricated\n'+$('key').textContent+'\n'+lines.join('\n')
+ }
+ worker.postMessage({seed,mode:2,past:''})
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')}
+function paint(exporting=false){
+ if(!work)return
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio)
+ if(!W||!H)return
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ scene??=view(work.rings,yaw,pitch)
+ let {paths,cx,cy,w,h}=scene,k=.91*Math.min(W/w,H/h),s=k*zoom,X=W/2+dx-cx*s,Y=H/2+dy-cy*s,width=Math.max(.54,Math.max(w,h)*k/990)/k,level=+slider.value
+ document.querySelector('output').textContent='LOT '+level+' / '+slider.max
+ if(exporting)return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="white"/><g transform="translate('+X+' '+Y+') scale('+s+')" stroke="black" stroke-linejoin="round" fill="white" stroke-width="'+width+'">'+paths.filter(p=>p.r<=level).map(p=>'<path fill="'+p.fill+'" d="'+p.d+'"/>').join('')+'</g></svg>'
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.translate(X,Y);ctx.scale(s,s);ctx.lineWidth=width;ctx.lineJoin='round';ctx.fillStyle='white'
+ for(let p of paths)if(p.r<=level){p.line??=new Path2D(p.d);if(p.fill!=='none'){ctx.fillStyle=p.fill;ctx.fill(p.line)}ctx.stroke(p.line)}
+}
+function tick(t){
+ if(work&&orbit&&t-last>48){yaw+=.015;scene=null;dirty=true;last=t}
+ if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){play=false;$('play').textContent='Replay';if(cycling)deadline=t+5800}}
+ if(work&&cycling&&deadline&&t>=deadline&&!document.querySelector('dialog').open){deadline=0;advance=true;fresh()}
+ if(dirty){paint();dirty=false}
+ requestAnimationFrame(tick)
+}
+let fingers=new Map()
+function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
+function scale(f,x,y,u=x,v=y){let a=Math.min(14,Math.max(.22,zoom*f))/zoom,b=cv.getBoundingClientRect();dx=u-b.left-b.width/2-a*(x-b.left-b.width/2-dx);dy=v-b.top-b.height/2-a*(y-b.top-b.height/2-dy);zoom*=a;dirty=true}
+function still(){orbit=cycling=false;deadline=0;$('spin').textContent='Rotate'}
+cv.onpointerdown=e=>{still();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
+ if(q){let [d,u,v]=span();scale(d/q[0],q[1],q[2],u,v)}
+ else{yaw+=(e.clientX-p[0])*.008;pitch+=(e.clientY-p[1])*.008;scene=null;dirty=true}
+}
+cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();still();scale(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)}
+function save(ext,data,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Jewellery-'+seed+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('txt').onclick=()=>save('txt',pattern)
+$('json').onclick=()=>save('json',JSON.stringify({seed,source,A:work.A,B:work.B,rows:work.rows,marks:trace.marks,tapes:trace.tapes}),'application/json')
+$('svg').onclick=()=>work&&save('svg',paint(true),'image/svg+xml')
+$('info').onclick=()=>{if(work){document.querySelector('dialog').showModal();$('rows').scrollTop=($('rows').children[Math.max(0,slider.value-1)].offsetTop-$('rows').children[0].offsetTop)}}
+$('closeBook').onclick=()=>document.querySelector('dialog').close()
+$('fresh').onclick=()=>{advance=cycling;fresh()}
+$('copy').onclick=async()=>{cycling=false;try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch{prompt('Copy link',location.href)}}
+$('spin').onclick=()=>{if(orbit)return still();orbit=cycling=true;$('spin').textContent='Stop';if(work&&!play)run(+slider.value===+slider.max?0:+slider.value)}
+$('fit').onclick=()=>{still();reset()}
+$('play').onclick=()=>{cycling=false;deadline=0;if(play){play=false;$('play').textContent='Resume'}else run(+slider.value===+slider.max?0:+slider.value)}
+slider.oninput=()=>{cycling=play=false;deadline=0;$('play').textContent='Resume';dirty=true}
+onresize=()=>dirty=true;onhashchange=load;load();requestAnimationFrame(tick)
+</script></html>
