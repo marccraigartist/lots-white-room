@@ -100,7 +100,11 @@ function render(mode,data,angle,past='',classic=false){
  if(type===0||type===5){
  let r=type?119:202,h=type?125:80
  for(let s of [-1,1]){
- let p=[s*r*.65,h-r*.62,0]
+ let index=s<0?8:10
+ let [px,py]=roots[index]
+ let p=[px*r,h+py*r*(type?1:.72)+px*px*32,53*px*px]
+ let anchor=[s*r*.65,h-r*.62,0]
+ chain(p,anchor,6,3.25);p=anchor
  for(let i=0;i<9;i++){
  let q=[s*(r*.65+115*S((i+1)*.2)),h-r*.62-(i+1)*28,80*i/9]
  chain(p,q,3,4);p=q
@@ -116,7 +120,7 @@ function render(mode,data,angle,past='',classic=false){
  if(type===1)for(let s of [-1,1]){
  let x=s*128
  curve(45,t=>[x+22*C(4.7*t),-235+42*S(4.7*t),15*S(t*T)],2.2)
- gem([x,-277,0],14,3);chain([x,-259,0],[x,-160,0],10,4)
+ gem([x,-277,0],14,3);chain([x,-259,0],[x+83*s*roots[9][0],-47+135*roots[9][1],32*roots[9][0]*roots[9][1]],12,4)
  jewel((u,v,z)=>[x+83*s*u,-47+135*v,z+32*u*v],116)
  roots.forEach(([u,v],i)=>{if(v>0){let p=[x+83*s*u,-47+135*v,32*u*v],q=[x+96*s*u,142+M[i].v[2]*.49,0];chain(p,q,18,3);gem(q,10,i)}})
  }
@@ -305,7 +309,7 @@ function render(mode,data,angle,past='',classic=false){
  if(mode===10){
  let a=2+D[0]%5,b=3+D[1]%7,c=D[4]%5+1
  by.forEach((arr,i)=>arr.forEach(({v},j)=>{
- let phases=B.slice(0,4).map(x=>x*T/256),f=productPhases(phases,phases)[i]+j*.009
+ if(j>6)return;let phases=B.slice(0,4).map(x=>x*T/256),f=productPhases(phases,phases)[i]+j*.009
  curve(160,t=>{
  let u=T*t,s=.74+.48*C(c*u+f),x=C(s)*C(a*u+f),y=C(s)*S(a*u+f),z=S(s)*C(b*u-f),w=S(s)*S(b*u-f)
  let phi=angle*.72+V(8)*PI,k=310/(1.42-w*C(phi)+x*S(phi))
