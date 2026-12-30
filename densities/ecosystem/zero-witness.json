@@ -1,0 +1,36 @@
+{
+  "i": 30,
+  "seed": "2e4b948b911e07817350d176",
+  "summary": {
+    "seed": "2e4b948b911e07817350d176",
+    "rounds": 6,
+    "maxCells": 2,
+    "maxOrgs": 2,
+    "maxGeneration": 0,
+    "totalBirths": 0,
+    "crossBirths": 0,
+    "cellAdditions": 0,
+    "encounters": [
+      1,
+      5,
+      1,
+      2,
+      1,
+      1,
+      1,
+      2,
+      3,
+      5,
+      1,
+      2
+    ],
+    "end": "all LOTS retired; dormant world",
+    "capHits": {
+      "cells": 0,
+      "organisms": 0,
+      "space": 0
+    },
+    "finalCells": 1,
+    "finalOrgs": 1
+  }
+}
