@@ -131,8 +131,8 @@ function read(){
  if(mode===16)angle=.35
  $('enter').classList.toggle('chosen',mode===16)
  $('about').disabled=true
- $('oldRead').hidden=![3,5].includes(mode);$('oldRead').textContent=mode===5?'Replay original growth':'Read original phrases';action.hidden=![1,2,3,4,5,6,7,8,9,12,14,15].includes(mode)
- action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Language':mode===4?'Free stone':mode===5?'Grow':mode===6?'Build':mode===7?'Unearth':mode===8?'Build city':mode===9?'Museum':mode===14?'Replay':classic?'New style':'Original'
+ $('oldRead').hidden=![3,5].includes(mode);$('oldRead').textContent=mode===5?'Replay original growth':'Read original phrases';action.hidden=![1,2,3,4,5,6,7,8,9,10,12,14,15].includes(mode)
+ action.textContent=mode===1?'Crochet':mode===2?'Jewellery':mode===3?'Language':mode===4?'Free stone':mode===5?'Grow':mode===6?'Build':mode===7?'Unearth':mode===8?'Build city':mode===9?'Museum':mode===10?'Enter shadow':mode===14?'Replay':classic?'New style':'Original'
  $('menu').value=mode;$('title').textContent=names[mode-1];$('note').textContent=notes[mode-1];$('audit').textContent=''
  $('draw').href='./#free-100-'+seed;$('loom').href='weave.html#'+seed+'-free-face';$('wear').href='dress.html#6-'+seed
  caption.textContent='12 LOTS WORKING …';$('serial').textContent=seed.slice(0,8)
@@ -162,6 +162,7 @@ function decode(k=0){
 $('words').onchange=e=>decode(+e.target.value)
 $('done').onclick=()=>$('reader').close()
 action.onclick=()=>{
+ if(mode===10){location.href='fourth.html#'+seed;return}
  if(mode===9){location.href='museum.html#0-'+seed;return}
  if(mode===8){location.href='city.html#'+seed;return}
  if(mode===7){location.href='dig.html';return}
