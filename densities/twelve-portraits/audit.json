@@ -1,0 +1,580 @@
+{
+  "audit": [
+    {
+      "seed": "00112233445566778899aabb",
+      "options": {
+        "rounds": 2,
+        "langlands": true,
+        "social": true
+      },
+      "first": [
+        2393,
+        1059,
+        540,
+        6612,
+        604,
+        448,
+        1635,
+        381,
+        5622,
+        462,
+        839,
+        4525
+      ],
+      "distinctFirst": 12,
+      "distinctFinal": 12,
+      "summary": [
+        {
+          "lot": 1,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 2841,
+          "remaining": 19719,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 2,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 1059,
+          "remaining": 21501,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 3,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 540,
+          "remaining": 22020,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 4,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 6780,
+          "remaining": 15780,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 5,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 980,
+          "remaining": 21580,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 6,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 448,
+          "remaining": 22112,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 7,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 1784,
+          "remaining": 20776,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 8,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 381,
+          "remaining": 22179,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 9,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 9652,
+          "remaining": 12908,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 10,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 7064,
+          "remaining": 15496,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 11,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 1898,
+          "remaining": 20662,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 12,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 4525,
+          "remaining": 18035,
+          "retired": false,
+          "connected": true
+        }
+      ],
+      "modes": [
+        "Carved",
+        "Copied",
+        "Observed",
+        "Rested",
+        "Adapted"
+      ],
+      "millis": 8486
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "options": {
+        "rounds": 2,
+        "langlands": false,
+        "social": false
+      },
+      "first": [
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081,
+        8081
+      ],
+      "distinctFirst": 1,
+      "distinctFinal": 1,
+      "summary": [
+        {
+          "lot": 1,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 2,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 3,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 4,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 5,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 6,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 7,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 8,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 9,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 10,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 11,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 12,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 8081,
+          "remaining": 14479,
+          "retired": true,
+          "connected": true
+        }
+      ],
+      "modes": [
+        "Carved",
+        "Retired"
+      ],
+      "millis": 5237
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "options": {
+        "rounds": 2,
+        "langlands": true,
+        "social": true
+      },
+      "first": [
+        2393,
+        1059,
+        540,
+        6612,
+        604,
+        448,
+        1635,
+        381,
+        5622,
+        462,
+        839,
+        4525
+      ],
+      "distinctFirst": 12,
+      "distinctFinal": 12,
+      "summary": [
+        {
+          "lot": 1,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 2841,
+          "remaining": 19719,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 2,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 1059,
+          "remaining": 21501,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 3,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 540,
+          "remaining": 22020,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 4,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 6780,
+          "remaining": 15780,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 5,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 980,
+          "remaining": 21580,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 6,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 448,
+          "remaining": 22112,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 7,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 1784,
+          "remaining": 20776,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 8,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 381,
+          "remaining": 22179,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 9,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 9652,
+          "remaining": 12908,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 10,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 7064,
+          "remaining": 15496,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 11,
+          "visits": 2,
+          "strokes": 2,
+          "removed": 1898,
+          "remaining": 20662,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 12,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 4525,
+          "remaining": 18035,
+          "retired": false,
+          "connected": true
+        }
+      ],
+      "modes": [
+        "Carved",
+        "Copied",
+        "Observed",
+        "Rested",
+        "Adapted"
+      ],
+      "millis": 7728
+    },
+    {
+      "seed": "b7811a23de9b0842f6cd0301",
+      "options": {
+        "rounds": 4,
+        "langlands": true,
+        "social": true
+      },
+      "first": [
+        1917,
+        126,
+        2478,
+        2071,
+        1416,
+        1469,
+        1206,
+        511,
+        3295,
+        660,
+        2120,
+        4275
+      ],
+      "distinctFirst": 12,
+      "distinctFinal": 12,
+      "summary": [
+        {
+          "lot": 1,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 1917,
+          "remaining": 20538,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 2,
+          "visits": 3,
+          "strokes": 2,
+          "removed": 789,
+          "remaining": 21666,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 3,
+          "visits": 4,
+          "strokes": 1,
+          "removed": 2478,
+          "remaining": 19977,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 4,
+          "visits": 3,
+          "strokes": 1,
+          "removed": 2071,
+          "remaining": 20384,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 5,
+          "visits": 3,
+          "strokes": 2,
+          "removed": 3798,
+          "remaining": 18657,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 6,
+          "visits": 4,
+          "strokes": 2,
+          "removed": 3630,
+          "remaining": 18825,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 7,
+          "visits": 2,
+          "strokes": 1,
+          "removed": 1206,
+          "remaining": 21249,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 8,
+          "visits": 4,
+          "strokes": 2,
+          "removed": 1479,
+          "remaining": 20976,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 9,
+          "visits": 4,
+          "strokes": 2,
+          "removed": 4707,
+          "remaining": 17748,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 10,
+          "visits": 3,
+          "strokes": 1,
+          "removed": 660,
+          "remaining": 21795,
+          "retired": true,
+          "connected": true
+        },
+        {
+          "lot": 11,
+          "visits": 4,
+          "strokes": 2,
+          "removed": 2360,
+          "remaining": 20095,
+          "retired": false,
+          "connected": true
+        },
+        {
+          "lot": 12,
+          "visits": 4,
+          "strokes": 3,
+          "removed": 9775,
+          "remaining": 12680,
+          "retired": false,
+          "connected": true
+        }
+      ],
+      "modes": [
+        "Carved",
+        "Retired",
+        "Refused",
+        "Rested",
+        "Copied",
+        "Observed",
+        "Adapted"
+      ],
+      "millis": 9251
+    }
+  ],
+  "checks": [
+    "Twelve compulsory contacts with material removal",
+    "All retained clay bodies face-connected",
+    "Every presented mesh closed, oriented, connected",
+    "Identical baseline without K or social input",
+    "Reproducible replay",
+    "Different seeded room"
+  ],
+  "null": 2
+}
