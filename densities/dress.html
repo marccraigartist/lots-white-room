@@ -1,14 +1,14 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dress · White Room · Marc Craig</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;font:13px Arial,sans-serif;color:#090909;background:white}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}header,footer{position:fixed;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(10px,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom))}button,select{pointer-events:auto;font:inherit;color:inherit;border:none;background:white;height:42px;padding:0 11px;border-radius:24px;cursor:pointer}button:hover{text-decoration:underline}b{font-size:11px;letter-spacing:2px}small{font:11px monospace}#controls{position:fixed;left:50%;transform:translateX(-50%);top:51px;text-align:center;white-space:nowrap}nav{display:flex;border:1px solid #ccc;border-radius:28px;background:white;padding:3px;margin:0 auto 6px;width:max-content}nav button,select{height:34px;font-size:12px}#new,.chosen{background:#111;color:white}#new{padding:0 16px}select{width:210px;text-align:center}#name{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;text-transform:uppercase;text-align:center;white-space:nowrap}dialog{max-width:min(400px,90vw);line-height:1.6;border:1px solid;padding:24px}dialog::backdrop{background:#fffe}.clean header,.clean footer,.clean #controls,.clean #name{display:none}#close{float:right}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:13px Arial,sans-serif;color:#090909;background:white}main{position:fixed;inset:0;width:100%;height:auto;top:145px;bottom:89px;touch-action:none;cursor:grab}header,footer{position:fixed;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(10px,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom))}button,select{pointer-events:auto;font:inherit;color:inherit;border:none;background:white;height:42px;padding:0 11px;border-radius:24px;cursor:pointer}button:hover{text-decoration:underline}b{font-size:11px;letter-spacing:2px}small{font:11px monospace}#controls{position:fixed;left:50%;transform:translateX(-50%);top:51px;text-align:center;white-space:nowrap}nav{display:flex;border:1px solid #ccc;border-radius:28px;background:white;padding:3px;margin:0 auto 6px;width:max-content}nav button,select{height:34px;font-size:12px}#new,.chosen{background:#111;color:white}#new{padding:0 16px}select{width:210px;text-align:center}#name{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;text-transform:uppercase;text-align:center;white-space:nowrap}dialog{max-width:min(400px,90vw);line-height:1.6;border:1px solid;padding:24px}dialog::backdrop{background:#fffe}.clean header,.clean footer,.clean #controls,.clean #name{display:none}#close{float:right}
 @media(max-width:710px){header span{display:none}footer{justify-content:center}footer small{display:none}button{padding:0 9px;font-size:12px}nav button{font-size:11px;padding:0 7px}}@media(max-width:410px){nav button{font-size:10px;padding:0 5px}}@media(max-height:530px){#controls{top:5px}header div{display:none}header{justify-content:flex-end}#name{display:none}footer small{display:none}footer{justify-content:center}}
-select{width:min(190px,36vw);padding:0 3px}#name{white-space:normal;width:94%;pointer-events:none}@media(max-width:460px){select{font-size:10px;width:34vw}#prev,#next{padding:0 6px}button{padding:0 7px}}</style>
-<canvas aria-label="Drag to rotate. Pinch to zoom. Tap once to hide controls."></canvas>
+select{width:min(190px,36vw);padding:0 3px}#name{white-space:normal;width:94%;pointer-events:none}@media(max-width:460px){select{font-size:10px;width:34vw}#prev,#next{padding:0 6px}button{padding:0 7px}}@media(max-height:530px){main{top:95px;bottom:60px}}</style>
+<main><svg id="art" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" stroke="black" stroke-linejoin="round" stroke-linecap="round"><g id="ink"></g></svg></main>
 <header><div><b>WHITE ROOM</b>　 Dress　<span>Marc Craig</span></div><button id=about>12 LOTS ＋</button></header>
 <div id=controls><nav><button id=direct>Direct control</button><button id=line>Continuous line</button><button id=weave>Weave</button><button id=free>Free LOTS</button><button class=chosen>Dress</button></nav>
 <nav><button id=prev aria-label="Previous room">←</button><select id=rooms aria-label="Room"></select><span style="line-height:34px">＋</span><select id=other aria-label="Second room"><option value="0">Solo</option></select><button id=next aria-label="Next room">→</button></nav></div>
-<div id=name></div><footer><small id=status></small><div><button id=body>Hide figure</button><button id=turn>Turn</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=new>New look</button></div></footer>
-<dialog><button id=close>Close ×</button><h2 id=title></h2><p id=note></p><p>Wear the rooms. The curves are new interpretations of the films. Each selected room feeds three coordinates into the LOTS47 interpreter. Twelve Free LOTS generate 144 gestures together. I translate those movements into ribbons, gaps and loose ends around a removable figure. There is no garment pattern.</p><p>Choose Solo or add another room. New look starts a fresh encounter. Copy link keeps the pairing and seed. Drag to turn, pinch to zoom and pan with two fingers. Tap the work to hide controls.</p><p id=info></p></dialog>
+<div id=name></div><footer><small id=status></small><div><button id=body>Back</button><button id=turn>SVG</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=new>New look</button></div></footer>
+<dialog><button id=close>Close ×</button><h2 id=title></h2><p id=note></p><p>Outfit studies. Each pair feeds spatial coordinates into LOTS47. The drawing measures the resulting sculpture at 25 heights to shape the panels and sleeves. Selected trajectories become folded trim. Dashed lines suggest stitching. These studies are unscaled. Back reverses the projection and raises the neckline.</p><p>Pinch to zoom, drag to pan. SVG saves the full drawing. New look starts another encounter.</p><p id=info></p></dialog>
 <script>
 const $=id=>document.getElementById(id)
 const names=['Information theory','Combinatorics','Dynamical systems','Distributed computing','Complexity science','Graph theory','Artificial life','Reversible computation','Quantum contextuality','Mathematical biology','Topology','Number theory','Conservation of encounter','LOTS itself','P versus NP']
@@ -96,66 +96,105 @@ function make(rows,n,m=0,body=true){
  for(let f of panels)for(let p of f.slice(0,4))if(!p.done){p[0]/=size;p[2]/=size;p[1]=.85+(p[1]-.85)/size;p.done=true}
  return panels
 }
-const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{antialias:true,alpha:false})
-let install; if(gl){
- const p=gl.createProgram()
- function attach(k,s){let h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
- attach(gl.VERTEX_SHADER,'attribute vec4 v;uniform vec4 r;uniform vec4 q;varying lowp float ink;void main(){float x=v.x*r.x+v.z*r.y;float z=v.z*r.x-v.x*r.y;float y=v.y-0.85;gl_Position=vec4(x*q.x+q.z,-(y*r.z+z*r.w)*q.y+q.w,(y*r.w-z*r.z)/8.,1.);ink=v.w;}')
- attach(gl.FRAGMENT_SHADER,'precision mediump float;varying lowp float ink;void main(){gl_FragColor=vec4(vec3(1.-ink),1.);}')
- gl.linkProgram(p);gl.useProgram(p)
- let data,mesh=gl.createBuffer()
- gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
- install=panels=>{
-  let j=0;data=new Float32Array(24*panels.length)
- for(let f of panels)for(let i of [0,1,2,2,3,0]){data.set(f[i],j);data[j+3]=f[4];j+=4}
- gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
-z=1;x=y=0;a=.12;b=.13;draw()
+function flat(rows,n,m,back){
+ const paths=make(rows,n,m,false),g=i=>rows[i%144].action/255
+ let points=paths.map(f=>[(back?-1:1)*f[0][0],f[0][1],f[0][2]])
+ const Y=points.map(p=>p[1]),lo=min(...Y),hi=max(...Y),seq=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1),i))
+ let slices=seq(25,t=>{
+ let a=points.filter(p=>abs((p[1]-lo)/(hi-lo)-t)<.049)
+ return [-1,1].map(s=>{let xs=a.map(p=>s*p[0]).sort((a,b)=>a-b);return max(0,xs[floor(xs.length*.965)]||0)})
+ })
+ function edge(s,t){
+ let u=min(23.999,max(0,t*24)),i=floor(u),j=+(s>0)
+ return slices[i][j]*(1-u+i)+slices[i+1][j]*(u-i)
  }
-  let v=gl.getAttribLocation(p,'v'),r=gl.getUniformLocation(p,'r'),q=gl.getUniformLocation(p,'q')
- gl.enableVertexAttribArray(v);gl.vertexAttribPointer(v,4,gl.FLOAT,false,0,0)
- gl.enable(gl.DEPTH_TEST);gl.clearColor(1,1,1,1)
- let a=.12,b=.13,z=1,x=0,y=0,run=false,last=0,pts=new Map()
- function draw(){if(!data)return;
- let w=innerWidth,h=innerHeight,k=min(w/6.3,max(80,h-(h<530?145:224))/8.25)*2*z
- gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
- gl.uniform4f(r,cos(a),sin(a),cos(b),sin(b));gl.uniform4f(q,k/w,k/h,2*x/w,-2*(y+(h<530?18:26))/h)
- gl.drawArrays(gl.TRIANGLES,0,data.length/4)
+ let svg='',pt=p=>p.map(x=>x.toFixed(2)).join(','),line=a=>'M'+a.map(pt).join(' L')
+ function pen(d,w=1,fill='none',dash=''){svg+='<path d="'+d+'" stroke-width="'+w+'" fill="'+fill+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>'}
+ function band(fn,count=12){
+ let seam=(u,start=0,end=1)=>seq(65,t=>fn(u,start+t*(end-start)))
+ pen(line([...seam(0),...seam(1).reverse()])+'Z',1.65,'white')
+ pen(line(seam(.035)),.85,'none','4 3');pen(line(seam(.965)),.85,'none','4 3')
+ for(let i=1;i<count;i++){
+ let u=i/count
+ pen(line(seam(u*u,.025,.99)),i%5?.58:1.4)
  }
- onresize=()=>{canvas.width=innerWidth*min(2.5,devicePixelRatio);canvas.height=innerHeight*min(2.5,devicePixelRatio);gl.viewport(0,0,canvas.width,canvas.height);draw();canvas.style.visibility='visible'}
- onresize()
- function tick(t){if(run){a+=min(50,t-last)*.00028;draw()}last=t;requestAnimationFrame(tick)}
- requestAnimationFrame(tick)
- let turn=$('turn')
- function play(k){run=k;turn.textContent=k?'Pause':'Turn'}
- turn.onclick=()=>play(!run)
- document.querySelector('#fit').onclick=()=>{a=.12;b=.13;z=1;x=y=0;draw()}
- function pair(){let [i,h]=pts.values();return [(i.x+h.x)/2,(i.y+h.y)/2,Math.hypot(i.x-h.x,i.y-h.y)]}
- let tap;canvas.onpointerdown=e=>{tap=pts.size?null:e;play(false);canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
- canvas.onpointermove=e=>{
- if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>4)tap=null;let old=pts.get(e.pointerId);if(!old)return
- let m=pts.size===2?pair():null;pts.set(e.pointerId,e)
- if(m){let n=pair(),s=max(.6,min(12,z*n[2]/max(1,m[2])));x=n[0]-innerWidth/2+(x-m[0]+innerWidth/2)*s/z;y=n[1]-innerHeight/2+(y-m[1]+innerHeight/2)*s/z;z=s}
- else{a+=(e.x-old.x)*.009/z;b+=(e.y-old.y)*.009/z}
- draw()
+ for(let t of [.016,.981])pen(line(seq(33,u=>fn(u,t))),.85,'none','3 2')
  }
- canvas.onpointerup=canvas.onpointercancel=e=>{if(tap&&e.type==='pointerup')document.body.classList.toggle('clean');tap=null;pts.delete(e.pointerId)}
- canvas.onwheel=e=>{e.preventDefault();z=min(12,max(.6,z*Math.exp(-e.deltaY*.002)));draw()}
+ const side=g(4)>.5?1:-1,H=410+260*g(5),drop=back?14:35+90*g(17)
+ for(let s of [-1,1]){
+ let j=s<0?8:19,len=95+350*g(j),reach=45+118*g(j+1),cuff=16+76*g(j+2)
+ band((u,t)=>{
+ let w=(36*(1-t)+cuff*t+20*edge(s,t)*sin(PI*t))*(2*u-1)
+ return [s*(85+reach*t+w+22*sin(PI*t)),100+len*t-w*(1-t*.65)+29*sin(PI*t)*sin(u*PI)]
+ },5+floor(g(j+3)*13))
+ }
+ let N=4+floor(5*g(3))
+ function cloth(v,t){
+ let s=v<0?-1:1,w=103-30*sin(PI*t)+t*(20+48*g(10))+50*edge(s,t)*sin(PI*t)
+ return [v*w+32*sin(t*5)*sin(PI*t)*side+16*cos(PI*v)*t,65+28*abs(v)+drop*max(0,1-abs(v)*3.1)**1.6*(1-t)+H*t+v*side*t*79+21*sin(8*v)*t*t]
+ }
+ pen('M-39 77 Q0 12 39 77 L0 200Z',1.5,'white')
+ band((u,t)=>cloth(2*u-1,t*.71),7)
+ for(let i=0;i<N;i++){
+ let j=30+i*4,l=1-.28*g(j),twist=(g(j+1)-.5)*1.5
+ band((u,t)=>{
+ let v=-1+2*(i+u)/N
+ let f=t*(l+.16*u*g(j+2))
+ return cloth(v+twist*sin(f*PI)*(1-v*v)*.56,f)
+ },3+floor(13*g(j+3)))
+ }
+ // Carry a selection of the original spatial trajectories across the cut.
+ let ribbons=paths.filter((p,i)=>paths[i+1]?.[0]===p[1] || paths[i-1]?.[1]===p[0])
+ for(let i=0;i<3+floor(g(12)*5);i++){
+ let idx=84*floor(g(57+i)*143),arc=ribbons.slice(idx,idx+80).map(f=>f[0])
+ let start=cloth(side*(g(73+i)-.5),.08+.53*g(97+i))
+ band((u,t)=>{
+ let p=arc[floor(t*79)],w=(u-.5)*(17+52*g(101+i))*sin(.08+3*t)
+ return [start[0]+(back?-1:1)*91*(p[0]-arc[0][0])+w,start[1]+108*(p[1]-arc[0][1])+75*t+(.65*w)]
+ },6)
+ }
+ pen('M-34 75 Q0 '+(59+2*drop)+' 34 75',2)
+ pen('M-35 80 Q0 '+(69+2*drop)+' 35 80',1,'none','3 2')
+ return svg
 }
-else{
- const ctx=canvas.getContext('2d');let faces=[],a=.12,z=1,run=false,drag
- function draw(){
- let w=innerWidth,h=innerHeight,k=z*min(w/6.3,max(90,h-200)/8.25)
- ctx.clearRect(0,0,w,h)
- const x=cos(a),y=sin(a)
- let sorted=faces.map(f=>[(f[0][2]+f[2][2])*x-(f[0][0]+f[2][0])*y,f]).sort((a,b)=>a[0]-b[0])
- for(let [,f] of sorted){ctx.fillStyle=f[4]?'black':'white';ctx.beginPath();for(let i=0;i<4;i++){let [u,v,b]=f[i];ctx.lineTo(w/2+k*(u*x+b*y),h/2+24+k*(v-.85+.13*(b*x-u*y)))}ctx.fill()}
- }
- install=f=>{faces=f;draw()};onresize=()=>{canvas.width=innerWidth;canvas.height=innerHeight;draw()};onresize()
- canvas.onpointerdown=e=>{drag=e.x;canvas.setPointerCapture(e.pointerId)}
- canvas.onpointermove=e=>{if(drag!=null){a+=.01*(e.x-drag);drag=e.x;draw()}}
- canvas.onpointerup=()=>drag=null;$('fit').onclick=()=>{a=.12;draw()};$('turn').onclick=()=>{a+=PI/4;draw()}
+const art=$('art'),ink=$('ink'),hands=new Map()
+let box,zoom=1,dx=0,dy=0
+function view(){
+ if(!box)return
+ let w=box.width/zoom,h=box.height/zoom
+ art.setAttribute('viewBox',[box.x+(box.width-w)/2+dx,box.y+(box.height-h)/2+dy,w,h].join(' '))
 }
-let other=0,figure=true,room=6,id='',rows=[],worker,ready=false
+function fit(){zoom=1;dx=dy=0;view()}
+function install(svg){
+ ink.innerHTML=svg
+ let b=ink.getBBox()
+ box={x:b.x-17,y:b.y-17,width:b.width+34,height:b.height+34}
+ fit()
+}
+$('fit').onclick=fit
+$('turn').onclick=()=>{
+ if(!ready)return
+ let a=document.createElement('a'),s=art.cloneNode(true)
+ s.setAttribute('viewBox',Object.values(box).join(' '))
+ s.setAttribute('width',Math.ceil(box.width*2));s.setAttribute('height',Math.ceil(box.height*2))
+ a.download='White-Room-'+location.hash.slice(1)+(back?'-back':'-front')+'.svg'
+ a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function pos(){
+ let [a,b=a]=hands.values()
+ return [(a.x+b.x)/2,(a.y+b.y)/2,max(1,Math.hypot(a.x-b.x,a.y-b.y))]
+}
+art.onpointerdown=e=>{hands.set(e.pointerId,e);art.setPointerCapture(e.pointerId)}
+art.onpointermove=e=>{
+ if(!hands.has(e.pointerId)||!box)return
+ let [x,y,d]=pos();hands.set(e.pointerId,e)
+ let [u,v,r]=pos(),k=art.getScreenCTM().a
+ dx+=(x-u)/k;dy+=(y-v)/k;zoom=min(12,max(1,zoom*r/d));view()
+}
+art.onlostpointercapture=art.onpointercancel=art.onpointerup=e=>hands.delete(e.pointerId)
+art.onwheel=e=>{e.preventDefault();zoom=min(12,max(1,zoom*Math.exp(-e.deltaY*.002)));view()}
+let other=0,back=false,room=6,id='',rows=[],worker,ready=false
 const two=i=>String(i).padStart(2,'0')
 names.forEach((name,i)=>$('rooms').add(new Option(two(i+1)+' · '+name,i+1)))
 names.forEach((name,i)=>$('other').add(new Option(two(i+1)+' · '+name,i+1)))
@@ -168,7 +207,7 @@ function show(){
  $('name').textContent=titles[room-1]+(other?' × '+titles[other-1]:'')
  $('info').textContent=id+' · '+new Set(rows.map(m=>m.artist)).size+' contributors'
  $('status').textContent='144 gestures · '+id.slice(0,6)
- install(make(rows,room,other,figure))
+ install(flat(rows,room,other,back))
 }
 function go(n,key=id,b=other){n=(n+14)%15+1;if(n===b)b=room===n?0:room;location.hash=n+(b?'-'+b:'')+'-'+key}
 function fresh(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
@@ -188,7 +227,7 @@ function read(){
  }
  w.postMessage({first:room,second:other,mode:'free',id,limit:144})
 }
-$('body').onclick=()=>{figure=!figure;$('body').textContent=figure?'Hide figure':'Show figure';show()};$('other').onchange=e=>go(room,id,+e.target.value);$('rooms').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(room-1);$('next').onclick=()=>go(room+1)
+$('body').onclick=()=>{back=!back;$('body').textContent=back?'Front':'Back';show()};$('other').onchange=e=>go(room,id,+e.target.value);$('rooms').onchange=e=>go(+e.target.value);$('prev').onclick=()=>go(room-1);$('next').onclick=()=>go(room+1)
 $('new').onclick=()=>go(room,fresh())
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Look link',location.href)}}
 $('about').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close()
