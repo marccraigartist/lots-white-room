@@ -29,7 +29,7 @@ class ColonyView{
   this.u={};for(let k of ['offset','origin','angles','scale','pan','deep'])this.u[k]=gl.getUniformLocation(p,k);
   gl.useProgram(p);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.clearColor(1,1,1,1);
  }
- clear(){let gl=this.gl;if(gl)for(let c of this.chunks){gl.deleteBuffer(c.vb);gl.deleteBuffer(c.ib)}this.chunks=[];this.bounds=[];this.run=null}
+ clear(){let gl=this.gl;if(gl)for(let c of this.chunks){gl.deleteBuffer(c.vb);gl.deleteBuffer(c.ib)}this.chunks=[];this.bounds=[];this.fallbackData=[];this.run=null}
  load(run){
   this.clear();this.run=run;
   let by=Array.from({length:12},()=>[]);
@@ -50,7 +50,15 @@ class ColonyView{
      for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]-rr);hi[j]=Math.max(hi[j],p[j]+rr)}
     }
     B.push({id:m.id,lo:lo.slice(),hi:hi.slice()});
-    if(!gl)continue;
+    if(!gl){
+     let N=7,points=[],sidePoints=[],radii=[];
+     for(let j=0;j<=N;j++){
+      let t=j/N,p=curvePoint(m,t),d=U(V(curvePoint(m,Math.min(1,t+.004)),curvePoint(m,Math.max(0,t-.004)),-1)),a=U(X(d,Math.abs(d[2])>.83?[0,1,0]:[0,0,1])),b=U(X(d,a)),theta=m.phase+m.twist*t,side=V(M(a,Math.cos(theta)),b,Math.sin(theta));
+      let r=m.width*(.38+.62*Math.sin(Math.PI*t)**.65)*(1+.32*rib*(.5+.5*Math.cos(t*Math.PI*2*(3+rib*5)+m.phase)));
+      points.push(p);radii.push(r*(1+flat*.7));if(mem>.33)sidePoints.push(V(p,side,r*(1+mem*4.8)*Math.sin(Math.PI*t)**.6));
+     }
+     this.fallbackData[m.id]={points,sidePoints,radii};continue
+    }
     if(chunk.v.length/7>63000)flush();
     const vert=(p,n,c)=>{let id=chunk.v.length/7;chunk.v.push(...p,...n,c);return id};
     const tri=(a,b,c)=>chunk.i.push(a,b,c);
@@ -127,7 +135,12 @@ class ColonyView{
    if(l){let q=b[l-1];for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],q.lo[j]+offset[room][j]);hi[j]=Math.max(hi[j],q.hi[j]+offset[room][j])}}
   }
   if(!Number.isFinite(lo[0]))return {visible,components:comp,exchanges:prev?.exchanges??0,hybrids:prev?.hybrids??0};
-  let origin=mix(lo,hi,.5),rad=Math.max(.26,Math.hypot(...V(hi,lo,-1))*.5),px=Math.min(w,h)*.91*zoom/rad;
+  let origin=mix(lo,hi,.5),rad=Math.max(.26,Math.hypot(...V(hi,lo,-1))*.5);
+  let extentX=0,extentY=0,C=Math.cos(yaw),S=Math.sin(yaw),Q=Math.cos(pitch),R=Math.sin(pitch);
+  for(let xx of [lo[0],hi[0]])for(let yy of [lo[1],hi[1]])for(let zz of [lo[2],hi[2]]){
+   let [x,y,z]=V([xx,yy,zz],origin,-1),a=C*x-S*z,b=S*x+C*z;extentX=Math.max(extentX,Math.abs(a));extentY=Math.max(extentY,Math.abs(Q*y-R*b));
+  }
+  let px=Math.min(w/Math.max(.25,extentX),h/Math.max(.25,extentY))*.87*zoom;
   if(gl){
    gl.useProgram(this.p);let a=this.a,u=this.u;
    gl.uniform3fv(u.origin,origin);gl.uniform2f(u.angles,yaw,pitch);gl.uniform2f(u.scale,px/w,px/h);gl.uniform2f(u.pan,2*panX/cv.clientWidth,-2*panY/cv.clientHeight);gl.uniform1f(u.deep,rad*3+2);
@@ -136,9 +149,31 @@ class ColonyView{
     gl.enableVertexAttribArray(a.aPos);gl.vertexAttribPointer(a.aPos,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(a.aNorm);gl.vertexAttribPointer(a.aNorm,3,gl.FLOAT,false,28,12);gl.enableVertexAttribArray(a.aTone);gl.vertexAttribPointer(a.aTone,1,gl.FLOAT,false,28,24);
     gl.drawElements(gl.TRIANGLES,c.ends[count-1],gl.UNSIGNED_SHORT,0);
    }
-  }else if(this.fallback){let ctx=this.fallback,scale=px/2,c=Math.cos(yaw),s=Math.sin(yaw),q=Math.cos(pitch),t=Math.sin(pitch),project=(m,p)=>{let [x,y,z]=V(V(p,offset[m.room]),origin,-1),a=c*x-s*z,b=s*x+c*z;return [w/2+scale*a+panX,-scale*(q*y-t*b)+h/2+panY,t*y+q*b]};
-   let list=run.marks.slice(0,visible).filter(m=>focus<0||m.room===focus).map(m=>({m,p:project(m,m.p)})).sort((a,b)=>a.p[2]-b.p[2]);
-   ctx.lineCap='round';for(let {m} of list){ctx.beginPath();for(let i=0;i<=8;i++){let [x,y]=project(m,curvePoint(m,i/8));i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineWidth=Math.max(.6,m.width*scale*2);ctx.strokeStyle='#555';ctx.stroke()}
+  }else if(this.fallback){
+   let ctx=this.fallback,scale=px/2,c=Math.cos(yaw),s=Math.sin(yaw),q=Math.cos(pitch),t=Math.sin(pitch),dpr=w/cv.clientWidth,
+    project=(m,p)=>{let [x,y,z]=V(V(p,offset[m.room]),origin,-1),a=c*x-s*z,b=s*x+c*z;return [w/2+scale*a+panX*dpr,-scale*(q*y-t*b)+h/2+panY*dpr,t*y+q*b]};
+   let list=[],N=7,detail=zoom>=.7;
+   for(let m of run.marks){if(m.id>=visible)break;if(focus>=0&&m.room!==focus)continue;
+    let [reach,turn,branch,thick,flat,rib,mem,porous,bias]=m.style,cache=this.fallbackData[m.id],pts=cache.points.map(p=>project(m,p)),sidePts=cache.sidePoints.map(p=>project(m,p)),radii=cache.radii.map(r=>Math.max(.24,r*scale));
+    for(let j=0;j<N;j++){
+     let a=pts[j],b=pts[j+1],radius=(radii[j]+radii[j+1])*.5,z=(a[2]+b[2])*.5,shade=Math.round(120+80*thick+36*flat+21*Math.sin(j*.78+m.phase));
+     list.push({a,b,radius,z,shade,thick,rib});
+     if(detail&&sidePts.length&&((porous<.62)||((j+m.texture)%5>1)))list.push({face:[a,b,sidePts[j+1],sidePts[j]],z:z-.002,shade:Math.round(211+25*flat+9*Math.cos(j+m.phase))});
+     if(detail&&(porous>.55||rib>.69)&&j>0&&j<N-1&&(j+m.texture)%2===0){
+      let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,side=(m.texture+j)%2?1:-1,rr=radius*(1.1+porous*2.9);
+      list.push({a,b:[a[0]+side*dy/l*rr,a[1]-side*dx/l*rr,z],radius:Math.max(.24,radius*.18),z:z+.001,shade:115,thick:0,rib:0});
+     }
+    }
+   }
+   list.sort((a,b)=>a.z-b.z);ctx.lineJoin='round';ctx.lineCap='round';
+   const stroke=(a,b,w,col)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke()};
+   for(let o of list){
+    if(o.face){ctx.beginPath();o.face.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();let g=o.shade;ctx.fillStyle='rgb('+g+','+g+','+g+')';ctx.fill();ctx.lineWidth=.35*dpr;ctx.strokeStyle='#8b8b8b';ctx.stroke();continue}
+    let r=o.radius,g=clip(o.shade,60,232);
+    stroke(o.a,o.b,2*r+.50*dpr,r>.7*dpr?'#343434':'#555');
+    if(r>.58*dpr){stroke(o.a,o.b,1.58*r,'rgb('+g+','+g+','+g+')');if(r>1.2*dpr){let off=Math.min(r*.35,2.8*dpr),hi=Math.min(247,g+55);
+      stroke([o.a[0]-off,o.a[1]-off],[o.b[0]-off,o.b[1]-off],r*.45,'rgb('+hi+','+hi+','+hi+')')}}
+   }
   }
   return {visible,components:comp,exchanges:n===run.rounds?prev.exchanges:Math.floor((prev?.exchanges||0)+(next.exchanges-(prev?.exchanges||0))*phase),hybrids:n===run.rounds?prev.hybrids:Math.floor((prev?.hybrids||0)+(next.hybrids-(prev?.hybrids||0))*phase)};
  }
