@@ -1,0 +1,5705 @@
+{
+  "protocol": "Language Beyond Agreement v2",
+  "seeds": [
+    "first encounter",
+    "second encounter",
+    "third encounter"
+  ],
+  "summary": [
+    {
+      "phase": 1,
+      "name": "Naming",
+      "baseline": 0.09375,
+      "accuracy": 0.9027777777777778,
+      "random": 0.0763888888888889,
+      "shuffled": 0.8993055555555557,
+      "reversed": null,
+      "training": 0.8912037037037037,
+      "meanSigns": 2.815972222222222,
+      "silences": null
+    },
+    {
+      "phase": 2,
+      "name": "Relationships",
+      "baseline": 0.49652777777777773,
+      "accuracy": 1,
+      "random": 0.07291666666666667,
+      "shuffled": 0.48263888888888884,
+      "reversed": 0,
+      "training": 0.898148148148148,
+      "meanSigns": 2,
+      "silences": 77
+    },
+    {
+      "phase": 3,
+      "name": "Grammar",
+      "baseline": 0.3958333333333333,
+      "accuracy": 0.96875,
+      "random": 0.05555555555555555,
+      "shuffled": 0.2916666666666667,
+      "reversed": 0.027777777777777776,
+      "training": 0.888888888888889,
+      "meanSigns": 2.9131944444444446,
+      "silences": 88
+    },
+    {
+      "phase": 4,
+      "name": "Past records",
+      "baseline": 0.3229166666666667,
+      "accuracy": 0.9895833333333334,
+      "random": 0.027777777777777776,
+      "shuffled": 0.10069444444444446,
+      "reversed": 0.020833333333333332,
+      "training": 0.8402777777777778,
+      "meanSigns": 3.9618055555555554,
+      "silences": 84
+    },
+    {
+      "phase": 5,
+      "name": "Possible futures",
+      "baseline": 0.6840277777777778,
+      "accuracy": 0.96875,
+      "random": 0.027777777777777776,
+      "shuffled": 0.08680555555555557,
+      "reversed": 0.0625,
+      "training": 0.8472222222222223,
+      "meanSigns": 4.913194444444444,
+      "silences": 76
+    },
+    {
+      "phase": 6,
+      "name": "Communication about communication",
+      "baseline": 0.701388888888889,
+      "accuracy": 0.9722222222222223,
+      "random": 0.01736111111111111,
+      "shuffled": 0.09722222222222221,
+      "reversed": 0.07291666666666667,
+      "training": 0.8402777777777778,
+      "meanSigns": 4.947916666666667,
+      "silences": 69
+    }
+  ],
+  "runs": [
+    {
+      "seed": "first encounter",
+      "roundsPerPhase": 4,
+      "baselines": {
+        "1": {
+          "n": 96,
+          "success": 0.11458333333333333,
+          "chance": 0.08333333333333322,
+          "random": 0.11458333333333333,
+          "shuffled": 0.11458333333333333,
+          "echo": 0.07291666666666667,
+          "len": 2.6979166666666665,
+          "vocabulary": 46,
+          "utterances": 95
+        },
+        "2": {
+          "n": 96,
+          "success": 0.5208333333333334,
+          "chance": 0.08333333333333322,
+          "random": 0.125,
+          "shuffled": 0.5208333333333334,
+          "echo": 0.4895833333333333,
+          "len": 2,
+          "vocabulary": 4,
+          "utterances": 4,
+          "reverse": 0.5208333333333334,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            96,
+            0,
+            0,
+            0
+          ]
+        },
+        "3": {
+          "n": 96,
+          "success": 0.375,
+          "chance": 0.08333333333333322,
+          "random": 0.020833333333333332,
+          "shuffled": 0.25,
+          "echo": 0.375,
+          "len": 2.9583333333333335,
+          "vocabulary": 39,
+          "utterances": 92,
+          "reverse": 0.010416666666666666,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            73,
+            23,
+            0,
+            0
+          ]
+        },
+        "4": {
+          "n": 96,
+          "success": 0.2916666666666667,
+          "chance": 0.08333333333333322,
+          "random": 0.010416666666666666,
+          "shuffled": 0.041666666666666664,
+          "echo": 0.3854166666666667,
+          "len": 3.9166666666666665,
+          "vocabulary": 37,
+          "utterances": 95,
+          "reverse": 0.041666666666666664,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            71,
+            25,
+            0,
+            0
+          ]
+        },
+        "5": {
+          "n": 96,
+          "success": 0.6666666666666666,
+          "chance": 0.08333333333333322,
+          "random": 0.020833333333333332,
+          "shuffled": 0.052083333333333336,
+          "echo": 0.7083333333333334,
+          "len": 4.979166666666667,
+          "vocabulary": 43,
+          "utterances": 96,
+          "reverse": 0.010416666666666666,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            72,
+            24,
+            0,
+            0
+          ]
+        },
+        "6": {
+          "n": 96,
+          "success": 0.8333333333333334,
+          "chance": 0.08333333333333322,
+          "random": 0.020833333333333332,
+          "shuffled": 0.041666666666666664,
+          "echo": 0.7395833333333334,
+          "len": 4.947916666666667,
+          "vocabulary": 42,
+          "utterances": 91,
+          "reverse": 0.09375,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            72,
+            24,
+            0,
+            0
+          ]
+        }
+      },
+      "report": [
+        {
+          "phase": 1,
+          "phaseRound": 1,
+          "round": 1,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.6875,
+            "chance": 0.25,
+            "random": 0.2569444444444444,
+            "shuffled": 0.6875,
+            "echo": 0.8402777777777778,
+            "len": 1.1111111111111112,
+            "vocabulary": 37,
+            "utterances": 46
+          },
+          "test": {
+            "n": 96,
+            "success": 0.875,
+            "chance": 0.08333333333333322,
+            "random": 0.0625,
+            "shuffled": 0.875,
+            "echo": 0.9375,
+            "len": 2.8541666666666665,
+            "vocabulary": 17,
+            "utterances": 90
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 2,
+          "round": 2,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7847222222222222,
+            "chance": 0.25,
+            "random": 0.25,
+            "shuffled": 0.7847222222222222,
+            "echo": 1,
+            "len": 1.2083333333333333,
+            "vocabulary": 37,
+            "utterances": 57
+          },
+          "test": {
+            "n": 96,
+            "success": 0.90625,
+            "chance": 0.08333333333333322,
+            "random": 0.10416666666666667,
+            "shuffled": 0.90625,
+            "echo": 0.9895833333333334,
+            "len": 2.8541666666666665,
+            "vocabulary": 15,
+            "utterances": 90
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 3,
+          "round": 3,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8541666666666666,
+            "chance": 0.25,
+            "random": 0.2152777777777778,
+            "shuffled": 0.8541666666666666,
+            "echo": 1,
+            "len": 1.5625,
+            "vocabulary": 33,
+            "utterances": 78
+          },
+          "test": {
+            "n": 96,
+            "success": 0.8229166666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.11458333333333333,
+            "shuffled": 0.8125,
+            "echo": 0.9375,
+            "len": 2.8541666666666665,
+            "vocabulary": 14,
+            "utterances": 90
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 4,
+          "round": 4,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8888888888888888,
+            "chance": 0.25,
+            "random": 0.2569444444444444,
+            "shuffled": 0.8888888888888888,
+            "echo": 0.9930555555555556,
+            "len": 1.6388888888888888,
+            "vocabulary": 36,
+            "utterances": 91
+          },
+          "test": {
+            "n": 96,
+            "success": 0.875,
+            "chance": 0.08333333333333322,
+            "random": 0.07291666666666667,
+            "shuffled": 0.8645833333333334,
+            "echo": 0.9583333333333334,
+            "len": 2.8541666666666665,
+            "vocabulary": 13,
+            "utterances": 88
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 1,
+          "round": 5,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8611111111111112,
+            "chance": 0.08333333333333344,
+            "random": 0.08333333333333333,
+            "shuffled": 0.4097222222222222,
+            "echo": 0.9305555555555556,
+            "len": 1.9027777777777777,
+            "vocabulary": 8,
+            "utterances": 14,
+            "reverse": 0.034722222222222224,
+            "silence": 0.04861111111111111,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9375,
+            "kinds": [
+              86,
+              36,
+              15,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.09375,
+            "shuffled": 0.4375,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 2,
+          "round": 6,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9236111111111112,
+            "chance": 0.08333333333333344,
+            "random": 0.0763888888888889,
+            "shuffled": 0.4722222222222222,
+            "echo": 0.9305555555555556,
+            "len": 1.8888888888888888,
+            "vocabulary": 5,
+            "utterances": 10,
+            "reverse": 0.013888888888888888,
+            "silence": 0.05555555555555555,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9305555555555556,
+            "kinds": [
+              70,
+              40,
+              26,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.08333333333333333,
+            "shuffled": 0.4375,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 3,
+          "round": 7,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8958333333333334,
+            "chance": 0.08333333333333344,
+            "random": 0.09722222222222222,
+            "shuffled": 0.4930555555555556,
+            "echo": 0.9513888888888888,
+            "len": 1.9166666666666667,
+            "vocabulary": 10,
+            "utterances": 15,
+            "reverse": 0.027777777777777776,
+            "silence": 0.041666666666666664,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              66,
+              35,
+              37,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.07291666666666667,
+            "shuffled": 0.4375,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 4,
+          "round": 8,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8958333333333334,
+            "chance": 0.08333333333333344,
+            "random": 0.09027777777777778,
+            "shuffled": 0.4166666666666667,
+            "echo": 0.9444444444444444,
+            "len": 1.9166666666666667,
+            "vocabulary": 7,
+            "utterances": 12,
+            "reverse": 0.027777777777777776,
+            "silence": 0.041666666666666664,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9444444444444444,
+            "kinds": [
+              63,
+              32,
+              43,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.07291666666666667,
+            "shuffled": 0.4375,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 1,
+          "round": 9,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8888888888888888,
+            "chance": 0.125,
+            "random": 0.08333333333333333,
+            "shuffled": 0.2708333333333333,
+            "echo": 0.9097222222222222,
+            "len": 2.9097222222222223,
+            "vocabulary": 12,
+            "utterances": 48,
+            "reverse": 0.2569444444444444,
+            "silence": 0.013888888888888888,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              95,
+              38,
+              9,
+              2
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.0625,
+            "shuffled": 0.1875,
+            "echo": 0.96875,
+            "len": 2.9583333333333335,
+            "vocabulary": 7,
+            "utterances": 15,
+            "reverse": 0.041666666666666664,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 2,
+          "round": 10,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8958333333333334,
+            "chance": 0.125,
+            "random": 0.09722222222222222,
+            "shuffled": 0.2986111111111111,
+            "echo": 0.9236111111111112,
+            "len": 2.7916666666666665,
+            "vocabulary": 14,
+            "utterances": 49,
+            "reverse": 0.2986111111111111,
+            "silence": 0.05555555555555555,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9375,
+            "kinds": [
+              66,
+              40,
+              30,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9583333333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.07291666666666667,
+            "shuffled": 0.19791666666666666,
+            "echo": 0.9583333333333334,
+            "len": 2.90625,
+            "vocabulary": 7,
+            "utterances": 17,
+            "reverse": 0.07291666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              73,
+              23,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 3,
+          "round": 11,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8611111111111112,
+            "chance": 0.125,
+            "random": 0.041666666666666664,
+            "shuffled": 0.2986111111111111,
+            "echo": 0.9027777777777778,
+            "len": 2.7569444444444446,
+            "vocabulary": 11,
+            "utterances": 44,
+            "reverse": 0.3541666666666667,
+            "silence": 0.06944444444444445,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9236111111111112,
+            "kinds": [
+              54,
+              36,
+              44,
+              10
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.20833333333333334,
+            "echo": 0.9895833333333334,
+            "len": 2.9583333333333335,
+            "vocabulary": 7,
+            "utterances": 14,
+            "reverse": 0.052083333333333336,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              73,
+              23,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 4,
+          "round": 12,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8680555555555556,
+            "chance": 0.125,
+            "random": 0.05555555555555555,
+            "shuffled": 0.2708333333333333,
+            "echo": 0.8888888888888888,
+            "len": 2.7569444444444446,
+            "vocabulary": 10,
+            "utterances": 43,
+            "reverse": 0.4027777777777778,
+            "silence": 0.06944444444444445,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9166666666666666,
+            "kinds": [
+              50,
+              32,
+              52,
+              10
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9583333333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.3333333333333333,
+            "echo": 0.9583333333333334,
+            "len": 2.9270833333333335,
+            "vocabulary": 7,
+            "utterances": 15,
+            "reverse": 0.0625,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 1,
+          "round": 13,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7777777777777778,
+            "chance": 0.125,
+            "random": 0.06944444444444445,
+            "shuffled": 0.20833333333333334,
+            "echo": 0.8611111111111112,
+            "len": 3.7569444444444446,
+            "vocabulary": 19,
+            "utterances": 95,
+            "reverse": 0.041666666666666664,
+            "silence": 0.027777777777777776,
+            "refusal": 0.041666666666666664,
+            "coverage": 0.9305555555555556,
+            "kinds": [
+              94,
+              42,
+              4,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9583333333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.07291666666666667,
+            "echo": 0.9791666666666666,
+            "len": 3.90625,
+            "vocabulary": 10,
+            "utterances": 37,
+            "reverse": 0.03125,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 2,
+          "round": 14,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8888888888888888,
+            "chance": 0.125,
+            "random": 0.041666666666666664,
+            "shuffled": 0.16666666666666666,
+            "echo": 0.9444444444444444,
+            "len": 3.8125,
+            "vocabulary": 17,
+            "utterances": 85,
+            "reverse": 0.041666666666666664,
+            "silence": 0.027777777777777776,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              92,
+              36,
+              12,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.96875,
+            "len": 3.9375,
+            "vocabulary": 10,
+            "utterances": 36,
+            "reverse": 0.041666666666666664,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 3,
+          "round": 15,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8194444444444444,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.13194444444444445,
+            "echo": 0.9097222222222222,
+            "len": 3.7916666666666665,
+            "vocabulary": 16,
+            "utterances": 78,
+            "reverse": 0.041666666666666664,
+            "silence": 0.034722222222222224,
+            "refusal": 0.027777777777777776,
+            "coverage": 0.9375,
+            "kinds": [
+              73,
+              37,
+              29,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9375,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.125,
+            "echo": 0.9791666666666666,
+            "len": 3.8333333333333335,
+            "vocabulary": 10,
+            "utterances": 40,
+            "reverse": 0.03125,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              70,
+              26,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 4,
+          "round": 16,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8055555555555556,
+            "chance": 0.125,
+            "random": 0.0763888888888889,
+            "shuffled": 0.1736111111111111,
+            "echo": 0.9027777777777778,
+            "len": 3.6666666666666665,
+            "vocabulary": 15,
+            "utterances": 92,
+            "reverse": 0.06944444444444445,
+            "silence": 0.06944444444444445,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9236111111111112,
+            "kinds": [
+              70,
+              37,
+              27,
+              10
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.07291666666666667,
+            "echo": 1,
+            "len": 3.9479166666666665,
+            "vocabulary": 10,
+            "utterances": 36,
+            "reverse": 0.0625,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 1,
+          "round": 17,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8263888888888888,
+            "chance": 0.125,
+            "random": 0.0625,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9444444444444444,
+            "len": 4.659722222222222,
+            "vocabulary": 24,
+            "utterances": 112,
+            "reverse": 0.1111111111111111,
+            "silence": 0.04861111111111111,
+            "refusal": 0,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              104,
+              32,
+              1,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.0625,
+            "echo": 0.9895833333333334,
+            "len": 4.947916666666667,
+            "vocabulary": 12,
+            "utterances": 58,
+            "reverse": 0.07291666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 2,
+          "round": 18,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8125,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.8958333333333334,
+            "len": 4.590277777777778,
+            "vocabulary": 24,
+            "utterances": 113,
+            "reverse": 0.0625,
+            "silence": 0.04861111111111111,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9305555555555556,
+            "kinds": [
+              92,
+              40,
+              5,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9583333333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.041666666666666664,
+            "shuffled": 0.07291666666666667,
+            "echo": 0.9583333333333334,
+            "len": 4.90625,
+            "vocabulary": 12,
+            "utterances": 58,
+            "reverse": 0.10416666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              71,
+              25,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 3,
+          "round": 19,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8611111111111112,
+            "chance": 0.125,
+            "random": 0.006944444444444444,
+            "shuffled": 0.14583333333333334,
+            "echo": 0.9097222222222222,
+            "len": 4.673611111111111,
+            "vocabulary": 16,
+            "utterances": 98,
+            "reverse": 0.11805555555555555,
+            "silence": 0.041666666666666664,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9444444444444444,
+            "kinds": [
+              98,
+              35,
+              5,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.041666666666666664,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9791666666666666,
+            "len": 4.96875,
+            "vocabulary": 12,
+            "utterances": 54,
+            "reverse": 0.08333333333333333,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 4,
+          "round": 20,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.125,
+            "random": 0.05555555555555555,
+            "shuffled": 0.11805555555555555,
+            "echo": 0.9444444444444444,
+            "len": 4.770833333333333,
+            "vocabulary": 19,
+            "utterances": 114,
+            "reverse": 0.11805555555555555,
+            "silence": 0.020833333333333332,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              94,
+              37,
+              10,
+              3
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.041666666666666664,
+            "shuffled": 0.07291666666666667,
+            "echo": 0.96875,
+            "len": 4.96875,
+            "vocabulary": 12,
+            "utterances": 57,
+            "reverse": 0.10416666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 1,
+          "round": 21,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8263888888888888,
+            "chance": 0.125,
+            "random": 0.020833333333333332,
+            "shuffled": 0.1736111111111111,
+            "echo": 0.9375,
+            "len": 4.708333333333333,
+            "vocabulary": 16,
+            "utterances": 118,
+            "reverse": 0.10416666666666667,
+            "silence": 0.020833333333333332,
+            "refusal": 0.027777777777777776,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              101,
+              38,
+              2,
+              3
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.125,
+            "echo": 0.9895833333333334,
+            "len": 4.90625,
+            "vocabulary": 11,
+            "utterances": 50,
+            "reverse": 0.10416666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 2,
+          "round": 22,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7916666666666666,
+            "chance": 0.125,
+            "random": 0.0625,
+            "shuffled": 0.1111111111111111,
+            "echo": 0.9513888888888888,
+            "len": 4.631944444444445,
+            "vocabulary": 20,
+            "utterances": 116,
+            "reverse": 0.06944444444444445,
+            "silence": 0.027777777777777776,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9583333333333334,
+            "kinds": [
+              95,
+              41,
+              4,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9375,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9583333333333334,
+            "len": 4.822916666666667,
+            "vocabulary": 11,
+            "utterances": 57,
+            "reverse": 0.07291666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              68,
+              28,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 3,
+          "round": 23,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8194444444444444,
+            "chance": 0.125,
+            "random": 0.020833333333333332,
+            "shuffled": 0.125,
+            "echo": 0.8888888888888888,
+            "len": 4.513888888888889,
+            "vocabulary": 18,
+            "utterances": 88,
+            "reverse": 0.041666666666666664,
+            "silence": 0.06944444444444445,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9236111111111112,
+            "kinds": [
+              85,
+              39,
+              10,
+              10
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.11458333333333333,
+            "echo": 0.9791666666666666,
+            "len": 4.947916666666667,
+            "vocabulary": 11,
+            "utterances": 48,
+            "reverse": 0.10416666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              71,
+              25,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 4,
+          "round": 24,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8333333333333334,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.125,
+            "echo": 0.9236111111111112,
+            "len": 4.701388888888889,
+            "vocabulary": 15,
+            "utterances": 109,
+            "reverse": 0.09722222222222222,
+            "silence": 0.034722222222222224,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9583333333333334,
+            "kinds": [
+              82,
+              41,
+              16,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0,
+            "shuffled": 0.13541666666666666,
+            "echo": 0.9895833333333334,
+            "len": 4.958333333333333,
+            "vocabulary": 11,
+            "utterances": 47,
+            "reverse": 0.09375,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              72,
+              24,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "finalRules": {
+        "orders": [
+          {
+            "id": 0,
+            "order": "R → A → B → T → M",
+            "strength": 32.844622971718465,
+            "strategies": [
+              143,
+              9,
+              78,
+              10
+            ],
+            "silent": 10,
+            "observed": 1802
+          },
+          {
+            "id": 1,
+            "order": "R → A → B → T → M",
+            "strength": 33.342836404356355,
+            "strategies": [
+              11,
+              216,
+              1,
+              12
+            ],
+            "silent": 12,
+            "observed": 1839
+          },
+          {
+            "id": 2,
+            "order": "R → A → B → T → M",
+            "strength": 31.486344421170106,
+            "strategies": [
+              128,
+              11,
+              89,
+              12
+            ],
+            "silent": 12,
+            "observed": 1864
+          },
+          {
+            "id": 3,
+            "order": "R → A → B → T → M",
+            "strength": 31.63007511523445,
+            "strategies": [
+              12,
+              217,
+              1,
+              10
+            ],
+            "silent": 10,
+            "observed": 1820
+          },
+          {
+            "id": 4,
+            "order": "R → A → B → T → M",
+            "strength": 32.26329212543598,
+            "strategies": [
+              209,
+              18,
+              3,
+              10
+            ],
+            "silent": 10,
+            "observed": 1807
+          },
+          {
+            "id": 5,
+            "order": "R → A → B → T → M",
+            "strength": 32.51488990090824,
+            "strategies": [
+              227,
+              3,
+              2,
+              8
+            ],
+            "silent": 8,
+            "observed": 1835
+          },
+          {
+            "id": 6,
+            "order": "R → A → B → T → M",
+            "strength": 33.093787213593004,
+            "strategies": [
+              218,
+              9,
+              4,
+              9
+            ],
+            "silent": 9,
+            "observed": 1781
+          },
+          {
+            "id": 7,
+            "order": "R → A → B → T → M",
+            "strength": 31.429188797634332,
+            "strategies": [
+              193,
+              7,
+              26,
+              14
+            ],
+            "silent": 14,
+            "observed": 1839
+          },
+          {
+            "id": 8,
+            "order": "R → A → B → T → M",
+            "strength": 32.71466852126489,
+            "strategies": [
+              157,
+              10,
+              62,
+              11
+            ],
+            "silent": 11,
+            "observed": 1783
+          },
+          {
+            "id": 9,
+            "order": "R → A → B → T → M",
+            "strength": 33.34105329101614,
+            "strategies": [
+              195,
+              13,
+              20,
+              12
+            ],
+            "silent": 12,
+            "observed": 1814
+          },
+          {
+            "id": 10,
+            "order": "R → A → B → T → M",
+            "strength": 32.95760320046293,
+            "strategies": [
+              7,
+              223,
+              2,
+              8
+            ],
+            "silent": 8,
+            "observed": 1832
+          },
+          {
+            "id": 11,
+            "order": "R → A → B → T → M",
+            "strength": 32.96071189083782,
+            "strategies": [
+              130,
+              8,
+              93,
+              9
+            ],
+            "silent": 9,
+            "observed": 1835
+          }
+        ],
+        "signs": [
+          {
+            "g": 0,
+            "name": "MARK",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 11
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 1,
+            "name": "REST",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 2,
+            "name": "CROSS",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 3,
+            "name": "RECODE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 4,
+            "name": "SKIN",
+            "votes": [
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 11
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 7,
+            "name": "SEPARATE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 11
+              }
+            ]
+          },
+          {
+            "g": 8,
+            "name": "EXPEL",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 9
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 9,
+            "name": "DEBT",
+            "votes": [
+              {
+                "type": "time",
+                "value": 1,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 10,
+            "name": "SHADE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 7
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 4
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 3,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 12,
+            "name": "DROP",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 13,
+            "name": "SUBSIDY",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 8
+              }
+            ]
+          },
+          {
+            "g": 14,
+            "name": "COVER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 9
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 9
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 15,
+            "name": "BRAID",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 16,
+            "name": "TRIAD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 17,
+            "name": "HOLLOW",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 18,
+            "name": "ORDER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 19,
+            "name": "SCAR",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 1,
+                "count": 9
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 8
+              }
+            ]
+          },
+          {
+            "g": 20,
+            "name": "SEAM",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 21,
+            "name": "TILT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 22,
+            "name": "GAP",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 4
+              },
+              {
+                "type": "relation",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 26,
+            "name": "SUTURE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 10
+              }
+            ]
+          },
+          {
+            "g": 30,
+            "name": "FORK",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 31,
+            "name": "THRESHOLD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 10
+              }
+            ]
+          },
+          {
+            "g": 32,
+            "name": "DOORWAY",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 33,
+            "name": "PERSPECTIVE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 34,
+            "name": "PORT / REFUSE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 5
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 9
+              },
+              {
+                "type": "modality",
+                "value": 0,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 35,
+            "name": "PENUMBRA",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 40,
+            "name": "WINDOW",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 41,
+            "name": "NAND",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 42,
+            "name": "CHOICE-COST",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 4
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 4
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 43,
+            "name": "LIFT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 44,
+            "name": "PLAN",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 46,
+            "name": "REGRET",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 3,
+                "count": 12
+              }
+            ]
+          }
+        ],
+        "strategies": [
+          1630,
+          744,
+          381,
+          125
+        ]
+      }
+    },
+    {
+      "seed": "second encounter",
+      "roundsPerPhase": 4,
+      "baselines": {
+        "1": {
+          "n": 96,
+          "success": 0.07291666666666667,
+          "chance": 0.08333333333333322,
+          "random": 0.07291666666666667,
+          "shuffled": 0.07291666666666667,
+          "echo": 0.08333333333333333,
+          "len": 2.75,
+          "vocabulary": 46,
+          "utterances": 95
+        },
+        "2": {
+          "n": 96,
+          "success": 0.4791666666666667,
+          "chance": 0.08333333333333322,
+          "random": 0.052083333333333336,
+          "shuffled": 0.4791666666666667,
+          "echo": 0.46875,
+          "len": 2,
+          "vocabulary": 4,
+          "utterances": 4,
+          "reverse": 0.4791666666666667,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            96,
+            0,
+            0,
+            0
+          ]
+        },
+        "3": {
+          "n": 96,
+          "success": 0.46875,
+          "chance": 0.08333333333333322,
+          "random": 0.041666666666666664,
+          "shuffled": 0.20833333333333334,
+          "echo": 0.4791666666666667,
+          "len": 3,
+          "vocabulary": 39,
+          "utterances": 92,
+          "reverse": 0,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            88,
+            8,
+            0,
+            0
+          ]
+        },
+        "4": {
+          "n": 96,
+          "success": 0.34375,
+          "chance": 0.08333333333333322,
+          "random": 0.03125,
+          "shuffled": 0.09375,
+          "echo": 0.3333333333333333,
+          "len": 3.96875,
+          "vocabulary": 41,
+          "utterances": 95,
+          "reverse": 0.010416666666666666,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            88,
+            8,
+            0,
+            0
+          ]
+        },
+        "5": {
+          "n": 96,
+          "success": 0.6770833333333334,
+          "chance": 0.08333333333333322,
+          "random": 0,
+          "shuffled": 0.125,
+          "echo": 0.6875,
+          "len": 4.979166666666667,
+          "vocabulary": 42,
+          "utterances": 96,
+          "reverse": 0.010416666666666666,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            88,
+            8,
+            0,
+            0
+          ]
+        },
+        "6": {
+          "n": 96,
+          "success": 0.5833333333333334,
+          "chance": 0.08333333333333322,
+          "random": 0.03125,
+          "shuffled": 0.052083333333333336,
+          "echo": 0.7395833333333334,
+          "len": 4.895833333333333,
+          "vocabulary": 43,
+          "utterances": 95,
+          "reverse": 0,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            77,
+            19,
+            0,
+            0
+          ]
+        }
+      },
+      "report": [
+        {
+          "phase": 1,
+          "phaseRound": 1,
+          "round": 1,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.6597222222222222,
+            "chance": 0.25,
+            "random": 0.20833333333333334,
+            "shuffled": 0.6597222222222222,
+            "echo": 0.8680555555555556,
+            "len": 1.1805555555555556,
+            "vocabulary": 37,
+            "utterances": 53
+          },
+          "test": {
+            "n": 96,
+            "success": 0.7916666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.08333333333333333,
+            "shuffled": 0.7916666666666666,
+            "echo": 0.9166666666666666,
+            "len": 2.875,
+            "vocabulary": 17,
+            "utterances": 92
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 2,
+          "round": 2,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.25,
+            "random": 0.2638888888888889,
+            "shuffled": 0.8402777777777778,
+            "echo": 0.9930555555555556,
+            "len": 1.1458333333333333,
+            "vocabulary": 32,
+            "utterances": 47
+          },
+          "test": {
+            "n": 96,
+            "success": 0.8541666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.8541666666666666,
+            "echo": 0.9479166666666666,
+            "len": 2.8958333333333335,
+            "vocabulary": 12,
+            "utterances": 87
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 3,
+          "round": 3,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.25,
+            "random": 0.2013888888888889,
+            "shuffled": 0.8819444444444444,
+            "echo": 0.9930555555555556,
+            "len": 1.6666666666666667,
+            "vocabulary": 35,
+            "utterances": 86
+          },
+          "test": {
+            "n": 96,
+            "success": 0.875,
+            "chance": 0.08333333333333322,
+            "random": 0.13541666666666666,
+            "shuffled": 0.875,
+            "echo": 0.9270833333333334,
+            "len": 2.90625,
+            "vocabulary": 12,
+            "utterances": 85
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 4,
+          "round": 4,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8958333333333334,
+            "chance": 0.25,
+            "random": 0.2013888888888889,
+            "shuffled": 0.8958333333333334,
+            "echo": 0.9861111111111112,
+            "len": 1.6666666666666667,
+            "vocabulary": 32,
+            "utterances": 84
+          },
+          "test": {
+            "n": 96,
+            "success": 0.90625,
+            "chance": 0.08333333333333322,
+            "random": 0.0625,
+            "shuffled": 0.90625,
+            "echo": 0.8958333333333334,
+            "len": 2.8958333333333335,
+            "vocabulary": 12,
+            "utterances": 89
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 1,
+          "round": 5,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.08333333333333344,
+            "random": 0.05555555555555555,
+            "shuffled": 0.5,
+            "echo": 0.9513888888888888,
+            "len": 1.9097222222222223,
+            "vocabulary": 9,
+            "utterances": 15,
+            "reverse": 0.034722222222222224,
+            "silence": 0.041666666666666664,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              104,
+              8,
+              26,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.125,
+            "shuffled": 0.5104166666666666,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 2,
+          "round": 6,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9097222222222222,
+            "chance": 0.08333333333333344,
+            "random": 0.1111111111111111,
+            "shuffled": 0.4513888888888889,
+            "echo": 0.9652777777777778,
+            "len": 1.9305555555555556,
+            "vocabulary": 13,
+            "utterances": 15,
+            "reverse": 0.020833333333333332,
+            "silence": 0.034722222222222224,
+            "refusal": 0,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              99,
+              8,
+              32,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.052083333333333336,
+            "shuffled": 0.5104166666666666,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 3,
+          "round": 7,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.9027777777777778,
+            "chance": 0.08333333333333344,
+            "random": 0.1111111111111111,
+            "shuffled": 0.5416666666666666,
+            "echo": 0.9375,
+            "len": 1.9166666666666667,
+            "vocabulary": 9,
+            "utterances": 13,
+            "reverse": 0.020833333333333332,
+            "silence": 0.041666666666666664,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9375,
+            "kinds": [
+              85,
+              7,
+              46,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.09375,
+            "shuffled": 0.5104166666666666,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 4,
+          "round": 8,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.08333333333333344,
+            "random": 0.0625,
+            "shuffled": 0.4583333333333333,
+            "echo": 0.9375,
+            "len": 1.9027777777777777,
+            "vocabulary": 8,
+            "utterances": 13,
+            "reverse": 0.041666666666666664,
+            "silence": 0.04861111111111111,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9375,
+            "kinds": [
+              74,
+              4,
+              59,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.07291666666666667,
+            "shuffled": 0.5104166666666666,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 1,
+          "round": 9,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8263888888888888,
+            "chance": 0.125,
+            "random": 0.09722222222222222,
+            "shuffled": 0.3263888888888889,
+            "echo": 0.875,
+            "len": 2.7708333333333335,
+            "vocabulary": 19,
+            "utterances": 54,
+            "reverse": 0.020833333333333332,
+            "silence": 0.0625,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9166666666666666,
+            "kinds": [
+              111,
+              14,
+              10,
+              9
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.041666666666666664,
+            "shuffled": 0.16666666666666666,
+            "echo": 1,
+            "len": 2.96875,
+            "vocabulary": 8,
+            "utterances": 14,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 2,
+          "round": 10,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9027777777777778,
+            "chance": 0.125,
+            "random": 0.09722222222222222,
+            "shuffled": 0.2638888888888889,
+            "echo": 0.9375,
+            "len": 2.8402777777777777,
+            "vocabulary": 11,
+            "utterances": 41,
+            "reverse": 0.006944444444444444,
+            "silence": 0.04861111111111111,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9444444444444444,
+            "kinds": [
+              87,
+              10,
+              40,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.23958333333333334,
+            "echo": 1,
+            "len": 2.9479166666666665,
+            "vocabulary": 8,
+            "utterances": 16,
+            "reverse": 0.010416666666666666,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 3,
+          "round": 11,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.875,
+            "chance": 0.125,
+            "random": 0.1111111111111111,
+            "shuffled": 0.2222222222222222,
+            "echo": 0.9166666666666666,
+            "len": 2.7777777777777777,
+            "vocabulary": 10,
+            "utterances": 41,
+            "reverse": 0.013888888888888888,
+            "silence": 0.06944444444444445,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9236111111111112,
+            "kinds": [
+              62,
+              11,
+              61,
+              10
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.28125,
+            "echo": 1,
+            "len": 2.9791666666666665,
+            "vocabulary": 8,
+            "utterances": 13,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 4,
+          "round": 12,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9166666666666666,
+            "chance": 0.125,
+            "random": 0.0763888888888889,
+            "shuffled": 0.2013888888888889,
+            "echo": 0.9375,
+            "len": 2.8333333333333335,
+            "vocabulary": 9,
+            "utterances": 39,
+            "reverse": 0.006944444444444444,
+            "silence": 0.05555555555555555,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9375,
+            "kinds": [
+              58,
+              2,
+              76,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.0625,
+            "shuffled": 0.23958333333333334,
+            "echo": 1,
+            "len": 3,
+            "vocabulary": 8,
+            "utterances": 12,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 1,
+          "round": 13,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7986111111111112,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.8819444444444444,
+            "len": 3.6944444444444446,
+            "vocabulary": 16,
+            "utterances": 92,
+            "reverse": 0.04861111111111111,
+            "silence": 0.05555555555555555,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9305555555555556,
+            "kinds": [
+              114,
+              20,
+              2,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9895833333333334,
+            "len": 3.9791666666666665,
+            "vocabulary": 10,
+            "utterances": 32,
+            "reverse": 0.010416666666666666,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 2,
+          "round": 14,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8333333333333334,
+            "chance": 0.125,
+            "random": 0.06944444444444445,
+            "shuffled": 0.19444444444444445,
+            "echo": 0.9166666666666666,
+            "len": 3.7847222222222223,
+            "vocabulary": 23,
+            "utterances": 90,
+            "reverse": 0.0625,
+            "silence": 0.041666666666666664,
+            "refusal": 0.041666666666666664,
+            "coverage": 0.9166666666666666,
+            "kinds": [
+              116,
+              12,
+              10,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.14583333333333334,
+            "echo": 0.96875,
+            "len": 3.9895833333333335,
+            "vocabulary": 10,
+            "utterances": 32,
+            "reverse": 0.010416666666666666,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 3,
+          "round": 15,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8333333333333334,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.125,
+            "echo": 0.9375,
+            "len": 3.7708333333333335,
+            "vocabulary": 23,
+            "utterances": 79,
+            "reverse": 0.013888888888888888,
+            "silence": 0.027777777777777776,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              92,
+              10,
+              38,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9895833333333334,
+            "len": 3.9583333333333335,
+            "vocabulary": 10,
+            "utterances": 32,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              87,
+              9,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 4,
+          "round": 16,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.875,
+            "chance": 0.125,
+            "random": 0.013888888888888888,
+            "shuffled": 0.13194444444444445,
+            "echo": 0.9583333333333334,
+            "len": 3.8402777777777777,
+            "vocabulary": 20,
+            "utterances": 87,
+            "reverse": 0.05555555555555555,
+            "silence": 0.034722222222222224,
+            "refusal": 0,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              81,
+              8,
+              50,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.10416666666666667,
+            "echo": 1,
+            "len": 3.9791666666666665,
+            "vocabulary": 10,
+            "utterances": 32,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 1,
+          "round": 17,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8125,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.0763888888888889,
+            "echo": 0.9166666666666666,
+            "len": 4.666666666666667,
+            "vocabulary": 20,
+            "utterances": 116,
+            "reverse": 0.020833333333333332,
+            "silence": 0.041666666666666664,
+            "refusal": 0.027777777777777776,
+            "coverage": 0.9305555555555556,
+            "kinds": [
+              119,
+              17,
+              2,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.96875,
+            "len": 4.989583333333333,
+            "vocabulary": 12,
+            "utterances": 53,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 2,
+          "round": 18,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8194444444444444,
+            "chance": 0.125,
+            "random": 0.027777777777777776,
+            "shuffled": 0.0763888888888889,
+            "echo": 0.9583333333333334,
+            "len": 4.715277777777778,
+            "vocabulary": 23,
+            "utterances": 116,
+            "reverse": 0.034722222222222224,
+            "silence": 0.027777777777777776,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              116,
+              20,
+              4,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.041666666666666664,
+            "shuffled": 0.11458333333333333,
+            "echo": 0.9895833333333334,
+            "len": 4.947916666666667,
+            "vocabulary": 12,
+            "utterances": 55,
+            "reverse": 0.010416666666666666,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              88,
+              8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 3,
+          "round": 19,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.09722222222222222,
+            "echo": 0.9097222222222222,
+            "len": 4.541666666666667,
+            "vocabulary": 19,
+            "utterances": 89,
+            "reverse": 0.034722222222222224,
+            "silence": 0.06944444444444445,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9236111111111112,
+            "kinds": [
+              97,
+              23,
+              14,
+              10
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9895833333333334,
+            "len": 4.958333333333333,
+            "vocabulary": 12,
+            "utterances": 55,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              80,
+              16,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 4,
+          "round": 20,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.125,
+            "random": 0.027777777777777776,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9444444444444444,
+            "len": 4.770833333333333,
+            "vocabulary": 21,
+            "utterances": 115,
+            "reverse": 0.041666666666666664,
+            "silence": 0.027777777777777776,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9583333333333334,
+            "kinds": [
+              101,
+              30,
+              9,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9479166666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.11458333333333333,
+            "echo": 0.9583333333333334,
+            "len": 4.84375,
+            "vocabulary": 12,
+            "utterances": 58,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              80,
+              16,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 1,
+          "round": 21,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9583333333333334,
+            "len": 4.756944444444445,
+            "vocabulary": 22,
+            "utterances": 110,
+            "reverse": 0.034722222222222224,
+            "silence": 0.020833333333333332,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9722222222222222,
+            "kinds": [
+              110,
+              29,
+              2,
+              3
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.0625,
+            "echo": 1,
+            "len": 4.947916666666667,
+            "vocabulary": 12,
+            "utterances": 56,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              79,
+              17,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 2,
+          "round": 22,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8055555555555556,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9375,
+            "len": 4.520833333333333,
+            "vocabulary": 23,
+            "utterances": 115,
+            "reverse": 0.041666666666666664,
+            "silence": 0.04861111111111111,
+            "refusal": 0,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              99,
+              29,
+              9,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.08333333333333333,
+            "echo": 1,
+            "len": 4.989583333333333,
+            "vocabulary": 12,
+            "utterances": 53,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              87,
+              9,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 3,
+          "round": 23,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.125,
+            "random": 0.041666666666666664,
+            "shuffled": 0.09722222222222222,
+            "echo": 0.9027777777777778,
+            "len": 4.583333333333333,
+            "vocabulary": 23,
+            "utterances": 82,
+            "reverse": 0.034722222222222224,
+            "silence": 0.04861111111111111,
+            "refusal": 0.027777777777777776,
+            "coverage": 0.9236111111111112,
+            "kinds": [
+              98,
+              12,
+              27,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9791666666666666,
+            "len": 4.895833333333333,
+            "vocabulary": 12,
+            "utterances": 55,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              78,
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 4,
+          "round": 24,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9027777777777778,
+            "chance": 0.125,
+            "random": 0.05555555555555555,
+            "shuffled": 0.1111111111111111,
+            "echo": 0.9652777777777778,
+            "len": 4.819444444444445,
+            "vocabulary": 20,
+            "utterances": 104,
+            "reverse": 0.041666666666666664,
+            "silence": 0.013888888888888888,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              107,
+              15,
+              20,
+              2
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.09375,
+            "echo": 0.9791666666666666,
+            "len": 4.96875,
+            "vocabulary": 12,
+            "utterances": 55,
+            "reverse": 0.010416666666666666,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              85,
+              11,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "finalRules": {
+        "orders": [
+          {
+            "id": 0,
+            "order": "A → T → M → R → B",
+            "strength": 33.795963137581985,
+            "strategies": [
+              216,
+              11,
+              2,
+              11
+            ],
+            "silent": 11,
+            "observed": 1848
+          },
+          {
+            "id": 1,
+            "order": "A → T → M → R → B",
+            "strength": 35.08842098014644,
+            "strategies": [
+              149,
+              9,
+              72,
+              10
+            ],
+            "silent": 10,
+            "observed": 1788
+          },
+          {
+            "id": 2,
+            "order": "A → T → M → R → B",
+            "strength": 33.90397493200937,
+            "strategies": [
+              196,
+              8,
+              23,
+              13
+            ],
+            "silent": 13,
+            "observed": 1827
+          },
+          {
+            "id": 3,
+            "order": "A → T → M → R → B",
+            "strength": 34.5998839814112,
+            "strategies": [
+              214,
+              13,
+              2,
+              11
+            ],
+            "silent": 11,
+            "observed": 1828
+          },
+          {
+            "id": 4,
+            "order": "A → T → M → R → B",
+            "strength": 34.349326648770926,
+            "strategies": [
+              185,
+              9,
+              35,
+              11
+            ],
+            "silent": 11,
+            "observed": 1831
+          },
+          {
+            "id": 5,
+            "order": "A → T → M → R → B",
+            "strength": 32.27725082350895,
+            "strategies": [
+              215,
+              18,
+              1,
+              6
+            ],
+            "silent": 6,
+            "observed": 1850
+          },
+          {
+            "id": 6,
+            "order": "A → T → M → R → B",
+            "strength": 33.77425954539203,
+            "strategies": [
+              111,
+              16,
+              103,
+              10
+            ],
+            "silent": 10,
+            "observed": 1813
+          },
+          {
+            "id": 7,
+            "order": "A → T → M → R → B",
+            "strength": 32.28733544799324,
+            "strategies": [
+              132,
+              7,
+              89,
+              12
+            ],
+            "silent": 12,
+            "observed": 1838
+          },
+          {
+            "id": 8,
+            "order": "A → T → M → R → B",
+            "strength": 33.34298375321781,
+            "strategies": [
+              174,
+              12,
+              42,
+              12
+            ],
+            "silent": 12,
+            "observed": 1842
+          },
+          {
+            "id": 9,
+            "order": "A → T → M → R → B",
+            "strength": 35.19539801475706,
+            "strategies": [
+              11,
+              122,
+              94,
+              13
+            ],
+            "silent": 13,
+            "observed": 1834
+          },
+          {
+            "id": 10,
+            "order": "A → T → M → R → B",
+            "strength": 33.50508561117252,
+            "strategies": [
+              112,
+              55,
+              68,
+              5
+            ],
+            "silent": 5,
+            "observed": 1796
+          },
+          {
+            "id": 11,
+            "order": "A → T → M → R → B",
+            "strength": 34.25334324646985,
+            "strategies": [
+              215,
+              9,
+              6,
+              10
+            ],
+            "silent": 10,
+            "observed": 1837
+          }
+        ],
+        "signs": [
+          {
+            "g": 1,
+            "name": "REST",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 10
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 3,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 2,
+            "name": "CROSS",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 4,
+            "name": "SKIN",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 4
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 4
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 5,
+            "name": "BLOCK",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 5
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 5
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 6,
+            "name": "SURVIVE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 9,
+            "name": "DEBT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 7
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 6
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 10,
+            "name": "SHADE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 11
+              }
+            ]
+          },
+          {
+            "g": 12,
+            "name": "DROP",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 14,
+            "name": "COVER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 6
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 11
+              }
+            ]
+          },
+          {
+            "g": 15,
+            "name": "BRAID",
+            "votes": [
+              {
+                "type": "time",
+                "value": 0,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 16,
+            "name": "TRIAD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 11
+              }
+            ]
+          },
+          {
+            "g": 17,
+            "name": "HOLLOW",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 18,
+            "name": "ORDER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 19,
+            "name": "SCAR",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 1,
+                "count": 10
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 8
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 20,
+            "name": "SEAM",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 21,
+            "name": "TILT",
+            "votes": [
+              {
+                "type": "time",
+                "value": 0,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 3,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 22,
+            "name": "GAP",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 23,
+            "name": "CROWN",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 27,
+            "name": "FOLD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 28,
+            "name": "PORT",
+            "votes": [
+              {
+                "type": "relation",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 29,
+            "name": "HORIZON",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 5
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 0,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 30,
+            "name": "FORK",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 34,
+            "name": "PORT / REFUSE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 35,
+            "name": "PENUMBRA",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 10
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 36,
+            "name": "CROSS-SHADOW",
+            "votes": [
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 38,
+            "name": "GATHER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 11
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 39,
+            "name": "CAPACITY",
+            "votes": [
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 40,
+            "name": "WINDOW",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 41,
+            "name": "NAND",
+            "votes": [
+              {
+                "type": "time",
+                "value": 2,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 42,
+            "name": "CHOICE-COST",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 43,
+            "name": "LIFT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 9
+              }
+            ]
+          }
+        ],
+        "strategies": [
+          1930,
+          289,
+          537,
+          124
+        ]
+      }
+    },
+    {
+      "seed": "third encounter",
+      "roundsPerPhase": 4,
+      "baselines": {
+        "1": {
+          "n": 96,
+          "success": 0.09375,
+          "chance": 0.08333333333333322,
+          "random": 0.09375,
+          "shuffled": 0.09375,
+          "echo": 0.08333333333333333,
+          "len": 2.7708333333333335,
+          "vocabulary": 47,
+          "utterances": 95
+        },
+        "2": {
+          "n": 96,
+          "success": 0.4895833333333333,
+          "chance": 0.08333333333333322,
+          "random": 0.10416666666666667,
+          "shuffled": 0.4895833333333333,
+          "echo": 0.46875,
+          "len": 2,
+          "vocabulary": 4,
+          "utterances": 4,
+          "reverse": 0.4895833333333333,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            96,
+            0,
+            0,
+            0
+          ]
+        },
+        "3": {
+          "n": 96,
+          "success": 0.34375,
+          "chance": 0.08333333333333322,
+          "random": 0.0625,
+          "shuffled": 0.14583333333333334,
+          "echo": 0.40625,
+          "len": 2.8854166666666665,
+          "vocabulary": 40,
+          "utterances": 92,
+          "reverse": 0.010416666666666666,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            56,
+            40,
+            0,
+            0
+          ]
+        },
+        "4": {
+          "n": 96,
+          "success": 0.3333333333333333,
+          "chance": 0.08333333333333322,
+          "random": 0.020833333333333332,
+          "shuffled": 0.10416666666666667,
+          "echo": 0.4583333333333333,
+          "len": 3.9583333333333335,
+          "vocabulary": 36,
+          "utterances": 94,
+          "reverse": 0.010416666666666666,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            64,
+            32,
+            0,
+            0
+          ]
+        },
+        "5": {
+          "n": 96,
+          "success": 0.7083333333333334,
+          "chance": 0.08333333333333322,
+          "random": 0.020833333333333332,
+          "shuffled": 0.11458333333333333,
+          "echo": 0.6666666666666666,
+          "len": 4.989583333333333,
+          "vocabulary": 40,
+          "utterances": 95,
+          "reverse": 0,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            64,
+            32,
+            0,
+            0
+          ]
+        },
+        "6": {
+          "n": 96,
+          "success": 0.6875,
+          "chance": 0.08333333333333322,
+          "random": 0.03125,
+          "shuffled": 0.11458333333333333,
+          "echo": 0.6979166666666666,
+          "len": 4.895833333333333,
+          "vocabulary": 41,
+          "utterances": 95,
+          "reverse": 0.0625,
+          "silence": 0,
+          "refusal": 0,
+          "coverage": 1,
+          "kinds": [
+            62,
+            34,
+            0,
+            0
+          ]
+        }
+      },
+      "report": [
+        {
+          "phase": 1,
+          "phaseRound": 1,
+          "round": 1,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.6458333333333334,
+            "chance": 0.25,
+            "random": 0.2361111111111111,
+            "shuffled": 0.6458333333333334,
+            "echo": 0.8541666666666666,
+            "len": 1.1666666666666667,
+            "vocabulary": 38,
+            "utterances": 52
+          },
+          "test": {
+            "n": 96,
+            "success": 0.8020833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.09375,
+            "shuffled": 0.8020833333333334,
+            "echo": 0.8541666666666666,
+            "len": 2.7083333333333335,
+            "vocabulary": 17,
+            "utterances": 82
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 2,
+          "round": 2,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.25,
+            "random": 0.24305555555555555,
+            "shuffled": 0.8402777777777778,
+            "echo": 0.9791666666666666,
+            "len": 1.125,
+            "vocabulary": 32,
+            "utterances": 41
+          },
+          "test": {
+            "n": 96,
+            "success": 0.8020833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.08333333333333333,
+            "shuffled": 0.8020833333333334,
+            "echo": 0.9375,
+            "len": 2.6979166666666665,
+            "vocabulary": 12,
+            "utterances": 77
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 3,
+          "round": 3,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.25,
+            "random": 0.2152777777777778,
+            "shuffled": 0.8819444444444444,
+            "echo": 0.9791666666666666,
+            "len": 1.6388888888888888,
+            "vocabulary": 35,
+            "utterances": 82
+          },
+          "test": {
+            "n": 96,
+            "success": 0.8645833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.09375,
+            "shuffled": 0.8645833333333334,
+            "echo": 0.9479166666666666,
+            "len": 2.6979166666666665,
+            "vocabulary": 11,
+            "utterances": 79
+          }
+        },
+        {
+          "phase": 1,
+          "phaseRound": 4,
+          "round": 4,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8888888888888888,
+            "chance": 0.25,
+            "random": 0.22916666666666666,
+            "shuffled": 0.8888888888888888,
+            "echo": 0.9861111111111112,
+            "len": 1.5902777777777777,
+            "vocabulary": 28,
+            "utterances": 74
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9270833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.09375,
+            "shuffled": 0.9270833333333334,
+            "echo": 0.96875,
+            "len": 2.6979166666666665,
+            "vocabulary": 11,
+            "utterances": 76
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 1,
+          "round": 5,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8472222222222222,
+            "chance": 0.08333333333333344,
+            "random": 0.09027777777777778,
+            "shuffled": 0.3958333333333333,
+            "echo": 0.9027777777777778,
+            "len": 1.8888888888888888,
+            "vocabulary": 10,
+            "utterances": 15,
+            "reverse": 0.027777777777777776,
+            "silence": 0.05555555555555555,
+            "refusal": 0.041666666666666664,
+            "coverage": 0.9027777777777778,
+            "kinds": [
+              70,
+              33,
+              33,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.08333333333333333,
+            "shuffled": 0.5,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              56,
+              40,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 2,
+          "round": 6,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.08333333333333344,
+            "random": 0.06944444444444445,
+            "shuffled": 0.4444444444444444,
+            "echo": 0.9375,
+            "len": 1.875,
+            "vocabulary": 9,
+            "utterances": 13,
+            "reverse": 0.027777777777777776,
+            "silence": 0.0625,
+            "refusal": 0,
+            "coverage": 0.9375,
+            "kinds": [
+              46,
+              37,
+              52,
+              9
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.10416666666666667,
+            "shuffled": 0.5,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              56,
+              40,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 3,
+          "round": 7,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.9166666666666666,
+            "chance": 0.08333333333333344,
+            "random": 0.06944444444444445,
+            "shuffled": 0.4930555555555556,
+            "echo": 0.9722222222222222,
+            "len": 1.9722222222222223,
+            "vocabulary": 8,
+            "utterances": 14,
+            "reverse": 0.034722222222222224,
+            "silence": 0.013888888888888888,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9722222222222222,
+            "kinds": [
+              47,
+              38,
+              57,
+              2
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.09375,
+            "shuffled": 0.5,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "phaseRound": 4,
+          "round": 8,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9166666666666666,
+            "chance": 0.08333333333333344,
+            "random": 0.08333333333333333,
+            "shuffled": 0.4722222222222222,
+            "echo": 0.9444444444444444,
+            "len": 1.9027777777777777,
+            "vocabulary": 5,
+            "utterances": 10,
+            "reverse": 0.020833333333333332,
+            "silence": 0.04861111111111111,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9444444444444444,
+            "kinds": [
+              39,
+              39,
+              59,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.07291666666666667,
+            "shuffled": 0.5,
+            "echo": 1,
+            "len": 2,
+            "vocabulary": 4,
+            "utterances": 4,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              56,
+              40,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 1,
+          "round": 9,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8055555555555556,
+            "chance": 0.125,
+            "random": 0.09027777777777778,
+            "shuffled": 0.2777777777777778,
+            "echo": 0.9027777777777778,
+            "len": 2.798611111111111,
+            "vocabulary": 15,
+            "utterances": 59,
+            "reverse": 0.05555555555555555,
+            "silence": 0.034722222222222224,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9513888888888888,
+            "kinds": [
+              70,
+              55,
+              14,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.22916666666666666,
+            "echo": 0.9791666666666666,
+            "len": 2.9375,
+            "vocabulary": 8,
+            "utterances": 16,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              66,
+              30,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 2,
+          "round": 10,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.9027777777777778,
+            "chance": 0.125,
+            "random": 0.09722222222222222,
+            "shuffled": 0.25,
+            "echo": 0.9513888888888888,
+            "len": 2.8958333333333335,
+            "vocabulary": 13,
+            "utterances": 50,
+            "reverse": 0.020833333333333332,
+            "silence": 0.027777777777777776,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              68,
+              34,
+              38,
+              4
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.19791666666666666,
+            "echo": 0.9375,
+            "len": 2.9583333333333335,
+            "vocabulary": 8,
+            "utterances": 15,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 3,
+          "round": 11,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.125,
+            "random": 0.09027777777777778,
+            "shuffled": 0.2708333333333333,
+            "echo": 0.9097222222222222,
+            "len": 2.8402777777777777,
+            "vocabulary": 9,
+            "utterances": 36,
+            "reverse": 0.013888888888888888,
+            "silence": 0.041666666666666664,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9375,
+            "kinds": [
+              50,
+              22,
+              66,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9479166666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.052083333333333336,
+            "shuffled": 0.16666666666666666,
+            "echo": 0.9583333333333334,
+            "len": 2.8854166666666665,
+            "vocabulary": 8,
+            "utterances": 19,
+            "reverse": 0.010416666666666666,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "phaseRound": 4,
+          "round": 12,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8819444444444444,
+            "chance": 0.125,
+            "random": 0.0625,
+            "shuffled": 0.2708333333333333,
+            "echo": 0.9236111111111112,
+            "len": 2.763888888888889,
+            "vocabulary": 12,
+            "utterances": 48,
+            "reverse": 0.013888888888888888,
+            "silence": 0.0625,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9305555555555556,
+            "kinds": [
+              47,
+              27,
+              61,
+              9
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9479166666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.08333333333333333,
+            "shuffled": 0.3020833333333333,
+            "echo": 0.9479166666666666,
+            "len": 2.8125,
+            "vocabulary": 8,
+            "utterances": 23,
+            "reverse": 0.020833333333333332,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 1,
+          "round": 13,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7777777777777778,
+            "chance": 0.125,
+            "random": 0.041666666666666664,
+            "shuffled": 0.13194444444444445,
+            "echo": 0.8888888888888888,
+            "len": 3.6527777777777777,
+            "vocabulary": 28,
+            "utterances": 97,
+            "reverse": 0.020833333333333332,
+            "silence": 0.04861111111111111,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9375,
+            "kinds": [
+              83,
+              47,
+              7,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9895833333333334,
+            "len": 3.9583333333333335,
+            "vocabulary": 11,
+            "utterances": 33,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 2,
+          "round": 14,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8194444444444444,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.1388888888888889,
+            "echo": 0.8819444444444444,
+            "len": 3.513888888888889,
+            "vocabulary": 21,
+            "utterances": 82,
+            "reverse": 0.006944444444444444,
+            "silence": 0.10416666666666667,
+            "refusal": 0,
+            "coverage": 0.8958333333333334,
+            "kinds": [
+              79,
+              39,
+              11,
+              15
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.0625,
+            "echo": 0.9895833333333334,
+            "len": 3.9479166666666665,
+            "vocabulary": 11,
+            "utterances": 35,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 3,
+          "round": 15,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.09027777777777778,
+            "echo": 0.9236111111111112,
+            "len": 3.673611111111111,
+            "vocabulary": 22,
+            "utterances": 70,
+            "reverse": 0.034722222222222224,
+            "silence": 0.04861111111111111,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9375,
+            "kinds": [
+              60,
+              37,
+              40,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9166666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0,
+            "shuffled": 0.1875,
+            "echo": 0.9479166666666666,
+            "len": 3.8125,
+            "vocabulary": 11,
+            "utterances": 42,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "phaseRound": 4,
+          "round": 16,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8402777777777778,
+            "chance": 0.125,
+            "random": 0.05555555555555555,
+            "shuffled": 0.11805555555555555,
+            "echo": 0.9027777777777778,
+            "len": 3.6805555555555554,
+            "vocabulary": 18,
+            "utterances": 89,
+            "reverse": 0.006944444444444444,
+            "silence": 0.0625,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9166666666666666,
+            "kinds": [
+              52,
+              33,
+              50,
+              9
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 1,
+            "chance": 0.08333333333333322,
+            "random": 0.041666666666666664,
+            "shuffled": 0.125,
+            "echo": 1,
+            "len": 3.9583333333333335,
+            "vocabulary": 11,
+            "utterances": 34,
+            "reverse": 0,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 1,
+          "round": 17,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8263888888888888,
+            "chance": 0.125,
+            "random": 0.013888888888888888,
+            "shuffled": 0.09027777777777778,
+            "echo": 0.9097222222222222,
+            "len": 4.479166666666667,
+            "vocabulary": 32,
+            "utterances": 115,
+            "reverse": 0.09722222222222222,
+            "silence": 0.034722222222222224,
+            "refusal": 0,
+            "coverage": 0.9652777777777778,
+            "kinds": [
+              85,
+              48,
+              6,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9583333333333334,
+            "chance": 0.08333333333333322,
+            "random": 0,
+            "shuffled": 0.03125,
+            "echo": 0.9791666666666666,
+            "len": 4.864583333333333,
+            "vocabulary": 14,
+            "utterances": 53,
+            "reverse": 0.07291666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              62,
+              34,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 2,
+          "round": 18,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8333333333333334,
+            "chance": 0.125,
+            "random": 0.020833333333333332,
+            "shuffled": 0.041666666666666664,
+            "echo": 0.8958333333333334,
+            "len": 4.506944444444445,
+            "vocabulary": 23,
+            "utterances": 115,
+            "reverse": 0.05555555555555555,
+            "silence": 0.05555555555555555,
+            "refusal": 0,
+            "coverage": 0.9444444444444444,
+            "kinds": [
+              86,
+              49,
+              1,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9479166666666666,
+            "chance": 0.08333333333333322,
+            "random": 0,
+            "shuffled": 0.0625,
+            "echo": 0.9791666666666666,
+            "len": 4.864583333333333,
+            "vocabulary": 14,
+            "utterances": 54,
+            "reverse": 0.08333333333333333,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              61,
+              35,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 3,
+          "round": 19,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.8541666666666666,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.9375,
+            "len": 4.652777777777778,
+            "vocabulary": 20,
+            "utterances": 82,
+            "reverse": 0.09722222222222222,
+            "silence": 0.04861111111111111,
+            "refusal": 0.013888888888888888,
+            "coverage": 0.9375,
+            "kinds": [
+              79,
+              48,
+              10,
+              7
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9895833333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.052083333333333336,
+            "shuffled": 0.052083333333333336,
+            "echo": 0.96875,
+            "len": 4.96875,
+            "vocabulary": 14,
+            "utterances": 51,
+            "reverse": 0.07291666666666667,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 5,
+          "phaseRound": 4,
+          "round": 20,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8194444444444444,
+            "chance": 0.125,
+            "random": 0.034722222222222224,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9027777777777778,
+            "len": 4.513888888888889,
+            "vocabulary": 18,
+            "utterances": 101,
+            "reverse": 0.0625,
+            "silence": 0.0625,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9166666666666666,
+            "kinds": [
+              71,
+              42,
+              22,
+              9
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.96875,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.07291666666666667,
+            "echo": 0.9895833333333334,
+            "len": 4.927083333333333,
+            "vocabulary": 14,
+            "utterances": 52,
+            "reverse": 0.08333333333333333,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              62,
+              34,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 1,
+          "round": 21,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7916666666666666,
+            "chance": 0.125,
+            "random": 0.0763888888888889,
+            "shuffled": 0.1111111111111111,
+            "echo": 0.875,
+            "len": 4.520833333333333,
+            "vocabulary": 24,
+            "utterances": 114,
+            "reverse": 0.0763888888888889,
+            "silence": 0.0625,
+            "refusal": 0.027777777777777776,
+            "coverage": 0.9097222222222222,
+            "kinds": [
+              85,
+              49,
+              1,
+              9
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.03125,
+            "echo": 0.9375,
+            "len": 4.916666666666667,
+            "vocabulary": 14,
+            "utterances": 50,
+            "reverse": 0.08333333333333333,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 2,
+          "round": 22,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.8263888888888888,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9097222222222222,
+            "len": 4.611111111111111,
+            "vocabulary": 20,
+            "utterances": 118,
+            "reverse": 0.06944444444444445,
+            "silence": 0.041666666666666664,
+            "refusal": 0.020833333333333332,
+            "coverage": 0.9375,
+            "kinds": [
+              88,
+              46,
+              4,
+              6
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9479166666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.020833333333333332,
+            "shuffled": 0.10416666666666667,
+            "echo": 0.96875,
+            "len": 4.875,
+            "vocabulary": 14,
+            "utterances": 52,
+            "reverse": 0.052083333333333336,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 3,
+          "round": 23,
+          "K": "threshold",
+          "training": {
+            "n": 144,
+            "success": 0.75,
+            "chance": 0.125,
+            "random": 0.04861111111111111,
+            "shuffled": 0.09027777777777778,
+            "echo": 0.9097222222222222,
+            "len": 4.597222222222222,
+            "vocabulary": 32,
+            "utterances": 102,
+            "reverse": 0.11805555555555555,
+            "silence": 0.034722222222222224,
+            "refusal": 0.006944444444444444,
+            "coverage": 0.9583333333333334,
+            "kinds": [
+              82,
+              45,
+              12,
+              5
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9791666666666666,
+            "chance": 0.08333333333333322,
+            "random": 0.010416666666666666,
+            "shuffled": 0.08333333333333333,
+            "echo": 0.9583333333333334,
+            "len": 4.885416666666667,
+            "vocabulary": 14,
+            "utterances": 51,
+            "reverse": 0.11458333333333333,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              63,
+              33,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "phase": 6,
+          "phaseRound": 4,
+          "round": 24,
+          "K": "",
+          "training": {
+            "n": 144,
+            "success": 0.7847222222222222,
+            "chance": 0.125,
+            "random": 0.020833333333333332,
+            "shuffled": 0.0763888888888889,
+            "echo": 0.8888888888888888,
+            "len": 4.576388888888889,
+            "vocabulary": 20,
+            "utterances": 111,
+            "reverse": 0.08333333333333333,
+            "silence": 0.05555555555555555,
+            "refusal": 0.034722222222222224,
+            "coverage": 0.9097222222222222,
+            "kinds": [
+              79,
+              40,
+              17,
+              8
+            ]
+          },
+          "test": {
+            "n": 96,
+            "success": 0.9583333333333334,
+            "chance": 0.08333333333333322,
+            "random": 0.03125,
+            "shuffled": 0.0625,
+            "echo": 0.9791666666666666,
+            "len": 4.916666666666667,
+            "vocabulary": 14,
+            "utterances": 52,
+            "reverse": 0.11458333333333333,
+            "silence": 0,
+            "refusal": 0,
+            "coverage": 1,
+            "kinds": [
+              64,
+              32,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "finalRules": {
+        "orders": [
+          {
+            "id": 0,
+            "order": "B → R → T → A → M",
+            "strength": 33.59991299237154,
+            "strategies": [
+              125,
+              10,
+              93,
+              12
+            ],
+            "silent": 12,
+            "observed": 1819
+          },
+          {
+            "id": 1,
+            "order": "B → R → T → A → M",
+            "strength": 34.37596586629476,
+            "strategies": [
+              8,
+              165,
+              58,
+              9
+            ],
+            "silent": 9,
+            "observed": 1826
+          },
+          {
+            "id": 2,
+            "order": "B → R → T → A → M",
+            "strength": 32.76087909111804,
+            "strategies": [
+              12,
+              207,
+              3,
+              18
+            ],
+            "silent": 18,
+            "observed": 1867
+          },
+          {
+            "id": 3,
+            "order": "B → R → T → A → M",
+            "strength": 32.37857526909311,
+            "strategies": [
+              9,
+              216,
+              8,
+              7
+            ],
+            "silent": 7,
+            "observed": 1794
+          },
+          {
+            "id": 4,
+            "order": "B → R → T → A → M",
+            "strength": 31.078706002004523,
+            "strategies": [
+              215,
+              13,
+              1,
+              11
+            ],
+            "silent": 11,
+            "observed": 1840
+          },
+          {
+            "id": 5,
+            "order": "B → R → T → A → M",
+            "strength": 33.78286538751482,
+            "strategies": [
+              135,
+              8,
+              87,
+              10
+            ],
+            "silent": 10,
+            "observed": 1808
+          },
+          {
+            "id": 6,
+            "order": "B → R → T → A → M",
+            "strength": 33.40251296637867,
+            "strategies": [
+              139,
+              10,
+              79,
+              12
+            ],
+            "silent": 12,
+            "observed": 1803
+          },
+          {
+            "id": 7,
+            "order": "B → R → T → A → M",
+            "strength": 32.25481140470194,
+            "strategies": [
+              209,
+              9,
+              12,
+              10
+            ],
+            "silent": 10,
+            "observed": 1812
+          },
+          {
+            "id": 8,
+            "order": "B → R → T → A → M",
+            "strength": 32.85208352597289,
+            "strategies": [
+              187,
+              21,
+              16,
+              16
+            ],
+            "silent": 16,
+            "observed": 1833
+          },
+          {
+            "id": 9,
+            "order": "B → R → T → A → M",
+            "strength": 32.01220752884017,
+            "strategies": [
+              126,
+              15,
+              91,
+              8
+            ],
+            "silent": 8,
+            "observed": 1786
+          },
+          {
+            "id": 10,
+            "order": "B → R → T → A → M",
+            "strength": 33.05262130032901,
+            "strategies": [
+              10,
+              122,
+              96,
+              12
+            ],
+            "silent": 12,
+            "observed": 1792
+          },
+          {
+            "id": 11,
+            "order": "B → R → T → A → M",
+            "strength": 33.026308529339005,
+            "strategies": [
+              191,
+              12,
+              17,
+              20
+            ],
+            "silent": 20,
+            "observed": 1853
+          }
+        ],
+        "signs": [
+          {
+            "g": 0,
+            "name": "MARK",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 5
+              },
+              {
+                "type": "modality",
+                "value": 3,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 1,
+            "name": "REST",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 6
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 8
+              }
+            ]
+          },
+          {
+            "g": 2,
+            "name": "CROSS",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 3,
+            "name": "RECODE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 6
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 5,
+            "name": "BLOCK",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 6,
+            "name": "SURVIVE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 7,
+            "name": "SEPARATE",
+            "votes": [
+              {
+                "type": "time",
+                "value": 3,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 8,
+            "name": "EXPEL",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 10
+              }
+            ]
+          },
+          {
+            "g": 9,
+            "name": "DEBT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 5
+              },
+              {
+                "type": "relation",
+                "value": 1,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 11,
+            "name": "WEAVE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 5
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 5
+              },
+              {
+                "type": "time",
+                "value": 1,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 12,
+            "name": "DROP",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 8
+              },
+              {
+                "type": "relation",
+                "value": 3,
+                "count": 7
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 4
+              },
+              {
+                "type": "modality",
+                "value": 1,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 15,
+            "name": "BRAID",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 16,
+            "name": "TRIAD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 17,
+            "name": "HOLLOW",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 11
+              }
+            ]
+          },
+          {
+            "g": 18,
+            "name": "ORDER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 11
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 19,
+            "name": "SCAR",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 10
+              }
+            ]
+          },
+          {
+            "g": 20,
+            "name": "SEAM",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 3,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 22,
+            "name": "GAP",
+            "votes": [
+              {
+                "type": "relation",
+                "value": 0,
+                "count": 8
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 11
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 23,
+            "name": "CROWN",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 8
+              }
+            ]
+          },
+          {
+            "g": 24,
+            "name": "LATCH",
+            "votes": [
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 5
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 25,
+            "name": "TALLY",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 9
+              }
+            ]
+          },
+          {
+            "g": 26,
+            "name": "SUTURE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 27,
+            "name": "FOLD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 8
+              },
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 7
+              },
+              {
+                "type": "time",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 28,
+            "name": "PORT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 31,
+            "name": "THRESHOLD",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 33,
+            "name": "PERSPECTIVE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 11
+              }
+            ]
+          },
+          {
+            "g": 34,
+            "name": "PORT / REFUSE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 4
+              }
+            ]
+          },
+          {
+            "g": 35,
+            "name": "PENUMBRA",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 7
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 36,
+            "name": "CROSS-SHADOW",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 7
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 7
+              }
+            ]
+          },
+          {
+            "g": 37,
+            "name": "ACT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 5
+              }
+            ]
+          },
+          {
+            "g": 38,
+            "name": "GATHER",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 3,
+                "count": 12
+              },
+              {
+                "type": "relation",
+                "value": 2,
+                "count": 12
+              },
+              {
+                "type": "time",
+                "value": 0,
+                "count": 6
+              },
+              {
+                "type": "modality",
+                "value": 2,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 39,
+            "name": "CAPACITY",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 0,
+                "count": 8
+              }
+            ]
+          },
+          {
+            "g": 42,
+            "name": "CHOICE-COST",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 2,
+                "count": 6
+              }
+            ]
+          },
+          {
+            "g": 43,
+            "name": "LIFT",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 4
+              },
+              {
+                "type": "time",
+                "value": 3,
+                "count": 12
+              }
+            ]
+          },
+          {
+            "g": 45,
+            "name": "PRUNE",
+            "votes": [
+              {
+                "type": "entity",
+                "value": 1,
+                "count": 5
+              },
+              {
+                "type": "modality",
+                "value": 0,
+                "count": 12
+              }
+            ]
+          }
+        ],
+        "strategies": [
+          1366,
+          808,
+          561,
+          145
+        ]
+      }
+    }
+  ]
+}
