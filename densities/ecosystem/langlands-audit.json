@@ -1,0 +1,265 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "seed": "dd6fd0f5157da943e1b528ba",
+      "off": {
+        "generation": 7,
+        "births": 19,
+        "maxCells": 480,
+        "sha256": "f5001026471324048c8f35459fa41f0cf1a1deeccee79a9f85ffb748613cbf40"
+      },
+      "on": {
+        "generation": 2,
+        "births": 4,
+        "maxCells": 480,
+        "uses": 2667,
+        "declined": 1466,
+        "stages": {
+          "encounter": {
+            "probes": 82,
+            "used": 51
+          },
+          "parent": {
+            "probes": 20,
+            "used": 15
+          },
+          "inheritance": {
+            "probes": 4,
+            "used": 2
+          },
+          "cell": {
+            "probes": 4027,
+            "used": 2599
+          }
+        },
+        "sha256": "2e156b1a5187ebdb3534380585778bb57f2e5ddf25a2d433505c0687b4760fae"
+      }
+    },
+    {
+      "seed": "2e4b948b911e07817350d176",
+      "off": {
+        "generation": 0,
+        "births": 0,
+        "maxCells": 2,
+        "sha256": "2698781f1eee9ad1e01f20801c298c4d8c8f9d78c5fb1822ae0f283754ca099d"
+      },
+      "on": {
+        "generation": 1,
+        "births": 1,
+        "maxCells": 3,
+        "uses": 16,
+        "declined": 17,
+        "stages": {
+          "encounter": {
+            "probes": 21,
+            "used": 7
+          },
+          "parent": {
+            "probes": 8,
+            "used": 6
+          },
+          "inheritance": {
+            "probes": 1,
+            "used": 0
+          },
+          "cell": {
+            "probes": 3,
+            "used": 3
+          }
+        },
+        "sha256": "fe293803494db2f8b584b60176b820553b913a8e28d97eb4de461862ae8605e5"
+      }
+    },
+    {
+      "seed": "dcef94591b457bb282603077",
+      "off": {
+        "generation": 3,
+        "births": 15,
+        "maxCells": 480,
+        "sha256": "0de4d0e643a402f87f334d9677cea1dd431094a0f00cfe3b8e8c6d8134f5dbdf"
+      },
+      "on": {
+        "generation": 1,
+        "births": 1,
+        "maxCells": 5,
+        "uses": 15,
+        "declined": 17,
+        "stages": {
+          "encounter": {
+            "probes": 22,
+            "used": 7
+          },
+          "parent": {
+            "probes": 6,
+            "used": 5
+          },
+          "inheritance": {
+            "probes": 1,
+            "used": 0
+          },
+          "cell": {
+            "probes": 3,
+            "used": 3
+          }
+        },
+        "sha256": "7ef38653d2e7be1214b5bc88a206070ffde93ca631d35d5e811eb258dbaf6d23"
+      }
+    },
+    {
+      "seed": "931574eccce02538a94926c7",
+      "off": {
+        "generation": 4,
+        "births": 11,
+        "maxCells": 480,
+        "sha256": "ae6e0d21ce8367788db82f1a168b343f8efa721616e3eaf4f94ce78a525fb185"
+      },
+      "on": {
+        "generation": 2,
+        "births": 4,
+        "maxCells": 480,
+        "uses": 10893,
+        "declined": 5303,
+        "stages": {
+          "encounter": {
+            "probes": 23,
+            "used": 7
+          },
+          "parent": {
+            "probes": 5,
+            "used": 4
+          },
+          "inheritance": {
+            "probes": 4,
+            "used": 1
+          },
+          "cell": {
+            "probes": 16164,
+            "used": 10881
+          }
+        },
+        "sha256": "0409b55a83ac00e158041fb87667b4e30e88187dded289c42e4ee0c15f8eb1af"
+      }
+    },
+    {
+      "seed": "901a341116fe9855346186d7",
+      "off": {
+        "generation": 2,
+        "births": 3,
+        "maxCells": 5,
+        "sha256": "49a5fb176a9f587f0bb758e32bc0add08786970a69b08570b99d1dca3eeada51"
+      },
+      "on": {
+        "generation": 1,
+        "births": 1,
+        "maxCells": 480,
+        "uses": 11428,
+        "declined": 5516,
+        "stages": {
+          "encounter": {
+            "probes": 20,
+            "used": 13
+          },
+          "parent": {
+            "probes": 10,
+            "used": 8
+          },
+          "inheritance": {
+            "probes": 1,
+            "used": 0
+          },
+          "cell": {
+            "probes": 16913,
+            "used": 11407
+          }
+        },
+        "sha256": "18789a847a1e0352f070322c0002181cbb7742507febc8346235e235a7138d0f"
+      }
+    },
+    {
+      "seed": "3ab712f9509940e3bfc8b6d9",
+      "off": {
+        "generation": 2,
+        "births": 2,
+        "maxCells": 341,
+        "sha256": "798b42fe83afd985c253788e0735c3839010c4be36038cfbeba0c7a28ea601d7"
+      },
+      "on": {
+        "generation": 2,
+        "births": 4,
+        "maxCells": 480,
+        "uses": 12221,
+        "declined": 5517,
+        "stages": {
+          "encounter": {
+            "probes": 56,
+            "used": 19
+          },
+          "parent": {
+            "probes": 11,
+            "used": 10
+          },
+          "inheritance": {
+            "probes": 4,
+            "used": 1
+          },
+          "cell": {
+            "probes": 17667,
+            "used": 12191
+          }
+        },
+        "sha256": "ff8aeb4b70b83fd38a2f848cf7f900c5b9590ce623ed074fb60e84617a09d615"
+      }
+    }
+  ],
+  "noProductionWitness": {
+    "seed": "9e68d37cb7b2b737ae27b90c",
+    "rounds": 4,
+    "maxCells": 2,
+    "maxOrgs": 2,
+    "maxGeneration": 0,
+    "totalBirths": 0,
+    "crossBirths": 0,
+    "cellAdditions": 0,
+    "encounters": [
+      3,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      2,
+      1,
+      4,
+      1
+    ],
+    "end": "all LOTS retired; dormant world",
+    "capHits": {
+      "cells": 0,
+      "organisms": 0,
+      "space": 0
+    },
+    "finalCells": 1,
+    "finalOrgs": 1,
+    "langlands": {
+      "encounter": {
+        "probes": 20,
+        "used": 6
+      },
+      "parent": {
+        "probes": 3,
+        "used": 2
+      },
+      "inheritance": {
+        "probes": 0,
+        "used": 0
+      },
+      "cell": {
+        "probes": 3,
+        "used": 3
+      }
+    }
+  }
+}
