@@ -1,0 +1,167 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>09 · Kintsugi of Knowledge — WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;color:#111;background:white;font:14px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;padding: max(9px,env(safe-area-inset-top)) 3% max(12px,env(safe-area-inset-bottom))}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:5px}a,button,select{color:inherit;font:inherit;background:white;border:none;text-decoration:none;cursor:pointer;padding:10px 6px}b,header a{letter-spacing:.14em;font-size:11px;font-weight:bold}main{position:relative;flex:1;min-height:0}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}h1{text-align:center;font:normal clamp(23px,4vw,42px) Georgia;margin:7px 0}small,output{display:block;text-align:center;font:11px monospace;letter-spacing:.09em}nav,footer{justify-content:center;flex-wrap:wrap}nav button{border-bottom:1px solid #ddd;color:#666}button.active,footer button:last-child{background:#111;color:white;border-radius:30px;padding:11px 16px}input{accent-color:black;width:min(590px,90%);margin:9px auto}dialog{width:min(550px,94vw);max-height:84dvh;overflow:auto;border:1px solid;padding:21px;line-height:1.5}dialog a{text-decoration:underline;padding:0}dialog::backdrop{background:#fffc}table{font:12px monospace;width:100%;text-align:left}td{border-bottom:1px solid #ddd;padding:5px 0}#hint{font:14px Georgia;text-align:center;min-height:20px;margin:5px auto}select{max-width:43vw}button{touch-action:manipulation}@media(max-width:540px){body{font-size:12px;padding-inline:1%}nav,footer{gap:1px}button.active,footer button:last-child{padding:10px 9px}header a{letter-spacing:.04em}#hint{font-size:13px}}@media(max-height:520px){h1,small{display:none}button,select{padding-block:5px}input{margin:1px auto}}
+</style>
+<header><a id=back>← WHITE ROOM</a><select id=paper aria-label="Paper"><option>01 · Fisher distance</option><option>02 · Robot motion</option></select><button id=notes>12 LOTS ＋</button></header>
+<h1>Kintsugi of Knowledge</h1><small>09　 /　 MARC CRAIG</small>
+<main><canvas aria-label="Drag to turn, pinch to zoom, two fingers to pan"></canvas></main>
+<output id=status>READING THE PAPER</output><div id=hint>Drag to turn · Pinch to zoom</div>
+<nav id=phases><button>Belief</button><button>Fracture</button><button>Void</button><button>Repair</button><button>Second body</button></nav>
+<input type=range min=0 max=32 step=.01 value=0 aria-label="Time" id=time>
+<footer><button id=play>Pause</button><button id=spin>Rotate</button><button id=fit>Fit</button><button id=share>Copy link</button><button id=fresh>New vessel</button></footer>
+<dialog id=info><button style="float:right" onclick="this.parentNode.close()">Close ×</button><div id=report></div></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),buttons=[...$('phases').children]
+const {sin,cos,PI}=Math,T=2*PI,cl=x=>Math.min(1,Math.max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+let robot,seed,job,data,mesh,age,yaw,pitch,zoom,dx,dy,playing,spin=false,dirty=true,last=0
+function fit(){yaw=.38;pitch=.25;zoom=1;dx=dy=0;dirty=true}
+function fresh(n){location.hash=n+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){
+ let m=location.hash.match(/^#([01])-([a-f0-9]{24})$/)
+ if(!m)return fresh(crypto.getRandomValues(new Uint8Array(1))[0]%2)
+ robot=+m[1];seed=m[2];$('back').href='expressions.html#9-'+seed;$('paper').selectedIndex=robot
+ fit();age=0;playing=true;data=null;job?.terminate();job=new Worker('mend.js');$('notes').disabled=true;$('status').textContent='READING THE PAPER';cv.width=cv.width
+ job.onmessage=e=>{data=e.data;mesh=build();$('notes').disabled=false;last=performance.now();dirty=true}
+ job.onerror=()=>$('status').textContent='Unable to load · Try New vessel'
+ job.postMessage({seed,robot})
+}
+function build(){
+ let row=data.steps[0].row,V=(i,k)=>row[i%12].v[k%16]/255,sites=row.map(({i,w})=>[(i%4+.14+.71*V(i,0))/4,(Math.floor(i/4)+.16+.67*V(i,2))/3])
+ let radius=.64+.39*V(2,3),height=2.2+V(4,4),freq=3+row[0].v[2]%6,twist=4*V(1,5)-2
+ // Periodic Voronoi cells, cut on the unrolled wall and mapped back into 3D.
+ return sites.map(([a,b],i)=>{
+ let poly=[[a-.5,0],[a+.5,0],[a+.5,1],[a-.5,1]]
+ for(let [u,v] of sites)for(let d of [-1,0,1]){
+ let x=u+d;if(a===x&&v===b)continue
+ let side=([l,m])=>4*(l-(x+a)/2)*(x-a)+(m-(v+b)/2)*(v-b),out=[]
+ poly.forEach((p,k)=>{let q=poly[(k+1)%poly.length],h=side(p),j=side(q)
+ if(h<=0)out.push(p)
+ if((h<=0)!=(j<=0))out.push(p.map((n,r)=>n+(q[r]-n)*h/(h-j)))})
+ poly=out
+ }
+ function point(u,v){
+ let t=u*T,wiggle=sin(17*t+73*v)*.004+sin(7*t-42*v)*.008
+ v+=wiggle*sin(PI*v);t+=2.7*wiggle
+ let r=radius*(robot?.68+.32*sin(PI*v)+.11*cos(6*PI*v):.53+.61*sin(PI*v**.78)+.19*cos(T*v))*(1+.11*sin(freq*t+twist*v)+.09*cos(T*v*2+V(7,3)*T))
+ return [r*cos(t)+.16*sin(4*v+twist),height*(v-.5),r*sin(t)]
+ }
+ let faces=[],edges=[],N=5
+ poly.forEach((p,k)=>{
+ let q=poly[(k+1)%poly.length],n=Math.ceil(Math.hypot(2*(q[0]-p[0]),q[1]-p[1])*37)
+ function P(j,l){let x=p[0]+(q[0]-p[0])*j/n,y=p[1]+(q[1]-p[1])*j/n;return point(a+(x-a)*l/N,b+(y-b)*l/N)}
+ for(let j=0;j<n;j++){
+ for(let l=0;l<N;l++)faces.push([P(j,l),P(j+1,l),P(j+1,l+1),P(j,l+1)])
+ edges.push([P(j,N),P(j+1,N),p[1]===q[1]&&(p[1]===0||p[1]===1),P(j,N-.24)])
+ }
+ })
+ let fault=robot?Math.abs(b-.5):Math.abs(a-.5),w=row[i].w
+ return {faces,edges,origin:point(a,b),delay:fault*3,move:[cos(T*a)*(.43+V(i,7)),(b-.5)*1.8+w*.42,sin(T*a)*(.43+V(i,7))],w}
+ })
+}
+function render(){
+ let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio)
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H)
+ let phase=age<5?0:age<10?1:age<15?2:age<27?3:4,round=Math.min(4,Math.floor(cl((age-15)/12)*5)),step=data.steps[round],ok=!step.error
+ let split=ease((age-5)/6)*(1-ease((age-15)/12)),scale=Math.min(W,H)*zoom/(3.95+2.8*split)
+ ctx.translate(W/2+dx,H/2+dy);ctx.lineJoin='round'
+ let list=[],ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+ mesh.forEach(({origin,move,w,delay,faces,edges},i)=>{
+ let open=ease((age-5-delay)/3.4),join=ease((age-15-i*.42-step.row[i].error*.13)/6)
+ let gap=open*(1-join*(ok?1:.84)),ang=gap*(w+.24*sin(age*.55+i)),c=cos(ang),s=sin(ang)
+ function project([x,y,z]){
+ let X=x-origin[0],Y=y-origin[1]
+ x=origin[0]+X*c-Y*s+gap*move[0];y=origin[1]+X*s+Y*c+gap*move[1];z+=gap*move[2]
+ let l=x*sa+z*ca
+ return [(x*ca-z*sa)*scale,(-y*cp+l*sp)*scale,y*sp+l*cp]
+ }
+ function add(points,width=0){let p=points.map(project);list.push([p.reduce((a,b)=>a+b[2],0)/p.length+(width?.022:0),p,width])}
+ for(let f of faces)add(f)
+ for(let [p,q,rim,h] of edges){
+ if(rim||age>5+delay)add([p,q],rim?1.35:.75+join*1.25)
+ if(!rim&&join>.25&&ok){
+ let hits=data.steps.filter(t=>!t.row[i].error).length
+ add([p,h],.42+.34*hits)
+ }
+ }
+ })
+ list.sort((a,b)=>a[0]-b[0])
+ ctx.fillStyle='white'
+ for(let [,p,w] of list){
+ ctx.beginPath();for(let q of p)ctx.lineTo(q[0],q[1])
+ if(!w){ctx.closePath();ctx.fill()}
+ ctx.strokeStyle=w?'black':'white';ctx.lineWidth=w||.91;ctx.stroke()
+ }
+ // Outline the visible porcelain, including all exposed fracture boundaries.
+ if(silhouette.width!==cv.width||silhouette.height!==cv.height){silhouette.width=cv.width;silhouette.height=cv.height}
+ let ink=silhouette.getContext('2d')
+ ink.clearRect(0,0,cv.width,cv.height);ink.drawImage(cv,0,0);ink.globalCompositeOperation='source-in'
+ ink.fillStyle='black';ink.fillRect(0,0,cv.width,cv.height);ink.globalCompositeOperation='source-over'
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over'
+ for(let [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])ctx.drawImage(silhouette,x*d,y*d)
+ ctx.globalCompositeOperation='source-over'
+ $('time').value=age;$('play').textContent=age>=32?'Replay':playing?'Pause':'Play'
+ buttons.forEach((b,i)=>b.classList.toggle('active',i===phase))
+ $('status').textContent=['I　 /　 THE CLAIM','II　 /　 COUNTEREXAMPLE','III　 /　 12 FRAGMENTS','IV　 /　 SEARCH '+(round+1)+' OF 5','V　 /　 '+(ok?'LOCAL CHECK PASSED':'UNRESOLVED')][phase]
+ $('hint').textContent=[robot?'A stationary joint should stay still.':'Distance should never be negative.',robot?'Gravity makes a fixed axis appear to change.':'A weight of −2 gives a distance of −2 instead of 2.','Each fragment carries a different mathematical rule.', '12 proposals · Best residual '+step.error,ok?(robot?'Gravity separated from motion.':'Absolute distance restored.')+' Tap 12 LOTS for evidence.':'No exact match. The gaps remain.'][phase]
+}
+function tick(t){
+ let dt=Math.min(.25,(t-last)/1000);last=t
+ if(data){
+ if(playing){age=Math.min(32,age+dt);if(age===32)playing=false;dirty=true}
+ if(spin){yaw+=dt*.33;dirty=true}
+ if(dirty){render();dirty=false}
+ }
+ requestAnimationFrame(tick)
+}
+const silhouette=document.createElement('canvas')
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+
+$('notes').onclick=()=>{
+ let final=data.steps[4],id=robot?'2506.10686':'2609.16129'
+ $('report').innerHTML='<h2>Paper '+(robot?'02':'01')+'</h2><a target="_blank" href="https://arxiv.org/pdf/'+id+'v1#page='+(robot?3:9)+'">'+(robot?'Higher-order robot kinematics · Algorithm 1':'Optimal pruning · Equation 3.5')+' ↗</a><p>'+(robot?
+ 'Set joint motion to zero and take a fixed axis along x. With unit fictitious acceleration along z, the printed recursion gives a translational term z × x = y in the second screw derivative. A constant axis has zero derivative. Gravity belongs in the force calculation.':
+ 'Hold the Fisher factor at one. The printed final expression gives x for a coordinate starting at x and ending at zero. Integrating the absolute step along the straight path gives |x|. This is a local sign omission. The paper uses the magnitude elsewhere.')+'</p><h3>What was tested</h3><p>'+(robot?
+ 'Each proposal [a,b,c,d] sends am + bg to geometry and cm + dg to effective acceleration, where m is true motion and g the fictitious gravity offset. Test both unit inputs against m and m + g. These determine both linear maps.':
+ 'Each pair [a,b] gives the slopes of the distance on the positive and negative half-lines. Test +1 and −1 against unit length. These determine both linear pieces through zero.')+'</p><p>Start ['+data.start+'] → best ['+final.best+']. Sum of absolute errors '+data.error+' → '+final.error+'. '+(final.error?'Unresolved.':'Exact match within this model.')+' This checks a local correction, not the entire paper. No Lean proof.</p><p>Five rounds of 12 proposals. The LOTS47 engine used '+data.count+' distinct glyphs. Each LOT receives a numerical reading of one Lean definition and neighbour messages. These influence its edits to the best coefficients so far. The allowed edits, tests and sculpture are programmed. Heavier stitches mark fragments whose LOT found more exact matches. The search runs before its animated replay.</p><p>Tap a rule for its source. Each row shows the lowest error that LOT achieved.</p><table><tr><th>LOT</th><th>Input</th><th>Proposal</th><th>Error</th></tr>'+data.deck.map((k,i)=>{
+ let [line,name]=rules[k],a=data.steps.map(s=>s.row[i]).sort((a,b)=>a.error-b.error)[0]
+ return '<tr><td>'+(i+1)+'</td><td><a target="_blank" href="'+source+line+'">'+name+'</a></td><td>'+a.b.join(',')+'</td><td>'+a.error+'</td></tr>'
+ }).join('')+'</table><p><a target="_blank" href="https://matharena.ai/literature_mistakes/">MathArena study ↗</a> · v1 only · '+seed+'</p>'
+ $('info').showModal()
+}
+$('paper').onchange=e=>location.hash=e.target.selectedIndex+'-'+seed
+$('fresh').onclick=()=>fresh(robot)
+$('play').onclick=()=>{if(age===32){age=0;playing=true}else playing=!playing;dirty=true}
+$('fit').onclick=fit;$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1400)}catch{prompt('Copy this link',location.href)}}
+function seek(t){age=t;playing=false;dirty=true}
+buttons.forEach((b,i)=>b.onclick=()=>seek([2,8.5,13,20,32][i]))
+$('time').oninput=e=>seek(+e.target.value)
+const pts=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return
+ let old=[...pts.values()],[x,y]=pts.get(e.pointerId),u=e.clientX-x,v=e.clientY-y
+ pts.set(e.pointerId,[e.clientX,e.clientY])
+ if(pts.size===1){yaw+=.01*u;pitch+=.01*v}
+ else{zoom=Math.min(9,Math.max(.3,zoom*dist([...pts.values()])/Math.max(1,dist(old))));dx+=u/2;dy+=v/2}
+ dirty=true
+}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pts.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();zoom=Math.min(9,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)
+</script></html>
