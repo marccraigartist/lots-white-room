@@ -1,0 +1,1306 @@
+{
+  "seed": "00112233445566778899aabb",
+  "rounds": 6,
+  "encounters": 72,
+  "visits": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "elapsed": 25934,
+  "summary": [
+    {
+      "creature": 1,
+      "volume": 5437,
+      "connected": true,
+      "participants": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "arms": 2,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 1,
+          "previous": null,
+          "math": {
+            "name": "dualP",
+            "value": 3.03125,
+            "byte": 104,
+            "detail": "\u2212z = 3.031"
+          },
+          "added": 577,
+          "volume": 577,
+          "toolCount": 3,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Torso",
+          "lot": 2,
+          "previous": 1,
+          "math": {
+            "name": "parameterDim",
+            "value": 7,
+            "byte": 110,
+            "detail": "dimensions 2 + 5"
+          },
+          "added": 2260,
+          "volume": 2837,
+          "toolCount": 4,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Arms",
+          "lot": 3,
+          "previous": 2,
+          "math": {
+            "name": "shift",
+            "value": 1.60625,
+            "byte": 10,
+            "detail": "z+s = 1.606"
+          },
+          "added": 958,
+          "volume": 3795,
+          "toolCount": 3,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Legs",
+          "lot": 4,
+          "previous": 3,
+          "math": {
+            "name": "sup",
+            "value": 10.265625,
+            "byte": 70,
+            "detail": "shifted exponents [-0.88, -1.88, -2.88, -3.88, -4.88]"
+          },
+          "added": 905,
+          "volume": 4700,
+          "toolCount": 3,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Hands",
+          "lot": 5,
+          "previous": 4,
+          "math": {
+            "name": "RI.realWeilTensorDecomposition",
+            "value": 84,
+            "byte": 72,
+            "detail": "weights 9, 3"
+          },
+          "added": 344,
+          "volume": 5044,
+          "toolCount": 10,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Feet",
+          "lot": 6,
+          "previous": 5,
+          "math": {
+            "name": "detSign",
+            "value": 0,
+            "byte": 0,
+            "detail": "determinant sign +1"
+          },
+          "added": 393,
+          "volume": 5437,
+          "toolCount": 9,
+          "nativeProposal": 1
+        }
+      ]
+    },
+    {
+      "creature": 2,
+      "volume": 6298,
+      "connected": true,
+      "participants": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "arms": 3,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 2,
+          "previous": null,
+          "math": {
+            "name": "parameterDim",
+            "value": 8,
+            "byte": 176,
+            "detail": "dimensions 7 + 1"
+          },
+          "added": 1110,
+          "volume": 1110,
+          "toolCount": 6,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Torso",
+          "lot": 3,
+          "previous": 2,
+          "math": {
+            "name": "shift",
+            "value": 5.4,
+            "byte": 4,
+            "detail": "z+s = 5.400"
+          },
+          "added": 2065,
+          "volume": 3175,
+          "toolCount": 6,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Arms",
+          "lot": 4,
+          "previous": 3,
+          "math": {
+            "name": "sup",
+            "value": 16.265625,
+            "byte": 210,
+            "detail": "shifted exponents [-2.38, -3.38, -4.38, -5.38]"
+          },
+          "added": 1241,
+          "volume": 4416,
+          "toolCount": 5,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Legs",
+          "lot": 5,
+          "previous": 4,
+          "math": {
+            "name": "RI.realWeilTensorDecomposition",
+            "value": 38,
+            "byte": 108,
+            "detail": "weights 6, 2"
+          },
+          "added": 975,
+          "volume": 5391,
+          "toolCount": 4,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Hands",
+          "lot": 6,
+          "previous": 5,
+          "math": {
+            "name": "detSign",
+            "value": 1,
+            "byte": 255,
+            "detail": "determinant sign -1"
+          },
+          "added": 514,
+          "volume": 5905,
+          "toolCount": 21,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Feet",
+          "lot": 7,
+          "previous": 6,
+          "math": {
+            "name": "restrictRealParameterToComplex",
+            "value": 18,
+            "byte": 68,
+            "detail": "weights \u00b19"
+          },
+          "added": 393,
+          "volume": 6298,
+          "toolCount": 9,
+          "nativeProposal": 3
+        }
+      ]
+    },
+    {
+      "creature": 3,
+      "volume": 6932,
+      "connected": true,
+      "participants": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "arms": 3,
+      "legs": 3,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 3,
+          "previous": null,
+          "math": {
+            "name": "shift",
+            "value": -1.60625,
+            "byte": 96,
+            "detail": "z+s = -1.606"
+          },
+          "added": 867,
+          "volume": 867,
+          "toolCount": 4,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Torso",
+          "lot": 4,
+          "previous": 3,
+          "math": {
+            "name": "sup",
+            "value": 1.6416015625,
+            "byte": 12,
+            "detail": "shifted exponents [-1.28]"
+          },
+          "added": 2512,
+          "volume": 3379,
+          "toolCount": 6,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Arms",
+          "lot": 5,
+          "previous": 4,
+          "math": {
+            "name": "RI.realWeilTensorDecomposition",
+            "value": 54,
+            "byte": 140,
+            "detail": "weights 7, 5"
+          },
+          "added": 795,
+          "volume": 4174,
+          "toolCount": 4,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Legs",
+          "lot": 6,
+          "previous": 5,
+          "math": {
+            "name": "detSign",
+            "value": 1,
+            "byte": 255,
+            "detail": "determinant sign -1"
+          },
+          "added": 1568,
+          "volume": 5742,
+          "toolCount": 4,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Hands",
+          "lot": 7,
+          "previous": 6,
+          "math": {
+            "name": "restrictRealParameterToComplex",
+            "value": 18,
+            "byte": 68,
+            "detail": "weights \u00b19"
+          },
+          "added": 626,
+          "volume": 6368,
+          "toolCount": 18,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Feet",
+          "lot": 8,
+          "previous": 7,
+          "math": {
+            "name": "pz",
+            "value": 6.15625,
+            "byte": 54,
+            "detail": "z+k/2 = 6.156"
+          },
+          "added": 564,
+          "volume": 6932,
+          "toolCount": 17,
+          "nativeProposal": 3
+        }
+      ]
+    },
+    {
+      "creature": 4,
+      "volume": 6129,
+      "connected": true,
+      "participants": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "arms": 2,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 4,
+          "previous": null,
+          "math": {
+            "name": "sup",
+            "value": 4.2041015625,
+            "byte": 181,
+            "detail": "shifted exponents [3.22, 2.22, 1.22, 0.22]"
+          },
+          "added": 1340,
+          "volume": 1340,
+          "toolCount": 3,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Torso",
+          "lot": 5,
+          "previous": 4,
+          "math": {
+            "name": "RI.realWeilTensorDecomposition",
+            "value": 170,
+            "byte": 116,
+            "detail": "weights 13, 1"
+          },
+          "added": 1735,
+          "volume": 3075,
+          "toolCount": 6,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Arms",
+          "lot": 6,
+          "previous": 5,
+          "math": {
+            "name": "detSign",
+            "value": 1,
+            "byte": 255,
+            "detail": "determinant sign -1"
+          },
+          "added": 651,
+          "volume": 3726,
+          "toolCount": 4,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Legs",
+          "lot": 7,
+          "previous": 6,
+          "math": {
+            "name": "restrictRealParameterToComplex",
+            "value": 2,
+            "byte": 36,
+            "detail": "weights \u00b11"
+          },
+          "added": 1607,
+          "volume": 5333,
+          "toolCount": 3,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Hands",
+          "lot": 8,
+          "previous": 7,
+          "math": {
+            "name": "pz",
+            "value": 6.75,
+            "byte": 94,
+            "detail": "z+k/2 = 6.750"
+          },
+          "added": 409,
+          "volume": 5742,
+          "toolCount": 10,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Feet",
+          "lot": 9,
+          "previous": 8,
+          "math": {
+            "name": "antiholomorphicExponents",
+            "value": -8.25,
+            "byte": 86,
+            "detail": "z\u2212k/2 = -8.250"
+          },
+          "added": 387,
+          "volume": 6129,
+          "toolCount": 14,
+          "nativeProposal": 1
+        }
+      ]
+    },
+    {
+      "creature": 5,
+      "volume": 7750,
+      "connected": true,
+      "participants": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "arms": 3,
+      "legs": 3,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 5,
+          "previous": null,
+          "math": {
+            "name": "RI.realWeilTensorDecomposition",
+            "value": 40,
+            "byte": 240,
+            "detail": "weights 6, 4"
+          },
+          "added": 1310,
+          "volume": 1310,
+          "toolCount": 5,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Torso",
+          "lot": 6,
+          "previous": 5,
+          "math": {
+            "name": "detSign",
+            "value": 1,
+            "byte": 255,
+            "detail": "determinant sign -1"
+          },
+          "added": 3025,
+          "volume": 4335,
+          "toolCount": 4,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Arms",
+          "lot": 7,
+          "previous": 6,
+          "math": {
+            "name": "restrictRealParameterToComplex",
+            "value": 0,
+            "byte": 160,
+            "detail": "weight 0"
+          },
+          "added": 788,
+          "volume": 5123,
+          "toolCount": 4,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Legs",
+          "lot": 8,
+          "previous": 7,
+          "math": {
+            "name": "pz",
+            "value": 2.28125,
+            "byte": 55,
+            "detail": "z+k/2 = 2.281"
+          },
+          "added": 1618,
+          "volume": 6741,
+          "toolCount": 5,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Hands",
+          "lot": 9,
+          "previous": 8,
+          "math": {
+            "name": "antiholomorphicExponents",
+            "value": -3,
+            "byte": 40,
+            "detail": "z\u2212k/2 = -3.000"
+          },
+          "added": 510,
+          "volume": 7251,
+          "toolCount": 16,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Feet",
+          "lot": 10,
+          "previous": 9,
+          "math": {
+            "name": "eulerFactorPolynomial",
+            "value": 0.580491089965398,
+            "byte": 198,
+            "detail": "Euler product = 0.5805"
+          },
+          "added": 499,
+          "volume": 7750,
+          "toolCount": 16,
+          "nativeProposal": 0
+        }
+      ]
+    },
+    {
+      "creature": 6,
+      "volume": 6999,
+      "connected": true,
+      "participants": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "arms": 2,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 6,
+          "previous": null,
+          "math": {
+            "name": "detSign",
+            "value": 0,
+            "byte": 0,
+            "detail": "determinant sign +1"
+          },
+          "added": 976,
+          "volume": 976,
+          "toolCount": 4,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Torso",
+          "lot": 7,
+          "previous": 6,
+          "math": {
+            "name": "restrictRealParameterToComplex",
+            "value": 0,
+            "byte": 160,
+            "detail": "weight 0"
+          },
+          "added": 2866,
+          "volume": 3842,
+          "toolCount": 6,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Arms",
+          "lot": 8,
+          "previous": 7,
+          "math": {
+            "name": "pz",
+            "value": 7.21875,
+            "byte": 124,
+            "detail": "z+k/2 = 7.219"
+          },
+          "added": 913,
+          "volume": 4755,
+          "toolCount": 3,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Legs",
+          "lot": 9,
+          "previous": 8,
+          "math": {
+            "name": "antiholomorphicExponents",
+            "value": -2.0625,
+            "byte": 78,
+            "detail": "z\u2212k/2 = -2.063"
+          },
+          "added": 1395,
+          "volume": 6150,
+          "toolCount": 4,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Hands",
+          "lot": 10,
+          "previous": 9,
+          "math": {
+            "name": "eulerFactorPolynomial",
+            "value": 0.6166632252979624,
+            "byte": 201,
+            "detail": "Euler product = 0.6167"
+          },
+          "added": 417,
+          "volume": 6567,
+          "toolCount": 10,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Feet",
+          "lot": 11,
+          "previous": 10,
+          "math": {
+            "name": "ten",
+            "value": -0.6026346363792565,
+            "byte": 136,
+            "detail": "Re(exp(i(a+b))) = -0.603"
+          },
+          "added": 432,
+          "volume": 6999,
+          "toolCount": 9,
+          "nativeProposal": 1
+        }
+      ]
+    },
+    {
+      "creature": 7,
+      "volume": 6056,
+      "connected": true,
+      "participants": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "arms": 2,
+      "legs": 3,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 7,
+          "previous": null,
+          "math": {
+            "name": "restrictRealParameterToComplex",
+            "value": 10,
+            "byte": 52,
+            "detail": "weights \u00b15"
+          },
+          "added": 917,
+          "volume": 917,
+          "toolCount": 3,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Torso",
+          "lot": 8,
+          "previous": 7,
+          "math": {
+            "name": "pz",
+            "value": 1.09375,
+            "byte": 232,
+            "detail": "z+k/2 = 1.094"
+          },
+          "added": 1872,
+          "volume": 2789,
+          "toolCount": 6,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Arms",
+          "lot": 9,
+          "previous": 8,
+          "math": {
+            "name": "antiholomorphicExponents",
+            "value": 0.84375,
+            "byte": 216,
+            "detail": "z\u2212k/2 = 0.844"
+          },
+          "added": 614,
+          "volume": 3403,
+          "toolCount": 3,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Legs",
+          "lot": 10,
+          "previous": 9,
+          "math": {
+            "name": "eulerFactorPolynomial",
+            "value": 0.46904915224913496,
+            "byte": 191,
+            "detail": "Euler product = 0.4690"
+          },
+          "added": 1528,
+          "volume": 4931,
+          "toolCount": 5,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Hands",
+          "lot": 11,
+          "previous": 10,
+          "math": {
+            "name": "ten",
+            "value": 0.903247199346129,
+            "byte": 220,
+            "detail": "Re(exp(i(a+b))) = 0.903"
+          },
+          "added": 379,
+          "volume": 5310,
+          "toolCount": 8,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Feet",
+          "lot": 12,
+          "previous": 11,
+          "math": {
+            "name": "qs",
+            "value": 6.168843301631763,
+            "byte": 55,
+            "detail": "q^(\u2212s) = 6.169"
+          },
+          "added": 746,
+          "volume": 6056,
+          "toolCount": 16,
+          "nativeProposal": 2
+        }
+      ]
+    },
+    {
+      "creature": 8,
+      "volume": 5476,
+      "connected": true,
+      "participants": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "arms": 3,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 8,
+          "previous": null,
+          "math": {
+            "name": "pz",
+            "value": 2.8125,
+            "byte": 90,
+            "detail": "z+k/2 = 2.813"
+          },
+          "added": 762,
+          "volume": 762,
+          "toolCount": 4,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Torso",
+          "lot": 9,
+          "previous": 8,
+          "math": {
+            "name": "antiholomorphicExponents",
+            "value": -6.5625,
+            "byte": 154,
+            "detail": "z\u2212k/2 = -6.563"
+          },
+          "added": 1662,
+          "volume": 2424,
+          "toolCount": 6,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Arms",
+          "lot": 10,
+          "previous": 9,
+          "math": {
+            "name": "eulerFactorPolynomial",
+            "value": 0.28132693079584786,
+            "byte": 179,
+            "detail": "Euler product = 0.2813"
+          },
+          "added": 867,
+          "volume": 3291,
+          "toolCount": 4,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Legs",
+          "lot": 11,
+          "previous": 10,
+          "math": {
+            "name": "ten",
+            "value": -0.8090169943749477,
+            "byte": 128,
+            "detail": "Re(exp(i(a+b))) = -0.809"
+          },
+          "added": 1202,
+          "volume": 4493,
+          "toolCount": 4,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Hands",
+          "lot": 12,
+          "previous": 11,
+          "math": {
+            "name": "qs",
+            "value": 296.42291040161473,
+            "byte": 12,
+            "detail": "q^(\u2212s) = 296.423"
+          },
+          "added": 524,
+          "volume": 5017,
+          "toolCount": 17,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Feet",
+          "lot": 1,
+          "previous": 12,
+          "math": {
+            "name": "dualP",
+            "value": -3.65625,
+            "byte": 14,
+            "detail": "\u2212z = -3.656"
+          },
+          "added": 459,
+          "volume": 5476,
+          "toolCount": 14,
+          "nativeProposal": 2
+        }
+      ]
+    },
+    {
+      "creature": 9,
+      "volume": 7243,
+      "connected": true,
+      "participants": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "arms": 3,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 9,
+          "previous": null,
+          "math": {
+            "name": "antiholomorphicExponents",
+            "value": -0.9375,
+            "byte": 123,
+            "detail": "z\u2212k/2 = -0.938"
+          },
+          "added": 1189,
+          "volume": 1189,
+          "toolCount": 7,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Torso",
+          "lot": 10,
+          "previous": 9,
+          "math": {
+            "name": "eulerFactorPolynomial",
+            "value": 0.25176009342560557,
+            "byte": 177,
+            "detail": "Euler product = 0.2518"
+          },
+          "added": 2131,
+          "volume": 3320,
+          "toolCount": 5,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Arms",
+          "lot": 11,
+          "previous": 10,
+          "math": {
+            "name": "ten",
+            "value": -0.9872018395535688,
+            "byte": 121,
+            "detail": "Re(exp(i(a+b))) = -0.987"
+          },
+          "added": 1070,
+          "volume": 4390,
+          "toolCount": 5,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Legs",
+          "lot": 12,
+          "previous": 11,
+          "math": {
+            "name": "qs",
+            "value": 45.714477499489355,
+            "byte": 105,
+            "detail": "q^(\u2212s) = 45.714"
+          },
+          "added": 1760,
+          "volume": 6150,
+          "toolCount": 4,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Hands",
+          "lot": 1,
+          "previous": 12,
+          "math": {
+            "name": "dualP",
+            "value": 2.03125,
+            "byte": 38,
+            "detail": "\u2212z = 2.031"
+          },
+          "added": 562,
+          "volume": 6712,
+          "toolCount": 16,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Feet",
+          "lot": 2,
+          "previous": 1,
+          "math": {
+            "name": "parameterDim",
+            "value": 7,
+            "byte": 110,
+            "detail": "dimensions 4 + 3"
+          },
+          "added": 531,
+          "volume": 7243,
+          "toolCount": 13,
+          "nativeProposal": 3
+        }
+      ]
+    },
+    {
+      "creature": 10,
+      "volume": 5791,
+      "connected": true,
+      "participants": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "arms": 3,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 10,
+          "previous": null,
+          "math": {
+            "name": "eulerFactorPolynomial",
+            "value": 0.4135657797001154,
+            "byte": 187,
+            "detail": "Euler product = 0.4136"
+          },
+          "added": 883,
+          "volume": 883,
+          "toolCount": 5,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Torso",
+          "lot": 11,
+          "previous": 10,
+          "math": {
+            "name": "ten",
+            "value": 0.14120615182309168,
+            "byte": 169,
+            "detail": "Re(exp(i(a+b))) = 0.141"
+          },
+          "added": 1783,
+          "volume": 2666,
+          "toolCount": 4,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Arms",
+          "lot": 12,
+          "previous": 11,
+          "math": {
+            "name": "qs",
+            "value": 0.7993391672164404,
+            "byte": 213,
+            "detail": "q^(\u2212s) = 0.799"
+          },
+          "added": 686,
+          "volume": 3352,
+          "toolCount": 3,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Legs",
+          "lot": 1,
+          "previous": 12,
+          "math": {
+            "name": "dualP",
+            "value": -1.875,
+            "byte": 85,
+            "detail": "\u2212z = -1.875"
+          },
+          "added": 1586,
+          "volume": 4938,
+          "toolCount": 4,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Hands",
+          "lot": 2,
+          "previous": 1,
+          "math": {
+            "name": "parameterDim",
+            "value": 10,
+            "byte": 52,
+            "detail": "dimensions 8 + 2"
+          },
+          "added": 521,
+          "volume": 5459,
+          "toolCount": 14,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Feet",
+          "lot": 3,
+          "previous": 2,
+          "math": {
+            "name": "shift",
+            "value": 1.75,
+            "byte": 20,
+            "detail": "z+s = 1.750"
+          },
+          "added": 332,
+          "volume": 5791,
+          "toolCount": 9,
+          "nativeProposal": 3
+        }
+      ]
+    },
+    {
+      "creature": 11,
+      "volume": 6482,
+      "connected": true,
+      "participants": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "arms": 3,
+      "legs": 2,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 11,
+          "previous": null,
+          "math": {
+            "name": "ten",
+            "value": -0.8502171357296143,
+            "byte": 126,
+            "detail": "Re(exp(i(a+b))) = -0.850"
+          },
+          "added": 1340,
+          "volume": 1340,
+          "toolCount": 7,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Torso",
+          "lot": 12,
+          "previous": 11,
+          "math": {
+            "name": "qs",
+            "value": 0.026278012976678578,
+            "byte": 162,
+            "detail": "q^(\u2212s) = 0.026"
+          },
+          "added": 1903,
+          "volume": 3243,
+          "toolCount": 6,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Arms",
+          "lot": 1,
+          "previous": 12,
+          "math": {
+            "name": "dualP",
+            "value": 3.875,
+            "byte": 160,
+            "detail": "\u2212z = 3.875"
+          },
+          "added": 998,
+          "volume": 4241,
+          "toolCount": 4,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Legs",
+          "lot": 2,
+          "previous": 1,
+          "math": {
+            "name": "parameterDim",
+            "value": 7,
+            "byte": 110,
+            "detail": "dimensions 2 + 5"
+          },
+          "added": 1293,
+          "volume": 5534,
+          "toolCount": 3,
+          "nativeProposal": 2
+        },
+        {
+          "stage": "Hands",
+          "lot": 3,
+          "previous": 2,
+          "math": {
+            "name": "shift",
+            "value": 3.15,
+            "byte": 112,
+            "detail": "z+s = 3.150"
+          },
+          "added": 640,
+          "volume": 6174,
+          "toolCount": 19,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Feet",
+          "lot": 4,
+          "previous": 3,
+          "math": {
+            "name": "sup",
+            "value": 5.00390625,
+            "byte": 234,
+            "detail": "shifted exponents [3.44, 2.44, 1.44, 0.44]"
+          },
+          "added": 308,
+          "volume": 6482,
+          "toolCount": 11,
+          "nativeProposal": 2
+        }
+      ]
+    },
+    {
+      "creature": 12,
+      "volume": 6975,
+      "connected": true,
+      "participants": [
+        12,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "arms": 2,
+      "legs": 3,
+      "stages": [
+        {
+          "stage": "Head",
+          "lot": 12,
+          "previous": null,
+          "math": {
+            "name": "qs",
+            "value": 77.09332591988858,
+            "byte": 128,
+            "detail": "q^(\u2212s) = 77.093"
+          },
+          "added": 1057,
+          "volume": 1057,
+          "toolCount": 3,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Torso",
+          "lot": 1,
+          "previous": 12,
+          "math": {
+            "name": "dualP",
+            "value": -2.125,
+            "byte": 75,
+            "detail": "\u2212z = -2.125"
+          },
+          "added": 2448,
+          "volume": 3505,
+          "toolCount": 6,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Arms",
+          "lot": 2,
+          "previous": 1,
+          "math": {
+            "name": "parameterDim",
+            "value": 4,
+            "byte": 168,
+            "detail": "dimensions 2 + 2"
+          },
+          "added": 791,
+          "volume": 4296,
+          "toolCount": 3,
+          "nativeProposal": 3
+        },
+        {
+          "stage": "Legs",
+          "lot": 3,
+          "previous": 2,
+          "math": {
+            "name": "shift",
+            "value": 0.65625,
+            "byte": 203,
+            "detail": "z+s = 0.656"
+          },
+          "added": 1629,
+          "volume": 5925,
+          "toolCount": 3,
+          "nativeProposal": 0
+        },
+        {
+          "stage": "Hands",
+          "lot": 4,
+          "previous": 3,
+          "math": {
+            "name": "sup",
+            "value": 4.6494140625,
+            "byte": 211,
+            "detail": "shifted exponents [-0.34, -1.34, -2.34, -3.34]"
+          },
+          "added": 408,
+          "volume": 6333,
+          "toolCount": 9,
+          "nativeProposal": 1
+        },
+        {
+          "stage": "Feet",
+          "lot": 5,
+          "previous": 4,
+          "math": {
+            "name": "RI.realWeilTensorDecomposition",
+            "value": 52,
+            "byte": 8,
+            "detail": "weights 7, 3"
+          },
+          "added": 642,
+          "volume": 6975,
+          "toolCount": 18,
+          "nativeProposal": 3
+        }
+      ]
+    }
+  ]
+}
