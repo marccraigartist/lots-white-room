@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WHITE ROOM — The Space Between</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#fff;color:#171717;font:14px/1.4 Arial,sans-serif}body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9e9e9;padding:10px 4vw;gap:8px}header strong{font-size:11px;letter-spacing:.18em}header small{font-size:10px;letter-spacing:.08em;color:#888}header nav{display:flex;gap:3px}button,a,select{color:inherit;font:inherit;text-decoration:none;border:1px solid transparent;background:#fff;cursor:pointer;padding:8px 12px;border-radius:999px;white-space:nowrap}button:hover,a:hover{background:#f3f3f3}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #333;outline-offset:2px}button.primary{background:#171717;color:white}button:disabled{opacity:.37;cursor:not-allowed}
+#stage{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#title{position:absolute;left:4vw;top:15px;pointer-events:none;max-width:55vw}#title b{font-weight:400;font-size:clamp(20px,3vw,34px);letter-spacing:-.04em;display:block}#status{font-size:11px;color:#777;letter-spacing:.06em;margin-top:4px}
+#metrics{position:absolute;right:4vw;top:17px;pointer-events:none;text-align:right;font:11px/1.7 monospace;color:#666}#metrics strong{color:#222;font-size:13px;font-weight:400}
+#bodyLabels{position:absolute;left:4vw;bottom:14px;font:10px/1.8 monospace;color:#777;pointer-events:none}#bodyLabels b{color:#111;font-weight:500}
+#activity{padding:9px 4vw 6px;border-top:1px solid #eee;min-height:68px}#people{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}.person{display:grid;place-content:center;width:24px;height:24px;border:1px solid #ddd;border-radius:50%;font:10px monospace;color:#999}.person.current{background:#111;color:white;border-color:#111}.person.peer{border-color:#111;color:#111}.person.left{border-style:dashed;color:#bbb}#message{font-size:12px;min-height:17px}#trace{font:10px monospace;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#timelineRow{padding:3px 4vw;display:flex;align-items:center;gap:10px}#timeline{flex:1;min-width:0;accent-color:#111}#counter{font:10px monospace;color:#777;min-width:58px;text-align:right}
+#controls{padding:7px 4vw max(10px,env(safe-area-inset-bottom));border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}#controls>div{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.toggle[aria-pressed=true]{background:#eee}#kInput{width:70px;accent-color:#111}#kLabel{font-size:11px;color:#555;display:flex;align-items:center;gap:5px}#math{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}#math input{accent-color:#111}#settings{gap:9px!important}#settings button{font-size:11px}
+dialog{border:1px solid #bbb;border-radius:12px;padding:20px;width:min(92vw,660px);max-height:86dvh;overflow:auto;line-height:1.6;color:#161616}dialog::backdrop{background:#fffe}dialog h2{font-size:21px;font-weight:400;margin:0 0 8px}dialog p{margin:7px 0}dialog button{border-color:#ddd;font-size:12px;margin:4px 4px 4px 0}#closeBook{float:right}#ledgerText{font:10px/1.6 monospace;overflow:auto;max-height:30vh;white-space:pre-wrap;border-top:1px solid #ddd;padding-top:8px}
+@media(max-width:600px){header{padding:8px 10px}header small{display:none}header a,header button{font-size:11px;padding:7px 9px}#title{left:12px;top:10px}#metrics{right:12px;top:10px;font-size:9px}#metrics strong{font-size:11px}#bodyLabels{left:12px;bottom:7px;font-size:9px}#controls{padding:4px 8px max(7px,env(safe-area-inset-bottom));gap:2px}#controls>div{gap:1px}button{padding:7px 8px;font-size:11px}#activity{padding:5px 10px;min-height:62px}.person{width:22px;height:22px}#people{gap:4px}#timelineRow{padding:2px 10px}#kInput{width:56px}#settings{gap:5px!important}}
+</style></head><body>
+<header><div><strong>WHITE ROOM</strong><small> / MARC CRAIG</small></div><nav><a href="jewellery-forge.html">Previous room</a><button id="ledger">Ledger</button></nav></header>
+<div id="stage"><canvas aria-label="Three-dimensional hand and resulting jewellery. Drag to rotate. Pinch to zoom."></canvas><div id="title"><b>The Space Between</b><div id="status">Preparing the first encounters…</div></div><div id="metrics"><strong id="stock">180 / 180 metal</strong><br><span id="void">VOID —</span><br><span id="count">No material yet</span></div><div id="bodyLabels"><b>BODY A</b> · skin<br><b>BODY X</b> · material<br><b>K</b> · movement</div></div>
+<div id="activity"><div id="people"></div><div id="message" aria-live="polite">The hand is present. No jewellery has been made.</div><div id="trace"></div></div>
+<div id="timelineRow"><input id="timeline" type="range" min="0" max="0" value="0" aria-label="Encounter history"><span id="counter">0 / 0</span></div>
+<div id="controls"><div><button id="play" disabled>Pause</button><button id="rotate">Rotate</button><button id="bodyToggle" class="toggle" aria-pressed="true">Body</button><button id="scarToggle" class="toggle" aria-pressed="false">Scars</button><button id="voidToggle" class="toggle" aria-pressed="false">Void</button><button id="focus">Focus</button><button id="finalView" disabled>Final</button></div><div id="settings"><label id="kLabel">K <input id="kInput" type="range" min="0" max="100" value="55" aria-label="Body movement"><span id="kValue">55</span></label><label id="math"><input type="checkbox" id="langlands"> Langlands</label><button id="copy">Copy link</button><button class="primary" id="fresh">New room</button></div></div>
+<dialog id="book"><button id="closeBook">Close ×</button><h2>The Space Between</h2>
+<p><b>BODY A</b> is a moving anatomical hand proxy. <b>BODY X</b> is the metal that the twelve LOTS can choose to form. <b>VOID</b> is the sampled clearance between them. K changes the degree of articulation.</p>
+<p>Each LOTS has one compulsory body encounter before choosing whether to participate. Mutable 47-glyph tapes propose and score local material operations. They can grow, wrap, bridge sites, create branching limbs, reshape a void, reconnect a scar, dismantle, observe, rest or withdraw. Local attraction and repulsion influence endpoints. All growth and repairs consume shared metal. No piece, category, symmetry, ornament or minimum output is required.</p>
+<p>With Langlands enabled, complex products, Euler-factor zeros and real Weil weight sums/differences can inform angle and lift. These are artistic mappings, not new Langlands mathematics.</p>
+<p>The host supplies the interpreter, finite stock, geometry interface, collision projection, K motion equation, alloy selection rule and 48-round limit. Metal tokens and distances are abstract. The hand is a stylized anatomical proxy, not a personalized fit; collision sampling is not a manufacturing or continuous-contact certification. The Void overlay visualizes sampled field-gradient directions, not exact shortest distances. Changing K or Langlands replays a new run from the same seed.</p>
+<p id="summary"></p><button id="export" disabled>Export complete trace</button><button id="final" disabled>View final state</button><div id="ledgerText"></div></dialog>
+<script src="jewellery-territory.js"></script>
+<script>
+(()=>{
+'use strict';
+const T=Territory,$=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),slider=$('timeline');
+let worker,result=null,idx=0,playing=false,orbit=false,bodyVisible=true,scarsVisible=false,voidVisible=false,focusMode=false,last=0,lastSpin=0,dirty=true,K=.55,langlands=false,seed='',yaw=.35,pitch=.08,scaleFactor=1,pan=[0,0],viewCenter=[-.1,-.15,0],viewSpan=7.1,cacheKey='',bodyKey='',faces=[],bodyFaces=[],scarPaths=[],voidPaths=[],parts=T.body(K,0),drag=new Map();
+const empty={edges:[],scars:[],metal:180,active:12,round:0,alloy:0};
+let cells=Array.from({length:12},(_,i)=>{let s=document.createElement('span');s.className='person';s.textContent=String(i+1).padStart(2,'0');$('people').append(s);return s});
+const state=()=>result&&idx?result.events[idx-1].state:empty;
+function hash(s,k,l){return s+'~'+Math.round(k*100)+'~'+(l?1:0)}
+function fresh(){let s=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');location.hash=hash(s,K,langlands)}
+function load(){
+ let [s,k,l]=location.hash.slice(1).split('~');if(!/^[a-f0-9]{24}$/.test(s)){fresh();return}seed=s;K=/^\d{1,3}$/.test(k||'')?T.clamp(+k/100,0,1):.55;langlands=l==='1';$('kInput').value=Math.round(K*100);$('kValue').textContent=Math.round(K*100);$('langlands').checked=langlands;
+ worker?.terminate();result=null;idx=0;playing=false;slider.max=0;slider.value=0;cacheKey=bodyKey='';focusMode=false;viewCenter=[-.1,-.15,0];viewSpan=7.1;scaleFactor=1;pan=[0,0];$('play').disabled=true;$('export').disabled=true;$('final').disabled=true;$('finalView').disabled=true;$('status').textContent='Preparing the first encounters…';$('message').textContent='The hand is present. No jewellery has been made.';$('trace').textContent='';dirty=true;
+ worker=new Worker('jewellery-space-worker.js');
+ worker.onerror=()=>{$('status').textContent='Could not open the room';$('message').textContent='Reload or open a new room.'};
+ worker.onmessage=e=>{if(!e.data.ok){$('status').textContent='Run failed';$('message').textContent=e.data.error;return}
+   result=e.data;slider.max=result.events.length;$('play').disabled=false;$('export').disabled=false;$('final').disabled=false;$('finalView').disabled=false;
+   $('summary').textContent=result.events.length+' events · '+result.roundCount+' optional rounds · '+result.stop+' · '+result.final.edges.length+' material traces · '+result.final.scars.length+' remembered scars · K '+Math.round(K*100)+' · Langlands '+(langlands?'on':'off')+' · seed '+seed;
+   $('ledgerText').textContent=result.events.map(e=>'R'+e.round+' · LOTS '+String(e.lot).padStart(2,'0')+(e.peer?' ↔ '+String(e.peer).padStart(2,'0'):'')+' · '+e.action+(e.glyph?' / '+e.glyph:'')+(e.change?' → '+e.change.result:'')).join('\n');
+   playing=true;last=performance.now();$('play').textContent='Pause';update();};
+ worker.postMessage({seed,K,langlands});update();
+}
+function update(){
+ let s=state(),e=idx&&result?result.events[idx-1]:null;slider.value=idx;$('counter').textContent=idx+' / '+(result?.events.length||0);$('stock').textContent=s.metal+' / 180 metal';$('count').textContent=s.edges.length+' material traces · '+s.scars.length+' scars';
+ let gone=new Set();if(result)for(let i=0;i<idx;i++){let z=result.events[i];if(z.action==='declined further participation'||z.change?.result==='withdrew'||z.change?.withdrawal)gone.add(z.lot)}
+ cells.forEach((p,i)=>{p.className='person'+(gone.has(i+1)?' left':'')+(e?.lot===i+1?' current':'')+(e?.peer===i+1?' peer':'')});
+ if(e){$('status').textContent=idx===result.events.length?'Room closed · '+result.stop:(e.round===0?'First encounters':'Round '+e.round)+' · '+s.active+' active';
+ $('message').textContent='LOTS '+String(e.lot).padStart(2,'0')+(e.peer?' ↔ '+String(e.peer).padStart(2,'0'):'')+' · '+e.action+(e.change?' · '+e.change.result:'');
+ $('trace').textContent=(e.glyph?'Selected: '+e.glyph+' · ':'')+e.trace.slice(0,16).join(' · ')+(e.trace.length>16?' …':'');
+ }else if(result){$('status').textContent='Before the encounter';$('message').textContent='The hand is present. No jewellery has been made.';$('trace').textContent=''}
+ dirty=true;
+}
+const palette=[[210,170,74],[195,203,214],[210,166,150],[81,93,108]],skin=[238,233,225];
+function face(p,c,body=false){let n=T.cross(T.sub(p[1],p[0]),T.sub(p[2],p[0]));return{p,c,n,body}}
+function rebuild(){
+ const s=state(),bk=K+':'+s.round;if(bk!==bodyKey){parts=T.body(K,s.round);bodyFaces=T.bodyMesh(parts).map(o=>({p:o.p,c:skin,n:o.normal,body:true}));bodyKey=bk}
+ let key=bk+JSON.stringify(s.edges)+JSON.stringify(s.scars);if(key===cacheKey)return;cacheKey=key;faces=[];scarPaths=[];voidPaths=[];let gap=0,n=0;
+ for(let e of s.edges){let m=T.materialRings(e,parts),r=m.rings,c=palette[e.alloy];for(let i=0;i<r.length-1;i++)for(let j=0;j<r[i].length;j++){let k=(j+1)%r[i].length;faces.push(face([r[i][j],r[i+1][j],r[i+1][k],r[i][k]],c));}
+   faces.push(face(r[0].slice().reverse(),c));faces.push(face(r.at(-1),c));for(let p of m.path){gap+=T.distance(p,parts);n++;}for(let i of [8,16,24]){let p=m.path[i],d=T.distance(p,parts);voidPaths.push([p,T.sub(p,T.mul(T.gradient(p,parts),d))]);}}
+ for(let e of s.scars.slice(-30))scarPaths.push(T.curve(e,parts));
+ $('void').textContent=n?'VOID · mean '+(gap/n).toFixed(3)+' u':'VOID · no metal';
+}
+function camera(p){let v=T.sub(p,viewCenter),c=Math.cos(yaw),s=Math.sin(yaw),a=v[0]*c-v[2]*s,b=v[0]*s+v[2]*c,cp=Math.cos(pitch),sp=Math.sin(pitch);return [a,v[1]*cp-b*sp,v[1]*sp+b*cp]}
+function project(p,W,H){let a=camera(p),s=Math.min(H,W*1.5)*.88/viewSpan*scaleFactor;return [W/2+pan[0]+a[0]*s,H/2+pan[1]-a[1]*s,a[2],s]}
+function normal(n){let c=Math.cos(yaw),s=Math.sin(yaw),a=n[0]*c-n[2]*s,b=n[0]*s+n[2]*c,cp=Math.cos(pitch),sp=Math.sin(pitch);let v=T.unit([a,n[1]*cp-b*sp,n[1]*sp+b*cp]);return v[2]<0?T.mul(v,-1):v}
+function shade(f){
+ const n=normal(f.n),light=T.unit([-.43,.65,.91]),diff=Math.max(0,T.dot(n,light)),reflect=Math.pow(Math.max(0,T.dot(n,T.unit(T.add(light,[0,0,1])))),f.body?9:26),rim=Math.pow(Math.max(0,T.dot(n,T.unit([.82,-.25,.51]))),f.body?6:11),band=.5+.5*Math.sin(n[0]*7+n[1]*2);
+ let lum=f.body?.78+.21*diff:.31+.60*diff+.20*band,spec=f.body?20:150;
+ return 'rgb('+f.c.map(x=>Math.round(T.clamp(x*lum+spec*reflect+(f.body?7:35)*rim,0,255))).join(',')+')';
+}
+function render(){
+ let W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;let dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';rebuild();
+ let source=bodyVisible?[...bodyFaces,...faces]:faces,polys=[];
+ for(let f of source){if(T.norm(f.n)<.0000001)continue;let p=f.p.map(v=>project(v,W,H));polys.push({f,p,z:p.reduce((s,v)=>s+v[2],0)/p.length})}
+ polys.sort((a,b)=>a.z-b.z);for(let z of polys){let p=z.p;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.closePath();let color=shade(z.f);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=z.f.body?.35:.5;ctx.stroke()}
+ if(voidVisible){ctx.save();ctx.strokeStyle='rgba(20,108,151,.78)';ctx.fillStyle='rgba(20,108,151,.8)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);for(let [a,b] of voidPaths){let p=project(a,W,H),q=project(b,W,H);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,Math.PI*2);ctx.fill()}ctx.restore()}
+ if(scarsVisible){ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(130,75,62,.65)';ctx.lineWidth=1.1;for(let path of scarPaths){let p=path.map(v=>project(v,W,H));ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke()}ctx.restore()}
+ // The current encounter marker identifies the observed site, not a material trace.
+ let event=idx&&result?result.events[idx-1]:null,site=event?.site||event?.change?.siteA||event?.change?.site;if(site&&idx<result.events.length){let v=project(T.sitePoint(site,parts),W,H);ctx.save();ctx.strokeStyle='rgba(25,25,25,.75)';ctx.fillStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.arc(v[0],v[1],6,0,Math.PI*2);ctx.stroke();ctx.font='10px monospace';ctx.fillText(String(event.lot).padStart(2,'0'),v[0]+9,v[1]-8);ctx.restore()}
+}
+function fitArtwork(){
+ rebuild();let p=faces.flatMap(f=>f.p);if(!p.length)return;let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let v of p)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}viewCenter=T.lerp(lo,hi,.5);let radius=0;for(let v of p)radius=Math.max(radius,T.norm(T.sub(v,viewCenter)));viewSpan=Math.max(1.4,2*radius)*1.12;scaleFactor=1;pan=[0,0];
+}
+function tick(t){
+ if(playing&&result&&t-last>155){last=t;if(idx<result.events.length){idx++;update()}else{playing=false;$('play').textContent='Replay'}}
+ if(orbit&&t-lastSpin>65){lastSpin=t;yaw+=.012;dirty=true}
+ if(dirty){render();dirty=false}requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(!result)return;if(playing){playing=false;$('play').textContent='Resume'}else{if(idx===result.events.length){idx=0;focusMode=false;viewCenter=[-.1,-.15,0];viewSpan=7.1;scaleFactor=1;pan=[0,0];$('focus').textContent='Focus';update()}playing=true;last=performance.now();$('play').textContent='Pause'}};
+$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};
+$('bodyToggle').onclick=()=>{bodyVisible=!bodyVisible;$('bodyToggle').setAttribute('aria-pressed',bodyVisible);dirty=true};
+$('scarToggle').onclick=()=>{scarsVisible=!scarsVisible;$('scarToggle').setAttribute('aria-pressed',scarsVisible);dirty=true};
+$('voidToggle').onclick=()=>{voidVisible=!voidVisible;$('voidToggle').setAttribute('aria-pressed',voidVisible);dirty=true};
+$('finalView').onclick=()=>{if(!result)return;idx=result.events.length;playing=false;update();$('play').textContent='Replay'};
+$('focus').onclick=()=>{if(focusMode){focusMode=false;viewCenter=[-.1,-.15,0];viewSpan=7.1;scaleFactor=1;pan=[0,0];$('focus').textContent='Focus'}else{focusMode=true;fitArtwork();$('focus').textContent='Whole body'}dirty=true};
+$('fresh').onclick=fresh;slider.oninput=()=>{playing=false;idx=+slider.value;$('play').textContent='Resume';update()};
+$('kInput').oninput=()=>{$('kValue').textContent=$('kInput').value};$('kInput').onchange=()=>{location.hash=hash(seed,+$('kInput').value/100,langlands)};$('langlands').onchange=()=>{location.hash=hash(seed,K,$('langlands').checked)};
+$('ledger').onclick=()=>{playing=false;$('play').textContent='Resume';$('book').showModal()};$('closeBook').onclick=()=>$('book').close();
+$('final').onclick=()=>{idx=result.events.length;playing=false;update();$('play').textContent='Replay';$('book').close()};
+$('export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LOTS47-Space-Between-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1100)}catch{prompt('Copy room link',location.href)}};
+function pinch(){let [a,b]=drag.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!drag.has(e.pointerId))return;let p=drag.get(e.pointerId),old=drag.size>1?pinch():0;drag.set(e.pointerId,[e.clientX,e.clientY]);if(old)scaleFactor=T.clamp(scaleFactor*pinch()/old,.3,8);else{yaw+=(e.clientX-p[0])*.009;pitch+=(e.clientY-p[1])*.009}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>drag.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();scaleFactor=T.clamp(scaleFactor*Math.exp(-e.deltaY*.001),.3,8);dirty=true};
+window.onresize=()=>dirty=true;window.onhashchange=load;load();requestAnimationFrame(tick);
+})();
+</script></body></html>
