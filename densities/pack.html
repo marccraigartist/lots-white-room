@@ -1,0 +1,165 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Fall of an Egg · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>The Fall of an Egg</h1>
+<output id=status>OPENING THE ROOM</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
+<nav><button id=drop class=on>Drop ↓</button><button id=see>X-ray</button><button id=lab>Test ＋</button></nav>
+<label>Height<input type=range id=h min=10 max=200 step=5 value=75><span id=amt>75 cm</span></label>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=replay>Rewrap</button><button id=fresh>New design</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<script src="create.js"></script><script src="tree12.js"></script><script>(()=>{
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const cl=x=>min(1,max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+let data,age,last=0,yaw,pitch,zoom,dx,dy,spin=false,see=false,orbit=true,t=-1,res,seed
+function reset(){yaw=.3;pitch=.13;zoom=1;dx=dy=0}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function start(){
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html'
+ reset();age=0;t=-1;res=null
+ let deck=Deal12.order(seed),glyphs=new Set()
+ let people=seed.match(/../g).map((s,i)=>{let a=artist(parseInt(s,16),i);a.tape=bootstrap(a);a.mail=a.memory;return a})
+ function propose(n){
+ let mail=people.map(a=>a.mail)
+ return people.map((a,i)=>{
+ let l=mail[(i+11)%12],r=mail[(i+1)%12],w=Deal12.pulse(deck[i],a.memory,l,r)
+ let run=execute(a.tape,[a.memory,l,r,Math.round(127*(w+1)),60,30,n,a.mail])
+ for(let s of run.steps)for(let o of s.path)glyphs.add(language.names[o.g])
+ let v=run.r.map(x=>x/255)
+ a.tape=run.next;a.mail=run.stream.at(-1);a.memory=crossWord(a.memory,run.r[3])
+ return [15+27*v[0]+6*w,5+9*v[1],3+Math.floor(v[2]*6),1.65*(v[3]-.5)+.55*w,12+26*v[4],.35+v[5]*.55]
+ })
+ }
+ propose(0);propose(1)
+ let ribs=propose(2).map(([bulge,width,fold,twist,foot,depth],i)=>{
+ let rows=arr(65,j=>{
+ let u=j/64,a=PI*u,b=T*i/12+twist*sin(a),pleat=1-depth*.48*(1-cos(fold*T*u))
+ let r=sin(a)*(22-3*cos(a)+bulge*pleat)+8,y=(30+foot)*cos(a)
+ return [-1,0,1].map(k=>[r*cos(b)-k*width*sin(b)/2,y+(k===0?2:0)*sin(a),r*sin(b)+k*width*cos(b)/2])
+ })
+ return {rows,foot,k:80*width/(1+fold*.19)}
+ })
+ data={deck,glyphs:glyphs.size,ribs}
+}
+function test(h){
+ let F=max(...data.ribs.map(r=>r.foot)),mg=.06*9.81
+ function energy(x){return data.ribs.reduce((s,r)=>s+.5*r.k*(max(0,x-F+r.foot)/1000)**2,0)}
+ let lo=0,hi=F
+ for(let j=0;j<45;j++){
+ let x=(lo+hi)/2
+ if(energy(x)<mg*(h+x/1000))lo=x;else hi=x
+ }
+ let work=energy(hi),total=mg*(h+hi/1000)
+ return {F,x:hi,work,total,fail:total-work>1e-7,h}
+}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ let end=t>=2,fall=cl((t-.45)/.86),crush=res?res.x*ease((t-1.31)/.69):0
+ let lift=ease(t/.45),s=min(W,H)/170*zoom*(1-.34*lift),Y=H*.5+dy+lift*H*(-.26+.45*fall**2)+crush*s
+ let floor=res?30+res.F-crush:1000
+ c.translate(W/2+dx,Y);c.scale(s,s);c.lineJoin='round'
+ if(t>=0){
+ c.beginPath();let y=floor+(1-fall**2)*H*.45/s;c.moveTo(-105,y);c.lineTo(105,y);c.lineWidth=1/s;c.stroke()
+ }
+ function project([x,y,z]){
+ let l=x*sin(yaw)+z*cos(yaw)
+ return [x*cos(yaw)-z*sin(yaw),min(floor,l*sin(pitch)-y*cos(pitch)),l*cos(pitch)+y*sin(pitch)]
+ }
+ let shapes=[]
+ function add(points,fill,line,w,alpha=1){
+ let p=points.map(project);shapes.push({p,fill,line,w,alpha,z:p.reduce((a,b)=>a+b[2],0)/p.length})
+ }
+ for(let i=0;i<12;i++){
+ let {rows}=data.ribs[i],a=cl((age-.7-i*.23)/3)
+ for(let j=1;j<=64;j++){
+ let f=cl(a*33-abs(j-32.5))
+ if(!f)continue
+ for(let k=0;k<2;k++){
+ let p=[rows[j-1][k],rows[j][k],rows[j][k+1],rows[j-1][k+1]]
+ add(p,k?'#fff':'#eee','#151515',.48,see?.17:f)
+ }
+ }
+ if(a>.96)for(let j of [0,64]){let p=rows[j][1],b=T*i/12;add([[8*cos(b),j?-28:28,8*sin(b)],p],null,"#222",1.1,see?.2:a)}
+ for(let j of [0,32,64])if(a*33>abs(j-32))add([rows[j][1],data.ribs[(i+1)%12].rows[j][1]],null,'black',1.25,see?.2:1)
+ }
+ shapes.push({z:0,egg:true})
+ for(let q of shapes.sort((a,b)=>a.z-b.z)){
+ c.globalAlpha=1
+ if(q.egg){
+ c.save();c.scale(1,cos(pitch)<0?-1:1)
+ c.beginPath()
+ for(let j=0;j<=100;j++){let r=T*j/100;c.lineTo((22-3*cos(r)*abs(cos(pitch)))*sin(r),-cos(r)*hypot(30*cos(pitch),22*sin(pitch)))}
+ c.fillStyle='#111';c.fill()
+ if(end&&res.fail){
+ c.beginPath();c.moveTo(-20,-5);for(let j=0;j<10;j++)c.lineTo(-18+j*4,j%2?3:-4);c.lineTo(22,1);c.strokeStyle='white';c.lineWidth=2/s;c.stroke()
+ }
+ c.restore();continue
+ }
+ c.globalAlpha=q.alpha;c.beginPath();q.p.forEach(([x,y])=>c.lineTo(x,y))
+ if(q.fill){c.closePath();c.fillStyle=q.fill;c.fill()}
+ c.lineWidth=q.w/s;c.strokeStyle=q.line;c.stroke()
+ }
+ c.globalAlpha=1
+ $('status').textContent=t<0?(age<.7?'I　/　60 g':age<6.3?'II　/　TWELVE FOLDS':'III　/　READY'):t<1.31?'IV　/　FREE FALL':!end?'V　/　COMPRESSION':res.fail?'FLOOR CONTACT':'CLEAR OF THE FLOOR'
+ $('stats').textContent=end?Math.round(100*res.work/res.total)+'% of energy taken up · '+(res.F-res.x).toFixed(1)+' mm spare':t>=0?'Slow motion · simulated drop':age<6.3?'12 LOTS47 wrap one egg':'Choose a height and drop the egg'
+ $('drop').disabled=age<6.3||t>=0&&!end
+ $('drop').textContent=end?'Drop again ↓':'Drop ↓'
+ $('h').disabled=t>=0&&!end
+}
+$('drop').onclick=()=>{res=test(+$('h').value/100);t=0;pitch=0;spin=false;$('spin').textContent='Rotate';zoom=1;dx=dy=0}
+$('h').oninput=()=>{$('amt').textContent=$('h').value+' cm';t=-1;res=null}
+$('see').onclick=()=>{$('see').classList.toggle('on',see=!see)}
+$('lab').onclick=()=>{
+ article.innerHTML='<h2>Will it hit the floor?</h2>'+(t>=2?'<p>'+res.work.toFixed(3)+' J taken up by the folds out of '+res.total.toFixed(3)+' J. '+res.x.toFixed(1)+' mm compression.</p>':'')+'<p>Each drop uses a fresh copy of this design, upright. Each strip meets the ground at its own depth. Wider strips resist more and extra pleats soften them.</p><p>We sum ½kx² for contacted strips until it balances the 60 g egg’s gravitational energy or the shell reaches the floor. Assumed stiffness in N/m is 80 × width in mm divided by (1 + 0.19 × pleats).</p><p>Concept model only. The crack marks floor contact. Actual breakage, rebound, twisting and material properties are untested. Fall distance is compressed on screen.</p>'
+ dialog.showModal()
+}
+$('notes').onclick=()=>{
+ article.innerHTML='<h2>Twelve folds</h2><p>Each LOT reads its neighbours and one numerical interpretation of a Lean definition. Its glyph program proposes bulge, width, pleats, twist, clearance and fold depth. The room sets the ribbon paths and scoring rule.</p>'+data.deck.map((k,i)=>{let [line,name,f]=rules[k];return '<p>'+(i+1)+' · <a target="_blank" rel="noopener" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+line+'">'+name+'</a>　'+f+'</p>'}).join('')+'<p>'+data.glyphs+' distinct glyphs used so far.</p>'
+ dialog.showModal()
+}
+$('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh;$('replay').onclick=()=>{age=0;t=-1;res=null}
+let pts=new Map(),origin
+canvas.style.touchAction='none'
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);origin=pts.size===1?e:null}
+canvas.onpointermove=e=>{
+ let p=pts.get(e.pointerId);if(!p)return
+ let x=e.clientX-p.clientX,y=e.clientY-p.clientY
+ if(pts.size===2){
+ let q=[...pts.values()].find(v=>v!==p),dist=v=>Math.max(1,Math.hypot(q.clientX-v.clientX,q.clientY-v.clientY))
+ zoom=Math.max(.25,Math.min(10,zoom*dist(e)/dist(p)));dx+=x/2;dy+=y/2
+ }else if(orbit){yaw-=x*.012;if(t<0)pitch+=y*.012}
+ pts.set(e.pointerId,e)
+}
+canvas.onpointercancel=e=>{pts.delete(e.pointerId);origin=null}
+canvas.onpointerup=canvas.onpointercancel
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(10,zoom*Math.exp(-e.deltaY*.002)))}
+function tick(now){
+ requestAnimationFrame(tick);if(now-last<31)return
+ let dt=min(.08,(now-last)/1000);last=now
+ if(!data||dialog.open)return
+ age+=dt;if(t>=0)t+=dt;if(spin||age<6.3)yaw+=dt*.47
+ draw()
+}
+onhashchange=start;start();requestAnimationFrame(tick)
+})()</script></html>
