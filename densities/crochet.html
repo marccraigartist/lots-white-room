@@ -1,170 +1,183 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>WHITE ROOM — The Unruly Round</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Uncommitted Thread — WHITE ROOM</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:13px Arial;color:#111;display:flex;flex-direction:column;height:100dvh;background:white}header,footer,section{display:flex;align-items:center;justify-content:center;gap:6px}header{justify-content:space-between;padding:0 3vw}b{letter-spacing:2px;font-size:11px}button,a{font:inherit;color:inherit;cursor:pointer;border:none;background:white;padding:0 10px;line-height:42px;border-radius:32px;text-decoration:none}button:hover,a:hover{background:#eee}#fresh{background:#111;color:white;padding:0 18px}canvas{display:block;flex:1;min-height:0;width:100%;touch-action:none}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}section{font:11px monospace}input{accent-color:black;width:min(28vw,230px)}dialog{width:min(92vw,480px);border:1px solid;padding:24px;line-height:1.6}dialog a,dialog button{text-decoration:underline;padding:0 5px}dialog::backdrop{background:#fffD}#rows{max-height:22vh;overflow:auto;overflow-wrap:anywhere}#stats{text-align:center;font:11px monospace} @media(max-width:560px){button,a,#fresh{font-size:11px;padding:0 6px}header span{display:none}footer{gap:1px}b{font-size:10px}}
-#light{min-width:94px;line-height:32px;border:1px solid #dedede;margin:3px 2px;font-weight:bold}#light[aria-pressed=true]{background:#26221c;color:#ffe8b5;border-color:#26221c}#light:disabled{opacity:.4;cursor:default}@media(max-width:560px){#light{min-width:74px}section{gap:3px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff;color:#111;font:13px/1.45 Arial,Helvetica,sans-serif}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}button,input{font:inherit}button,a{color:inherit}button{cursor:pointer;background:#fff;border:1px solid #d9d9d9;border-radius:22px;padding:9px 14px;white-space:nowrap}button:hover{background:#f0f0f0}button:disabled{opacity:.4;cursor:default}a{text-decoration:none}a:hover{text-decoration:underline}header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 12px;border-bottom:1px solid #eee;gap:12px}header strong{font-size:11px;letter-spacing:.14em}header small{color:#777;font-size:10px;letter-spacing:.08em;white-space:nowrap}.headlinks{display:flex;gap:12px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;flex:1;min-height:0}.stage{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0}.stagehead{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 24px 4px;flex-wrap:wrap}.title{pointer-events:none}.title h1{font-weight:400;font-size:20px;margin:0 0 3px;letter-spacing:-.03em}.title p{margin:0;color:#777;font-size:11px}.round-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px}.round-controls label{white-space:nowrap;color:#444}.round-controls input{accent-color:#111;width:clamp(90px,15vw,180px);margin:0}.round-controls output{font-variant-numeric:tabular-nums;min-width:26px;text-align:right;font-size:13px;font-weight:bold}.round-controls button{font-size:11px;padding:6px 12px}canvas{display:block;flex:1;min-height:0;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stagefoot{display:flex;justify-content:center;padding:4px 12px 12px;gap:8px;flex-wrap:wrap}.dark{background:#111;color:#fff;border-color:#111}.dark:hover{background:#333}.sidebar{border-left:1px solid #eee;display:flex;flex-direction:column;min-height:0;background:#fafafa;padding:18px 16px;gap:14px}.status{font-size:13px;font-weight:bold}.counts{font-variant-numeric:tabular-nums;font-size:11px;color:#666}.people{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.person{display:flex;flex-direction:column;align-items:center;gap:3px;color:#777;font:10px monospace}.dot{width:17px;height:17px;border:1px solid #222;border-radius:50%;display:block;background:white}.person.ready .dot{background:#111}.person.current .dot{background:#111;outline:2px solid #111;outline-offset:3px}.person.retired .dot{border-style:dashed;border-color:#aaa;background:transparent}.person.current{color:#111;font-weight:bold}.event{border-top:1px solid #dedede;padding-top:14px;min-height:90px}.event strong{display:block;font-size:15px;font-weight:500}.muted{color:#777;font-size:11px}.event .glyphs{font:10px monospace;line-height:1.6;overflow-wrap:anywhere;color:#555;max-height:75px;overflow:auto}.timeline{display:flex;align-items:center;gap:9px;font-size:11px;font-variant-numeric:tabular-nums;margin-top:2px}.timeline span{white-space:nowrap}.timeline input{width:100%;min-width:40px;accent-color:#111}.trace{overflow:auto;min-height:0;flex:1;border-top:1px solid #e3e3e3}.trace button{border:0;border-radius:0;background:transparent;width:100%;display:grid;grid-template-columns:30px 45px 1fr;gap:4px;align-items:center;text-align:left;padding:8px 2px;border-bottom:1px solid #e8e8e8;font:10px/1.3 monospace}.trace button:hover,.trace button.active{background:#eaeaea}.exports{display:flex;gap:6px;flex-wrap:wrap}.exports button{font-size:10px;padding:7px 10px}.footnote{font-size:10px;color:#737373}.error{color:#a00000}dialog{width:min(94vw,540px);max-height:85dvh;padding:24px;border:1px solid #999;background:white;color:#111;overflow:auto}dialog::backdrop{background:#fffd}dialog h2{font-size:20px;font-weight:400;margin:0 0 10px}dialog p,dialog li{font-size:13px;line-height:1.5}dialog a{text-decoration:underline}.close{float:right}pre{white-space:pre-wrap;font:11px/1.5 monospace}.touchhint{color:#777;font-size:10px;align-self:center}
+@media(max-width:740px){header{padding:10px 12px;flex-wrap:wrap}header small{display:none}.headlinks{gap:6px}.headlinks button{padding:6px 10px;font-size:11px}.layout{grid-template-columns:1fr;grid-template-rows:minmax(225px,1fr) minmax(216px,34dvh)}.sidebar{border-left:0;border-top:1px solid #eee;padding:9px 12px;gap:6px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px}.sidebar .status{grid-column:1}.counts{grid-column:2;text-align:right}.people{grid-column:1/3;grid-template-columns:repeat(12,1fr);gap:4px}.dot{width:12px;height:12px}.person{font-size:9px}.event{grid-column:1;grid-row:3/5;min-height:0;padding-top:6px;overflow:auto}.event strong{font-size:13px}.timeline{grid-column:2;grid-row:3}.trace{grid-column:2;grid-row:4}.exports{display:none}.footnote{display:none}.stagehead{padding:7px 12px 2px;gap:7px}.title h1{font-size:17px}.round-controls{gap:6px;font-size:10px}.round-controls input{width:100px}.round-controls output{font-size:12px}.round-controls button{padding:5px 10px;font-size:10px}.stagefoot{padding:3px 6px 7px;gap:5px}.stagefoot button{padding:7px 10px;font-size:11px}.touchhint{display:none}.event .glyphs{max-height:44px}.status{font-size:11px}.counts{font-size:10px}}
+#light[aria-pressed=true]{background:#26221c;color:#ffe8b5;border-color:#26221c}#light{font-weight:600;white-space:nowrap}#light:disabled{opacity:.42}
 </style>
 <link rel="stylesheet" href="crochet-mode-nav.css?v=1">
-<script defer src="crochet-mode-nav.js?v=2"></script>
+<script defer src="crochet-mode-nav.js?v=3"></script>
 <script src="crochet-light.js?v=1"></script>
-<header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Stitch book ＋</button></header>
+</head><body>
+<header><div><strong>WHITE ROOM / MARC CRAIG</strong><small>　CROCHET</small></div><div class="headlinks"><button id="about">About</button><button id="download">Trace & pattern</button></div></header>
 <nav class="crochet-modes" aria-label="Switch crochet experience">
-  <a href="crochet.html" data-edition="crochet.html" class="is-current" aria-current="page"><span>Single crochet</span><small>Original · 12 LOTS</small></a>
+  <a href="crochet.html" data-edition="crochet.html" class="is-current" aria-current="page"><span>Single crochet</span><small>Organic · 12 LOTS47</small></a>
   <a href="crochet-living-organic.html" data-edition="crochet-living-organic.html"><span>12 · Continue</span><small>144 LOTS · Keep growing</small></a>
   <a href="crochet-lampshade.html" data-edition="crochet-lampshade.html"><span>Lampshade</span><small>Crochet · Light study</small></a>
 </nav>
 
-<div id=stats>12 LOTS WORKING …</div>
-<canvas aria-label="Crochet sculpture. Drag to rotate, pinch to zoom."></canvas>
-<section><button id=light disabled aria-pressed=false>Light off</button><button id=play>Replay</button><button id=finish disabled>Final form</button><input type=range min=0 value=0 aria-label="Round"><output></output></section>
-<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=image>PNG</button><button id=copy>Copy link</button><button id=fresh>New version</button></footer>
-<dialog><button id=closeBook style="float:right">Close ×</button><b>THE UNRULY ROUND</b><p>Once the last round is reached, the actual finished sculpture becomes a virtual lampshade. Tap Light on/off to compare the illuminated sculpture and original linework. This is a digital lighting study, not a tested physical lamp.</p>
-<p>Rotate builds each piece and moves on after a short hold. Pause freezes growth. Drag to keep this version. One thread. Twelve LOTS. Each round borrows twelve weights and four signed factors from their gestures. Every weight meets every factor. One LOTS chooses where to reverse the tail of those 48 instructions.</p>
-<p>Products of 8 or more split a stitch. At −12 or below two stitches merge, provided two remain and the next rim can keep at least twelve. The motif travels around the rim without reversing the hook. Surplus stitches buckle into waves. The 3D folds are an artistic model. The counts are exact. This pattern has yet to be tested in yarn.</p>
-<a id=sat>Tensor Satake ↗</a><a id=wey>Partial Weyl ↗</a>
-<p id=key></p><div id=rows></div><button id=txt>Pattern ↓</button><button id=json>LOTS trace ↓</button></dialog>
+<div class="layout">
+<main class="stage">
+ <div class="stagehead"><div class="title"><h1>The Uncommitted Thread</h1><p>12 LOTS · one continuous thread</p></div>
+ <div class="round-controls"><label for="roundLimit">Max crochet rounds</label><input id="roundLimit" type="range" min="1" max="100" value="30" step="1" aria-label="Maximum crochet rounds"><output id="roundValue" for="roundLimit">30</output><button id="applyRounds" disabled>Apply</button></div></div>
+ <canvas id="canvas" aria-label="Rotatable crochet sculpture generated by the active LOTS encounters"></canvas>
+ <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="final" disabled>Final form</button><button id="light" aria-pressed="false" disabled>Light off</button><button id="rotate">Rotate</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><span class="touchhint">Drag to turn · pinch to zoom</span></div>
+</main>
+<aside class="sidebar">
+ <div id="status" class="status" role="status">Opening the room…</div><div class="counts" id="counts">Thread untouched</div>
+ <div class="people" id="people"></div>
+ <div class="event" id="event"><strong>Everyone must turn up.</strong><div class="muted">Nobody has to do anything.</div></div>
+ <div class="timeline"><input id="timeline" aria-label="Encounter replay" type="range" min="0" max="0" value="0" disabled><span id="index">0 / 0</span></div>
+ <div class="trace" id="trace" aria-label="Encounter history"></div>
+ <div class="exports"><button id="pattern">Pattern</button><button id="json">Full trace</button><button id="copy">Copy link</button><button id="png">PNG</button></div>
+ <div class="footnote">Digital stitch topology · physical yarn behaviour untested.</div>
+</aside>
+</div>
+<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Uncommitted Thread</h2><p>The later organic single-crochet edition, with its original native encounter engine and curved yarn. After the final encounter, a central virtual bulb illuminates the exact same form; toggle Light off to return to the original black-and-white sculpture. <a href="crochet-classic.html">Earlier crochet study (archive)</a>.</p>
+<p>Twelve LOTS begin with one unworked thread. Each must encounter the room once. After each encounter, its own native LOTS47 programme evaluates whether to return or withdraw. It may create nothing.</p>
+<p>Every encounter observes the current stitches, rim, working position, previous operation, tension signal and peer message. Native glyph programmes evaluate legal actions: start, work, expand, contract, frog, turn, fasten, signal, rest or retire. During working gestures the thread is sensed again before each operation.</p>
+<p>A continuous yarn and ordinary crochet mechanics are the external constraints. Choose a maximum of 1–100 completed crochet rounds. Apply recomputes the same seed with that capacity; New universe starts with a fresh seed. At 100 rounds, the room permits up to 24,000 live loops, 1,200 encounters, 100 encounter passes and 960 gestures in a working encounter. These are ceilings, not targets: the LOTS may stop earlier, decline entirely, or unravel work even after reaching the round ceiling. Completed outputs are not selected for beauty.</p>
+<p>The original work's signed product and partial suffix reversal are used as numerical analogues inspired by <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L9133">Tensor Satake</a> and <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L943-L944">Partial Weyl</a>, not as proven physical or representation-theoretic models.</p>
+<p>The displayed sculpture is an artistic layout of the recorded stitch graph. It is not a yarn-physics simulation. The agents cannot invent new primitives or perceive the rendered pixels. They are bounded computational agents, not evidence of consciousness.</p>
+<p>The run is computed in your browser, then replayed encounter by encounter. Its URL seed and round setting reproduce it. The trace records proposed alternatives and scores, selected-programme glyphs, decisions, peer messages, live state and all physical edits, including undone work.</p><p><a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/crochet-encounter-core.js">Source and audit</a></p></dialog>
+<dialog id="files"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>Run record</h2><p id="receipt">No completed run yet.</p><div class="exports" style="display:flex"><button id="savePattern">Download stitch pattern</button><button id="saveTrace">Download JSON trace</button><button id="share">Copy run link</button></div><pre id="patternText"></pre></dialog>
+<script src="crochet-encounter-core.js?v=1.1"></script>
 <script>
-const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),slider=document.querySelector('input'),tau=2*Math.PI,{cos,sin,PI}=Math
-function build(marks){
- const groups=Array.from({length:12},(_,i)=>marks.filter(m=>m.i===i))
- const byte=k=>marks.reduce((s,m)=>s+m.v[k],0)%256
- let n=18+byte(0)%25,total=n,rows=[],rings=[],lobes=2+byte(1)%7,twist=(byte(2)/255-.5)*5,bend=byte(3)/255*2.7,phase=byte(4)/256*tau,limit=20+byte(5)%11
- for(let r=0;r<=limit;r++){
- let cells=[],gain=0,loss=0
- if(!r)cells=Array.from({length:n},(_,i)=>({i,j:i,op:'ch'}))
- else{
- let pick=groups.map(g=>g[(r-1)%g.length]),a=pick.map(m=>1+m.v[r%20]%7),b=Array.from({length:4},(_,k)=>[1,2,3,-3,-2,4,-1][pick[(r+3*k)%12].v[(r+6)%20]%7])
- let p=a.flatMap(x=>b.map(y=>x*y)),cut=pick[r%12].v[(r+9)%20]%49,w=p.map((_,i)=>p[i<cut?i:47+cut-i])
- let ops=[]
- for(let i=0;i<n;){
- let q=w[Math.floor(i*48/n)],op=q>=8?'inc':q<=-12&&i+1<n&&n+gain-loss>12?'dec':'dc'
- ops.push(op);cells.push({i,j:i+(op==='dec'?1:0),op})
- if(op==='inc'){cells.push({i,j:i,op});gain++}
- if(op==='dec'){loss++;i++}i++
- }
- if(total+cells.length>3200)break
- if(cells.length!==n+gain-loss||ops.length+loss!==n)throw Error('Join')
- rows.push({r,a,b,cut,w,ops,n,out:cells.length,gain,loss})
- total+=cells.length;n=cells.length
- }
- rings.push(cells)
- }
- let L=rings.length-1
- rings.forEach((ring,r)=>{
- let t=r/L,N=ring.length,R=rings[0].length/tau+r*.72,ex=Math.max(0,N/tau-R),amp=R*(.14+.27*t)+ex*.52
- ring.forEach((c,i)=>{
- let u=tau*i/N,v=lobes*u+twist*t+phase,h=u*2+phase+t*4
- let fold=sin(v+.9*sin(h))+ .37*sin(2*v-h)+.16*sin(4*v+h)
- let rad=R*(1+.24*cos(h)+.13*sin(3*u+t*5))+amp*(.54*cos(v+sin(h))+.18*cos(v*3))
- let z=r*.88+amp*fold+R*.39*sin(u+phase+t*3),x=rad*cos(u)+t*t*L*.42,y=rad*sin(u),d=bend*t
- c.pt=[x*cos(d)-z*sin(d),y,x*sin(d)+z*cos(d)]
- })
- })
- return {rings,rows,total}
+'use strict';
+const $=x=>document.getElementById(x),cv=$('canvas'),ctx=cv.getContext('2d'),tau=Math.PI*2;
+let result=null,worker=null,seed='',shown=0,activeRounds=30,state=CrochetEncounter.empty(),running=false,orbit=false,yaw=.44,pitch=.68,zoom=1,dx=0,dy=0,dirty=true,timer=0,lastPaint=0,pts=[],current=null;
+let lightOn=false,finished=false;
+ function setLight(on){const ready=!!result&&shown===result.events.length&&state.count>0&&pts.length>0;lightOn=!!on&&ready;$('light').disabled=!ready;$('light').textContent=lightOn?'Light on':'Light off';$('light').setAttribute('aria-pressed',String(lightOn));dirty=true}
+ $('light').onclick=()=>{if(result){pause();setLight(!lightOn)}};
+ let people=$('people');for(let i=0;i<12;i++){let d=document.createElement('div');d.className='person';d.innerHTML='<span class="dot"></span><span>'+String(i+1).padStart(2,'0')+'</span>';people.append(d)}
+function makeSeed(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')}
+function readRounds(){let v=Number(new URL(location.href).searchParams.get('rounds')??30);return Number.isInteger(v)&&v>=1&&v<=100?v:30}
+function sizeURL(n){let u=new URL(location.href);if(n===30)u.searchParams.delete('rounds');else u.searchParams.set('rounds',String(n));history.replaceState(null,'',u)}
+function selectRounds(n){$('roundLimit').value=n;$('roundValue').value=n;$('roundValue').textContent=n;$('applyRounds').disabled=n===activeRounds}
+function fresh(){sizeURL(Number($('roundLimit').value));let h=makeSeed();if(location.hash.slice(1)===h)load(h);else location.hash=h}
+function load(key){
+ activeRounds=readRounds();selectRounds(activeRounds);
+ if(!/^[0-9a-f]{24}$/.test(key)){fresh();return}
+ worker?.terminate();seed=key;result=null;shown=0;state=CrochetEncounter.empty(CrochetEncounter.settings(activeRounds));current=null;running=false;pts=[];finished=false;setLight(false);dirty=true;
+ $('status').textContent='Twelve LOTS are entering…';$('counts').textContent='Thread untouched · 0/'+activeRounds+' rounds';$('trace').replaceChildren();$('event').innerHTML='<strong>Everyone must turn up.</strong><div class="muted">Nobody has to do anything.</div>';[...people.children].forEach(p=>p.className='person');
+ $('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=true;$('timeline').value=0;$('index').textContent='0 / 0';$('play').textContent='Play';fit();
+ worker=new Worker('crochet-encounter-worker.js?v=1.1');
+ worker.onmessage=({data})=>{
+  if(data.error){$('status').textContent=data.error;$('status').classList.add('error');return}
+  if(data.progress){$('status').textContent='Computing · '+data.progress.encounters+' encounters';return}
+  result=data.result;
+  $('status').classList.remove('error');$('timeline').max=result.events.length;$('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=false;
+  let frag=document.createDocumentFragment();
+  result.events.forEach((ev,i)=>{let b=document.createElement('button');let delta=ev.after.count-ev.before.count;b.textContent='';for(let v of [String(i+1).padStart(2,'0'),'L'+String(ev.who+1).padStart(2,'0'),ev.action.toUpperCase()+(delta?' '+(delta>0?'+':'')+delta:'')]){let span=document.createElement('span');span.textContent=v;b.append(span)}b.onclick=()=>{pause();show(i+1,true)};frag.append(b)});$('trace').replaceChildren(frag);
+  $('receipt').textContent=result.seed+' · maximum '+result.limits.rounds+' crochet rounds · '+result.events.length+' encounters · '+result.stopped;
+  $('patternText').textContent=result.pattern;show(0);play();
+ };
+ worker.onerror=()=>{$('status').textContent='Unable to load the native LOTS interpreter. Reload to retry.';$('status').classList.add('error')};
+ worker.postMessage({seed,rounds:activeRounds});
 }
-function view(rings,yaw,pitch){
- let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
- const {position:lamp,radius}=CrochetLight.centre(rings.flatMap(row=>row.map(c=>c.pt)));
- const [lx,ly,lz]=lamp,la=lx*cos(yaw)-ly*sin(yaw),lb=lx*sin(yaw)+ly*cos(yaw),lamp2=[la,lb*cos(pitch)-lz*sin(pitch),lz*cos(pitch)+lb*sin(pitch)];
- let pts=rings.map(row=>row.map(({pt:[x,y,z]})=>{
- let a=x*cos(yaw)-y*sin(yaw),b=x*sin(yaw)+y*cos(yaw),p=[a,b*cos(pitch)-z*sin(pitch),z*cos(pitch)+b*sin(pitch)]
- for(let i=0;i<2;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}return p
- }))
- let paths=[],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],s=p=>p.slice(0,2).map(x=>x.toFixed(3)).join(',')
- pts.forEach((row,r)=>row.forEach((a,i)=>{
- let next=row[(i+1)%row.length],prev=row[(i+row.length-1)%row.length],b=mix(a,next,.5),l=mix(a,prev,.5),old=pts[r-1],{i:j,j:k}=rings[r][i],p=r?old[j]:a,q=r?old[k]:next
- let d='M'+s(l)+' Q'+s(mix(a,p,-.36))+' '+s(b)+' Q'+s(mix(b,q,.8))+' '+s(q)+' L'+s(p)+' Q'+s(mix(l,p,.45))+' '+s(l)+'Z M'+s(l)+' Q'+s(mix(a,p,.56))+' '+s(b)+' M'+s(mix(l,a,.65))+' Q'+s(mix(b,p,.62))+' '+s(p)
- let tip=mix(a,p,-.36);for(let j=0;j<2;j++){lo[j]=Math.min(lo[j],tip[j]);hi[j]=Math.max(hi[j],tip[j])}
- paths.push({d,z:a[2]+p[2],r,illumination:CrochetLight.strength(a,lamp2,radius)})
- }))
- return {paths:paths.sort((a,b)=>a.z-b.z),cx:(lo[0]+hi[0])/2,cy:(lo[1]+hi[1])/2,w:hi[0]-lo[0],h:hi[1]-lo[1],lamp2,radius}
+function fit(){yaw=.44;pitch=.68;zoom=1;dx=dy=0;dirty=true}
+function play(){if(!result)return;if(shown===result.events.length)show(0);running=true;timer=performance.now();$('play').textContent='Pause'}
+function pause(){running=false;$('play').textContent='Play'}
+function show(n,scroll=false){
+ if(!result)return;shown=Math.max(0,Math.min(result.events.length,n));state=CrochetEncounter.replay(result.events,shown,result.limits);current=result.events[shown-1];pts=layout(state);dirty=true;
+ let latest=new Map();for(let i=0;i<shown;i++)latest.set(result.events[i].who,result.events[i]);
+ [...people.children].forEach((p,i)=>{let e=latest.get(i);p.className='person'+(e?(e.return?' ready':' retired'):'')+(current?.who===i?' current':'');p.title='LOTS '+(i+1)+': '+(e?(e.return?' volunteered to return':' withdrew'):'not yet encountered')});
+ $('timeline').value=shown;$('index').textContent=shown+' / '+result.events.length;
+ $('counts').textContent=state.count?state.count.toLocaleString('en-GB')+' loops · '+Math.max(0,state.rings.length-1)+'/'+activeRounds+' rounds':'Thread untouched · 0/'+activeRounds+' rounds';
+ $('status').textContent=shown===result.events.length?(state.count?'Encounter complete':'No sculpture remains'):shown?'Encounter '+shown:'The unworked thread';
+ let ev=$('event');ev.replaceChildren();
+ let t=document.createElement('strong'),m=document.createElement('div'),g=document.createElement('div');m.className='muted';g.className='glyphs';
+ if(current){let delta=current.after.count-current.before.count;t.textContent='LOTS '+String(current.who+1).padStart(2,'0')+' · '+current.action.toUpperCase();m.textContent=(current.mandatory?'Compulsory encounter':'Voluntary return')+' · '+(delta>0?'+':'')+delta+' loops · '+(current.return?'chooses to return':'withdraws')+(current.peer!==null?' · heard LOTS '+(current.peer+1):'');g.textContent=current.executionGlyphs.join(' · ')}
+ else{t.textContent='Everyone must turn up.';m.textContent='Nobody has to do anything.'}
+ ev.append(t,m,g);
+ [...$('trace').children].forEach((b,i)=>b.classList.toggle('active',i===shown-1));
+ if((scroll||running)&&shown)$('trace').children[shown-1]?.scrollIntoView({block:'nearest'});
+ if(shown===result.events.length){pause();let end=document.createElement('div');end.className='muted';end.textContent=result.stopped;ev.append(end);if(!finished)setLight(state.count>0);finished=true}else{finished=false;setLight(false)}
 }
-let seed,work,worker,trace,pattern,yaw,pitch,zoom,dx,dy,orbit=false,play=false,last=0,start,dirty=false,scene
-let lightOn=false;
- function setLight(on){lightOn=!!on&&!!work&&+slider.value===+slider.max;$('light').disabled=!work||+slider.value!==+slider.max;$('light').textContent=lightOn?'Light on':'Light off';$('light').setAttribute('aria-pressed',String(lightOn));dirty=true}
- $('light').onclick=()=>{if(work){cycling=false;deadline=0;setLight(!lightOn)}};
- $('image').onclick=()=>{if(work){paint();cv.toBlob(blob=>{if(blob)save('png',blob,'image/png')},'image/png')}};
-const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
-$('sat').href=source+9133;$('wey').href=source+'943-L944'
-function reset(){yaw=.4;pitch=.84;zoom=1;dx=dy=0;scene=null;dirty=true}
-function stop(){orbit=play=false;$('spin').textContent='Rotate';$('play').textContent='Replay'}
-let cycling=false,advance=false,deadline=0
-function run(from=0){start=performance.now()-430*from;slider.value=from;setLight(false);dirty=play=true;deadline=0;$('play').textContent='Pause'}
-function load(){
- let resume=advance;advance=false;stop();cycling=resume;orbit=resume;deadline=0;$('spin').textContent=orbit?'Stop':'Rotate';reset();worker?.terminate();work=null;$('finish').disabled=true;setLight(false);ctx.clearRect(0,0,cv.width,cv.height)
- seed=location.hash.slice(1)
- if(!/^[a-f0-9]{24}$/.test(seed)){fresh();return}
- $('back').href='expressions.html#1-'+seed
- $('stats').textContent='12 LOTS WORKING …'
- document.querySelector('output').textContent=''
- worker=new Worker('gln-worker.js')
- worker.onerror=()=>$('stats').textContent='Could not load LOTS. Reload to retry.'
- worker.onmessage=e=>{
- trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true;$('finish').disabled=false;run(0)
- $('stats').textContent='CROCHET   /   '+work.total.toLocaleString('en-GB')+' stitches   /   '+seed.slice(0,8)
- $('key').textContent='UK terms · Chain '+work.rings[0].length+' and slip stitch to join. Each round chain 1, work as listed, slip stitch to first dc. Rise and join excluded. dc = double crochet, inc = 2 dc in one, dec = dc2tog. × counts repetitions. Fasten off after final join.'
- let lines=work.rows.map(o=>{
- let runs=[]
- for(let op of o.ops)if(runs.at(-1)?.op===op)runs.at(-1).n++;else runs.push({op,n:1})
- return o.r+' / '+runs.map(x=>x.op+(x.n>1?' ×'+x.n:'')).join(', ')+'  ('+o.out+')'
- })
- $('rows').replaceChildren(...lines.map(l=>{let p=document.createElement('p');p.textContent=l;return p}))
- pattern=location.href+'\nDigital study · untested in yarn\n'+$('key').textContent+'\n'+lines.join('\n')
+// The layout is a topology-based visual surrogate: no fixed lobes or target shape.
+function layout(s){
+ let rows=s.rings.concat(s.partial.length?[s.partial]:[]),built=[],rad=0;
+ for(let r=0;r<rows.length;r++){
+  let row=rows[r],N=row.length,prev=built[r-1],complete=r<s.rings.length;
+  if(!r){rad=Math.max(1,N/tau);built.push(row.map((c,i)=>({x:rad*Math.cos(i*tau/N),y:rad*Math.sin(i*tau/N),z:0,a:i*tau/N,c,parents:[]})));continue}
+  let base=prev.length,expected=complete?N:Math.max(N,Math.round(N*base/Math.max(1,s.cursor)));
+  let ideal=expected/tau,prevR=prev.reduce((z,p)=>z+Math.hypot(p.x,p.y),0)/base;
+  let prevZ=prev.reduce((z,p)=>z+p.z,0)/base;
+  rad=Math.max(.7,prevR+Math.max(-.85,Math.min(1.05,ideal-prevR)));
+  let excess=Math.max(0,ideal-rad),first=prev[row[0].p[0]].a;
+  let priorSign=Math.sign(prev[1].a-prev[0].a)||1,firstIndex=row[0].p[0],way=1;
+  let other=row.find(c=>c.p[0]!==firstIndex);
+  if(other)way=((other.p[0]-firstIndex+base)%base>base/2)?-1:1;
+  let sign=priorSign*way,avgT=row.reduce((q,c)=>q+c.t,0)/N;
+  let frequency=Math.max(2,Math.min(14,Math.round(Math.sqrt(Math.max(1,expected-base)))));
+  let amplitude=Math.min(excess*.46,rad*.32,2.4);
+  let ring=row.map((c,i)=>{
+   let ps=c.p.map(k=>prev[k]);
+   let consumed=((way*(c.p[0]-firstIndex))%base+base)%base;
+   let a=first+sign*tau*(.74*i/expected+.26*consumed/base);
+   let neighbours=[row[Math.max(0,i-1)].t,c.t,row[Math.min(N-1,i+1)].t];
+   let stretch=(neighbours.reduce((q,v)=>q+v,0)/3-127.5)/127.5;
+   let parentHeight=ps.reduce((x,p)=>x+p.z,0)/ps.length;
+   let wave=amplitude*Math.sin((a-first)*frequency+(avgT-128)*.006+stretch*.15);
+   let radius=Math.max(.6,rad+stretch*.13+wave*.34);
+   return {x:radius*Math.cos(a),y:radius*Math.sin(a),z:prevZ+.64+(parentHeight-prevZ)*.78+wave*.48+stretch*.11,a,c,parents:ps};
+  });
+  built.push(ring)
  }
- worker.postMessage({seed,mode:1,past:''})
+ return built;
 }
-function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')}
-function paint(exporting=false){
- if(!work)return
- let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio)
- if(!W||!H)return
+function paint(){
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- scene??=view(work.rings,yaw,pitch)
- let {paths,cx,cy,w,h}=scene,k=.91*Math.min(W/w,H/h),s=k*zoom,X=W/2+dx-cx*s,Y=H/2+dy-cy*s,width=Math.max(.54,Math.max(w,h)*k/990)/k,level=+slider.value
- document.querySelector('output').textContent='Round '+level+' / '+slider.max
- if(exporting)return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="white"/><g transform="translate('+X+' '+Y+') scale('+s+')" stroke="black" stroke-linejoin="round" fill="white" stroke-width="'+width+'">'+paths.filter(p=>p.r<=level).map(p=>'<path d="'+p.d+'"/>').join('')+'</g></svg>'
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(lightOn){paintLight(W,H,X,Y,s,width,level);return}ctx.translate(X,Y);ctx.scale(s,s);ctx.lineWidth=width;ctx.lineJoin='round';ctx.strokeStyle='black';ctx.fillStyle='white'
- for(let p of paths)if(p.r<=level){p.line??=new Path2D(p.d);ctx.fill(p.line);ctx.stroke(p.line)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(!pts.length){let x=W/2,y=H/2;ctx.lineWidth=1.3;ctx.strokeStyle='#111';ctx.beginPath();ctx.moveTo(x-56,y+6);ctx.bezierCurveTo(x-20,y-14,x+15,y+21,x+56,y-6);ctx.stroke();ctx.fillStyle='#777';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('Unworked thread',x,y+35);return}
+ const project=p=>{let x=p.x*Math.cos(yaw)-p.y*Math.sin(yaw),q=p.x*Math.sin(yaw)+p.y*Math.cos(yaw);return [x,q*Math.cos(pitch)-p.z*Math.sin(pitch),p.z*Math.cos(pitch)+q*Math.sin(pitch)]};
+ const lamp=lightOn?CrochetLight.centre(pts.flat().map(p=>[p.x,p.y,p.z])):null;
+ let all=pts.flat().map(project),lo=[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1]))],hi=[Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))],scale=Math.min((W-44)/Math.max(2,hi[0]-lo[0]+2),(H-74)/Math.max(2,hi[1]-lo[1]+2))*zoom;
+ const screen=p=>{let q=project(p);return [W/2+dx+(q[0]-(lo[0]+hi[0])/2)*scale,H/2+dy+(q[1]-(lo[1]+hi[1])/2)*scale,q[2]]};
+ const lampP=lamp?project({x:lamp.position[0],y:lamp.position[1],z:lamp.position[2]}):null,lampS=lamp?screen({x:lamp.position[0],y:lamp.position[1],z:lamp.position[2]}):null;
+ if(lampS)CrochetLight.background(ctx,W,H,lampS[0],lampS[1],lamp.radius*scale*2.1);
+ let shapes=[];
+ pts.forEach((row,r)=>row.forEach((p,i)=>{
+  let a=screen(p),prev=screen(row[(i-1+row.length)%row.length]),next=screen(row[(i+1)%row.length]),full=r<state.rings.length;
+  if(!full&&i===0)prev=a;if(!full&&i===row.length-1)next=a;
+  const l=[a[0]*.48+prev[0]*.52,a[1]*.48+prev[1]*.52],rr=[a[0]*.48+next[0]*.52,a[1]*.48+next[1]*.52];
+  let parent=p.parents.length?screen(p.parents[0]):[a[0],a[1]+Math.max(3,scale*.4),a[2]];
+  let parent2=p.parents.length>1?screen(p.parents[1]):parent;
+  shapes.push({a,l,rr,parent,parent2,z:a[2]+parent[2],r,p,illumination:lamp?CrochetLight.strength([p.x,p.y,p.z],lamp.position,lamp.radius):1});
+ }));
+ shapes.sort((a,b)=>a.z-b.z);
+ ctx.lineCap='round';ctx.lineJoin='round';let width=Math.max(.85,Math.min(3.7,scale*.16));
+ function cord(path,thickness=width,t=1){
+  ctx.beginPath();path();if(lamp){ctx.strokeStyle='rgba(20,14,10,.66)';ctx.lineWidth=thickness*1.65;ctx.stroke();ctx.strokeStyle=CrochetLight.yarn(t);ctx.lineWidth=thickness;ctx.stroke();ctx.strokeStyle='rgba(255,248,218,'+(.22+.46*t)+')';ctx.lineWidth=Math.max(.24,thickness*.35);ctx.stroke();return}ctx.strokeStyle='#222';ctx.lineWidth=thickness;ctx.stroke();
+  ctx.strokeStyle='#fcfcfc';ctx.lineWidth=Math.max(.35,thickness*.64);ctx.stroke();
+ }
+ function layer(front){for(let o of shapes){
+  if(lampP&&((o.z>=lampP[2]*2)!==front))continue;
+  let {a,l,rr,parent,parent2}=o;
+  let ex=(a[0]-parent[0])*.20,ey=(a[1]-parent[1])*.20;
+  // Two linked curved strands rather than filled polygon faces, so the stitch graph
+  // stays legible as continuous crochet-like yarn even where the rim buckles.
+  cord(()=>{ctx.moveTo(l[0],l[1]);ctx.bezierCurveTo(l[0]+ex,l[1]+ey,rr[0]+ex,rr[1]+ey,rr[0],rr[1]);
+   ctx.quadraticCurveTo(rr[0]*.55+parent2[0]*.45,rr[1]*.55+parent2[1]*.45,parent2[0],parent2[1]);ctx.quadraticCurveTo((parent[0]+parent2[0])*.5-ex*.25,(parent[1]+parent2[1])*.5-ey*.25,parent[0],parent[1]);ctx.quadraticCurveTo(l[0]*.55+parent[0]*.45,l[1]*.55+parent[1]*.45,l[0],l[1])},width,o.illumination);
+  cord(()=>{ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(a[0]-ex,a[1]-ey,rr[0],rr[1]);ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+parent2[0])*.5+width*.3,(a[1]+parent2[1])*.5,parent2[0],parent2[1])},width*.77,o.illumination);
+ }}
+ layer(false);if(lampS){CrochetLight.bulb(ctx,lampS[0],lampS[1],Math.max(.5,Math.min(hi[0]-lo[0]+2,hi[1]-lo[1]+2)*scale*.085));layer(true)}
+ // Indicate the working tail without proposing additional stitches.
+ if(!state.fastened){let last=pts.at(-1).at(-1),p=screen(last);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.bezierCurveTo(p[0]+12,p[1]+6,p[0]+18,p[1]+22,p[0]+33,p[1]+20);ctx.strokeStyle=lamp?CrochetLight.yarn(CrochetLight.strength([last.x,last.y,last.z],lamp.position,lamp.radius)):'#111';ctx.lineWidth=width;ctx.stroke()}
 }
-function paintLight(W,H,X,Y,s,width,level){
- const light=CrochetLight,{paths,lamp2,radius,w,h}=scene,Lx=X+lamp2[0]*s,Ly=Y+lamp2[1]*s,R=radius*s*2.2;
- light.background(ctx,W,H,Lx,Ly,R);
- const bulbR=Math.min(w,h)*s*.081,depth=lamp2[2]*2;
- const stitch=p=>{p.line??=new Path2D(p.d);let t=p.illumination;ctx.strokeStyle='rgba(18,12,8,.72)';ctx.lineWidth=width*2.25;ctx.stroke(p.line);ctx.strokeStyle=light.yarn(t);ctx.lineWidth=width*1.60;ctx.stroke(p.line);ctx.strokeStyle='rgba(255,248,216,'+(.18+.45*t)+')';ctx.lineWidth=width*.55;ctx.stroke(p.line)};
- const layer=front=>{ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';for(const p of paths)if(p.r<=level&&(p.z>=depth)===front)stitch(p);ctx.restore()};
- layer(false);light.bulb(ctx,Lx,Ly,bulbR);layer(true);
-}
-function tick(t){
- if(work&&orbit&&t-last>48){yaw+=.015;scene=null;dirty=true;last=t}
- if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){setLight(true);play=false;$('play').textContent='Replay';if(cycling)deadline=t+5800}}
- if(work&&cycling&&deadline&&t>=deadline&&!document.querySelector('dialog').open){deadline=0;advance=true;fresh()}
- if(dirty){paint();dirty=false}
- requestAnimationFrame(tick)
-}
-let fingers=new Map()
-function span(){let [[x,y],[u,v]]=fingers.values();return [Math.hypot(x-u,y-v)||1,(x+u)/2,(y+v)/2]}
-function scale(f,x,y,u=x,v=y){let a=Math.min(14,Math.max(.22,zoom*f))/zoom,b=cv.getBoundingClientRect();dx=u-b.left-b.width/2-a*(x-b.left-b.width/2-dx);dy=v-b.top-b.height/2-a*(y-b.top-b.height/2-dy);zoom*=a;dirty=true}
-function still(){orbit=cycling=false;deadline=0;$('spin').textContent='Rotate'}
-cv.onpointerdown=e=>{still();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
-cv.onpointermove=e=>{
- let p=fingers.get(e.pointerId);if(!p)return
- let q=fingers.size>1&&span();fingers.set(e.pointerId,[e.clientX,e.clientY])
- if(q){let [d,u,v]=span();scale(d/q[0],q[1],q[2],u,v)}
- else{yaw+=(e.clientX-p[0])*.008;pitch+=(e.clientY-p[1])*.008;scene=null;dirty=true}
-}
-cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
-cv.onwheel=e=>{e.preventDefault();still();scale(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)}
-function save(ext,data,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Crochet-'+seed+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-$('txt').onclick=()=>save('txt',pattern)
-$('json').onclick=()=>save('json',JSON.stringify({seed,source,rows:work.rows,marks:trace.marks,tapes:trace.tapes}),'application/json')
-$('svg').onclick=()=>work&&save('svg',paint(true),'image/svg+xml')
-$('info').onclick=()=>{if(work){document.querySelector('dialog').showModal();$('rows').scrollTop=($('rows').children[Math.max(0,slider.value-1)].offsetTop-$('rows').children[0].offsetTop)}}
-$('closeBook').onclick=()=>document.querySelector('dialog').close()
-$('fresh').onclick=()=>{advance=cycling;fresh()}
-$('copy').onclick=async()=>{cycling=false;try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch{prompt('Copy link',location.href)}}
-$('spin').onclick=()=>{if(orbit)return still();orbit=cycling=true;$('spin').textContent='Stop';if(work&&!play&&+slider.value!==+slider.max)run(+slider.value);else cycling=false}
-$('fit').onclick=()=>{still();reset()}
- $('finish').onclick=()=>{if(work){cycling=play=false;deadline=0;slider.value=slider.max;$('play').textContent='Replay';setLight(true)}}
-$('play').onclick=()=>{cycling=false;deadline=0;if(play){play=false;$('play').textContent='Resume'}else run(+slider.value===+slider.max?0:+slider.value)}
-slider.oninput=()=>{cycling=play=false;deadline=0;$('play').textContent='Resume';setLight(+slider.value===+slider.max)}
-onresize=()=>dirty=true;onhashchange=load;load();requestAnimationFrame(tick)
-</script></html>
+function tick(t){if(running&&t-timer>=850){timer=t;show(shown+1)}if(orbit){yaw+=.008;dirty=true}if(dirty&&(!orbit||state.count<6000||t-lastPaint>=80)){paint();dirty=false;lastPaint=t}requestAnimationFrame(tick)}
+let fingers=new Map();cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId),other=[...fingers].find(([k])=>k!==e.pointerId)?.[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);if(other){zoom=Math.max(.3,Math.min(12,zoom*Math.hypot(e.clientX-other[0],e.clientY-other[1])/Math.max(1,Math.hypot(old[0]-other[0],old[1]-other[1]))))}else{yaw+=(e.clientX-old[0])*.012;pitch+=(e.clientY-old[1])*.012}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.3,Math.min(12,zoom*Math.exp(-e.deltaY*.001)));dirty=true};
+function save(name,data,type){if(!result)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+const pattern=()=>result&&save('Uncommitted-'+seed+'-'+activeRounds+'r-pattern.txt',result.pattern,'text/plain');const json=()=>result&&save('Uncommitted-'+seed+'-'+activeRounds+'r-trace.json',JSON.stringify(result,null,2),'application/json');
+async function copy(){try{await navigator.clipboard.writeText(location.href)}catch{prompt('Copy this run link',location.href)}}
+$('play').onclick=()=>running?pause():play();$('final').onclick=()=>{if(result){pause();show(result.events.length,true);setLight(true)}};$('step').onclick=()=>{pause();show(shown+1,true)};$('timeline').oninput=e=>{pause();show(+e.target.value,true)};$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};$('fit').onclick=fit;$('roundLimit').oninput=e=>selectRounds(Number(e.target.value));$('applyRounds').onclick=()=>{sizeURL(Number($('roundLimit').value));load(seed)};$('new').onclick=fresh;$('about').onclick=()=>$('info').showModal();$('download').onclick=()=>$('files').showModal();$('pattern').onclick=$('savePattern').onclick=pattern;$('json').onclick=$('saveTrace').onclick=json;$('copy').onclick=$('share').onclick=copy;
+$('png').onclick=()=>{if(result){paint();cv.toBlob(b=>{if(b)save('Uncommitted-'+seed+'.png',b,'image/png')},'image/png')}};
+ addEventListener('resize',()=>dirty=true);addEventListener('hashchange',()=>load(location.hash.slice(1)));load(location.hash.slice(1));requestAnimationFrame(tick);
+</script>
+</body></html>
