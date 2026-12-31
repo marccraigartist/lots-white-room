@@ -10,7 +10,7 @@
 <main><canvas aria-label="Computed pasta geometry. Drag to rotate; pinch to zoom."></canvas></main>
 <div id="caption"></div><div id="legend">Dry surface <span class="swatch"></span> thicker modelled coating</div>
 <table id="scores"><thead><tr><th>Experimental arm</th><th>Search</th><th>Validation</th><th>Fine</th></tr></thead><tbody id="rows"></tbody></table>
-<nav><button id="test">Drain test</button><select id="sauce" aria-label="Hypothetical sauce rheology"><option>Low yield</option><option selected>Medium yield</option><option>High yield</option></select><input id="progress" type="range" min="0" max="24" value="0" aria-label="Drainage time"><button id="dry">Dry shape</button><button id="fit">Fit</button></nav>
+<nav><button id="test">Drain test</button><select id="sauce" aria-label="Hypothetical sauce rheology"><option value="0">Low yield</option><option value="1" selected>Medium yield</option><option value="2">High yield</option></select><input id="progress" type="range" min="0" max="24" value="0" aria-label="Drainage time"><button id="dry">Dry shape</button><button id="fit">Fit</button></nav>
 <footer><button id="auto" class="primary">Pause evolution</button><select id="batch" aria-label="Generations per batch"><option value="12" selected>12 generations</option><option value="100">100 generations</option><option value="1000">1000 generations</option></select><button id="next">Next generation</button><button id="history">History</button><button id="export">Research record</button><button id="new">New lineage</button></footer>
 <dialog><button id="close">Close ×</button><article></article></dialog>
 <script>
