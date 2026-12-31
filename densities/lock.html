@@ -1,14 +1,14 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Interlocking Heart · WHITE ROOM</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Heart · Double Shell · WHITE ROOM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
 </style>
 <header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
-<h1>The Interlocking Heart</h1>
+<h1>Heart · Double Shell</h1>
 <output id=status>OPENING THE ROOM</output>
 <main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
 <div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
 <style>select{background:white;border:0;font:inherit}label{margin:3px auto}#bar{width:min(50vw,360px)}#th{width:110px}button{padding:9px}#controls{display:none}#help{text-align:center}</style>
-<nav><button id=source>Source</button><button id=how>Guide</button><button id=save>GLB ↓</button><button id=plan>Joints</button></nav>
+<nav><button id=side>Side</button><button id=cut>Cutaway</button><button id=source>Source</button><button id=how>Checks</button><button id=save>GLB ↓</button><button id=plan>Joints</button></nav>
 <label>Start<input id=bar type=range min=0 max=1000 value=0>Whole</label>
 <footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=replay>Replay</button><button id=fresh>New build</button></footer>
 <dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
@@ -36,49 +36,72 @@ const mesh=arr(file.accessors[0].count,i=>arr(3,k=>dv.getFloat32(offset+12*i+k*4
 const faces=arr(file.accessors[1].count/3,i=>arr(3,k=>mesh[dv.getUint16(offset+file.bufferViews[1].byteOffset+i*6+2*k,true)]))
 let outline=mesh,serial=0,show=false,flat=false,manual=false,busy,genes,initial,best,err,changes
 function reset(){yaw=-.2;pitch=.18;dx=dy=0;zoom=1}
-function depth(x,y){
- let z=-1
- for(let [a,b,c] of faces){
- let u=b[0]-a[0],v=b[1]-a[1],s=c[0]-a[0],t=c[1]-a[1],d=u*t-s*v
- if(abs(d)<1e-10)continue
- let h=((x-a[0])*t-(y-a[1])*s)/d,k=((y-a[1])*u-(x-a[0])*v)/d
- if(h>=-1e-8&&k>=-1e-8&&h+k<=1.0000001)z=max(z,a[2]+h*(b[2]-a[2])+k*(c[2]-a[2]))
+let units,links,skin,braces,cut=false,report
+const centre=q=>arr(3,k=>q.reduce((s,p)=>s+p[k],0)/q.length)
+const distance=(a,b)=>hypot(...a.map((v,k)=>v-b[k]))
+function construct(){
+ units=[];links=[];braces=[];let edge=new Map()
+ const N=32,idx=arr(N,i=>Math.round(i*48/N)%48),rings=[0,1,2,4,5,6,7,8,9,10,11,12,14,15,16]
+ function V(j,i){let k=rings[j];return k===0?0:k===16?mesh.length-1:1+48*(k-1)+idx[i%N]}
+ function face(ids,i,j){
+ if(new Set(ids).size<3)return
+ let q=ids.map(k=>mesh[k]),p={id:units.length+1,tris:[q],adj:[],i,j,c:centre(q)};units.push(p)
+ ids.forEach((x,k)=>{
+ let y=ids[(k+1)%3],key=min(x,y)+'/'+max(x,y)
+ if(!edge.has(key))edge.set(key,[])
+ edge.get(key).push(p)
+ })
  }
- return z
+ for(let j=0;j<14;j++)for(let i=0;i<N;i++){
+ let a=V(j,i),b=V(j,i+1),c=V(j+1,i),d=V(j+1,i+1)
+ if(j<7){face([a,b,c],i,j);face([b,d,c],i,j)}
+ else{face([c,a,d],i,j);face([d,a,b],i,j)}
+ }
+ skin=units.length
+ let gaps=0
+ for(let pair of edge.values())if(pair.length===2)join(...pair);else gaps++
+ report={gaps,edges:edge.size}
 }
-let units,links,rows,network,attempts
-const W=.068,H=.045
-function candidate(){
- let a=[]
- for(let r=0;r<=21;r++)for(let k=-16;k<=16;k++){
- if((r+k)%2)continue
- let x=k*W/2,y=.459-H*r,z=depth(x,y)
- let hits=0
- for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)if(depth(x+u*W/3,y+v*H/3)>=0)hits++
- if(hits>0)a.push({r,k,x,y,z:max(0,z),hits,on:hits>=3})
- }
- return a
+function join(a,b,virtual=false){
+ let e={a,b,virtual};a.adj.push(e);b.adj.push(e);links.push(e)
 }
-function inspect(a){
- let list=a.filter(p=>p.on),index=new Map(list.map(p=>[p.r*100+p.k,p])),edges=[],used=new Set()
- for(let p of list){p.adj=[];p.below=[0,0]}
- for(let [i,p] of list.entries()){
- p.id=i+1
- for(let d of [-1,1]){
- let b=index.get((p.r-1)*100+p.k+d)
- if(!b)continue
- let slot=d<0?0:1
- p.below[slot]=b.id
- used.add(p.id+'p'+slot);used.add(b.id+'t'+(1-slot))
- edges.push([p,b,slot]);p.adj.push(b);b.adj.push(p)
+function brace(a,b,owner){
+ let mates=[a,b].map(p=>units.find(q=>q.i===p.i&&q.j===13-p.j&&hypot(q.c[0]-p.c[0],q.c[1]-p.c[1])<1e-7))
+ if(mates.includes(undefined))throw Error('Unpaired shell')
+ let [u,v]=mates,p={id:units.length+1,adj:[],owner,tris:[],supports:[a,b,u,v]}
+ units.push(p);braces.push(p)
+ let dx=b.c[0]-a.c[0],dy=b.c[1]-a.c[1],s=.015/hypot(dx,dy)
+ let ring=[a,b,v,u].map(({c:[x,y,z]})=>[[x-dy*s,y+dx*s,z],[x+dy*s,y-dx*s,z]])
+ ring.forEach(([l,r],j)=>{let [x,y]=ring[(j+1)%4];p.tris.push([l,r,x],[x,r,y])})
+ for(let q of p.supports)join(q,p)
+}
+function audit(){
+ let odd=units.filter(p=>p.adj.length%2)
+ for(let i=0;i<odd.length;i+=2)join(odd[i],odd[i+1],true)
+ for(let p of units){
+ let cur=p,e
+ while((e=cur.adj.find(e=>!e.from))){
+ e.from=cur;cur=e.a===cur?e.b:e.a;e.to=cur
  }
  }
- let seen=new Set([list[0]])
- for(let p of seen)for(let b of p.adj)seen.add(b)
- let weak=list.filter(p=>p.adj.length<2)
- let valid=used.size===edges.length*2&&seen.size===list.length&&!weak.length
- let holes=0;for(let p of a)if(!p.on&&p.r<14&&list.some(q=>q.r===p.r&&q.k>abs(p.k)))holes++;let score=100*holes+a.reduce((s,p)=>s+(p.on?9-p.hits:p.hits),0)+weak.length*100+(list.length-seen.size)*100
- return {list,edges,weak,valid,score,used:used.size}
+ links=links.filter(e=>!e.virtual)
+ for(let p of units){
+ p.adj=p.adj.filter(e=>!e.virtual)
+ let a=0,b=0
+ for(let e of p.adj)if(e.from===p)e.tab=++a;else e.slot=++b
+ if(a>2||b>2)throw Error('Joint reused')
+ }
+ let time=0,bridges=0
+ function visit(p,parent){
+ p.t=p.low=++time
+ for(let e of p.adj){
+ if(e===parent)continue
+ let q=e.a===p?e.b:e.a
+ if(!q.t){visit(q,e);if(q.low>p.t)bridges++;p.low=min(p.low,q.low)}
+ else p.low=min(p.low,q.t)
+ }
+ }
+ visit(units[0]);report.bridges=bridges;report.seen=time
 }
 function start(){
  seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
@@ -103,68 +126,53 @@ function start(){
  a.memory=crossWord(a.memory,a.loss^a.load)
  })
  propose(0);propose(1)
- let a=candidate();changes=arr(12,()=>0);attempts=0
- for(let p of a)if(p.hits<9)p.on=true
- let best=inspect(a).score
- for(let r=0;r<47;r++){
- let proposals=propose(r+2)
- for(let {v,w,i} of proposals){
- let options=a.filter(p=>p.k>=0&&p.hits<9)
- let q=options[Math.floor(cl(v[0]+.24*w)*.999*options.length)]
- let group=a.filter(p=>p.r===q.r&&abs(p.k)===q.k)
- for(let p of group)p.on=!p.on
- let test=inspect(a);attempts++
- if(test.score<best){best=test.score;changes[i]++}
- else for(let p of group)p.on=!p.on
- people[i].loss=min(255,test.weak.length*32);people[i].load=q.hits*26;people[i].memory=crossWord(people[i].memory,people[i].load)
+ construct()
+ let pool=units.filter(p=>p.j>=2&&p.j<=5&&p.id%2===1)
+ for(let n=0;n<12;n++){
+ let top=-Infinity,win
+ let options=pool.filter(p=>!braces.some(b=>b.supports.includes(p)))
+ for(let {v,w,i} of propose(n+2)){
+ let p=options[Math.floor(cl(v[0]+.2*w)*.999*options.length)]
+ let spacing=min(.55,...braces.map(q=>distance(p.c,q.supports[0].c)))
+ let score=spacing+.12*abs(p.c[2])-.02*distance(p.c,units[p.id].c)
+ if(score>top){top=score;win={p,i}}
  }
+ brace(win.p,units[win.p.id],win.i)
+ for(let p of people){p.loss=Math.round(255*(1-top));p.load=win.p.i*7}
  }
- network=inspect(a)
- for(let n=0;n<20&&network.weak.length;n++){for(let p of network.weak)p.on=false;network=inspect(a)}
- units=network.list;links=network.edges;rows=[...new Set(units.map(p=>p.r))]
- for(let p of units){
- let base=[p.x,p.y+H*.46,p.z]
- function point(x,y,z){return [base[0]+x*W,base[1]+y*H,base[2]+z*W]}
- let A=point(-.5,0,0),B=point(.5,0,0),C=point(0,.11,.22),D=point(0,-.64,.26)
- p.tris=[]
- for(let d of [-1,1]){
- let next=p.adj.find(q=>q.r===p.r+1&&q.k===p.k+d)
- let top=next?[next.x-d*.24*W,next.y+.46*H,next.z+.08*W]:point(.18*d,-.68,.15)
- let tip=[top[0],top[1]-(next?.26:.08)*H,top[2]-.05*W],edge=d<0?A:B
- let pocket=point(d*.24,0,.08)
- p.tris.push([edge,pocket,top],[pocket,D,top],[edge,top,tip],[D,top,tip],[C,D,pocket],[C,pocket,edge])
- }
- }
- show=false;manual=false;data={deck,glyphs:glyphs.size};$('source').textContent='Source'
- $('stats').textContent=units.length+' whole A4 sheets · '+links.length+' tab connections'
- $('help').textContent=network.valid?'One connected network · no shared slots · physical fit untested':'Network failed · try New build'
+ audit();manual=false;show=cut=false;$('cut').textContent='Cutaway';$('source').textContent='Source'
+ data={deck,glyphs:glyphs.size}
+ $('stats').textContent=skin+' shell panels · '+braces.length+' internal ties · '+links.length+' joints'
+ $('help').textContent='Concept model · physical grip unverified · drag to rotate'
 }
-function chart(){
- return '<p>Start at the point. Number continuously from the bottom, left to right in each row. Centre narrower rows. For the divided lobes follow the numbered pairs. Each pair lists the modules below supplying the left and right pockets. Use the right tip of the lower left neighbour and the left tip of the lower right neighbour. A dash leaves a pocket open. Build two rows together so widening edges can engage.</p>'+rows.map((r,i)=>'<section><b>Row '+(i+1)+' · '+units.filter(p=>p.r===r).length+' sheets</b><p>'+units.filter(p=>p.r===r).map(p=>'<span style="display:inline-block;margin:3px;font:12px monospace">'+p.id+' ['+p.below.map(x=>x||'–').join(', ')+']</span>').join(' ')+'</p></section>').join('')
+ $("side").onclick=()=>{cut=show=spin=false;manual=true;$("bar").value=1000;$("cut").textContent="Cutaway";$("spin").textContent="Rotate";$("source").textContent="Source";yaw=-PI/2;pitch=0;zoom=1;dx=dy=0}
+$('cut').onclick=()=>{
+ cut=!cut;show=false;manual=true;$('bar').value=1000;$('cut').textContent=cut?'Close':'Cutaway';$('source').textContent='Source';yaw=cut?1.28:-.2;pitch=.18
 }
-function guide(){
- article.innerHTML='<h2>One sheet per joint module</h2><p>Use a full A4 sheet in landscape. Skip all cutting steps in the <a href="https://goldenventureart.com/tutorial" target="_blank">illustrated folding guide</a>. One A4 sheet has the same proportions as a sixteenth-size rectangle.</p><p>Fold the bottom long edge to the top. Fold across the width and reopen to mark the middle. Bring both ends of the folded edge down along the middle line. Turn over. Fold the two little outer corners in along the slopes, then fold the flaps up. Fold the triangle in half, keeping two pockets accessible.</p><p>Test three units first. Place two side by side and slip their inner points into the pockets of a third. Try a small patch before folding all '+units.length+' sheets. No glue, tape, slits or trimming. Work flat and gently cup the centre. The drawing suggests curvature, not measured insertion depths.</p><p>This is an open relief. Friction, retention and self-support remain untested. GLB shows simplified folded surfaces at a nominal scale.</p><button id=print>Print joint map</button>'+chart()
- $('print').onclick=()=>{let w=open('','_blank');if(!w)return;w.document.write('<style>section{break-inside:avoid}body{font:14px system-ui}</style><h1>WHITE ROOM · '+seed+'</h1>'+chart());w.document.close();w.print()}
+$('how').onclick=()=>{
+ article.innerHTML='<h2>What holds it together?</h2><p>Two curved faces share a continuous perimeter. Each triangular panel connects across three edges. Twelve proposed folded ties each use two attachment points on each side.</p><p>'+report.edges+' shell edges · '+report.gaps+' unmatched or non-manifold edges. '+report.seen+' of '+units.length+' modules connected. '+report.bridges+' individual links whose removal disconnects the graph. Each module has at most two outgoing tabs and two incoming pockets.</p><p>This is a hollow braced shell. The drawing shows contact surfaces and tie locations. The slots, tabs and folds are logical assignments. Their geometry, insertion sequence, friction, weight and strength have not been solved. One uncut A4 sheet per module is the design constraint. Do not commit to a full build yet.</p><p>GLB exports the complete concept at nominal scale. Cutaway removes half the skin for inspection.</p>'
  dialog.showModal()
 }
-$('plan').onclick=()=>{article.innerHTML='<h2>Joint map</h2>'+chart();dialog.showModal()}
-$('how').onclick=guide
+$('plan').onclick=()=>{
+ article.innerHTML='<h2>Proposed joints</h2><p>Internal ties first. Each line maps a tab to a pocket. IDs show the assembly order in the animation.</p>'+braces.map(p=>'<p>Tie '+p.id+' · LOT '+(p.owner+1)+' → '+p.supports.map(q=>q.id).join(', ')+'</p>').join('')+'<pre>'+links.map(e=>e.from.id+'.T'+e.tab+' → '+e.to.id+'.P'+e.slot).join('\n')+'</pre>'
+ dialog.showModal()
+}
 $('source').onclick=()=>{show=!show;$('source').textContent=show?'Modules':'Source'}
 $('bar').oninput=()=>{manual=true;show=false;$('source').textContent='Source'}
 function exportModel(){
  let pos=[]
- for(let item of units)for(let q of item.tris)for(let p of q)pos.push(p[0]*1.5,-p[1]*1.5,p[2]*1.5)
+ for(let item of units)for(let q of item.tris)for(let p of q)pos.push(p[0]*.56,-p[1]*.56,p[2]*.56)
  let bin=new Float32Array(pos),bounds=arr(3,k=>Array.from(bin).filter((v,i)=>i%3===k))
  let json=JSON.stringify({asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],materials:[{doubleSided:true}],meshes:[{primitives:[{material:0,attributes:{POSITION:0}}]}],buffers:[{byteLength:bin.byteLength}],bufferViews:[{buffer:0,byteLength:bin.byteLength,target:34962}],accessors:[{bufferView:0,componentType:5126,count:pos.length/3,type:'VEC3',max:bounds.map(a=>max(...a)),min:bounds.map(a=>min(...a))}]})
  while(json.length%4)json+=' '
  return new Blob([new Uint32Array([0x46546c67,2,28+json.length+bin.byteLength,json.length,0x4e4f534a]),json,new Uint32Array([bin.byteLength,0x004e4942]),bin],{type:'model/gltf-binary'})
 }
 $('save').onclick=()=>{
- let a=document.createElement('a');a.href=URL.createObjectURL(exportModel());a.download='Interlock-Heart-'+seed+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(exportModel());a.download='Double-Shell-Heart-'+seed+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
 $('notes').onclick=()=>{
- article.innerHTML="<h2>12 LOTS · 47 rounds</h2><p>"+attempts+" proposals. Each LOT uses a different numerical interpretation of a Lean definition to pick boundary modules for paired changes. The room supplies the joint and scores mesh coverage and connectivity. Low-degree tips are pruned. Accepted changes below.</p>"+data.deck.map((k,i)=>"<p>"+(i+1)+" · <a target=_blank href=https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L"+rules[k][0]+">"+rules[k][1]+"</a> · "+changes[i]+"</p>").join("")
+ article.innerHTML="<h2>12 LOTS</h2><p>The room constructs the skin from the front and back of the GLB. The LOTS propose tie locations with twelve different numerical Langlands inputs. A spacing rule chooses among them.</p>"+data.deck.map((k,i)=>"<p>"+(i+1)+" · "+rules[k][1]+"</p>").join("")
  dialog.showModal()
 }
 $('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
@@ -192,7 +200,7 @@ function draw(){
  if(!manual)$('bar').value=1000*cl((age-2)/15)
  let n=Math.round(units.length*+$('bar').value/1000)
  let polys=src?faces:[]
- if(!src)for(let i=0;i<n;i++)polys.push(...units[i].tris)
+ if(!src)for(let i=0;i<n;i++)if(!cut||(i>=skin?units[i].supports[0].c[0]<0:units[i].c[0]<0))polys.push(...units[i].tris)
  let s=min(W,H)*.75*zoom
  c.translate(W/2+dx,H/2+dy);c.scale(s,s)
  let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch)
@@ -206,7 +214,7 @@ function draw(){
  for(let {q,col} of list.sort((a,b)=>a.z-b.z)){
  c.beginPath();for(let p of q)c.lineTo(p[0],p[1]);c.closePath();c.fillStyle='rgb('+[col,col,col]+')';c.fill();c.lineWidth=(src?.36:.62)/s;c.strokeStyle=src?'#888':'black';c.stroke()
  }
- $("status").textContent=src?"HEART GLB":"MODULE "+n+" OF "+units.length
+ $("status").textContent=cut&&!src?"SECTION · LEFT HALF":src?"HEART GLB":"MODULE "+n+" OF "+units.length
 }
 function tick(now){
  requestAnimationFrame(tick);if(now-last<30)return
