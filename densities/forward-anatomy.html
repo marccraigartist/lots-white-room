@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff"><title>WHITE ROOM · THE FORWARD BODY / ANATOMY</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#fff;color:#161616;font:14px Arial,sans-serif;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column}header,footer,nav,.bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}header{padding:max(7px,env(safe-area-inset-top)) 3% 0;justify-content:space-between}header b{font:600 10px Arial;letter-spacing:1.5px}button,a,select{font:inherit;color:inherit;background:white;border:0;padding:9px 12px;border-radius:24px;cursor:pointer;text-decoration:none;min-height:36px}button:hover,a:hover,select:hover{background:#f2f2f2}button:disabled{opacity:.4}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #333;outline-offset:2px}h1{font:normal clamp(27px,5vw,44px) Georgia,serif;letter-spacing:-.04em;text-align:center;margin:8px 8px 0}.sub{font:10px monospace;letter-spacing:1.4px;text-align:center;color:#666;margin:5px 10px 7px}main{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font:12px monospace;color:#5d5d5d;pointer-events:none}#hint{position:absolute;bottom:7px;text-align:center;width:100%;font-size:11px;color:#777;pointer-events:none}#full{position:absolute;right:10px;top:3px;background:#fff9;font-size:11px}#status{border-top:1px solid #eee;font:11px/1.45 monospace;text-align:center;padding:5px;min-height:26px;color:#555}#control{padding:2px 8px max(3px,env(safe-area-inset-bottom));border-top:1px solid #eee}nav input{width:min(52vw,460px);accent-color:#111}#play,#new{background:#171717;color:white}select{border:1px solid #ddd;padding:5px 9px;min-height:31px;max-width:47vw}#key{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:4px 3px}#key button{font:10px monospace;border:1px solid #eee;border-radius:4px;min-height:23px;padding:3px 5px;display:flex;gap:4px;align-items:center}#key i{width:8px;height:8px;border-radius:50%;display:inline-block}#key button.selected{border-color:#171717;background:#f3f3f3}footer button{font-size:12px;padding:7px 10px}dialog{max-width:min(740px,94vw);max-height:88dvh;overflow:auto;border:1px solid #ddd;border-radius:8px;padding:20px;color:#222}dialog::backdrop{background:#1115}dialog h2{font:26px Georgia;margin:0 0 8px}dialog p{line-height:1.55}dialog button{border:1px solid #ccc}#evidence article{padding:10px 0;border-top:1px solid #ddd}#evidence a{padding:0;font-size:12px;text-decoration:underline;min-height:0}#evidence code{display:block;margin:6px 0;font-size:12px;overflow-wrap:anywhere}#trace{font:11px/1.5 monospace;white-space:pre-wrap;max-height:180px;overflow:auto}body.gallery header,body.gallery h1,body.gallery .sub,body.gallery #status,body.gallery #control{display:none}@media(max-width:520px){#key button{font-size:9px;padding:3px 4px}header a,header button{font-size:12px;padding:7px 5px}#hint{font-size:10px}#key button i{width:6px;height:6px}footer{gap:3px}footer button{padding:5px 8px;min-height:33px}.bar{gap:4px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<header><a href="future-organism.html?v=2">← Soft body</a><b>MARC CRAIG · LOTS47</b><button id="info">Origins ＋</button></header>
+<h1>The Forward Body: Anatomy</h1><div class="sub">TWELVE FUTURE SHADOWS · A CONNECTED ANATOMY</div>
+<main><canvas id="canvas" aria-label="Rotatable three-dimensional organism with typed organ connections, a protective skeleton and late skin."></canvas><div id="empty">The organs are waiting to come into being.</div><button id="full">Full screen</button><div id="hint">Drag to turn · Pinch to zoom · Two fingers to move</div></main>
+<output id="status" aria-live="polite">Entering the White Room…</output>
+<section id="control"><nav><button id="play" disabled>Play</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="Development timeline"><button id="end">Done →</button></nav>
+<div class="bar"><select id="skin" aria-label="Skin visibility"><option value="0" selected>Skin off</option><option value="0.24">Translucent skin</option><option value="1">Living skin</option></select><select id="layers" aria-label="Anatomical layers"><option value="all">Full anatomy</option><option value="organs">Organs + networks</option><option value="skeleton">Skeleton only</option><option value="networks">Networks only</option></select><select id="colour" aria-label="Material"><option value="0">Natural tissue</option><option value="1">Origin colours</option><option value="2">Ivory sculpture</option></select><select id="speed" aria-label="Playback speed"><option value="1">Live</option><option value="2">Fast</option><option value=".5">Slow</option></select></div><div id="key" aria-label="Organ focus"></div>
+<footer><button id="orbit">Rotate</button><button id="torso">Torso view</button><button id="fit">Fit</button><button id="save">Save PNG</button><button id="copy">Copy link</button><button id="new">New organism</button></footer></section>
+<dialog id="reader"><button id="close" style="float:right">Close ×</button><h2>Twelve future shadows</h2><p id="summary"></p><p>Each organ is governed by one LOTS47. A different finite specialization of an actual pinned Lean definition from the Langlands-related <a href="https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474" target="_blank" rel="noopener">gln repository</a> is assigned at the start. The existing glyph interpreter executes encounters; the output controls tissue proportions, curvature, folds, branching, texture and contact affinity. The first encounter is compulsory; later action and deposition are optional.</p><p>The anatomical zones, typed ports, connection graph and skeletal construction rules are designed constraints. The glyph decisions vary tissue folds, proportions, duct widths, branching, rib count, limb length, digits and texture. Routes use source encounter bytes where available; the graph is a host constraint, not autonomous physiological discovery. Blood vessels, digestive passages, airways and urinary ducts are separately modelled. These are topological and sculptural connections, not functional medical anatomy or a mechanical skeleton. Meshes may overlap. Skin is withheld until the eleven internal organ vertices are connected. This artwork does not prove Langlands.</p><details open><summary>Organs and actual K inputs</summary><div id="evidence"></div></details><details><summary>Typed connections</summary><div id="routes"></div></details><details><summary>Encounter evidence</summary><select id="traceOrgan"></select><pre id="trace"></pre></details><button id="log">Download encounter log</button></dialog>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),cv=$('canvas'),PI=Math.PI,TAU=PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},A=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k),S=(a,k)=>a.map(x=>x*k),D=(a,b)=>a.reduce((z,x,i)=>z+x*b[i],0),L=a=>Math.hypot(...a),U=a=>S(a,1/(L(a)||1)),X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],P=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
+const natural=['#bda5a0','#a44d55','#d18f91','#99574b','#b77460','#ce9d85','#b88973','#b39a83','#d7b58b','#85576d','#dbc0a1','#d5b2a0'],lineage=['#b57dc5','#cb334c','#ef8f97','#b96b24','#357cbe','#e7b73f','#4ca578','#318d98','#dc7e39','#765ac4','#75a43e','#e6cfaf'];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+let meshQuality=1;
+function mesh(){return {v:[],n:[],tris:[],points:[]}}
+function surface(m,fn,rows=22,cols=36){
+ rows=Math.max(6,Math.round(rows*meshQuality));cols=Math.max(8,Math.round(cols*meshQuality));
+ const base=m.points.length;for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){let u=i/rows,v=j/cols,p=fn(u,v);m.points.push(p);let du=A(fn(Math.min(1,u+.001),v),fn(Math.max(0,u-.001),v),-1),dv=A(fn(u,(v+.001)%1),fn(u,(v+.999)%1),-1);let n=U(X(dv,du));if(L(n)<.1)n=U(p);m.v.push(...p);m.n.push(...n)}
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){let a=base+i*(cols+1)+j,b=a+cols+1;m.tris.push(a,a+1,b,b,a+1,b+1)}
+}
+/* Procedural anatomical grammars. All structural dimensions are decoded from
+   executed LOTS47 outputs, inside a typed anatomy and port-routing constraint. */
+const networkColors={arterial:'#a52c3d',venous:'#405a85',digestive:'#b07858',urinary:'#d5ad68',duct:'#818a43',airway:'#b5c4bc'};
+const mul=(a,b)=>a.map((x,i)=>x*b[i]);
+const W=(p,run)=>mul(p,[run.layout.width,run.layout.height,run.layout.depth]);
+function scaleMesh(m,s){for(let i=0;i<m.points.length;i++){let p=mul(m.points[i],s),n=U(m.n.slice(i*3,i*3+3).map((x,j)=>x/s[j]));m.points[i]=p;for(let j=0;j<3;j++){m.v[i*3+j]=p[j];m.n[i*3+j]=n[j]}}return m}
+function cat(points,u){
+ let n=points.length-1,t=clamp(u,0,1)*n,i=Math.min(n-1,Math.floor(t)),f=t-i,p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(n,i+2)];
+ return p1.map((v,k)=>.5*((2*v)+(-p0[k]+p2[k])*f+(2*p0[k]-5*v+4*p2[k]-p3[k])*f*f+(-p0[k]+3*v-3*p2[k]+p3[k])*f*f*f))
+}
+function appendVertex(m,p,n){m.points.push(p);m.v.push(...p);m.n.push(...n)}
+function tub(m,points,rf,phase=0,steps=52,sides=14,irreg=.035){
+ steps=Math.max(4,Math.round(steps*meshQuality));sides=Math.max(8,Math.round(sides*meshQuality));let base=m.points.length,prev=null;
+ for(let i=0;i<=steps;i++){
+  let u=i/steps,p=cat(points,u),dir=U(A(cat(points,Math.min(1,u+.0006)),cat(points,Math.max(0,u-.0006)),-1));
+  let side=prev?U(A(prev,dir,-D(prev,dir))):U(X(dir,Math.abs(dir[2])>.8?[0,1,0]:[0,0,1]));if(L(side)<.2)side=U(X(dir,[0,1,0]));let up=U(X(dir,side));prev=side;
+  for(let j=0;j<=sides;j++){let a=TAU*j/sides,n=A(S(side,Math.cos(a)),up,Math.sin(a)),r=rf(u)*(1+irreg*(Math.sin(3*a+phase+u*TAU*2)+.5*Math.sin(u*TAU*9)));appendVertex(m,A(p,n,r),n)}
+ }
+ for(let i=0;i<steps;i++)for(let j=0;j<sides;j++){let a=base+i*(sides+1)+j,b=a+sides+1;m.tris.push(a,a+1,b,b,a+1,b+1)}
+}
+function organic(m,c,r,phase=0,rough=.055,rows=27,cols=40,warp=null){
+ surface(m,(u,v)=>{let t=u*PI,a=v*TAU,dx=Math.sin(t)*Math.cos(a),dy=Math.cos(t),dz=Math.sin(t)*Math.sin(a),d=1+rough*(Math.sin(3*a+phase+Math.cos(3*t))*Math.sin(t)**2+.5*Math.sin(t*6+a*2+phase));let p=[dx*r[0]*d,dy*r[1]*d,dz*r[2]*d];return A(c,warp?warp(p,dx,dy,dz,t,a):p)},rows,cols)
+}
+function makeOrgan(o,run){
+ let f=o.f,ph=o.phase,q=(i,a,b)=>mix(a,b,f[i]),main=mesh(),detail=mesh(),vess=mesh(),other=mesh();const parts=[];
+ const E=(c,r,rough=.055,warp=null,rows=28,cols=42)=>organic(main,c,r,ph,rough,rows,cols,warp);
+ const N=(m,c,r,rough=.06)=>organic(m,c,r,ph,rough,12,20);
+ const T=(m,p,r,steps=50,sides=15,ir=.04)=>tub(m,p,typeof r==='function'?r:()=>r,ph,steps,sides,ir);
+ const lobule=(m,c,r)=>N(m,c,r,.09);
+ switch(o.id){
+ case 0:{
+  // Bilateral convoluted cortex separated by a longitudinal sulcus.
+  for(let j of [-1,1]){
+   let c=[j*.45,.07,.0],r=[q(2,.47,.64),q(3,.77,.92),q(4,.64,.83)];
+   E(c,r,.045,(p,dx,dy,dz,t,a)=>{let ridge=Math.sin((12+Math.round(f[9]*9))*a+3.2*Math.sin(t*4+ph+j)+1.4*Math.sin(a*3-t*7));let fold=Math.sin((15+Math.round(f[10]*12))*t+2.6*Math.sin(a*4+ph));return S(p,1+.055*Math.tanh(2.8*ridge)+.041*Math.tanh(2.5*fold))},51,81);
+   for(let k=0;k<5;k++){let p0=(k+.4)/5,pts=[];for(let l=0;l<=10;l++){let u=l/10,t=.25+u*2.4,a=p0*TAU+.18*Math.sin(u*8+ph+j);pts.push(A(c,[r[0]*Math.sin(t)*Math.cos(a)*1.035,r[1]*Math.cos(t)*1.035,r[2]*Math.sin(t)*Math.sin(a)*1.045]))}T(vess,pts,u=>.011+.007*Math.sin(PI*u),33,8)}
+  }
+  E([0,-.54,.17],[.56,.31,.40],.05,(p,dx,dy,dz,t,a)=>S(p,1+.055*Math.cos(t*22+a*3)),24,42);
+  T(detail,[[0,-.39,-.1],[0,-.65,-.13],[.03,-.89,-.18]],u=>.16-.035*u,24,13);break}
+ case 1:{
+  E([0,-.1,.015],[q(2,.64,.79),q(3,.72,.92),q(4,.51,.65)],.055,(p,dx,dy,dz)=>[p[0]*(.83+.20*dy)-.22*(1-dy)**2/4,p[1],p[2]*(.92+.13*dy)],35,52);
+  E([-.32,.38,.09],[.39,.36,.32],.065);E([.31,.35,.04],[.36,.34,.31],.06);
+  T(detail,[[.15,.51,-.06],[.15,.70,-.06],[.32,.77,-.12],[.37,.55,-.23]],u=>.15-.025*u,35,18);
+  T(other,[[-.28,.31,-.23],[-.33,.62,-.26],[-.29,.74,-.30]],.11,24,16);
+  for(let j=0;j<5;j++){let a=ph*.12+j*TAU/5,pts=[];for(let i=0;i<9;i++){let u=i/8,t=.48+u*2.15,b=a+.14*Math.sin(u*3+ph);pts.push([.62*Math.sin(t)*Math.cos(b)-.10*u,.75*Math.cos(t)-.10,.56*Math.sin(t)*Math.sin(b)])}T(vess,pts,u=>.028*(1-.68*u),40,10);if(j%2===0){let p=pts[4],pp=A(p,[.13,-.16,.08]);T(vess,[p,pp,A(pp,[.08,-.16,.03])],u=>.018*(1-.58*u),20,8)}}
+  break}
+ case 2:{
+  for(let j of [-1,1]){
+   let c=[j*.75,.0,-.02];
+   E(c,[q(2,.49,.66),q(3,.94,1.07),q(4,.55,.68)],.045,(p,dx,dy,dz,t,a)=>{let fiss=.085*Math.exp(-((dy+.15+.20*dz)**2)/.015);return [p[0]*(1-fiss)+j*.09*(1-dy),p[1],p[2]*(1-fiss)*(1+.025*Math.sin(13*a+ph)*Math.sin(9*t))]},40,56);
+   E([j*.79,-.45,.12],[.47,.47,.48],.055);
+   let hub=[j*.40,.16,0];
+   T(detail,[hub,[j*.61,.13,.13],[j*.89,.12,.34]],u=>.13*(1-.48*u),30,15);
+   for(let l=0;l<5;l++){let a=(l/4-.5)*2.0,tip=[j*(.77+.27*Math.cos(a)),.63*Math.sin(a),.36+.15*Math.cos(a+ph)];let mid=P(hub,tip,.58);T(detail,[hub,mid,tip],u=>.073*(1-.73*u),30,10);for(let e of [-1,1])T(other,[mid,P(mid,tip,.75),A(tip,[j*.08,.15*e,.04])],u=>.029*(1-.78*u),19,8)}
+   // fine pleural tracks, not spherical decorations.
+   for(let k=0;k<6;k++){let b=(k-2.5)*.18,Tp=[];for(let i=0;i<8;i++){let u=i/7;Tp.push([j*(.75+.42*Math.sin(PI*u)*Math.cos(b+ph*.04)),.82*(1-2*u),.55*Math.sin(PI*u)*Math.sin(b+ph*.04)])}T(vess,Tp,u=>.014*(1-.50*u),24,8)}
+  }break}
+ case 3:{
+  E([-.24,.06,.02],[q(2,.73,.96),q(3,.43,.58),q(4,.62,.78)],.065,(p,dx,dy,dz)=>[p[0]*(1+.16*dy),p[1]+.09*dx,p[2]]);
+  E([.40,.07,-.02],[.54,.40,.54],.06,(p,dx,dy,dz)=>[p[0],p[1]-.09*dx,p[2]]);
+  E([.14,-.27,.21],[.36,.25,.30],.07);
+  T(other,[[.38,-.38,.03],[.31,-.25,.13],[.0,-.13,.36]],.072,28,14);
+  for(let j=0;j<5;j++){let a=j/4,tip=[mix(-.90,.73,a),.12+.24*Math.sin(a*PI),.53*Math.sin(a*PI)+.22];T(vess,[[.03,-.1,.43],P([.03,-.1,.43],tip,.55),tip],u=>.025*(1-.65*u),27,10)}break}
+ case 4:{
+  for(let j of [-1,1]){
+   E([j*.74,0,.0],[q(2,.39,.49),q(3,.60,.72),q(4,.35,.46)],.045,(p,dx,dy,dz)=>{let notch=.19*Math.exp(-((dy-.00)**2+dz*dz)/.17);return [p[0]+j*notch*Math.max(0,-j*dx),p[1],p[2]]},32,48);
+   N(detail,[j*.48,-.02,.0],[.24,.28,.25],.045);
+   T(other,[[j*.48,-.22,.10],[j*.62,-.17,.27],[j*.76,.02,.34]],u=>.08*(1-.45*u),28,11);
+   for(let k=0;k<4;k++){let a=-(k-1.5)*.35;T(vess,[[j*.48,.04,.03],[j*.66,a,.24],[j*.82,a+.16,.28]],u=>.025*(1-.7*u),20,8)}
+  }break}
+ case 5:{
+  // continuous J-shaped pouch, inlet/outlet exactly on the typed ports.
+  let pts=[[0,.62,-.05],[.25,.52,.06],[.44,.28,.13],[.34,-.15,.17],[.06,-.37,.19],[-.35,-.36,.15]];
+  T(main,pts,u=>.125+q(2,.30,.45)*Math.sin(PI*u)**.82,100,32,.08);
+  for(let j=0;j<7;j++){let a=TAU*j/7,ps=[];for(let k=0;k<=16;k++){let u=.14+.72*k/16,p=cat(pts,u),rr=.125+q(2,.30,.45)*Math.sin(PI*u)**.82;ps.push(A(p,[.045*Math.sin(u*TAU*2+ph),rr*.88*Math.cos(a+.14*Math.sin(u*10+ph)),rr*.90*Math.sin(a+.14*Math.sin(u*10+ph))]))}T(detail,ps,u=>.014+.009*Math.sin(PI*u),38,9)}
+  break}
+ case 6:{
+  // Independent irregular loops, with constrained inlet and ileal outlet.
+  let count=6+Math.round(f[2]*5),ps=[[.38,.70,.03]];for(let i=0;i<count;i++){let u=i/(count-1),side=i%2?1:-1;ps.push([side*q((i+4)%24,.51,.77),.61-1.27*u,Math.sin(i*2.17+ph)*q(5,.22,.41)]);ps.push([side*.33,.54-1.24*u,.22*Math.cos(i*2.5+ph)])}ps.push([-.47,-.69,.05]);
+  T(main,ps,u=>q(6,.105,.145)*(1+.12*Math.sin(u*TAU*count+ph)),180,18,.08);
+  for(let i=1;i<ps.length-1;i+=2){let p=ps[i],mid=P(p,[0,.05,-.28],.55);T(vess,[[0,.05,-.28],mid,p],u=>.025*(1-.73*u),17,8)}
+  break}
+ case 7:{
+  // Caecum, ascending/transverse/descending colon and sigmoid exit.
+  let ps=[[-.85,-.65,.02],[-1.00,-.35,.09],[-1.01,.32,.02],[-.90,.71,.01],[-.40,.83,.12],[.20,.78,.17],[.82,.58,.03],[1.01,.28,.06],[.93,-.37,.05],[.78,-.63,.03],[.51,-.69,.04]];
+  let bends=12+Math.round(f[2]*13);T(main,ps,u=>q(3,.15,.22)*(1+.13*Math.cos(u*TAU*bends+ph)),155,24,.055);
+  T(detail,[[-.85,-.65,.02],[-.81,-.88,.03],[-.67,-.97,.10]],u=>.072*(1-u*.42),25,12);
+  for(let i=0;i<7;i++){let u=.05+i*.14,tip=cat(ps,u);T(vess,[[.02,.05,-.37],P([.02,.05,-.37],tip,.52),tip],u=>.020*(1-.55*u),18,8)}
+  break}
+ case 8:{
+  // Lobulated pancreatic ribbon; one continuous duct inside it.
+  let ps=[];for(let j=0;j<9;j++){let u=j/8,c=[1.48*(u-.5),.12*Math.sin(PI*u+ph),.13*Math.sin(TAU*u+ph)];ps.push(c);lobule(main,c,[.20+.06*f[(j+3)%24],.19+.09*Math.sin(PI*u),.23])}
+  T(detail,ps,u=>.075*(.65+.35*Math.sin(PI*u)),75,15);
+  T(other,[ps[0],[0,.03,.22],[.68,0,.01]],u=>.044*(1-.20*u),42,12);break}
+ case 9:{
+  E([0,0,0],[q(2,.33,.44),q(3,.58,.72),q(4,.30,.39)],.07,(p,dx,dy,dz)=>[p[0]-.12*(dy+1),p[1],p[2]]);
+  N(detail,[-.13,-.12,.08],[.22,.34,.24],.05);
+  for(let j=0;j<3;j++){let a=-.3+j*.25;T(vess,[[-.17,.06,-.16],[-.08,a,.24],[.13,a+.13,.24]],u=>.020*(1-.6*u),20,8)}break}
+ case 10:{
+  E([0,.02,0],[q(2,.46,.61),q(3,.42,.55),q(4,.39,.50)],.035,(p,dx,dy,dz)=>[p[0]*(.9+.14*dy),p[1],p[2]]);
+  T(detail,[[0,-.25,.02],[0,-.36,.02]],.095,16,12);
+  for(let j of [-1,1])T(other,[[j*.23,.26,-.16],[j*.35,.18,.17],[j*.25,-.19,.20]],u=>.028*(1-.5*u),26,9);break}
+ }
+ const ss=[run.layout.width*o.scale,run.layout.height*o.scale,run.layout.depth*o.scale];
+ if(main.tris.length)parts.push({m:scaleMesh(main,ss),tone:1});
+ if(detail.tris.length)parts.push({m:scaleMesh(detail,ss),tone:.83});
+ if(vess.tris.length)parts.push({m:scaleMesh(vess,ss),tint:'#8a454a',tone:.9});
+ if(other.tris.length)parts.push({m:scaleMesh(other,ss),tint:o.id===1?'#536b8e':o.id===2?'#d3bcab':'#c7a46b',tone:.9});
+ return parts
+}
+function makeRoute(r){
+ let m=mesh(),f=r.source?.output||[127,127],phase=f[0]/255*TAU;let steps=Math.max(18,r.points.length*12);
+ tub(m,r.points,u=>r.radius*(1+(r.type==='airway'?.12*Math.cos(u*TAU*12):.04*Math.sin(u*TAU*3+phase))),phase,steps,r.type==='digestive'?16:12,.025);return m
+}
+function makeSkeleton(run){
+ let l=run.layout,all=[],boneParts=[],skinParts=[],s=run.organs[11].f,ph=s[0]*TAU;
+ const world=p=>W(p,run);
+ const skeleton=(name,stage,fn)=>{let m=mesh();fn(m);if(m.tris.length)all.push({m,name,stage})};
+ const E=(m,c,r,rough=.065)=>{let q=mesh();organic(q,c,r,ph,rough,11,17);appendMesh(m,scaleMesh(q,[l.width,l.height,l.depth]))};
+ const B=(m,pts,r,kind=0)=>tub(m,pts.map(world),u=>r*l.bone*(kind===1?.83+.17*Math.cos(PI*u):.64+.40*Math.cos(PI*u)**4+.08*Math.sin(TAU*u*2+ph)),ph,Math.max(16,pts.length*8),12,.065);
+ const joints=[];
+ // Mould the spinal column around the posterior organ ports.
+ skeleton('Articulated vertebrae',.58,m=>{
+  let n=19+Math.round(s[4]*7);
+  for(let k=0;k<n;k++){let u=k/(n-1),y=-2.64+u*6.32,x=.09*Math.sin(u*TAU*1.4+ph)*Math.sin(PI*u),z=-1.02+.31*smooth((u-.76)/.24);let w=.17+.11*Math.sin(PI*u);E(m,[x,y,z],[w,.14,.21],.10);E(m,[x,y,z-.18],[.10,.08,.20],.1);for(let j of [-1,1])B(m,[[x,y,z],[x+j*(w+.09),y-.03,z-.08],[x+j*(w+.17),y-.10,z-.04]],.063,1)}
+  B(m,[[0,-2.65,-1.04],[.02,-.7,-1.04],[-.05,1.65,-1.01],[0,3.66,-.71]],.10);
+ });
+ // Rib cage follows the expanded thorax with a front opening and unequal ribs.
+ skeleton('Living rib cage',.64,m=>{
+  for(let j of [-1,1])for(let k=0;k<l.ribs;k++){
+   let u=k/(l.ribs-1),y=2.85-u*2.42,rx=.89+(.66+.16*s[6])*Math.sin(PI*(.13+.79*u)),rz=1.08+.13*Math.sin(PI*u),length=2.43+.35*s[(k+3)%24],ps=[];
+   for(let n=0;n<=16;n++){let a=length*n/16;ps.push([j*(rx*Math.sin(a)+.07*Math.sin(3*a+ph)*Math.sin(a)),y-.27*Math.sin(a*.82)-.06*u*Math.sin(a*2),-1.04+rz*(1-Math.cos(a))])}
+   B(m,ps,.067+.022*s[(k+7)%24],1);let p=ps.at(-1);E(m,p,[.094,.073,.083],.045)
+  }
+  // Sternum split into small irregular plates, leaving the heart visible.
+  for(let k=0;k<5;k++){let y=2.26-k*.28;E(m,[0,y,1.10-.09*k],[.12,.15,.09],.10)} 
+  for(let j of [-1,1])B(m,[[0,2.77,.88],[j*.80,2.97,.63],[j*l.shoulder,2.80,.02]],.10);
+ });
+ // Perforated cranium rather than a closed skull — the cortex remains visible.
+ let hc=run.organs[0].center;
+ skeleton('Perforated cranial armour',.67,m=>{
+  let nr=6+Math.floor(s[5]*4);
+  for(let j=0;j<nr;j++){let a=TAU*j/nr,ps=[];for(let k=0;k<=17;k++){let t=.14+2.63*k/17;ps.push([hc[0]+1.12*Math.sin(t)*Math.cos(a),hc[1]+1.03*Math.cos(t),hc[2]+.89*Math.sin(t)*Math.sin(a)])}B(m,ps,.083+.040*s[j%24],1)}
+  for(let k=0;k<3;k++){let lat=.62+k*.66,ps=[];for(let j=0;j<=22;j++){let a=TAU*j/22;ps.push([hc[0]+1.12*Math.sin(lat)*Math.cos(a),hc[1]+1.03*Math.cos(lat),hc[2]+.89*Math.sin(lat)*Math.sin(a)])}B(m,ps,.070+.015*s[(k+9)%24],1)}
+  for(let j of [-1,1]){let ps=[];for(let k=0;k<=18;k++){let a=TAU*k/18;ps.push([hc[0]+j*.45+.27*Math.cos(a),hc[1]-.28+.24*Math.sin(a),.95+.05*Math.cos(a)])}B(m,ps,.085,1);B(m,[[hc[0]+j*.83,hc[1]-.57,.25],[hc[0]+j*.51,hc[1]-1.04,.58],[hc[0],hc[1]-1.08,.82]],.093)}
+  B(m,[[hc[0]-.56,hc[1]-.61,.91],[hc[0],hc[1]-.69,1.05],[hc[0]+.56,hc[1]-.61,.91]],.083,1);
+ });
+ skeleton('Pelvic protection',.69,m=>{
+  for(let j of [-1,1]){
+   let ps=[[0,-2.63,-1.00],[j*.72,-2.31,-.79],[j*1.14,-2.33,-.16],[j*.91,-2.62,.38],[j*.58,-2.81,.55],[0,-2.92,.53]];B(m,ps,.16,1);
+   B(m,[[j*.94,-2.51,-.12],[j*.62,-2.97,-.15],[0,-2.90,.40]],.14);
+   E(m,[j*.81,-2.65,-.10],[.29,.32,.28],.12)
+  }
+ });
+ let limbData=[];
+ for(let j of [-1,1]){
+  let a=j*l.shoulder,as=j*l.asym,len=l.limbLength;
+  let shoulder=[a,2.78,.00],elbow=[j*(l.shoulder+.43+.40*len),1.11+(1-len)*.7,as*.3],wrist=[j*(l.shoulder+.63+.34*len),-.26-1.20*len,.30+as],hip=[j*.82,-2.68,-.13],knee=[j*(.89+.24*len+as*.20),-4.10-.48*len,.15+as],ankle=[j*(.88+.29*len),-5.78-.68*len,-.03+as];
+  limbData.push({j,shoulder,elbow,wrist,hip,knee,ankle});
+  skeleton((j<0?'Right':'Left')+' arm and articulated hand',.72,m=>{
+   E(m,shoulder,[.27,.25,.28],.1);B(m,[shoulder,P(shoulder,elbow,.45),elbow],.18);E(m,elbow,[.22,.20,.22],.1);
+   for(let k of [-1,1]){let off=[k*.12,0,.06*k];B(m,[A(elbow,off),A(P(elbow,wrist,.48),off,1.4),A(wrist,off,.75)],.095);}
+   E(m,wrist,[.20,.17,.19],.09);let palm=A(wrist,[j*.07,-.29,.06]);B(m,[wrist,palm,A(palm,[0,-.20,.03])],.14,1);
+   for(let f=0;f<l.digit;f++){let u=f/Math.max(1,l.digit-1)-.5,base=A(palm,[u*.44,-.19,.025*Math.cos(f)]),mid=A(base,[u*.34,-.31-.14*s[(f+8)%24],.06+as*.08]),tip=A(mid,[u*.18,-.31-.19*s[(f+12)%24],.11]);B(m,[base,mid,tip],.063);E(m,mid,[.073,.07,.065],.08);E(m,tip,[.047,.067,.049],.08)}
+   B(m,[palm,A(palm,[-j*.31,-.09,.13]),A(palm,[-j*.40,-.32,.19])],.083);
+  });
+  skeleton((j<0?'Right':'Left')+' leg and articulated foot',.75,m=>{
+   E(m,hip,[.26,.26,.29],.10);B(m,[hip,P(hip,knee,.44),knee],.23);E(m,knee,[.24,.24,.25],.12);E(m,A(knee,[0,.02,.19]),[.15,.22,.10],.1);
+   for(let k of [-1,1]){let off=[k*.13,0,k*.025];B(m,[A(knee,off),A(P(knee,ankle,.55),off,1.2),A(ankle,off,.72)],k===1?.135:.095)}
+   E(m,ankle,[.18,.17,.20],.09);let heel=A(ankle,[0,-.13,-.17]),toe=A(ankle,[j*.10,-.18,.40]);B(m,[heel,ankle,toe],.16,1);
+   for(let f=0;f<l.digit;f++){let u=f/Math.max(1,l.digit-1)-.5,p=A(toe,[u*.43,-.02,.00]),tip=A(p,[u*.12,-.02,.24+.14*s[(f+17)%24]]);B(m,[p,P(p,tip,.48),tip],.066)}
+  })
+ }
+ // External membranes follow skeletal regions. No inflated cube surrounding all limbs.
+ const skin=(name,fn)=>{let m=mesh();fn(m);if(m.tris.length)skinParts.push({m,name})};
+ const skinEll=(m,c,r,rough=.05)=>{let q=mesh();organic(q,c,r,ph,rough,28,48);appendMesh(m,scaleMesh(q,[l.width,l.height,l.depth]))};
+ skin('Head',m=>skinEll(m,[hc[0],hc[1]-.03,hc[2]],[1.24,1.19,1.03],.065));
+ skin('Neck and torso',m=>{tub(m,[[hc[0],hc[1]-1.0,.01],[0,3.10,-.06],[0,2.42,-.10],[0,1.50,.00],[0,.40,.08],[0,-.83,.02],[0,-1.86,.00],[0,-2.76,-.05]].map(world),u=>{let v=cat([[.47,0,0],[.60,0,0],[1.26,0,0],[1.58,0,0],[1.53,0,0],[1.30,0,0],[1.27,0,0],[.82,0,0]],u)[0];return v*l.width},ph,75,48,.065)});
+ for(let v of limbData){let {shoulder,elbow,wrist,hip,knee,ankle}=v;
+  skin('Arm membrane',m=>{tub(m,[shoulder,P(shoulder,elbow,.50),elbow,P(elbow,wrist,.50),wrist].map(world),u=>.24+.14*Math.sin(PI*u)+.10*Math.sin(PI*u)**2,ph,40,24,.07);skinEll(m,A(wrist,[0,-.34,.04]),[.27,.45,.23],.07)});
+  skin('Leg membrane',m=>{tub(m,[hip,P(hip,knee,.50),knee,P(knee,ankle,.50),ankle].map(world),u=>.28+.25*Math.sin(PI*u)*(.85+.15*Math.sin(TAU*u)),ph,45,24,.075);skinEll(m,A(ankle,[0,-.17,.19]),[.29,.24,.43],.06)})
+ }
+ return {parts:all,skinParts}
+}
+function appendMesh(a,b){let n=a.points.length;for(let v of b.v)a.v.push(v);for(let v of b.n)a.n.push(v);for(let p of b.points)a.points.push(p);for(let i of b.tris)a.tris.push(n+i)}
+
+class Renderer{
+ constructor(){this.gl=cv.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});this.objects=[];if(!this.gl){this.ctx=cv.getContext('2d');return}
+ let g=this.gl,vs='attribute vec3 p,n;uniform vec3 off;uniform float scale,wiggle,angX,angY,zoom,aspect;uniform vec2 pan;varying vec3 norm,pos;vec3 rot(vec3 a){float c=cos(angX),s=sin(angX),d=cos(angY),e=sin(angY); vec3 b=vec3(c*a.x+s*a.z,a.y,-s*a.x+c*a.z);return vec3(b.x,d*b.y-e*b.z,e*b.y+d*b.z);}void main(){vec3 q=p*scale+off; q.x+=wiggle*.12*sin(q.y*1.4+q.z*.7);q.y+=wiggle*.13*sin(q.x*.8+q.z); vec3 a=rot(q);norm=rot(n);pos=a;gl_Position=vec4(a.x*zoom/aspect+pan.x,a.y*zoom+pan.y,-a.z*.04,1.);}',fs='precision mediump float;uniform vec3 tint;uniform float alpha;varying vec3 norm,pos;void main(){vec3 n=normalize(norm);if(!gl_FrontFacing)n=-n;vec3 light=normalize(vec3(-.45,.8,1.));float d=max(.0,dot(n,light));float fill=max(.0,dot(n,normalize(vec3(.8,-.2,.6))));float s=pow(max(.0,dot(reflect(-light,n),vec3(0.,0.,1.))),24.);vec3 c=tint*(.40+.65*d+.14*fill)+vec3(.20)*s+vec3(.035);gl_FragColor=vec4(c,alpha);}';
+ function shader(type,src){let x=g.createShader(type);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x}
+ this.program=g.createProgram();g.attachShader(this.program,shader(g.VERTEX_SHADER,vs));g.attachShader(this.program,shader(g.FRAGMENT_SHADER,fs));g.linkProgram(this.program);if(!g.getProgramParameter(this.program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(this.program));g.useProgram(this.program);
+ this.loc={};for(let k of ['p','n'])this.loc[k]=g.getAttribLocation(this.program,k);for(let k of ['off','scale','wiggle','angX','angY','zoom','aspect','pan','tint','alpha'])this.loc[k]=g.getUniformLocation(this.program,k);
+ }
+ upload(m){if(!this.gl)return {m};let g=this.gl;let data=new Float32Array(m.tris.length*6);let n=0;for(let i of m.tris){data.set(m.v.slice(i*3,i*3+3),n);data.set(m.n.slice(i*3,i*3+3),n+3);n+=6}let buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);let obj={buf,length:m.tris.length,m};this.objects.push(obj);return obj}
+ clear(){if(this.gl)for(let o of this.objects)this.gl.deleteBuffer(o.buf);this.objects=[]}
+ size(){let w=Math.max(1,cv.clientWidth),h=Math.max(1,cv.clientHeight),d=Math.min(1.7,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}return [cv.width,cv.height]}
+ draw(list,cam){let [w,h]=this.size(),g=this.gl;let factor=cam.z*Math.min(1,w/h)/cam.radius;
+ if(g){g.viewport(0,0,w,h);g.clearColor(1,1,1,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.useProgram(this.program);let l=this.loc;g.uniform1f(l.angX,cam.yaw);g.uniform1f(l.angY,cam.pitch);g.uniform1f(l.zoom,factor);g.uniform1f(l.aspect,w/h);g.uniform2f(l.pan,cam.px*2/w,-cam.py*2/h);g.uniform1f(l.wiggle,cam.wiggle);g.enableVertexAttribArray(l.p);g.enableVertexAttribArray(l.n);
+ for(let a of list){if(a.alpha<=.001||a.scale<.005)continue;if(a.alpha<.999){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.enable(g.CULL_FACE);g.cullFace(g.BACK)}else{g.disable(g.BLEND);g.depthMask(true);g.disable(g.CULL_FACE)}
+ g.bindBuffer(g.ARRAY_BUFFER,a.obj.buf);g.vertexAttribPointer(l.p,3,g.FLOAT,false,24,0);g.vertexAttribPointer(l.n,3,g.FLOAT,false,24,12);g.uniform3fv(l.off,a.off);g.uniform1f(l.scale,a.scale);g.uniform3fv(l.tint,a.color);g.uniform1f(l.alpha,a.alpha);g.drawArrays(g.TRIANGLES,0,Math.floor(a.obj.length*(a.reveal??1)/3)*3);
+ }
+ g.depthMask(true);g.disable(g.BLEND);g.disable(g.CULL_FACE);return}
+ // Software Gouraud rasterizer with a depth buffer: smooth shaded tissue
+ // without a graphics driver. Transparent skin is composited separately.
+ let c=this.ctx;if(!c)return;
+ let sw=Math.min(980,w),sh=Math.max(1,Math.round(h*sw/w));if(sh>980){sw=Math.max(1,Math.round(sw*980/sh));sh=980}
+ if(!this.soft){this.soft=document.createElement('canvas');this.softCtx=this.soft.getContext('2d')}
+ if(this.soft.width!==sw||this.soft.height!==sh){this.soft.width=sw;this.soft.height=sh}
+ let image=this.softCtx.createImageData(sw,sh),out=image.data;out.fill(255);
+ let zbuf=new Float32Array(sw*sh),skinZ=new Float32Array(sw*sh),skinPix=new Uint8ClampedArray(sw*sh*4);zbuf.fill(-1e9);skinZ.fill(-1e9);
+ let cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),k=sh*.5*factor;
+ const rot=a=>{let x=cy*a[0]+sy*a[2],z=-sy*a[0]+cy*a[2];return [x,cp*a[1]-sp*z,sp*a[1]+cp*z]};
+ for(let a of list){
+  if(a.alpha<=.001||a.scale<.005)continue;let m=a.obj.m,pc=new Float32Array(m.points.length*6),trans=a.alpha<.999;
+  for(let i=0;i<m.points.length;i++){
+   let p=A(S(m.points[i],a.scale),a.off);p[0]+=cam.wiggle*.12*Math.sin(p[1]*1.4+p[2]*.7);p[1]+=cam.wiggle*.13*Math.sin(p[0]*.8+p[2]);let r=rot(p),n=rot(U(m.n.slice(i*3,i*3+3)));
+   let l=.40+.68*Math.max(0,D(n,[-.39,.65,.65]))+.12*Math.max(0,D(n,[.77,-.16,.60])),shine=.10*Math.pow(Math.max(0,D(n,[-.24,.36,.90])),16);
+   pc.set([sw/2+r[0]*k+cam.px*sw/w,sh/2-r[1]*k+cam.py*sh/h,r[2],...a.color.map(v=>255*clamp(v*l+.025+shine,0,1))],i*6)
+  }
+  let limit=Math.floor(m.tris.length*(a.reveal??1)/3)*3;
+  for(let f=0;f<limit;f+=3){
+   let i=m.tris[f]*6,j=m.tris[f+1]*6,k0=m.tris[f+2]*6,x0=pc[i],y0=pc[i+1],x1=pc[j],y1=pc[j+1],x2=pc[k0],y2=pc[k0+1],area=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0);
+   if(area>=-.00001)continue;
+   let xl=Math.max(0,Math.floor(Math.min(x0,x1,x2))),xh=Math.min(sw-1,Math.ceil(Math.max(x0,x1,x2))),yl=Math.max(0,Math.floor(Math.min(y0,y1,y2))),yh=Math.min(sh-1,Math.ceil(Math.max(y0,y1,y2)));
+   for(let y=yl;y<=yh;y++)for(let x=xl;x<=xh;x++){
+    let xx=x+.5-x0,yy=y+.5-y0,b=(xx*(y2-y0)-yy*(x2-x0))/area,d=((x1-x0)*yy-(y1-y0)*xx)/area,e=1-b-d;
+    if(b<0||d<0||e<0)continue;let index=y*sw+x,z=e*pc[i+2]+b*pc[j+2]+d*pc[k0+2],q=index*4;
+    if(trans){if(z<zbuf[index]||z<=skinZ[index])continue;skinZ[index]=z;for(let k=0;k<3;k++)skinPix[q+k]=e*pc[i+3+k]+b*pc[j+3+k]+d*pc[k0+3+k];skinPix[q+3]=Math.round(255*a.alpha)}
+    else{if(z<=zbuf[index])continue;zbuf[index]=z;for(let k=0;k<3;k++)out[q+k]=e*pc[i+3+k]+b*pc[j+3+k]+d*pc[k0+3+k]}
+   }
+  }
+ }
+ for(let i=0;i<zbuf.length;i++)if(skinZ[i]>zbuf[i]){let j=i*4,a=skinPix[j+3]/255;for(let k=0;k<3;k++)out[j+k]=out[j+k]*(1-a)+skinPix[j+k]*a}
+ this.softCtx.putImageData(image,0,0);c.imageSmoothingEnabled=true;c.clearRect(0,0,w,h);c.drawImage(this.soft,0,0,w,h);
+ }
+}
+let renderer;try{renderer=new Renderer();meshQuality=renderer.gl?1:.72}catch(e){$('empty').textContent='Renderer: '+e.message;throw e}
+let run=null,worker=null,organObjects=[],routeObjects=[],boneObjects=[],skinObjects=[],age=0,seed='',playing=false,orbit=false,focus=-1,torso=false,last=0,dirty=true,skinAlpha=0,palette=0,layers='all',cam={yaw:.20,pitch:.055,z:1,px:0,py:0,radius:7.5,wiggle:0};
+const fresh=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function play(v){playing=v;last=performance.now();$('play').textContent=v?'Pause':age>=1?'Replay':'Play'}
+function fit(){cam.yaw=.20;cam.pitch=.055;cam.z=1;cam.px=cam.py=0;dirty=true}
+function start(s){
+ if(worker)worker.terminate();run=null;seed=s;age=0;play(false);renderer.clear();focus=-1;torso=false;$('torso').textContent='Torso view';fit();$('time').value=0;$('empty').hidden=false;$('empty').textContent='Twelve LOTS47 are encountering their future organs…';$('status').textContent='Executing twelve Langlands K inputs';$('key').replaceChildren();$('play').disabled=true;$('info').disabled=true;history.replaceState(null,'','#'+seed);
+ worker=new Worker('forward-anatomy.js?v=1');worker.onmessage=e=>{if(e.data.error){$('empty').textContent=e.data.error;$('status').textContent='Unable to develop. Try New organism.';return}if(!e.data.result)return;run=e.data.result;try{
+ organObjects=run.organs.slice(0,11).map(o=>makeOrgan(o,run).map(p=>({...p,obj:renderer.upload(p.m)})));
+ routeObjects=run.routes.map(r=>({...r,obj:renderer.upload(makeRoute(r))}));
+ let skeleton=makeSkeleton(run);boneObjects=skeleton.parts.map(p=>({...p,obj:renderer.upload(p.m)}));skinObjects=run.skin?skeleton.skinParts.map(p=>({...p,obj:renderer.upload(p.m)})):[];
+ makeKey();makeEvidence();$('empty').hidden=true;$('play').disabled=false;$('info').disabled=false;play(true);dirty=true;
+ }catch(e){$('empty').hidden=false;$('empty').textContent='Anatomy renderer: '+e.message;$('status').textContent='Unable to display.'}};
+ worker.onerror=()=>{$('empty').textContent='Could not load the LOTS47 engine.';$('status').textContent='Try reloading.'};worker.postMessage({seed,rounds:28});dirty=true
+}
+function col(i){return rgb(palette===1?lineage[i]:palette===2?'#e2ddcf':natural[i])}
+function makeKey(){if(!run)return;$('key').replaceChildren();for(let o of run.organs){let b=document.createElement('button'),dot=document.createElement('i');dot.style.background=palette===1?lineage[o.id]:palette===2?'#b8b2a7':natural[o.id];b.append(dot,document.createTextNode(o.name));b.className=focus===o.id?'selected':'';b.onclick=()=>{focus=focus===o.id?-1:o.id;torso=false;$('torso').textContent='Torso view';fit();makeKey();dirty=true};$('key').append(b)}}
+function makeEvidence(){
+ $('summary').textContent=run.encounters.length+' executed encounters · '+run.encounters.filter(e=>e.compulsory).length+' compulsory · '+run.routes.length+' typed anatomical routes · '+run.joins.length+' graph unions · '+(run.skin?'skin allowed':'skin withheld')+'. Universe '+run.seed;
+ $('evidence').replaceChildren();$('traceOrgan').replaceChildren();
+ for(let o of run.organs){let e=document.createElement('article'),b=document.createElement('b'),k=document.createElement('code'),p=document.createElement('p'),a=document.createElement('a');b.textContent=o.name+' — '+o.input.name;k.textContent=o.input.equation;p.textContent=o.input.model+' '+o.decisions+' accepted growth decisions; output '+o.outputHash+'.';a.href=o.input.url;a.target='_blank';a.rel='noopener';a.textContent='Pinned Lean source · line '+o.input.line;e.append(b,k,p,a);$('evidence').append(e);$('traceOrgan').append(new Option(o.name,o.id))}
+ $('routes').replaceChildren();for(let r of run.routes){let p=document.createElement('p');p.style.margin='6px 0';p.textContent=r.name+' · '+r.type+(r.source?' · encounter '+r.source.round+' / '+run.organs[r.source.organ].name:' · anatomical constraint');$('routes').append(p)}
+ updateTrace()
+}
+function updateTrace(){if(!run)return;let e=run.encounters.find(e=>e.organ===+$('traceOrgan').value);$('trace').textContent=e?'Encounter 1 · '+run.organs[e.organ].name+' ↔ '+run.organs[e.peer].name+'\nCompulsory: '+e.compulsory+'\nInput bytes: '+e.input.join(', ')+'\nLanglands toy values: '+e.field.map(x=>x.toFixed(4)).join(', ')+'\nGlyphs: '+e.glyphs.join(' → ')+'\nOutput: '+e.output.join(', '):'No encounter'}
+function render(now){
+ if(!run){renderer.draw([],cam);return}
+ let items=[],formed=0,linked=0,visibleRoutes=0,growBone=smooth((age-.58)/.29),cover=smooth((age-.87)/.13);
+ let bodyOffset=torso?[0,-.60*run.layout.height,0]:[0,.85*run.layout.height*run.layout.limbLength,0];
+ let showOrg=layers==='all'||layers==='organs',showRoutes=layers!=='skeleton',showSkeleton=layers==='all'||layers==='skeleton';
+ if(focus>=0&&focus<11)showOrg=true;
+ for(let i=0;i<11;i++){let o=run.organs[i],start=.015+.060*o.f[5],g=smooth((age-start)/(.19+.045*o.f[6]));if(g>.02&&o.active)formed++;
+ if(!o.active||!showOrg||focus!==-1&&focus!==i)continue;
+ let p=focus===i?[0,0,0]:A(o.position,bodyOffset);
+ for(let part of organObjects[i]){let base=part.tint&&palette===0?rgb(part.tint):col(i);items.push({obj:part.obj,off:p,scale:g,alpha:1,color:S(base,part.tone??1)})}
+ }
+ // Connections grow along their typed paths, not by position merging.
+ for(let r of routeObjects){let g=smooth((age-r.phase)/.21);if(g>0)visibleRoutes++;if(g>=.999)linked++;
+  if(showRoutes&&focus===-1&&g>.002)items.push({obj:r.obj,off:bodyOffset,scale:1,alpha:1,color:palette===2?rgb('#9a8d7e'):rgb(networkColors[r.type]),reveal:g})}
+ if(showSkeleton&&focus===-1)for(let p of boneObjects){let g=smooth((age-p.stage)/.17);if(g>.001)items.push({obj:p.obj,off:bodyOffset,scale:1,alpha:1,color:rgb(palette===2?'#e3dece':'#d1c2a7'),reveal:g})}
+ if(run.skin&&cover>0&&(focus===-1||focus===11)&&layers==='all'){
+  let alpha=focus===11?1:skinAlpha;if(alpha>0)for(let p of skinObjects)items.push({obj:p.obj,off:bodyOffset,scale:1,alpha:alpha*Math.min(1,cover*2),color:col(11),skin:true,reveal:cover})}
+ let radius=focus>=0&&focus<11?1.6:torso?3.95*run.layout.height:Math.max(6.7,7.15*run.layout.height*run.layout.limbLength);
+ cam.radius=radius;cam.wiggle=age<.52?0:.20*Math.sin(now*.0015);renderer.draw(items,cam);
+ let phase=age<.29?'INDIVIDUAL ORGAN GROWTH':age<.58?'TYPED CONNECTIONS EXTENDING':age<.87?'PROTECTIVE SKELETON GROWING':age<.999?'SKIN ARRIVING':'ANATOMY COMPLETE';if(!run.skin&&age>.87)phase='INCOMPLETE ANATOMY · SKIN WITHHELD';
+ $('time').value=Math.round(age*1000);let label=phase+' · '+formed+'/11 organs · '+linked+'/'+run.routes.length+' routes'+(age>.58?' · skeleton '+Math.round(growBone*100)+'%':'')+(cover>0&&run.skin?' · skin '+Math.round(cover*100)+'%':'');if($('status').textContent!==label)$('status').textContent=label;
+}
+function tick(t){if(run&&playing){age=clamp(age+Math.min(500,t-last)/38500*+$('speed').value,0,1);dirty=true;if(age===1)play(false)}if(run&&orbit){cam.yaw+=Math.min(60,t-last)*.00032;dirty=true}last=t;if(dirty||run&&age>.70&&playing){render(t);dirty=false}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!run)return;if(!playing&&age>=1)age=0;play(!playing);dirty=true};$('time').oninput=e=>{age=+e.target.value/1000;play(false);dirty=true};$('end').onclick=()=>{if(run){age=1;play(false);dirty=true}};$('new').onclick=()=>start(fresh());$('torso').onclick=()=>{torso=!torso;focus=-1;$('torso').textContent=torso?'Full body':'Torso view';fit();makeKey();dirty=true};$('layers').onchange=e=>{layers=e.target.value;focus=-1;makeKey();dirty=true};$('fit').onclick=()=>{orbit=false;torso=false;focus=-1;$('torso').textContent='Torso view';makeKey();$('orbit').textContent='Rotate';fit()};$('orbit').onclick=()=>{orbit=!orbit;$('orbit').textContent=orbit?'Stop':'Rotate';dirty=true};$('skin').onchange=e=>{skinAlpha=+e.target.value;dirty=true};$('colour').onchange=e=>{palette=+e.target.value;makeKey();dirty=true};$('full').onclick=()=>{document.body.classList.toggle('gallery');$('full').textContent=document.body.classList.contains('gallery')?'Exit':'Full screen';dirty=true};
+$('save').onclick=()=>{if(!run)return;render(performance.now());let a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='LOTS47-Forward-Anatomy-'+seed+'.png';a.click()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy this universe link',location.href)}};$('info').onclick=()=>{if(run){play(false);$('reader').showModal()}};$('close').onclick=()=>$('reader').close();$('traceOrgan').onchange=updateTrace;$('log').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));a.href=url;a.download='LOTS47-Forward-Anatomy-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const fingers=new Map();function pair(){let [a,b]=[...fingers.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1])||1,(a[0]+b[0])/2,(a[1]+b[1])/2]}
+cv.onpointerdown=e=>{orbit=false;$('orbit').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId),before=fingers.size>1?pair():null;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(before){let n=pair();cam.z=clamp(cam.z*n[0]/before[0],.2,8);cam.px+=(n[1]-before[1])*cv.width/cv.clientWidth;cam.py+=(n[2]-before[2])*cv.height/cv.clientHeight}else{cam.yaw+=(e.clientX-old[0])*.009;cam.pitch=clamp(cam.pitch+(e.clientY-old[1])*.009,-1.57,1.57)}dirty=true};cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();cam.z=clamp(cam.z*Math.exp(-e.deltaY*.001),.2,8);dirty=true};new ResizeObserver(()=>dirty=true).observe(cv);
+start(/^[0-9a-f]{24}$/.test(location.hash.slice(1))?location.hash.slice(1):fresh());requestAnimationFrame(tick)
+</script></body></html>
