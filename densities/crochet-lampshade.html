@@ -5,6 +5,7 @@
 </style>
 <link rel="stylesheet" href="crochet-mode-nav.css?v=1">
 <script defer src="crochet-mode-nav.js?v=2"></script>
+<script src="crochet-light.js?v=1"></script>
 <header><b>WHITE ROOM<span>　 /　 MARC CRAIG</span></b><a id=back href=expressions.html>← Expressions</a><button id=info>Stitch book ＋</button></header>
 <nav class="crochet-modes" aria-label="Switch crochet experience">
   <a href="crochet.html" data-edition="crochet.html"><span>Single crochet</span><small>Original · 12 LOTS</small></a>
@@ -14,9 +15,9 @@
 
 <div id=stats>12 LOTS WORKING …</div>
 <canvas aria-label="Original crochet sculpture as a virtual lampshade. Drag to rotate, pinch to zoom."></canvas>
-<section><button id=light aria-pressed=true>Light on</button><button id=play>Replay</button><input type=range min=0 value=0 aria-label="Round"><output></output></section><div id=shadecaption>Digital lighting study · original stitch geometry, unchanged</div>
+<section><button id=light disabled aria-pressed=false>Light off</button><button id=play>Replay</button><input type=range min=0 value=0 aria-label="Round"><output></output></section><div id=shadecaption>Digital lighting study · original stitch geometry, unchanged</div>
 <footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=svg>SVG</button><button id=image>PNG</button><button id=copy>Copy link</button><button id=fresh>New version</button></footer>
-<dialog><button id=closeBook style="float:right">Close ×</button><b>THE UNRULY LIGHT</b><p>The original twelve-LOTS crochet runs without a lampshade template. A virtual light is placed within the middle of the generated form. Switch it off to see the original black-and-white sculpture and switch it on to see the same stitch paths illuminated. Illumination is an illustrative digital model, not a photometric simulation or a tested lighting product. The original stitch pattern can still be downloaded.</p>
+<dialog><button id=closeBook style="float:right">Close ×</button><b>THE UNRULY LIGHT</b><p>The original twelve-LOTS crochet runs without a lampshade template. A visible virtual bulb is centred within the finished generated form; each yarn path responds to its distance from the light. Switch it off to see the original black-and-white sculpture and switch it on to see the same stitch paths illuminated. Illumination is an illustrative digital model, not a photometric simulation or a tested lighting product. The original stitch pattern can still be downloaded.</p>
 <p>Rotate builds each piece and moves on after a short hold. Pause freezes growth. Drag to keep this version. One thread. Twelve LOTS. Each round borrows twelve weights and four signed factors from their gestures. Every weight meets every factor. One LOTS chooses where to reverse the tail of those 48 instructions.</p>
 <p>Products of 8 or more split a stitch. At −12 or below two stitches merge, provided two remain and the next rim can keep at least twelve. The motif travels around the rim without reversing the hook. Surplus stitches buckle into waves. The 3D folds are an artistic model. The counts are exact. This pattern has yet to be tested in yarn.</p>
 <a id=sat>Tensor Satake ↗</a><a id=wey>Partial Weyl ↗</a>
@@ -62,9 +63,8 @@ function build(marks){
 }
 function view(rings,yaw,pitch){
  let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
- const middle=rings[Math.floor((rings.length-1)*.46)],lamp=middle.reduce((a,c)=>a.map((v,i)=>v+c.pt[i]/middle.length),[0,0,0]);
- const radius=Math.max(1,Math.sqrt(middle.reduce((a,c)=>a+c.pt.reduce((n,v,i)=>n+(v-lamp[i])**2,0),0)/middle.length));
- const [lx,ly,lz]=lamp,la=lx*cos(yaw)-ly*sin(yaw),lb=lx*sin(yaw)+ly*cos(yaw),lamp2=[la,lb*cos(pitch)-lz*sin(pitch)];
+ const {position:lamp,radius}=CrochetLight.centre(rings.flatMap(row=>row.map(c=>c.pt)));
+ const [lx,ly,lz]=lamp,la=lx*cos(yaw)-ly*sin(yaw),lb=lx*sin(yaw)+ly*cos(yaw),lamp2=[la,lb*cos(pitch)-lz*sin(pitch),lz*cos(pitch)+lb*sin(pitch)];
  let pts=rings.map(row=>row.map(({pt:[x,y,z]})=>{
  let a=x*cos(yaw)-y*sin(yaw),b=x*sin(yaw)+y*cos(yaw),p=[a,b*cos(pitch)-z*sin(pitch),z*cos(pitch)+b*sin(pitch)]
  for(let i=0;i<2;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}return p
@@ -74,23 +74,24 @@ function view(rings,yaw,pitch){
  let next=row[(i+1)%row.length],prev=row[(i+row.length-1)%row.length],b=mix(a,next,.5),l=mix(a,prev,.5),old=pts[r-1],{i:j,j:k}=rings[r][i],p=r?old[j]:a,q=r?old[k]:next
  let d='M'+s(l)+' Q'+s(mix(a,p,-.36))+' '+s(b)+' Q'+s(mix(b,q,.8))+' '+s(q)+' L'+s(p)+' Q'+s(mix(l,p,.45))+' '+s(l)+'Z M'+s(l)+' Q'+s(mix(a,p,.56))+' '+s(b)+' M'+s(mix(l,a,.65))+' Q'+s(mix(b,p,.62))+' '+s(p)
  let tip=mix(a,p,-.36);for(let j=0;j<2;j++){lo[j]=Math.min(lo[j],tip[j]);hi[j]=Math.max(hi[j],tip[j])}
- const world=rings[r][i].pt,dist2=world.reduce((v,x,j)=>v+(x-lamp[j])**2,0), illumination=1/(1+.68*dist2/(radius*radius));
+ const illumination=CrochetLight.strength(a,lamp2,radius);
   paths.push({d,z:a[2]+p[2],r,illumination})
  }))
  return {paths:paths.sort((a,b)=>a.z-b.z),cx:(lo[0]+hi[0])/2,cy:(lo[1]+hi[1])/2,w:hi[0]-lo[0],h:hi[1]-lo[1],lamp2,radius}
 }
 let seed,work,worker,trace,pattern,yaw,pitch,zoom,dx,dy,orbit=false,play=false,last=0,start,dirty=false,scene
-let lightOn=true;
- $('light').onclick=()=>{lightOn=!lightOn;$('light').textContent=lightOn?'Light on':'Light off';$('light').setAttribute('aria-pressed',String(lightOn));dirty=true};
+let lightOn=false;
+ function setLight(on){lightOn=!!on&&!!work&&+slider.value===+slider.max;$('light').disabled=!work||+slider.value!==+slider.max;$('light').textContent=lightOn?'Light on':'Light off';$('light').setAttribute('aria-pressed',String(lightOn));dirty=true}
+ $('light').onclick=()=>{if(work){cycling=false;deadline=0;setLight(!lightOn)}};
  $('image').onclick=()=>{if(work){paint();cv.toBlob(blob=>{if(blob)save('png',blob,'image/png')},'image/png')}};
  const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
 $('sat').href=source+9133;$('wey').href=source+'943-L944'
 function reset(){yaw=.4;pitch=.84;zoom=1;dx=dy=0;scene=null;dirty=true}
 function stop(){orbit=play=false;$('spin').textContent='Rotate';$('play').textContent='Replay'}
 let cycling=false,advance=false,deadline=0
-function run(from=0){start=performance.now()-430*from;slider.value=from;dirty=play=true;deadline=0;$('play').textContent='Pause'}
+function run(from=0){start=performance.now()-430*from;slider.value=from;setLight(false);dirty=play=true;deadline=0;$('play').textContent='Pause'}
 function load(){
- let resume=advance;advance=false;stop();cycling=resume;orbit=resume;deadline=0;$('spin').textContent=orbit?'Stop':'Rotate';reset();worker?.terminate();work=null;ctx.clearRect(0,0,cv.width,cv.height)
+ let resume=advance;advance=false;stop();cycling=resume;orbit=resume;deadline=0;$('spin').textContent=orbit?'Stop':'Rotate';reset();worker?.terminate();work=null;setLight(false);ctx.clearRect(0,0,cv.width,cv.height)
  seed=location.hash.slice(1)
  if(!/^[a-f0-9]{24}$/.test(seed)){fresh();return}
  $('back').href='expressions.html#1-'+seed
@@ -99,7 +100,7 @@ function load(){
  worker=new Worker('gln-worker.js')
  worker.onerror=()=>$('stats').textContent='Could not load LOTS. Reload to retry.'
  worker.onmessage=e=>{
- trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true;if(cycling)run()
+ trace=e.data;work=build(trace.marks);slider.max=work.rows.length;slider.value=slider.max;dirty=true;if(cycling)run();else setLight(true)
  $('stats').textContent='THE UNRULY LIGHT   /   '+work.total.toLocaleString('en-GB')+' stitches   /   '+seed.slice(0,8)
  $('key').textContent='UK terms · Chain '+work.rings[0].length+' and slip stitch to join. Each round chain 1, work as listed, slip stitch to first dc. Rise and join excluded. dc = double crochet, inc = 2 dc in one, dec = dc2tog. × counts repetitions. Fasten off after final join.'
  let lines=work.rows.map(o=>{
@@ -128,23 +129,16 @@ function paint(exporting=false){
  for(let p of paths)if(p.r<=level){p.line??=new Path2D(p.d);ctx.fill(p.line);ctx.stroke(p.line)}
 }
 function paintLight(W,H,X,Y,s,width,level){
- const {paths,lamp2,radius}=scene, Lx=X+lamp2[0]*s,Ly=Y+lamp2[1]*s, R=Math.max(12,Math.min(Math.max(W,H)*1.7,radius*s*2.2));
- ctx.fillStyle='#141210';ctx.fillRect(0,0,W,H);
- const halo=ctx.createRadialGradient(Lx,Ly,0,Lx,Ly,R);
- halo.addColorStop(0,'rgba(255,194,95,.34)');halo.addColorStop(.24,'rgba(239,156,62,.18)');halo.addColorStop(.62,'rgba(143,83,30,.07)');halo.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
- ctx.translate(X,Y);ctx.scale(s,s);ctx.lineCap='round';ctx.lineJoin='round';
- for(const p of paths)if(p.r<=level){
-  p.line??=new Path2D(p.d);const t=p.illumination,clamp=v=>Math.max(0,Math.min(255,Math.round(v)));
-  // Each stitch is illuminated by distance to the virtual point light in the original 3D geometry.
-  ctx.strokeStyle='rgba(20,13,8,.72)';ctx.lineWidth=width*2.7;ctx.stroke(p.line);
-  ctx.strokeStyle='rgb('+clamp(104+151*t)+','+clamp(76+153*t)+','+clamp(47+143*t)+')';ctx.lineWidth=width*1.9;ctx.stroke(p.line);
-  ctx.strokeStyle='rgba(255,242,205,'+(.13+.5*t)+')';ctx.lineWidth=width*.64;ctx.stroke(p.line);
- }
+ const light=CrochetLight,{paths,lamp2,radius,w,h}=scene,Lx=X+lamp2[0]*s,Ly=Y+lamp2[1]*s,R=radius*s*2.2;
+ light.background(ctx,W,H,Lx,Ly,R);
+ const bulbR=Math.min(w,h)*s*.081,depth=lamp2[2]*2;
+ const stitch=p=>{p.line??=new Path2D(p.d);let t=p.illumination;ctx.strokeStyle='rgba(18,12,8,.72)';ctx.lineWidth=width*2.25;ctx.stroke(p.line);ctx.strokeStyle=light.yarn(t);ctx.lineWidth=width*1.60;ctx.stroke(p.line);ctx.strokeStyle='rgba(255,248,216,'+(.18+.45*t)+')';ctx.lineWidth=width*.55;ctx.stroke(p.line)};
+ const layer=front=>{ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';for(const p of paths)if(p.r<=level&&(p.z>=depth)===front)stitch(p);ctx.restore()};
+ layer(false);light.bulb(ctx,Lx,Ly,bulbR);layer(true);
 }
 function tick(t){
  if(work&&orbit&&t-last>48){yaw+=.015;scene=null;dirty=true;last=t}
- if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){play=false;$('play').textContent='Replay';if(cycling)deadline=t+5800}}
+ if(work&&play){let r=Math.floor((t-start)/430);if(r!==+slider.value){slider.value=r;dirty=true}if(r>=+slider.max){setLight(true);play=false;$('play').textContent='Replay';if(cycling)deadline=t+5800}}
  if(work&&cycling&&deadline&&t>=deadline&&!document.querySelector('dialog').open){deadline=0;advance=true;fresh()}
  if(dirty){paint();dirty=false}
  requestAnimationFrame(tick)
@@ -170,9 +164,9 @@ $('info').onclick=()=>{if(work){document.querySelector('dialog').showModal();$('
 $('closeBook').onclick=()=>document.querySelector('dialog').close()
 $('fresh').onclick=()=>{advance=cycling;fresh()}
 $('copy').onclick=async()=>{cycling=false;try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1400)}catch{prompt('Copy link',location.href)}}
-$('spin').onclick=()=>{if(orbit)return still();orbit=cycling=true;$('spin').textContent='Stop';if(work&&!play)run(+slider.value===+slider.max?0:+slider.value)}
+$('spin').onclick=()=>{if(orbit)return still();orbit=cycling=true;$('spin').textContent='Stop';if(work&&!play&&+slider.value!==+slider.max)run(+slider.value);else cycling=false}
 $('fit').onclick=()=>{still();reset()}
 $('play').onclick=()=>{cycling=false;deadline=0;if(play){play=false;$('play').textContent='Resume'}else run(+slider.value===+slider.max?0:+slider.value)}
-slider.oninput=()=>{cycling=play=false;deadline=0;$('play').textContent='Resume';dirty=true}
+slider.oninput=()=>{cycling=play=false;deadline=0;$('play').textContent='Resume';setLight(+slider.value===+slider.max)}
 onresize=()=>dirty=true;onhashchange=load;load();requestAnimationFrame(tick)
 </script></html>
