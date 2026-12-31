@@ -1,0 +1,419 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>A4 · Four New Structures · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a href="a4fold.html">← FOLD LAB</a><a href="seam77.html">Seam 77 ↗</a><button id=notes>12 LOTS ＋</button></header>
+<h1>A4 · Four New Structures</h1>
+<nav class=examples><label for=example>Example <select id=example><option value=crystal>01 · Crystal</option><option value=pod>02 · Twisted seed pod</option><option value=hourglass>03 · Hourglass</option><option value=ring>04 · Toroidal ring</option><option value=custom hidden>Imported GLB</option></select></label><button id=sourceSave>Source GLB ↓</button></nav>
+<output id=status>OPENING THE ROOM</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
+<style>select{background:white;border:0;font:inherit}label{margin:3px auto}#bar{width:min(50vw,360px)}#th{width:110px}button{padding:9px}#controls{display:none}#help{text-align:center}.examples label{font:inherit;margin:0}.examples select{border:1px solid #999;padding:8px;max-width:58vw}.examples{margin:0 0 4px}dialog svg{max-width:100%;height:auto}dialog .warning{border-left:3px solid #111;padding-left:10px}dialog h2{font:24px Georgia}dialog h3{font:18px Georgia}dialog .actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}dialog .actions button{border:1px solid #777;border-radius:5px}dialog{max-width:640px;width:min(640px,96vw)}@media(max-height:540px){.examples select{padding:3px}.examples button{padding:4px}} @media print{header,nav,footer{display:none}}</style>
+<input type=file hidden id=file accept=".glb"><nav><button id=import>GLB ＋</button><button id=side>Side</button><button id=cut>Explode</button><button id=source>Source</button><button id=how>Checks</button><button id=save>GLB ↓</button><button id=plan>Blueprint</button><button class=on id=guide>Manual</button></nav>
+<label>Start<input id=bar type=range min=0 max=1000 value=0>Whole</label>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=replay>Replay</button><button id=fresh>New build</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<script src="create.js"></script><script src="tree12.js"></script><script>(()=>{
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const cl=x=>min(1,max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+let data,age,last=0,yaw,pitch,zoom,dx,dy,spin=false,see=false,orbit=true,t=-1,res,seed
+// Original low-poly source geometry is encoded as a standards-compliant GLB,
+ // then decoded by the very same parser used for user uploads.
+const examples={
+ crystal:{title:'Crystal',description:'A 16-faced double-pointed crystal.',rings:[[0,0]],n:8,bottom:-.65,top:.65},
+ pod:{title:'Twisted seed pod',description:'A tapered, asymmetric organic seed with a turning ridge.',rings:[[-.44,.19,0],[-.18,.39,.24],[.14,.34,.48],[.38,.19,.72]],n:8,bottom:-.62,top:.57},
+ hourglass:{title:'Hourglass',description:'Two full lobes joined by a narrow waist.',rings:[[-.46,.34,0],[-.23,.37,.18],[0,.16,0],[.23,.37,.18],[.46,.34,0]],n:8,bottom:-.61,top:.61},
+ ring:{title:'Toroidal ring',description:'A closed surface with an actual through-hole.',torus:true,n:10,m:6}
+};
+let example='crystal',sourceName='',sourceDescription='',sourceBytes,mesh=[],faces=[];
+function lathe(e){
+ let v=[[0,e.bottom,0]],rings=e.rings.map(([y,r,t=0])=>Array.from({length:e.n},(_,i)=>{
+  let a=2*Math.PI*i/e.n+t,rr=r||.48;
+  let radial=e===examples.pod?1+.095*Math.cos(3*a+2*y):1;
+  return [rr*radial*Math.cos(a),y,rr*radial*Math.sin(a)]
+ }));
+ rings.forEach(q=>v.push(...q));let top=v.length;v.push([0,e.top,0]);let f=[];
+ const at=(j,i)=>1+j*e.n+(i+e.n)%e.n;
+ for(let i=0;i<e.n;i++){
+  let a=at(0,i),b=at(0,i+1);f.push([0,b,a]);
+  for(let j=0;j<rings.length-1;j++){
+   let a=at(j,i),b=at(j,i+1),c=at(j+1,i),d=at(j+1,i+1);
+   f.push([a,b,d],[a,d,c])
+  }
+  let c=at(rings.length-1,i),d=at(rings.length-1,i+1);f.push([top,c,d])
+ }
+ return {v,f}
+}
+function torus(e){
+ let v=[],f=[],at=(i,j)=>((i+e.n)%e.n)*e.m+(j+e.m)%e.m;
+ for(let i=0;i<e.n;i++)for(let j=0;j<e.m;j++){
+  let a=i*2*Math.PI/e.n,b=j*2*Math.PI/e.m+.15*Math.sin(3*a),r=.40+.15*Math.cos(b);
+  v.push([r*Math.cos(a),.15*Math.sin(b),r*Math.sin(a)])
+ }
+ for(let i=0;i<e.n;i++)for(let j=0;j<e.m;j++){
+  let a=at(i,j),b=at(i+1,j),c=at(i,j+1),d=at(i+1,j+1);f.push([a,b,d],[a,d,c])
+ }
+ return {v,f}
+}
+function sourceGLB(v,f,name){
+ let pos=new Float32Array(v.flat()),ids=new Uint16Array(f.flat()),pad=(4-ids.byteLength%4)%4;
+ let json={asset:{version:'2.0',generator:'WHITE ROOM A4 source generator'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name}],meshes:[{primitives:[{attributes:{POSITION:0},indices:1,material:0}]}],materials:[{doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[.87,.87,.87,1],roughnessFactor:.85,metallicFactor:0}}],buffers:[{byteLength:pos.byteLength+ids.byteLength+pad}],bufferViews:[{buffer:0,byteLength:pos.byteLength,target:34962},{buffer:0,byteOffset:pos.byteLength,byteLength:ids.byteLength,target:34963}],accessors:[{bufferView:0,componentType:5126,count:v.length,type:'VEC3',min:[0,1,2].map(k=>Math.min(...v.map(p=>p[k]))),max:[0,1,2].map(k=>Math.max(...v.map(p=>p[k])))},{bufferView:1,componentType:5123,count:ids.length,type:'SCALAR'}]};
+ let j=new TextEncoder().encode(JSON.stringify(json)),jp=(4-j.length%4)%4,binLen=pos.byteLength+ids.byteLength+pad;
+ let buf=new ArrayBuffer(28+j.length+jp+binLen),dv=new DataView(buf),b=new Uint8Array(buf);
+ [0x46546c67,2,buf.byteLength,j.length+jp,0x4e4f534a].forEach((x,i)=>dv.setUint32(4*i,x,true));
+ b.set(j,20);b.fill(32,20+j.length,20+j.length+jp);let o=20+j.length+jp;
+ dv.setUint32(o,binLen,true);dv.setUint32(o+4,0x004e4942,true);
+ b.set(new Uint8Array(pos.buffer),o+8);b.set(new Uint8Array(ids.buffer),o+8+pos.byteLength);
+ return buf
+}
+function readGLB(buf){
+ let v=new DataView(buf);
+ if(buf.byteLength<28||v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==buf.byteLength)throw Error('Use a valid GLB 2.0 file.');
+ let n=v.getUint32(12,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,n)));
+ if(v.getUint32(16,true)!==0x4e4f534a||v.getUint32(24+n,true)!==0x004e4942||m.meshes?.length!==1||m.meshes[0].primitives?.length!==1)throw Error('Use one uncompressed triangle primitive.');
+ let prim=m.meshes[0].primitives[0];
+ if((prim.mode??4)!==4||prim.extensions||m.nodes?.some(q=>q.scale||q.matrix||q.skin||q.rotation||q.translation))throw Error('Bake transforms and use uncompressed triangles.');
+ function read(id,num){
+  let a=m.accessors[id],b=m.bufferViews[a.bufferView],sz={5121:1,5123:2,5125:4,5126:4}[a.componentType];
+  if(!sz||a.sparse||a.count>12000||b.buffer!==0||num===3&&a.componentType!==5126||num===1&&a.componentType===5126)throw Error('Use a small basic triangle mesh.');
+  return arr(a.count,i=>arr(num,k=>v[{5121:'getUint8',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType]](28+n+(b.byteOffset||0)+(a.byteOffset||0)+i*(b.byteStride||sz*num)+k*sz,true)))
+ }
+ let xyz=read(prim.attributes.POSITION,3),ids=prim.indices==null?xyz.map((_,i)=>i):read(prim.indices,1).flat();
+ if(ids.length>4800||ids.length%3||ids.length<12||ids.some(i=>i<0||i>=xyz.length)||xyz.some(p=>p.some(x=>!Number.isFinite(x))))throw Error('Use 4–1,600 valid triangles.');
+ let mid=arr(3,k=>{let a=xyz.map(p=>p[k]);return (min(...a)+max(...a))/2}),radius=max(...xyz.map(p=>distance(p,mid)));
+ if(!(radius>0))throw Error('Collapsed GLB.');
+ let verts=xyz.map(p=>p.map((x,j)=>(x-mid[j])*(j===1?-1:1)*.54/radius));
+ return {mesh:verts,faces:arr(ids.length/3,i=>ids.slice(i*3,i*3+3).map(j=>verts[j]))}
+}
+function selectExample(id,run=true){
+ let e=examples[id];if(!e)return;example=id;sourceName=e.title;sourceDescription=e.description;
+ let {v,f}=e.torus?torus(e):lathe(e);
+ sourceBytes=sourceGLB(v,f,e.title);({mesh,faces}=readGLB(sourceBytes));outline=mesh;
+ $('example').value=id;let u=new URL(location.href);u.searchParams.set('example',id);history.replaceState(null,'',u);
+ if(run)start()
+}
+function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('sourceSave').onclick=()=>downloadBlob(new Blob([sourceBytes],{type:'model/gltf-binary'}),sourceName.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-source.glb');
+$('example').onchange=()=>selectExample($('example').value);
+let outline=mesh,serial=0,show=false,flat=false,manual=false,busy,genes,initial,best,err,changes
+function reset(){yaw=-.2;pitch=.18;dx=dy=0;zoom=1}
+let units,links,skin,braces,cut=false,report
+const centre=q=>arr(3,k=>q.reduce((s,p)=>s+p[k],0)/q.length)
+const distance=(a,b)=>hypot(...a.map((v,k)=>v-b[k]))
+function join(a,b,virtual=false){
+ let e={a,b,virtual};a.adj.push(e);b.adj.push(e);links.push(e)
+}
+function audit(){
+ let odd=units.filter(p=>p.adj.length%2)
+ for(let i=0;i<odd.length;i+=2)join(odd[i],odd[i+1],true)
+ for(let p of units){
+ let cur=p,e
+ while((e=cur.adj.find(e=>!e.from))){
+ e.from=cur;cur=e.a===cur?e.b:e.a;e.to=cur
+ }
+ }
+ links=links.filter(e=>!e.virtual)
+ for(let p of units){
+ p.adj=p.adj.filter(e=>!e.virtual)
+ let a=0,b=0
+ for(let e of p.adj)if(e.from===p)e.tab=++a;else e.slot=++b
+ if(a>2||b>2)throw Error('Joint reused')
+ }
+ let time=0,bridges=0
+ function visit(p,parent){
+ p.t=p.low=++time
+ for(let e of p.adj){
+ if(e===parent)continue
+ let q=e.a===p?e.b:e.a
+ if(!q.t){visit(q,e);if(q.low>p.t)bridges++;p.low=min(p.low,q.low)}
+ else p.low=min(p.low,q.t)
+ }
+ }
+ visit(units[0]);report.bridges=bridges;report.seen=time
+}
+function start(){
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ 
+ reset();age=0;t=-1;res=null
+ let deck=Deal12.order(seed),glyphs=new Set()
+ let people=seed.match(/../g).map((s,i)=>{let a=artist(parseInt(s,16),i);a.tape=bootstrap(a);a.mail=a.memory;return a})
+ function propose(n){
+ let mail=people.map(a=>a.mail)
+ return people.map((a,i)=>{
+ let l=mail[(i+11)%12],r=mail[(i+1)%12],w=Deal12.pulse(deck[i],a.memory,l,r)
+ let run=execute(a.tape,[a.memory,l,r,Math.round(127*(w+1)),a.loss??60,a.load??30,n,a.mail])
+ for(let s of run.steps)for(let o of s.path)glyphs.add(language.names[o.g])
+ let v=run.r.map(x=>x/255)
+ a.tape=run.next;a.mail=run.stream.at(-1);a.memory=crossWord(a.memory,run.r[3])
+ return {v,w,i}
+ })
+ }
+ people.forEach((a,i)=>{
+ let region=outline.filter(([x])=>Math.floor((x+.5)*12)===i)
+ a.loss=min(255,region.length*9);a.load=region.length?Math.round(255*(max(...region.map(p=>p[1]))-min(...region.map(p=>p[1])))):0
+ a.memory=crossWord(a.memory,a.loss^a.load)
+ })
+ propose(0);propose(1)
+ units=[];links=[];let edges=new Map()
+ for(let tri of faces){
+ let k=[0,1,2].sort((a,b)=>distance(tri[b],tri[(b+1)%3])-distance(tri[a],tri[(a+1)%3]))[0]
+ let q=arr(3,j=>tri[(k+j)%3]),p={id:units.length+1,q,c:centre(q),adj:[],tris:[q],seams:[]}
+ units.push(p)
+ q.forEach((a,i)=>{
+ let b=q[(i+1)%3],key=[a.join(','),b.join(',')].sort().join('|')
+ if(!edges.has(key))edges.set(key,[])
+ edges.get(key).push({a,b,i,p})
+ })
+ }
+ for(let pair of edges.values()){
+ if(pair.length!==2||distance(pair[0].a,pair[1].b)>1e-7)throw Error('Open, duplicated or reversed edge. Use a closed, consistently oriented mesh.')
+ join(pair[0].p,pair[1].p);let e=links.at(-1);e.pair=pair;e.id=links.length
+ for(let h of pair)h.p.seams[h.i]=e
+ }
+ report={};audit()
+ if(report.seen!==units.length)throw Error('Use a single connected shell.')
+ let L=max(...units.map(p=>distance(p.q[0],p.q[1])))
+ scale=245/L
+ for(let p of units){
+ let [a,b,c]=p.q,x=distance(a,b)*scale,y=distance(a,c)*scale,z=distance(b,c)*scale,u=(x*x+y*y-z*z)/(2*x),v=Math.sqrt(max(0,y*y-u*u))
+ if(!(v>.01))throw Error('Mesh contains a collapsed triangle.')
+ p.base=[[0,0],[x,0],[u,v]]
+ }
+ let maxH=max(...units.map(p=>p.base[2][1])),ratio=min(1,158/maxH)
+ scale*=ratio
+ for(let p of units){
+ p.base=p.base.map(([x,y])=>[(x-p.base[1][0]/2)*ratio+148.5,(y-p.base[2][1]/2)*ratio+105])
+ p.layers=297*210/(p.base[1][0]-p.base[0][0])/(p.base[2][1]-p.base[0][1])*2
+ }
+ let candidates=arr(12,()=>({score:Infinity}))
+ for(let r=0;r<24;r++)for(let {v,w,i} of propose(r+2)){
+ let fraction=.052+.135*cl(v[1]+w*.24),inset=.67+.25*v[3],score=0
+ for(let j=i;j<links.length;j+=12){
+ let e=links[j],l=distance(e.pair[0].a,e.pair[0].b)*scale
+ let h=min(18,l*fraction,usable(e))
+ score+=max(0,7-h*inset)**2+.035*h*h+max(0,1.8-h*(1-inset))**2
+ }
+ if(score<candidates[i].score)candidates[i]={score,fraction,inset}
+ people[i].loss=min(255,Math.round(score));people[i].memory=crossWord(people[i].memory,people[i].loss)
+ }
+ for(let [j,e] of links.entries()){
+ e.lot=j%12;let {fraction,inset}=candidates[e.lot]
+ e.depth=min(18,distance(e.pair[0].a,e.pair[0].b)*scale*fraction,usable(e));e.tongue=e.depth*inset
+ for(let h of e.pair){
+ let receiver=e.to===h.p
+ let dest=e.to.q,edge=e.pair.find(q=>q.p===e.to),u=apex(dest,edge.i,(receiver?e.depth:e.tongue)/scale,-1)
+ h.p.tris.push([h.a,h.b,u])
+ }
+ }
+ for(let p of units)makePlan(p)
+ data={deck,glyphs:glyphs.size,candidates,rounds:24};manual=false;show=cut=false;selected=units.findIndex(p=>p.ok&&p.layers<10&&p.seams[0].tongue>=6&&p.seams[0].a.layers<10&&p.seams[0].b.layers<10);if(selected<0)selected=0
+ $('stats').textContent=sourceName+' · '+units.length+' whole A4 sheets · '+links.length+' proposed seams'
+ $('help').textContent=sourceDescription+' · Experimental folds; grip and closure unverified'
+ $('source').textContent='Source';$('cut').textContent='Explode'
+}
+let scale,selected=0,which=0
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+function apex(q,i,d,sign=1){
+ let a=q[i],b=q[(i+1)%3],c=q[(i+2)%3],t=sub(b,a),r=sub(c,a),k=dot(t,r)/dot(t,t),v=r.map((x,j)=>x-k*t[j])
+ return a.map((x,j)=>(x+b[j])/2-sign*d*v[j]/hypot(...v))
+}
+function usable(e){
+ return min(...e.pair.map(({p,i})=>{
+ let q=p.base,a=q[i],b=q[(i+1)%3],c=q[(i+2)%3],u=apex(q,i,0)
+ return .66*min(abs(side(a,c,u))/distance(a,c),abs(side(b,c,u))/distance(b,c))
+ }))
+}
+function side(a,b,p){return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])}
+function hull(points){
+ let q=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+ function half(a){let h=[];for(let p of a){while(h.length>1&&side(h.at(-2),h.at(-1),p)<=1e-8)h.pop();h.push(p)}return h.slice(0,-1)}
+ return half(q).concat(half(q.slice().reverse()))
+}
+function makePlan(p){
+ let poly=p.base.flatMap((a,i)=>{let e=p.seams[i];return [a,apex(p.base,i,e.to===p?e.depth:e.tongue)]})
+ p.poly=poly;p.steps=[]
+ let q=[[0,0],[297,0],[297,210],[0,210]]
+ p.convex=poly.every((a,i)=>poly.every(x=>side(a,poly[(i+1)%6],x)>-1e-6))
+ if(!p.convex)return
+ for(let r=0;r<90;r++){
+ let k=-1,worst=.05
+ poly.forEach((a,i)=>{let b=poly[(i+1)%6],err=max(...q.map(x=>-side(a,b,x)/distance(a,b)))
+ if(err>worst){worst=err;k=i}})
+ if(k<0){p.ok=true;return}
+ let a=poly[k],b=poly[(k+1)%6],v=sub(b,a),s=distance(a,b),out=[]
+ q.forEach((x,i)=>{
+ let y=q[(i+1)%q.length],u=side(a,b,x),w=side(a,b,y)
+ if(u*w<0)out.push(x.map((z,j)=>z+(y[j]-z)*u/(u-w)))
+ out.push(u>=0?x:[x[0]+2*u*v[1]/s**2,x[1]-2*u*v[0]/s**2])
+ })
+ p.steps.push(k+1);q=hull(out)
+ }
+}
+function plan(p){
+ let lines=p.poly.map((a,i)=>{
+ let b=p.poly[(i+1)%6],v=sub(b,a),d=distance(a,b)
+ return '<path d="M'+a.map((x,j)=>x-v[j]*500/d)+'L'+b.map((x,j)=>x+v[j]*500/d)+'" stroke="#aaa" stroke-dasharray="1 2"/><text x="'+((a[0]+b[0])/2)+'" y="'+((a[1]+b[1])/2-1)+'">'+(i+1)+'</text>'
+ }).join('')
+ let table=p.seams.map((e,i)=>'<tr><td>'+('ABC'[i])+'</td><td>'+(p===e.to?'Pocket':'Tab')+'</td><td>'+((p===e.to?e.depth:e.tongue).toFixed(2))+' mm</td><td>'+(e.a===p?e.b:e.a).id+'</td><td>'+e.id+'</td></tr>').join('')
+ return '<h3>A4 '+p.id+' / '+units.length+'</h3><svg viewBox="0 0 297 210" font-size="5" stroke-width=".3"><rect width="297" height="210" fill="white" stroke="black"/>'+lines+'<polygon points="'+p.poly.join(' ')+'" fill="none" stroke="black"/><polygon points="'+p.base.join(' ')+'" fill="none" stroke="black" stroke-dasharray="3 1"/>'+p.base.map(([x,y],i)=>'<text x="'+x+'" y="'+y+'">'+('ABC'[i])+'</text>').join('')+'<path d="M10 199h50m-50 -2v4m50 -4v4" stroke="black"/><text x="10" y="195">50 mm</text></svg><p>'+(p.ok?'Fold sequence · '+p.steps.join(' → '):'Unresolved envelope. Do not build.')+'</p><table><tr><th>Edge</th><th>Fold</th><th>Depth</th><th>Mate</th><th>Seam</th></tr>'+table+'</table><p>Warning below 5 mm or above 15 layers. Average material over face if fully packed · '+p.layers.toFixed(1)+' layers</p>'
+}
+function blueprint(){
+ let p=units[selected];which=which%3
+ article.innerHTML='<button id=prev>←</button><input type=number id=num min=1 max="'+units.length+'" value="'+p.id+'" style="width:60px"><button id=next>→</button><button id=print>Print pair</button><button id=all>Print all</button><select id=which>' +p.seams.map((e,i)=>'<option value="'+i+'">Seam '+e.id+'</option>').join('')+'</select>'+plan(p)+'<p>Print landscape at 100%, zero margins. Use the diagram as a transfer guide. AB = A, BC = B, CA = C. Use the whole landscape sheet. Numbered dotted lines extend each boundary. At each step fold all excess outside that line back behind the central face. Never cut. Bend the smaller triangular tab around the dashed face edge. Double the wider receiving flap back against its face. Try sliding the tab between flap and face from the side before closing. This pocket is a friction proposal, not a proven lock.</p><p>Tap a seam to inspect its other half or print that pair.</p>'+p.seams.map((e,i)=>'<button id="m'+i+'">Seam '+e.id+'</button>').join('')
+ function go(i){selected=(i+units.length)%units.length;blueprint()}
+ $('prev').onclick=()=>go(selected-1);$('next').onclick=()=>go(selected+1);$('num').onchange=e=>go(max(1,min(units.length,Math.round(+e.target.value)))-1)
+ p.seams.forEach((e,i)=>$('m'+i).onclick=()=>go((p===e.to?e.from:e.to).id-1))
+ $('print').onclick=ev=>{let e=p.seams[+$('which').value];printManual(ev.target.id==='all'?units:[p,p===e.to?e.from:e.to])}
+ $('all').onclick=$('print').onclick;if(!dialog.open)dialog.showModal()
+}
+
+function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function assembly(){
+ const queue=[units[0]],seen=new Set(queue),rows=[],tree=new Set();
+ for(let k=0;k<queue.length;k++){
+  let p=queue[k],entry=rows[k]||{p,join:null};rows[k]=entry;
+  for(let e of [...p.adj].sort((a,b)=>a.id-b.id)){
+   let q=e.a===p?e.b:e.a;if(seen.has(q))continue;
+   seen.add(q);tree.add(e);queue.push(q);rows.push({p:q,join:e,previous:p});
+  }
+ }
+ return {rows,closing:links.filter(e=>!tree.has(e))}
+}
+function warning(p){let w=[];if(!p.ok)w.push('unresolved fold envelope');if(p.layers>15)w.push('high layer count');if(p.seams.some(e=>e.tongue<5))w.push('short tab');return w.join('; ')||'No envelope warning'}
+function summary(){
+ let a=assembly(),n=units.length,e=links.length,vertices=new Set(units.flatMap(p=>p.q.map(q=>q.join(',')))).size;
+ const dims=[0,1,2].map(k=>Math.round((max(...mesh.map(p=>p[k]))-min(...mesh.map(p=>p[k])))*scale));
+ let ok=units.filter(p=>p.ok).length,short=links.filter(e=>e.tongue<5).length,heavy=units.filter(p=>p.layers>15).length;
+ return {a,n,e,vertices,dims,ok,short,heavy,chi:vertices-e+n}
+}
+function manualContent(full=true){
+ const m=summary(),title=esc(sourceName),id=esc(seed);
+ let intro='<section class="cover"><h1>'+title+' · experimental assembly manual</h1><p>WHITE ROOM ORIGAMI · '+esc(sourceDescription)+'</p><p><b>'+m.n+' whole A4 sheets</b> · '+m.e+' paired seams · intended outside dimensions '+m.dims.join(' × ')+' mm (X × Y × Z). Build ID '+id+'.</p><p class="warning"><b>Prototype only.</b> Matching mathematical edges and fold-envelope convergence do not establish a physically self-locking, rigid or gap-free object. Do not commit all '+m.n+' sheets until sample joints are tested. Final closure may require a different joint or sequence. No cuts, glue, tape or strips are part of this plan.</p><h2>1 · Prepare</h2><ol><li>Use identical uncut A4 sheets (210 × 297 mm), initially inexpensive 80 gsm paper. Print the blueprint pages at actual size, landscape, 100%, no scaling or headers. Check the 50 mm scale bar with a ruler. If the printer clips lines, use the plan as a transfer guide and keep the entire physical sheet.</li><li>Number each sheet to match its module number. Match the three identified seams and check the fold order. Solid outline = six-sided folded envelope; dashed central triangle = intended outer face; dotted numbered lines = boundary-fold guide. The triangle vertices A, B, C name edges AB, BC, CA.</li><li>Keep the outer triangle face up; fold all excess outside each numbered boundary back behind it, in the given sequence. For a tab, fold the triangular flap at its face edge; for a pocket, fold the wider receiving flap back against its face. Open the pocket slightly and attempt to slide its matching tab inside. No separate parts, holes or cuts.</li></ol><h2>2 · Test first</h2><p>Test the first recommended pair (below) with two sheets. Stop if the envelope does not fold cleanly, the pocket cannot be accessed, a tab tears, or the pair slips apart when gently handled. This is a friction-pocket proposal, not a confirmed latch; Seam 77 is the separate opposing-return joint study.</p><h2>3 · Audit</h2><p>'+m.ok+' / '+m.n+' numerical envelopes reached 0.05 mm tolerance; '+m.short+' tabs below 5 mm; '+m.heavy+' faces above 15 mean layers; '+report.bridges+' connecting links whose removal disconnects the shell. Euler characteristic '+m.chi+' ('+(m.chi===0?'one through-hole for this ring; topology is checked as an oriented connected closed surface':m.chi===2?'sphere-type closed surface':'closed surface')+').</p><p>Fold envelopes are a zero-thickness computational model; actual folded layer stacking, collision, insertion order, paper grain, friction, grip and structural stability have not been measured.</p><h2>4 · Assembly order</h2><p>Use the numbered order below as a graph traversal, not a certified collision-free insertion sequence. At each step join the listed tab and pocket. Where previously attached neighbours are accessible, try their other seams. Do not force the closure.</p></section>';
+ let first=m.a.rows.find(r=>r.join&&r.p.ok&&r.previous.ok&&r.join.tongue>=5&&r.p.layers<=15&&r.previous.layers<=15)||m.a.rows[1];
+ intro+='<p><b>Trial pair:</b> modules '+first.previous.id+' and '+first.p.id+', seam '+first.join.id+'. Tab '+first.join.from.id+' → pocket '+first.join.to.id+' ('+first.join.tongue.toFixed(1)+' mm).</p>';
+ if(!full)return intro;
+ const rows=m.a.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.p.id+'</td><td>'+(r.join?'Join '+r.join.id+' with '+r.previous.id+' · '+r.join.from.id+' → '+r.join.to.id:'Starting face')+'</td><td>'+warning(r.p)+'</td></tr>').join('');
+ const closing=m.a.closing.map(e=>'<tr><td>'+e.id+'</td><td>'+e.from.id+'</td><td>'+e.to.id+'</td><td>'+e.tongue.toFixed(1)+' mm</td></tr>').join('');
+ return intro+'<section><h2>Module assembly register</h2><table><thead><tr><th>Step</th><th>Sheet</th><th>Seam / connection</th><th>Fold warning</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Other seams · check during assembly</h2><p>These '+m.a.closing.length+' connections are not in the initial traversal tree. They are closure targets; do not assume they can all be inserted after the shell is closed.</p><table><thead><tr><th>Seam</th><th>Tab sheet</th><th>Pocket sheet</th><th>Tab depth</th></tr></thead><tbody>'+closing+'</tbody></table></section>';
+}
+function printManual(selectedUnits=units){
+ const win=open('','_blank');if(!win){$('help').textContent='Allow pop-ups to print the manual.';return}
+ // Keep the full-size physical template separate from the text/seam register. 
+ // Browser print dialog must use actual size and no margins.
+ const docs=manualContent(true);
+ const record=selectedUnits.map(p=>{
+  let h=plan(p),svg=h.match(/<svg[^>]*>[\s\S]*?<\/svg>/)?.[0];
+  if(!svg)throw Error('Missing blueprint');
+  svg=svg.replace('</svg>','<text x="8" y="10" font-size="5" fill="black" stroke="none">MODULE '+p.id+' · '+esc(sourceName)+' · '+seed+'</text></svg>');
+  const details=h.replace(/<svg[^>]*>[\s\S]*?<\/svg>/,'');
+  return {svg,details}
+ });
+ win.document.write('<!doctype html><html><head><meta charset=utf-8><title>'+esc(sourceName)+' – A4 manual</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;font:13px/1.38 Arial;color:#111}h1{font:25px Georgia;margin:0 0 10px}h2{font:19px Georgia}h3{font:16px Georgia}p{margin:7px 0}table{border-collapse:collapse;width:100%;font-size:11px}thead{display:table-header-group}tr{break-inside:avoid}td,th{text-align:left;padding:4px;border-bottom:1px solid #ddd}.content{padding:10mm 12mm}.warning{border-left:3px solid black;padding-left:8px}.details{display:grid;grid-template-columns:1fr 1fr;gap:3mm 10mm}.details>section{break-inside:avoid}.sheet{width:297mm;height:209.5mm;margin:0;break-before:page;overflow:hidden}.sheet svg{width:297mm;height:210mm;display:block} @media screen{.sheet{outline:1px solid #bbb;margin:12px auto}.content{max-width:1000px;margin:auto}}</style></head><body><div class=content>'+docs+'<h2>Sheet-by-sheet fold register</h2><div class=details>'+record.map(o=>'<section>'+o.details+'</section>').join('')+'</div></div>'+record.map(o=>'<div class=sheet>'+o.svg+'</div>').join('')+'</body></html>');
+ win.document.close();
+ setTimeout(()=>win.print(),400)
+}
+$('guide').onclick=()=>{
+ article.innerHTML='<div class=actions><button id=manualPrint>Print / save complete manual</button><button id=manualBlueprint>Inspect individual sheets</button></div>'+manualContent(true);
+ $('manualPrint').onclick=()=>printManual();$('manualBlueprint').onclick=blueprint;dialog.showModal()
+}
+$('plan').onclick=blueprint
+$('how').onclick=()=>{
+ article.innerHTML='<h2>Feasibility audit · '+esc(sourceName)+'</h2><p>'+units.length+' full A4 faces · '+links.length+' paired edges · '+report.bridges+' single-link disconnects.</p><p>'+units.filter(p=>p.ok).length+' envelopes reached 0.05 mm tolerance in the zero-thickness fold model. '+links.filter(e=>e.tongue<5).length+' tabs under 5 mm. '+units.filter(p=>p.layers>15).length+' faces exceed 15 average layers. These are warning thresholds, not pass criteria.</p><p>The outer triangles meet mathematically. Pocket access, corner collisions, paper thickness, friction, rigidity and final insertion remain unverified. The GLB shows intended surfaces and overlaps, not all folded layers. Test one seam only.</p>'
+ dialog.showModal()
+}
+$('side').onclick=()=>{manual=true;$('bar').value=1000;yaw=PI/2;pitch=0}
+$('cut').onclick=()=>{cut=!cut;$('cut').textContent=cut?'Join':'Explode';manual=true;$('bar').value=1000;show=false}
+$('source').onclick=()=>{show=!show;$('source').textContent=show?'Modules':'Source'}
+$('bar').oninput=()=>{manual=true;show=false;$('source').textContent='Source'}
+function exportModel(){
+ let pos=[]
+ for(let item of units)for(let q of item.tris)for(let p of q)pos.push(p[0]*scale/1000,-p[1]*scale/1000,p[2]*scale/1000)
+ let bin=new Float32Array(pos),bounds=arr(3,k=>Array.from(bin).filter((v,i)=>i%3===k))
+ let json=JSON.stringify({asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],materials:[{doubleSided:true}],meshes:[{primitives:[{material:0,attributes:{POSITION:0}}]}],buffers:[{byteLength:bin.byteLength}],bufferViews:[{buffer:0,byteLength:bin.byteLength,target:34962}],accessors:[{bufferView:0,componentType:5126,count:pos.length/3,type:'VEC3',max:bounds.map(a=>max(...a)),min:bounds.map(a=>min(...a))}]})
+ while(json.length%4)json+=' '
+ return new Blob([new Uint32Array([0x46546c67,2,28+json.length+bin.byteLength,json.length,0x4e4f534a]),json,new Uint32Array([bin.byteLength,0x004e4942]),bin],{type:'model/gltf-binary'})
+}
+$('save').onclick=()=>{
+ let a=document.createElement('a');a.href=URL.createObjectURL(exportModel());a.download=sourceName.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-a4-study-'+seed+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+$('notes').onclick=()=>{
+ article.innerHTML="<h2>12 LOTS</h2><p>The mesh supplies the panels. The LOTS use numeric Langlands inputs to tune flap depths and insertion allowance over 24 rounds. The room assigns seam directions and computes folds. The source GLB fixes the shape. Each LOT receives a different numerical adapter from the existing Langlands-derived deck and runs the existing LOTS47 interpreter; it selects seam parameters by measured geometric objective. The adapters are mathematical analogies, not a formal Langlands proof. The room supplies the seam graph, folding algorithm and score. The 24 candidate rounds ran 288 proposals; "+data.glyphs+" distinct interpreter glyphs were visited in this build.</p>"+data.deck.map((k,i)=>"<p>"+(i+1)+" · "+rules[k][1]+" · K = "+esc(rules[k][2])+"<br>Selected fraction "+data.candidates[i].fraction.toFixed(3)+" · inset "+data.candidates[i].inset.toFixed(3)+" · score "+data.candidates[i].score.toFixed(2)+"</p>").join("")
+ dialog.showModal()
+}
+$('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh;$('replay').onclick=start
+let pts=new Map(),origin
+canvas.style.touchAction='none'
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);origin=pts.size===1?e:null}
+canvas.onpointermove=e=>{
+ let p=pts.get(e.pointerId);if(!p)return
+ let x=e.clientX-p.clientX,y=e.clientY-p.clientY
+ if(pts.size===2){
+ let q=[...pts.values()].find(v=>v!==p),dist=v=>Math.max(1,Math.hypot(q.clientX-v.clientX,q.clientY-v.clientY))
+ zoom=Math.max(.25,Math.min(10,zoom*dist(e)/dist(p)));dx+=x/2;dy+=y/2
+ }else if(orbit){yaw-=x*.012;if(t<0)pitch+=y*.012}
+ pts.set(e.pointerId,e)
+}
+canvas.onpointercancel=e=>{pts.delete(e.pointerId);origin=null}
+canvas.onpointerup=canvas.onpointercancel
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(10,zoom*Math.exp(-e.deltaY*.002)))}
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ let file=e.target.files[0];if(!file)return;
+ let old={mesh,faces,sourceBytes,sourceName,sourceDescription,example};
+ try{
+  if(file.size>12000000)throw Error('Use a smaller GLB.');
+  let buf=await file.arrayBuffer(),result=readGLB(buf);
+  ({mesh,faces}=result);outline=mesh;sourceBytes=buf;sourceName=file.name.replace(/\.glb$/i,'');sourceDescription='Imported GLB';example='custom';$('example').querySelector('[value=custom]').hidden=false;$('example').value='custom';start()
+ }catch(err){({mesh,faces,sourceBytes,sourceName,sourceDescription,example}=old);outline=mesh;$('example').value=example;start();$('help').textContent='Import failed · '+err.message}
+ e.target.value=''
+}
+selectExample(new URLSearchParams(location.search).get('example') in examples?new URLSearchParams(location.search).get('example'):'crystal',false)
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ let src=show||(!manual&&age<2)
+ if(!manual)$('bar').value=1000*cl((age-2)/15)
+ let n=Math.round(units.length*+$('bar').value/1000)
+ let polys=src?faces:[]
+ if(!src)for(let i=0;i<n;i++){let p=units[i];for(let q of p.tris)polys.push(cut?q.map(x=>x.map((v,j)=>v+p.c[j]*.36)):q)}
+ let s=min(W,H)*.75*zoom
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s)
+ let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+ function project([x,y,z]){let l=x*sy+z*cy;return [x*cy-z*sy,l*sp+y*cp,l*cp-y*sp]}
+ let list=polys.map((p,index)=>{
+ let q=p.map(project),[a,b,d]=q,u=b.map((x,i)=>x-a[i]),v=d.map((x,i)=>x-a[i])
+ let x=u[1]*v[2]-u[2]*v[1],y=u[2]*v[0]-u[0]*v[2],z=u[0]*v[1]-u[1]*v[0]
+ return {wing:!src&&index%4!==0,q,z:q.reduce((s,p)=>s+p[2],0)/q.length,col:Math.round(140+115*abs((-.35*x-.25*y+.9*z)/(hypot(x,y,z)||1)))}
+ })
+ c.lineJoin='round'
+ for(let {q,col,wing} of list.sort((a,b)=>a.z-b.z)){
+ c.beginPath();for(let p of q)c.lineTo(p[0],p[1]);c.closePath();if(wing&&cut)col=105;c.fillStyle='rgb('+[col,col,col]+')';c.fill();c.lineWidth=(src?.36:.62)/s;c.strokeStyle=src?'#888':'black';c.stroke()
+ }
+ $("status").textContent=cut&&!src?"EXPLODED TABS":src?sourceName.toUpperCase()+" GLB":"MODULE "+n+" OF "+units.length
+}
+function tick(now){
+ requestAnimationFrame(tick);if(now-last<30)return
+ let dt=min(.08,(now-last)/1000);last=now
+ if(dialog.open)return;if(!data)return
+ age+=dt;if(spin&&!flat)yaw+=dt*.55;draw()
+}
+onhashchange=start;start();requestAnimationFrame(tick);window.foldLabAudit=()=>data&&({example,sourceName,seed,glyphs:data.glyphs,rounds:data.rounds,proposals:12*data.rounds, ...summary(),a:undefined,validPlan:units.every(p=>p.poly.length===6&&p.seams.length===3),sheetIds:units.map(p=>p.id),sourceMagic:new DataView(sourceBytes).getUint32(0,true),manualSheets:units.map(p=>({id:p.id,folds:p.steps.length,ok:!!p.ok,warning:warning(p)}))})
+})()</script></html>
+
