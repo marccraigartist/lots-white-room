@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pasta Impossibile — Scientific Experiment · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;background:white;color:#141414;font:14px Arial;padding:max(8px,env(safe-area-inset-top)) 3vw max(8px,env(safe-area-inset-bottom));overflow:hidden}header,nav,footer,.actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button,select{color:inherit;background:white;border:1px solid #ddd;border-radius:20px;font:inherit;text-decoration:none;padding:8px 12px;cursor:pointer;touch-action:manipulation}header a,header button{border:0;padding:8px}button.primary{background:#111;color:white;border-color:#111}button:disabled,select:disabled{opacity:.4;cursor:default}h1{font:clamp(23px,3.1vw,40px) Georgia;text-align:center;margin:4px 0}#status,#lineage{text-align:center;font:11px monospace;letter-spacing:.4px;min-height:16px;margin:3px}#lineage{color:#555}main{flex:1;min-height:100px;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#caption{text-align:center;font-size:13px;line-height:1.4;min-height:30px;margin:2px}#scores{width:min(740px,100%);align-self:center;border-collapse:collapse;margin:2px 0 6px;font-size:12px;font-variant-numeric:tabular-nums}#scores th,#scores td{padding:4px 5px;border-bottom:1px solid #ddd;text-align:right}#scores th:first-child,#scores td:first-child{text-align:left}#scores tr.selected{background:#f1f1ec}#scores td:first-child button{border:0;background:transparent;padding:2px 4px;font-size:inherit}#scores td:first-child button[aria-pressed=true]{font-weight:bold}#progress{width:min(420px,60vw);accent-color:#536127}#test{background:#536127;color:white;border:0}#legend{font-size:11px;text-align:center;color:#555;min-height:14px}.swatch{display:inline-block;width:80px;height:8px;background:linear-gradient(90deg,#ddbc7d,#61702f);vertical-align:middle;margin:0 4px}dialog{width:min(720px,95vw);max-height:91dvh;border:1px solid #aaa;padding:20px;overflow:auto;line-height:1.5}dialog::backdrop{background:#fffd}dialog h2{font:25px Georgia}dialog h3{margin:1.2em 0 .3em}dialog table{width:100%;border-collapse:collapse;font-size:12px}dialog td,dialog th{text-align:right;padding:5px;border-bottom:1px solid #ddd}dialog td:first-child,dialog th:first-child{text-align:left}dialog a{border:0;padding:0;text-decoration:underline}dialog p{margin:.7em 0}#close{float:right}#historyWrap{max-height:40vh;overflow:auto}.nowrap{white-space:nowrap}@media(max-width:540px){body{padding-inline:1.5vw;font-size:12px}h1{font-size:22px}button,select{padding:7px 8px}nav,footer{gap:4px}#scores{font-size:11px}#scores td,#scores th{padding:3px}#caption{font-size:12px}header small{font-size:10px}#lineage,#status{font-size:10px}#legend{font-size:10px}}@media(max-height:550px){h1,header small,#legend{display:none}#scores td,#scores th{padding:2px}button,select{padding:4px 7px}}
+</style>
+<header><a href="evolution-pasta.html">← WHITE ROOM</a><small>MARC CRAIG</small><button id="science">Science &amp; methods ＋</button></header>
+<h1>Pasta Impossibile · Scientific Experiment</h1>
+<div id="status" role="status">Preparing four experiments</div><div id="lineage"></div>
+<main><canvas aria-label="Computed pasta geometry. Drag to rotate; pinch to zoom."></canvas></main>
+<div id="caption"></div><div id="legend">Dry surface <span class="swatch"></span> thicker modelled coating</div>
+<table id="scores"><thead><tr><th>Experimental arm</th><th>Search</th><th>Validation</th><th>Fine</th></tr></thead><tbody id="rows"></tbody></table>
+<nav><button id="test">Drain test</button><select id="sauce" aria-label="Hypothetical sauce rheology"><option>Low yield</option><option selected>Medium yield</option><option>High yield</option></select><input id="progress" type="range" min="0" max="24" value="0" aria-label="Drainage time"><button id="dry">Dry shape</button><button id="fit">Fit</button></nav>
+<footer><button id="auto" class="primary">Pause evolution</button><select id="batch" aria-label="Generations per batch"><option value="12" selected>12 generations</option><option value="100">100 generations</option><option value="1000">1000 generations</option></select><button id="next">Next generation</button><button id="history">History</button><button id="export">Research record</button><button id="new">New lineage</button></footer>
+<dialog><button id="close">Close ×</button><article></article></dialog>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),canvas=document.querySelector('canvas'),cx=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article');
+const names=['A · LOTS + K + feedback','B · LOTS − K','C · LOTS − feedback','D · Conventional'];
+const K=['Half sum ρ','Real character','Complex character','Rotation','Holomorphic exponent','Conjugate exponent','Isobaric rank','Satake shift','Infinitesimal shift','Euler polynomial','Tensor products','Local power'];
+const lines=[782,794,796,798,830,832,4050,4055,4058,4081,4083,4085];
+const {sin,cos,PI}=Math,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),fix=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—';
+let seed,job,data=null,checkpoint=null,view=null,active=0,busy=false,auto=true,target=12,viewId=0,dirty=true,film=false,frame=0,playFilm=false,elapsed=0,last=0,yaw=-.4,pitch=.55,zoom=1,dx=0,dy=0,timer=0,sessionAudit=[];
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function reset(){yaw=-.4;pitch=.55;zoom=1;dx=dy=0;dirty=true}
+const key=()=> 'WR-pasta-science-v1:'+seed;
+function buttons(){ $('auto').textContent=auto?'Pause evolution':'Run selected batch';$('next').disabled=busy;$('test').disabled=!view||busy;$('dry').disabled=!view;$('export').disabled=!data;$('history').disabled=!data;}
+function start(){
+ seed=location.hash.slice(1);if(!/^[0-9a-f]{24}$/.test(seed))return fresh();
+ clearTimeout(timer);job?.terminate();$('rows').innerHTML='';$('caption').textContent='';data=checkpoint=view=null;sessionAudit=[];active=0;busy=false;auto=true;film=playFilm=false;frame=0;reset();
+ try{const s=JSON.parse(localStorage.getItem(key())||'null');if(s?.version===1&&s.seed===seed)checkpoint=s}catch{}
+ target=(checkpoint?.gen||0)+Number($('batch').value);job=new Worker('science-knead.js?v=1');
+ job.onerror=e=>{busy=false;auto=false;buttons();$('status').textContent='Model stopped: '+(e.message||'Worker failed')};
+ job.onmessage=e=>{
+  const r=e.data;
+  if(r.kind==='view'){if(r.id!==viewId)return;view=r;dirty=true;buttons();if(auto&&!busy&&!dialog.open)schedule();return}
+  if(r.kind!=='generation')return;
+  data=r;checkpoint=r.checkpoint;busy=false;film=playFilm=false;frame=0;$('progress').value=0;
+  sessionAudit.push({gen:r.gen,arms:r.reports.map(x=>({name:x.name,audit:x.audit,rounds:x.rounds}))});if(sessionAudit.length>12)sessionAudit.shift();
+  try{localStorage.setItem(key(),JSON.stringify(checkpoint))}catch{}
+  $('status').textContent='Generation '+r.gen+' complete · equal budgets';
+  $('lineage').textContent=r.reports[0].total+' evaluations per arm · '+r.reports[0].glyphs+'/47 glyphs · '+r.reports[0].niches+'/12 shape niches';
+  if(r.gen>=target&&auto){auto=false;$('status').textContent+=' · batch complete'}
+  updateRows();buttons();requestView();
+ };
+ next();
+}
+function schedule(){clearTimeout(timer);if(auto&&!busy&&data&&data.gen<target&&!dialog.open)timer=setTimeout(()=>{if(auto&&!busy&&!dialog.open)next()},1100)}
+function next(){
+ if(busy)return;
+ clearTimeout(timer);busy=true;film=playFilm=false;frame=0;$('progress').value=0;dirty=true;buttons();
+ $('status').textContent='Generation '+((checkpoint?.gen||0)+1)+' · four matched searches running…';
+ $('lineage').textContent='48 evaluations per arm · 18 training scenarios per candidate';
+ job.postMessage({kind:'generation',seed,checkpoint});
+}
+function requestView(){if(!data)return;clearTimeout(timer);view=null;buttons();job.postMessage({kind:'view',id:++viewId,g:data.reports[active].g,sauce:+$('sauce').value,direction:[0,0]})}
+function updateRows(){
+ if(!data)return;
+ $('rows').innerHTML=data.reports.map((r,i)=>'<tr class="'+(i===active?'selected':'')+'"><td><button data-arm="'+i+'" aria-pressed="'+(i===active)+'">'+names[i]+'</button></td><td>'+r.training.score+'</td><td>'+r.validation.score+'</td><td>'+r.fine.score+'</td></tr>').join('')+'<tr><td>Starting sheet</td><td>'+data.baseline.train.score+'</td><td>'+data.baseline.validation.score+'</td><td>'+data.baseline.fine.score+'</td></tr>';
+ $('rows').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=+b.dataset.arm;auto=false;film=playFilm=false;frame=0;buttons();updateRows();requestView()});
+}
+function draw(){
+ if(!view)return;const W=canvas.clientWidth,H=canvas.clientHeight,pix=Math.min(2,devicePixelRatio||1);if(W<1||H<1)return;
+ if(canvas.width!==Math.round(W*pix)||canvas.height!==Math.round(H*pix)){canvas.width=Math.round(W*pix);canvas.height=Math.round(H*pix)}
+ cx.setTransform(pix,0,0,pix,0,0);cx.clearRect(0,0,W,H);
+ const {mesh,sim,f}=view,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),pts=mesh.pts.map(([x,y,z])=>{let u=x*cy-z*sy,l=x*sy+z*cy;return [u,l*sp-y*cp,y*sp+l*cp]}),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];let faces=[];
+ for(const p of pts)for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+ const sc=.88*zoom*Math.min(W/Math.max(.001,hi[0]-lo[0]),H/Math.max(.001,hi[1]-lo[1])),shot=sim.shots[Math.min(sim.shots.length-1,Math.round(frame))];
+ for(const [i,j,k] of mesh.faces){const a=pts[i],b=pts[j],c=pts[k],x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=c[0]-a[0],Y=c[1]-a[1],Z=c[2]-a[2],A=y*Z-z*Y,B=z*X-x*Z,C=x*Y-y*X,D=Math.hypot(A,B,C)||1,shade=.67+.33*Math.abs((C*.85-A*.3-B*.4)/D);
+  let coat=film?clamp((shot[i]+shot[j]+shot[k])/(3*f.h),0,1):0;
+  const col=[226*(1-coat)+93*coat,193*(1-coat)+112*coat,133*(1-coat)+47*coat].map(x=>Math.round(x*shade));faces.push({a,b,c,z:(a[2]+b[2]+c[2])/3,col:'rgb('+col.join(',')+')'})
+ }
+ cx.translate(W/2+dx,H/2+dy);cx.scale(sc,sc);cx.translate(-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2);
+ faces.sort((a,b)=>a.z-b.z);
+ for(const {a,b,c,col} of faces){cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(c[0],c[1]);cx.closePath();cx.fillStyle=cx.strokeStyle=col;cx.lineWidth=1/sc;cx.fill();cx.stroke()}
+ const q=view.quality,frac=sim.curve[Math.min(sim.curve.length-1,Math.round(frame))];
+ $('caption').textContent=film?names[active]+' · t '+fix(frame*sim.dt,2)+' s · '+fix(frac*sim.initialMassG,3)+' g retained / '+fix(sim.initialMassG,3)+' g initially':names[active]+' · evaluated champion · '+q.sizeMm.map(x=>fix(x,1)).join(' × ')+' mm · '+fix(q.rimMm,1)+' mm rim gap';
+}
+function tick(now){
+ const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+ if(playFilm&&view){elapsed=Math.min(view.sim.curve.length-1,elapsed+dt/view.sim.dt);frame=Math.floor(elapsed);$('progress').value=frame;dirty=true;if(frame>=view.sim.curve.length-1)playFilm=false}
+ if(dirty&&view){draw();dirty=false}
+ requestAnimationFrame(tick)
+}
+$('auto').onclick=()=>{auto=!auto;clearTimeout(timer);if(auto){target=(checkpoint?.gen||0)+Number($('batch').value);if(!busy)next()}buttons()};
+$('next').onclick=()=>{auto=false;next()};
+$('test').onclick=()=>{auto=false;clearTimeout(timer);film=playFilm=true;elapsed=frame=0;$('progress').value=0;dirty=true;buttons()};
+$('sauce').onchange=()=>{auto=false;film=true;playFilm=false;frame=0;$('progress').value=0;requestView();buttons()};
+$('progress').oninput=()=>{auto=false;clearTimeout(timer);film=true;playFilm=false;frame=+$('progress').value;dirty=true;buttons()};
+$('dry').onclick=()=>{film=playFilm=false;dirty=true};$('fit').onclick=reset;$('new').onclick=fresh;
+$('close').onclick=()=>{dialog.close();schedule()};dialog.addEventListener('close',schedule);
+function open(html){clearTimeout(timer);article.innerHTML=html;dialog.showModal()}
+$('history').onclick=()=>{
+ if(!data)return;
+ open('<h2>Lineage history</h2><p>Scores out of 1000. Training influences evolution; validation is read-only. Fine mesh is a sensitivity test, not physical validation.</p><div id="historyWrap"><table><thead><tr><th>Generation</th>'+names.map((_,i)=>'<th>'+String.fromCharCode(65+i)+' train / val / fine</th>').join('')+'</tr></thead><tbody>'+data.history.map(h=>'<tr><td>'+h.gen+'</td>'+h.arms.map(a=>'<td>'+a.train+' / '+a.validation+' / '+a.fine+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>Each arm receives 48 evaluated slots per generation. Refusal consumes a slot as a re-evaluated parent. Actual changed proposals are shown in the research record.</p>')
+};
+$('science').onclick=()=>{
+ const r=data?.reports,bench=data?.benchmark,P=data?.protocol;
+ const caution=r?'<p>Fine-mesh A vs strongest control: '+(r[0].fine.score-Math.max(...r.slice(1).map(x=>x.fine.score)))+' index points. Numerical sensitivity is reported below; this is not a statistically certified margin. A single lineage cannot establish an advantage.</p>':'';
+ const diagnostics=r?'<h3>Numerical diagnostics (current champions)</h3><table><tr><th>Arm</th><th>Mass error</th><th>Root error</th><th>Max film (mm)</th><th>Δ time</th><th>Δ grid</th><th>Changed</th></tr>'+r.map((x,i)=>'<tr><td>'+String.fromCharCode(65+i)+'</td><td>'+x.fine.residual.toExponential(1)+'</td><td>'+x.fine.rootError.toExponential(1)+'</td><td>'+fix(x.fine.maxH*1000,2)+'</td><td>'+x.dtDelta+'</td><td>'+x.gridDelta+'</td><td>'+x.changed+'</td></tr>').join('')+'</table>'+caution+'<p>Δ time compares 1 s and 0.5 s at the same grid; Δ grid compares 14×10 and 28×20 at 0.5 s. Large differences mean the numerical ranking may be unreliable. Solver mass and local implicit root error are relative to initial sauce volume. Large local film thickness compared with curvature or sheet dimensions warns that thin-film assumptions may fail. Analytical Newtonian and unyielded limits passed: '+bench.newtonian+' / '+bench.unyielded+'.</p>':'<p>Diagnostics will appear after the first generation.</p>';
+ open('<h2>Scientific protocol v1</h2><p><b>Question:</b> Does A outperform matched B, C and D on previously unused-in-training simulation conditions? This is an exploratory computational test, not a claimed food invention.</p><h3>Four controlled arms</h3><p>A: existing 47-glyph interpreter, 12 distinct K inputs, outcome feedback and inherited programmes. B: same, K held at neutral 127. C: same K, but direct outcome/score registers neutralized; winner selection and programme inheritance remain. D: ordinary archive-based stochastic evolutionary search, no LOTS. Each starts with the same geometry, same 12-cell curl/twist archive rule, same mutation operator, 48 evaluation slots and same constraints; refusals count as unchanged-parent evaluations. Controls isolate the numerical K mapping and direct feedback, not all forms of selection or intelligence.</p><h3>Physics</h3><p>Graph transport of a thin Bingham film: q = G a²(3h−a)/(6μ), a=max(0,h−τ/G), G=ρg sin θ. The gravity-only implicit upwind update preserves nonnegative sauce volume, tracks rim losses and mass balance; viscosity and yield stress enter actual flux. Three explicitly hypothetical fluid settings: density 1030–1080 kg/m³, viscosity 0.10/0.35/1 Pa·s, yield stress 0.1/0.8/2 Pa, initial film 0.8–1 mm. Six gravity directions and three fluids (18 training cases), six seconds; eight seeded, distinct validation cases with perturbed parameters. Validation does not feed any optimizer. Fixed area 1800 mm², thickness 1 mm, sampled rim and bend limits. Score = 500 × (mean retention + worst retention). The coating display is the actual solver thickness at each time step, rendered on a 32×24 display mesh. This one upright test is not the full training or validation index.</p><p><b>Limitations:</b> no measured viscosity, contact angle or surface tension; gravity-only approximation omits capillary pressure, hydrostatic thickness gradients, dripping/detachment, wetting, substrate swelling and full CFD. The graph approximation is not proven spatially convergent. Thin-film validity can fail where sauce accumulates. A 1D Fickian slab diffusion sensitivity is included in the research record; because thickness is fixed, it cannot rank candidates. Starch gelatinization, dough failure and sensory results require physical testing. The geometry is a sampled mid-surface, not a certified printable solid. Langlands inputs are causal numerical mappings, not a theorem about pasta.</p>'+diagnostics+'<h3>12 K inputs (A and C)</h3>'+(data?'<ol>'+data.deck.map(k=>'<li><a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+lines[k]+'" target="_blank" rel="noopener">'+K[k]+'</a></li>').join('')+'</ol>':'<p>Assigned when the seed runs.</p>')+'<h3>Physical validation</h3><p>Compare matched dry mass and thickness, the same recipe and cooking-to-doneness procedure, replicate batches, retained sauce grams per dry gram after controlled drainage, cooking loss, water uptake, firmness and blinded tasting. Predefine endpoints, randomize order and report variation. A laboratory result is the missing evidence.</p><p><a href="https://personal.math.ubc.ca/~njb/Research/njbrev.pdf" target="_blank" rel="noopener">Balmforth · viscoplastic thin films</a> · <a href="https://doi.org/10.1016/j.jcs.2008.06.010" target="_blank" rel="noopener">Cafieri et al. · hydration</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9601503/" target="_blank" rel="noopener">Pasta cooking and sensory methods</a></p><p><a href="pasta-physical-tests.csv" download>Physical measurement template (CSV)</a> · <a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/PASTA-SCIENCE.md" target="_blank" rel="noopener">Research protocol and reproducible multi-seed CLI</a></p><p>New lineage generates a new reproducible seed. Saved local checkpoint continues when reopening the same seed URL. The JSON record includes every generation summary and the last twelve generations of detailed events; prior events are reproducible.</p>')
+};
+$('export').onclick=()=>{
+ if(!data)return;const record={version:1,seed,data:data.history,checkpoint,baseline:data.baseline,protocol:data.protocol,benchmark:data.benchmark,hydration:data.hydration,reports:data.reports.map(({audit,...r})=>r),sessionAudit,note:'Last 12 generations of detailed history in this visit; all generation summaries survive in checkpoint. Reproduce by seed.'};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LOTS47-pasta-science-'+seed+'-g'+data.gen+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+};
+const fingers=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1]);canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onpointermove=e=>{if(!fingers.has(e.pointerId))return;const old=[...fingers.values()],[x,y]=fingers.get(e.pointerId),u=e.clientX-x,v=e.clientY-y;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size===1){yaw+=u*.01;pitch=clamp(pitch+v*.01,-PI,PI)}else if(fingers.size===2){zoom=clamp(zoom*dist([...fingers.values()])/Math.max(1,dist(old)),.25,9);dx+=u/2;dy+=v/2}dirty=true};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.25,9);dirty=true};onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick);
+</script></html>
