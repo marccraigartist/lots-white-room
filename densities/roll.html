@@ -1,0 +1,175 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Roll of the Universe · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>The Roll of the Universe</h1>
+<output id=status>12 LOTS AT WORK</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
+<nav><button class=on>Roll</button><button>Unspool</button><button>Layers</button><button id=lab>Material lab ＋</button></nav>
+<label>Sheet <input type=range id=length min=0 max=100 value=41><span id=amount>41%</span></label>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=copy>Copy link</button><button id=fresh>New roll</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<script>
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),buttons=[...document.querySelectorAll('nav button')],dialog=document.querySelector('dialog')
+const {cos,sin,PI}=Math,T=PI*2,names=['A · plain','B · plain','A · deco','B · deco','A · micro','B · micro']
+let seed,data,job,tex,mode=0,yaw,pitch,zoom,dx,dy,spin=false,lengthNow=.41,goal=.41,dirty=true
+function reset(){yaw=-.36;pitch=.37;zoom=1;dx=dy=0;dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function start(){
+ seed=location.hash.slice(1)
+ if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html#1-'+seed
+ $('status').textContent='12 LOTS AT WORK';$('notes').disabled=$('lab').disabled=true
+ job?.terminate();job=new Worker('tissue.js')
+ job.onerror=()=>$('status').textContent='Unable to load · Try New roll'
+ job.onmessage=e=>{
+ data=e.data;tex=data.best.layers.map((v,i)=>texture(i,v))
+ let b=data.best
+ $('status').textContent=b.layers.length+' PLY　 /　 24 ROUNDS　 /　 '+seed.slice(0,6).toUpperCase()
+ $('stats').textContent=b.mass.toFixed(1)+' g/m²　·　'+(b.thick/1000).toFixed(3)+' mm nominal　·　'+b.layers.length+' layers'
+ $('notes').disabled=$('lab').disabled=false;dirty=true
+ }
+ job.postMessage(seed)
+}
+function texture(layer,type){
+ const paper=document.createElement('canvas'),W=1024,H=512
+ paper.width=W;paper.height=H
+ let g=paper.getContext('2d'),im=g.createImageData(W,H),ink=new Float32Array(W*H),h=new Float32Array(W*H)
+ let rand=parseInt(seed.slice(layer,layer+8),16),rnd=()=>((rand=Math.imul(1664525,rand)+1013904223>>>0)/4294967296)
+ const waves=data.ink.map(([a,b,z,w,v],i)=>[1+a%8,(b%13)-6,z/41+w*layer,(.45+w*.3)/(1+i*.22),v])
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ let x=i*T/W,y=j*T/H,f=0
+ for(let k=0;k<12;k++){
+ let [a,b,t,r,v]=waves[k];f+=r*sin(a*x+b*y+t+.54*sin(x*(1+v%3)+y+t))
+ }
+ let u=sin(f*2.15+x+layer),dot=cos(64*x+f*3)*sin(32*y+f)
+ ink[j*W+i]=Math.exp(-95*u*u)+.45*Math.exp(-130*(u-.36)**2)
+ h[j*W+i]=type>=4?.68*Math.max(0,dot)**2+.32*u:type>=2?Math.exp(-32*u*u):.16*sin(y*126+2*f)
+ }
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ let k=j*W+i,diff=h[k]-h[((j+H-2)%H)*W+(i+W-2)%W],v=247-13*rnd()-ink[k]*(type<2?55:95)+diff*128-27*h[k]
+ im.data.set([v,v,v,255],4*k)
+ }
+ g.putImageData(im,0,0)
+ g.strokeStyle='#00000018';g.lineWidth=.55;g.beginPath()
+ for(let i=0;i<16000;i++){let x=rnd()*W,y=rnd()*H,a=rnd()*T,l=3+rnd()*14;g.moveTo(x,y);g.quadraticCurveTo(x+2,y-1,x+l*cos(a),y+l*sin(a))}
+ g.stroke()
+ return paper
+}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),list=[],edges=[],bounds=[Infinity,Infinity,-Infinity,-Infinity]
+ function project(x,y,z){
+ let u=x*cy-z*sy,l=x*sy+z*cy,v=l*sp-y*cp
+ bounds[0]=Math.min(u,bounds[0]);bounds[1]=Math.min(v,bounds[1]);bounds[2]=Math.max(u,bounds[2]);bounds[3]=Math.max(v,bounds[3])
+ return [u,v,l*cp+y*sp]
+ }
+ const height=1.95,delta=lengthNow,run=delta*4.9,rad=Math.sqrt(1.05-run*.005*data.best.thick/500)
+ function wall(i,N,fn,start,end){
+ let last
+ for(let j=0;j<=N;j++){
+ let [x,z]=fn(j/N),a=project(x,height/2,z),b=project(x,-height/2,z)
+ if(last){
+ let [p,q]=last,depth=(p[2]+q[2]+a[2]+b[2])/4
+ let light=Math.min(.29,.26*Math.abs(a[2]-p[2])/Math.max(.0001,Math.hypot(p[0]-a[0],a[2]-p[2])))
+ list.push({depth,p,q,a,b,i,light,x:start+(end-start)*(j-1)/N,w:(end-start)/N,side:j===N})
+ }
+ last=[a,b]
+ }
+ }
+ if(mode!==2){
+ wall(0,300,u=>[rad*sin(T*u),rad*cos(T*u)],0,1.62)
+ if(run>.001)wall(0,Math.ceil(100*run),u=>[run*u,rad+.13*sin(run*u*2.7)*u+.14*u*u],0,run/3.9)
+ }else{
+ tex.forEach((_,i)=>wall(i,150,u=>[(u-.5)*(2.4+delta*1.7),(.5*(tex.length-1)-i)*(.37+.55*delta)+.11*sin(T*u+i*.24)],0,.71))
+ }
+ let [x,y,X,Y]=bounds,s=Math.min(W/(X-x+.15),H/(Y-y+.15))*.91*zoom
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.translate(-(x+X)/2,-(y+Y)/2)
+ function line(a,b,width=.8,col='#191919'){
+ c.beginPath();c.moveTo(...a.slice(0,2));c.lineTo(...b.slice(0,2));c.strokeStyle=col;c.lineWidth=width/s;c.stroke()
+ }
+ list.sort((a,b)=>a.depth-b.depth)
+ for(let {p,q,a,b,i,x,w,light,side} of list){
+ let sx=x%1*1024
+ c.save();c.transform((a[0]-p[0])*1.12,(a[1]-p[1])*1.12,q[0]-p[0],q[1]-p[1],p[0],p[1])
+ c.fillStyle='white';c.fillRect(0,0,1,1)
+ c.drawImage(tex[i],sx,0,Math.min(1024-sx,w*1024+1),512,0,0,1,1)
+ c.fillStyle='rgba(0,0,0,'+light+')';c.fillRect(0,0,1,1);c.restore()
+ line(p,a);line(q,b)
+ if(side)line(a,b,1.1)
+ if(i===0&&mode!==2&&x<1&&Math.floor(3.5*x)!==Math.floor(3.5*(x+w))){
+ c.setLineDash([.031,.025]);line(a,b,.8,'#555');c.setLineDash([])
+ }
+ }
+ if(mode!==2){
+ function oval(r,fill,stroke,width){
+ c.beginPath()
+ for(let j=0;j<=120;j++){let a=T*j/120,[u,v]=project(r*cos(a),Math.sign(sp)*height/2,r*sin(a));c.lineTo(u,v)}
+ if(fill){c.fillStyle=fill;c.fill()}
+ c.strokeStyle=stroke;c.lineWidth=width/s;c.stroke()
+ }
+ oval(rad,'#fff','#111',1.2)
+ for(let r=.377;r<rad;r+=data.best.thick/54000)oval(r,null,'#0003',.49)
+ oval(.376,'#ccc','#222',1);oval(.344,'#191919','#111',1)
+ for(let r=.31;r>.16;r-=.026)oval(r,null,'#ffffff19',.6)
+ }
+}
+function change(i){
+ mode=i;buttons.slice(0,3).forEach((b,j)=>b.classList.toggle('on',i===j));reset()
+ if(i===2){yaw=-.72;pitch=.49}
+ goal=[0,1,.83][i];$('length').value=goal*100;dirty=true
+}
+buttons.slice(0,3).forEach((b,i)=>b.onclick=()=>change(i))
+$('length').oninput=e=>{goal=e.target.value/100;if(mode!==2){mode=1;buttons[0].classList.remove('on');buttons[1].classList.add('on')}dirty=true}
+function tick(){
+ if(Math.abs(lengthNow-goal)>.001){lengthNow+=(goal-lengthNow)*.055;dirty=true}else lengthNow=goal
+ if(spin){yaw+=.008;dirty=true}
+ if(data&&dirty){$('amount').textContent=Math.round(lengthNow*100)+'%';draw();dirty=false}
+ requestAnimationFrame(tick)
+}
+const article=document.querySelector('article')
+$('notes').onclick=()=>{
+ const roles=['Face handfeel','Air volume¹','Total tensile index¹','Low face relief¹','Thin stack¹','Bulk','Porosity','Micro layers','Three-ply preference','Tensile retention','Few plies¹','Low mass']
+ article.innerHTML='<h2>The twelve makers</h2><p>Each LOT edits the previous stack, then votes on all twelve suggestions. Its priority and a shared score guide the vote. A seeded weight gives each LOT a different influence. The winning stack advances. The last round also supplies the drawing for each sheet.</p><p>'+data.count+' glyphs used · 24 rounds · 288 proposals</p><table><tr><th>LOT</th><th>Priority</th><th>Input ↗</th></tr>'+data.deck.map((k,i)=>'<tr><td>'+(i+1)+'</td><td>'+roles[i]+'</td><td><a target="_blank" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+rules[k][0]+'">'+rules[k][1]+'</a></td></tr>').join('')+'</table><p>¹ Design proxies. Air volume stands in for absorption potential, thinness for flexibility and fewer plies for easier breakup. None measures those outcomes. Total tensile index sums relative retention as a heuristic. The 12 mathematical inputs are numerical adaptations of the linked definitions.</p><details><summary>See the 24 winning stacks</summary>'+data.trace.map((t,i)=>'<p>'+(i+1)+' · LOT '+(t.win+1)+' · '+t.layers.map(k=>names[k]).join(' / ')+'</p>').join('')+'</details>'
+ dialog.showModal()
+}
+$('lab').onclick=()=>{
+ let {best:b,stock}=data
+ article.innerHTML='<h2>Material lab</h2><p>From the touch surface inwards. A and B are two industrial base papers. Deco and micro refer to laboratory embossing at 2.8 bar.</p><table><tr><th>Sheet</th><th>µm</th><th>cm³/g</th><th>Pores</th><th>g/m²</th></tr>'+b.layers.map(k=>'<tr><td>'+names[k]+'</td>'+stock[k].slice(0,4).map((v,j)=>'<td>'+v+(j===2?'%':'')+'</td>').join('')+'</tr>').join('')+'</table><h3>Estimated stack</h3><p>'+b.mass.toFixed(1)+' g/m² · '+b.thick+' µm · '+b.air.toFixed(0)+' mL of apparent void space per m².</p><p>Each thickness in micrometres times its void fraction gives mL/m². We add the layers without compression or nesting. This is a geometric estimate. Actual liquid uptake depends on wetting, pore connectivity and swelling.</p><h3>Comfort trade-off</h3><p>Compared with the same unembossed stock, the study reported approximate losses for each pattern. Values below show relative retention, not comfort ratings.</p><table><tr><th>Stock</th><th>Handfeel</th><th>Tensile index</th></tr>'+stock.map((s,k)=>'<tr><td>'+names[k]+'</td><td>'+s[4]+'%</td><td>'+s[5]+'%</td></tr>').join('')+'</table><p>The contour lines visualise the twelve inputs, including on plain paper. They are artwork, not measured surface scans. The measurements apply to the study’s samples only. Prototype testing would need to check touch, tear, absorption and disintegration. Flushability is unknown.</p><a target="_blank" href="https://doi.org/10.3390/ma15124324">Vieira et al. · Materials (2022) · Tables 1–2 and discussion ↗</a><p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a> · Units converted and losses expressed as retention.</p>'
+ dialog.showModal()
+}
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',location.href)}}
+const pts=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])}
+canvas.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return
+ let old=[...pts.values()],[x,y]=pts.get(e.pointerId),u=e.clientX-x,v=e.clientY-y
+ pts.set(e.pointerId,[e.clientX,e.clientY])
+ if(pts.size===1){yaw+=.01*u;pitch=Math.max(-1.48,Math.min(1.48,pitch+.01*v))}
+ else{zoom=Math.min(9,Math.max(.3,zoom*dist([...pts.values()])/Math.max(1,dist(old))));dx+=u/2;dy+=v/2}
+ dirty=true
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(9,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onresize=()=>dirty=true;onhashchange=start;reset();change(1);goal=.41;$('length').value=41;start();requestAnimationFrame(tick)
+</script></html>
