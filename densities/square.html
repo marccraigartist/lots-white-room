@@ -1,0 +1,262 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>One Uncut Square · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>One Uncut Square</h1>
+<output id=status>OPENING THE ROOM</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
+<style>select{background:white;border:0;font:inherit}label{margin:3px auto}#bar{width:min(50vw,360px)}#th{width:110px}button{padding:9px}#controls{display:none}#help{text-align:center}</style>
+<nav><button class=on id=upload>Photo ＋</button><input hidden type=file accept="image/*" id=file><select id=sample aria-label="Example"><option>Hare</option><option>Vessel</option><option>Leaf</option></select><button id=how>How</button><button id=plan>Pattern</button><button id=save>SVG ↓</button></nav>
+<label id=controls>Background<input type=range id=th min=3 max=255 value=58><button id=invert>Invert</button></label>
+<label>Flat<input id=bar type=range min=0 max=1000 value=0>Folded</label>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=replay>Replay</button><button id=fresh>New folds</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<script src="create.js"></script><script src="tree12.js"></script><script>(()=>{
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const cl=x=>min(1,max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+let data,age,last=0,yaw,pitch,zoom,dx,dy,spin=false,see=false,orbit=true,t=-1,res,seed
+function reset(){yaw=-.55;pitch=.34;zoom=1;dx=dy=0}
+const N=400,b=document.createElement('canvas'),g=b.getContext('2d',{willReadFrequently:true})
+b.width=b.height=N
+let checked=false,ratio=1,raw,inv=false,photo=false,mask,outline=[],bounds,angle,panels=[],flat=false,manual=false
+const shapes=[
+'M38 321 Q13 304 29 278 Q37 265 56 278 C49 215 99 155 172 166 Q202 123 244 123 Q238 109 202 82 Q155 49 151 13 Q206 18 263 101 Q234 25 267 5 Q300 40 283 109 Q324 108 345 138 L374 163 Q371 183 338 185 L303 185 Q300 217 280 240 L289 302 L320 335 Q331 350 312 350 L276 350 L238 295 L210 276 Q198 301 165 315 L228 328 Q252 345 232 354 L85 354 Q57 353 38 321Z',
+'M143 24 L257 24 L235 46 Q208 137 304 167 C365 218 308 307 241 348 L253 372 L147 372 L159 348 C92 307 35 218 96 167 Q192 137 165 46Z',
+'M30 380 Q100 305 67 243 Q11 138 98 53 L102 158 L130 37 L222 17 L166 121 L266 22 L365 12 L344 126 L231 184 L340 159 L315 245 L182 251 L279 277 Q183 355 104 313 L44 390Z']
+function example(){
+ ratio=1;photo=false;inv=false;$('controls').style.display='none'
+ g.fillStyle='white';g.fillRect(0,0,N,N);g.fillStyle='black';g.fill(new Path2D(shapes[$('sample').selectedIndex]))
+ raw=g.getImageData(0,0,N,N).data;trace()
+}
+function trace(){
+ let cols=[[],[],[]]
+ for(let j=1;j<399;j+=3)for(let i of [j,N*j+1,N*j+398,399*N+j])for(let k=0;k<3;k++)cols[k].push(raw[i*4+k])
+ let bg=cols.map(a=>a.sort((x,y)=>x-y)[a.length>>1])
+ let m=new Uint8Array(N*N),cut=photo?+$('th').value:30
+ for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+ let i=y*N+x,j=i*4
+ m[i]=(hypot(raw[j]-bg[0],raw[j+1]-bg[1],raw[j+2]-bg[2])>cut)!==inv?1:0
+ }
+ let best=[],queue=[]
+ for(let i=0;i<m.length;i++)if(m[i]){
+ queue=[i];m[i]=0
+ for(let a=0;a<queue.length;a++)for(let d of [-1,1,N,-N]){let q=queue[a]+d;if(m[q]){m[q]=0;queue.push(q)}}
+ if(queue.length>best.length)best=queue
+ }
+ if(best.length<50){outline=[];$('stats').textContent='No clear outline · adjust Background or try another photo';panels=[];return}
+ mask=m;for(let i of best)m[i]=1
+ let i=best[0],x=i%N,y=Math.floor(i/N),dir=0,pts=[]
+ let X=[1,0,-1,0],Y=[0,1,0,-1]
+ do{
+ pts.push([x,y]);x+=X[dir];y+=Y[dir]
+ let j=y*N+x,inside=[m[j],m[j-1],m[j-1-N],m[j-N]]
+ dir=[(dir+3)%4,dir,(dir+1)%4,(dir+2)%4].find(d=>inside[d])
+ }while((x!==i%N||y!==Math.floor(i/N))&&pts.length<640000)
+ function simplify(p){
+ let [x,y]=p[0],[u,v]=p.at(-1),k=0,dist=1.55
+ for(let i=1;i<p.length-1;i++){
+ let [a,b]=p[i],t=cl(((a-x)*(u-x)+(b-y)*(v-y))/((u-x)**2+(v-y)**2||1)),d=hypot(a-x-t*(u-x),b-y-t*(v-y))
+ if(d>dist){dist=d;k=i}
+ }
+ return k?simplify(p.slice(0,k+1)).slice(0,-1).concat(simplify(p.slice(k))):[p[0],p.at(-1)]
+ }
+ pts.push(pts[0]);outline=simplify(pts).slice(0,-1)
+ outline=outline.map(([x,y])=>[x*ratio,y]);let xs=outline.map(p=>p[0]),ys=outline.map(p=>p[1])
+ bounds=[(min(...xs)+max(...xs))/2,(min(...ys)+max(...ys))/2,max(max(...xs)-min(...xs),max(...ys)-min(...ys))]
+ outline=outline.map(([x,y])=>[(x-bounds[0])/bounds[2],(y-bounds[1])/bounds[2]])
+ start()
+}
+$('sample').onchange=example
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return
+ let img=new Image(),url=URL.createObjectURL(f)
+ try{
+ img.src=url;await img.decode()
+ let w=400*img.width/max(img.width,img.height),h=w*img.height/img.width
+ g.fillStyle='white';g.fillRect(0,0,N,N);g.drawImage(img,0,0,400,400);ratio=img.width/img.height
+ raw=g.getImageData(0,0,N,N).data;photo=true;inv=false;$('controls').style.display='flex';$('sample').selectedIndex=-1
+ trace()
+ }catch(err){$('stats').textContent='Try a JPEG or PNG'}finally{URL.revokeObjectURL(url);e.target.value=''}
+}
+$('th').onchange=trace
+$('invert').onclick=()=>{inv=!inv;trace()}
+function reset(){yaw=-.38;pitch=.31;zoom=1;dx=dy=0}
+function rot2([x,y],a){return [x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)]}
+function start(){
+ if(!outline.length)return
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html'
+ reset();age=0;t=-1;res=null
+ let deck=Deal12.order(seed),glyphs=new Set()
+ let people=seed.match(/../g).map((s,i)=>{let a=artist(parseInt(s,16),i);a.tape=bootstrap(a);a.mail=a.memory;return a})
+ function propose(n){
+ let mail=people.map(a=>a.mail)
+ return people.map((a,i)=>{
+ let l=mail[(i+11)%12],r=mail[(i+1)%12],w=Deal12.pulse(deck[i],a.memory,l,r)
+ let run=execute(a.tape,[a.memory,l,r,Math.round(127*(w+1)),a.loss??60,a.load??30,n,a.mail])
+ for(let s of run.steps)for(let o of s.path)glyphs.add(language.names[o.g])
+ let v=run.r.map(x=>x/255)
+ a.tape=run.next;a.mail=run.stream.at(-1);a.memory=crossWord(a.memory,run.r[3])
+ return [.6+v[0]+.22*w,.28+.76*v[1],w+v[2]-.5]
+ })
+ }
+ people.forEach((a,i)=>{
+ let region=outline.filter(([x])=>Math.floor((x+.5)*12)===i)
+ a.loss=min(255,region.length*9);a.load=region.length?Math.round(255*(max(...region.map(p=>p[1]))-min(...region.map(p=>p[1])))):0
+ a.memory=crossWord(a.memory,a.loss^a.load)
+ })
+ propose(0);propose(1)
+ let genes=propose(2)
+ data={deck,glyphs:glyphs.size}
+ let pts=outline.slice(),target=20+Math.round(genes.reduce((s,v)=>s+v[1],0))
+ const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
+ while(pts.length>5){
+ let best=Infinity,idx=0
+ for(let i=0;i<pts.length;i++){
+ let a=pts[(i+pts.length-1)%pts.length],p=pts[i],b=pts[(i+1)%pts.length],v=genes[Math.min(11,Math.floor((p[0]+.5)*12))]
+ let cost=(dist(a,p)+dist(p,b)-dist(a,b))*(.3+v[0])*min(dist(a,p),dist(p,b))
+ if(min(dist(a,p),dist(b,p))<.033)cost*=.005
+ if(cost<best){best=cost;idx=i}
+ }
+ if(pts.length<=target&&best>.00016)break
+ pts.splice(idx,1)
+ }
+ let choices=pts.map((p,i)=>({i,rank:dist(p,pts[(i+1)%pts.length])*genes[i%12][0]})).sort((a,b)=>b.rank-a.rank)
+ checked=false
+ for(let {i} of choices){
+ let path=pts.slice(i+1).concat(pts.slice(0,i+1)),a=path[0],b=path.at(-1)
+ let h=.47-.06*genes[i%12][1]
+ path.unshift(a.map((x,k)=>x+h*(b[k]-x)));path.push(b.map((x,k)=>x+h*(a[k]-x)))
+ let total=0,prev
+ panels=path.slice(1).map((p,j)=>{
+ let q=path[j],theta=Math.atan2(p[1]-q[1],p[0]-q[0])
+ if(j)theta=prev+Math.atan2(sin(theta-prev),cos(theta-prev))
+ let turn=j?theta-prev:0
+ prev=theta
+ let x=total,w=dist(p,q);total+=w
+ return {x,w,theta,turn}
+ })
+ for(let p of panels){p.x/=total;p.w/=total}
+ if(!simple(chain(1)))continue
+ checked=true
+ for(let j=1;j<180;j++)if(!simple(chain(j/180))){checked=false;break}
+ if(checked)break
+ }
+ manual=false;flat=false;$('plan').textContent='Pattern'
+ $('stats').textContent=checked?'One square · 8 layers · '+(panels.length-1)+' turns':'Crossing detected · try a clearer outline'
+ $('help').textContent='Drag to turn · Pinch to zoom · How for paper instructions'
+}
+function chain(f){
+ let p=[[0,0]]
+ for(let {w,theta} of panels){
+ let [x,y]=p.at(-1);p.push([x+w*cos(f*theta),y+w*sin(f*theta)])
+ }
+ return p
+}
+function simple(p){
+ function cross([x,y],[u,v],[a,b]){return (u-x)*(b-y)-(v-y)*(a-x)}
+ for(let i=1;i<p.length;i++)for(let j=1;j<i-1;j++){
+ let a=p[i-1],b=p[i],u=p[j-1],v=p[j]
+ if(max(a[0],b[0])<min(u[0],v[0])||max(u[0],v[0])<min(a[0],b[0])||max(a[1],b[1])<min(u[1],v[1])||max(u[1],v[1])<min(a[1],b[1]))continue
+ if(cross(a,b,u)*cross(a,b,v)<=0&&cross(u,v,a)*cross(u,v,b)<=0)return false
+ }
+ return true
+}
+function pattern(){
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="270mm" viewBox="-5 -5 190 270"><g stroke="black" fill="none" stroke-width=".22"><rect width="180" height="180"/>'
+ for(let j=1;j<8;j++)svg+='<path stroke-dasharray="'+(j%2?'3 1':'1 1')+'" d="M0 '+22.5*j+'h180"/>'
+ for(let {x} of panels.slice(1))svg+='<path d="M'+180*x+' 0v180"/>'
+ svg+='</g><g font-family="monospace" font-size="3"><text y="187">ONE UNCUT SQUARE / 180 mm / '+seed+'</text><text y="193">Accordion horizontally into eighths. Turn the stack on edge.</text><text y="199">From left, crease all layers together. Clockwise +, anticlockwise −.</text>'
+ panels.slice(1).forEach(({x,turn},i)=>svg+='<text x="'+60*Math.floor(i/12)+'" y="'+(206+4*(i%12))+'">'+(i+1)+'  '+(180*x).toFixed(2)+' mm  '+(turn>0?'+':'')+(turn*180/PI).toFixed(1)+'°</text>')
+ return svg+'</g></svg>'
+}
+$('how').onclick=()=>{
+ article.innerHTML='<h2>One square, no cuts</h2><p>Use a large, thin square. Transfer the SVG markings at the same scale in both directions. The printed border represents the four existing edges.</p><p>1. With the diagram facing up, pleat the seven horizontal lines flat. Alternate long dashes (mountains) and short dashes (valleys).</p><p>2. Stand the eight-layer strip on its long edge. Looking down, start at the left end. Each vertical line marks a bend through the whole stack. The SVG lists positions measured on the flat sheet and turns relative to the previous panel. Positive means clockwise.</p><p>3. Ease the bends together. Leave the two ends free. The result is an open relief following the outline. Paper thickness and springback can make tight corners difficult.</p><p>'+(checked?'No outline crossings found at 181 sampled positions.':'This contour has a possible crossing. Try New folds or another photo.')+' The model assumes zero thickness. A physical build is unverified.</p><a href="fold.html">Original cut-paper room ↗</a>'
+ dialog.showModal()
+}
+$('save').onclick=()=>{
+ if(!panels.length)return
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pattern()],{type:'image/svg+xml'}));a.download='Fold-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function plan(v){flat=v;$('plan').textContent=v?'Sculpture':'Pattern'}
+$('plan').onclick=()=>plan(!flat)
+$('bar').oninput=()=>{manual=true;plan(false)}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+$('notes').onclick=()=>{
+ article.innerHTML='<h2>Twelve LOTS</h2><p>Each LOT reads its neighbours and the outline. Its glyph program uses one numerical translation of a Lean definition to weight corners and choose a seam. The room supplies the eight-layer construction and calculates bend angles from the retained corners. Photos stay on this device. Only the largest outer contour is used.</p>'+data.deck.map((k,i)=>{let [line,name,f]=rules[k];return '<p>'+(i+1)+' · <a target="_blank" rel="noopener" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+line+'">'+name+'</a>　'+f+'</p>'}).join('')+'<p>'+data.glyphs+' distinct glyphs used so far.</p>'
+ dialog.showModal()
+}
+$('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh;$('replay').onclick=start
+let pts=new Map(),origin
+canvas.style.touchAction='none'
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);origin=pts.size===1?e:null}
+canvas.onpointermove=e=>{
+ let p=pts.get(e.pointerId);if(!p)return
+ let x=e.clientX-p.clientX,y=e.clientY-p.clientY
+ if(pts.size===2){
+ let q=[...pts.values()].find(v=>v!==p),dist=v=>Math.max(1,Math.hypot(q.clientX-v.clientX,q.clientY-v.clientY))
+ zoom=Math.max(.25,Math.min(10,zoom*dist(e)/dist(p)));dx+=x/2;dy+=y/2
+ }else if(orbit){yaw-=x*.012;if(t<0)pitch+=y*.012}
+ pts.set(e.pointerId,e)
+}
+canvas.onpointercancel=e=>{pts.delete(e.pointerId);origin=null}
+canvas.onpointerup=canvas.onpointercancel
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(10,zoom*Math.exp(-e.deltaY*.002)))}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ if(!panels.length)return
+ if(!manual)$('bar').value=1000*cl((age-.7)/9)
+ let f=flat?0:+$('bar').value/1000,h=ease(f/.32),roll=ease((f-.32)/.14)*PI/2,k=ease((f-.46)/.54)
+ let points=chain(k),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),mx=(min(...xs)+max(...xs))/2,my=(min(...ys)+max(...ys))/2
+ let rows=[[0,0]]
+ for(let i=0;i<8;i++){
+ let [y,z]=rows.at(-1),a=roll+(i%2?PI*h:0)
+ rows.push([y+cos(a)/8,z+sin(a)/8])
+ }
+ let Y=rows.map(p=>p[0]),Z=rows.map(p=>p[1]),oy=(min(...Y)+max(...Y))/2,oz=(min(...Z)+max(...Z))/2
+ let s=min(W,H)*.78*zoom/max(max(...xs)-min(...xs),max(...ys)-min(...ys)+max(...Y)-min(...Y),.31)
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.lineJoin='round'
+ let cy=cos(flat?0:yaw),sy=sin(flat?0:yaw),cp=cos(flat?0:pitch),sp=sin(flat?0:pitch)
+ function proj([x,y],[v,z]){
+ x-=mx;y+=v-oy-my;z-=oz
+ let l=x*sy+z*cy
+ return [x*cy-z*sy,l*sp+y*cp,l*cp-y*sp]
+ }
+ let faces=[]
+ for(let j=0;j<(h===1?1:8);j++)for(let i=0;i<panels.length;i++){
+ let q=[proj(points[i],rows[j]),proj(points[i+1],rows[j]),proj(points[i+1],rows[j+1]),proj(points[i],rows[j+1])]
+ faces.push({q,depth:q.reduce((a,p)=>a+p[2],0),shade:flat?255:Math.round(255-95*k*(.5+.5*sin(panels[i].theta+yaw))-(j%2)*60*h)})
+ }
+ for(let {q,shade} of faces.sort((a,b)=>a.depth-b.depth)){
+ c.beginPath();q.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fillStyle='rgb('+[shade,shade,shade]+')';c.fill();c.lineWidth=(flat?.55:1.1)/s;c.stroke()
+ }
+ $('status').textContent=flat?'SVG FOR TURN ANGLES':f<.32?'I　/　FOLD INTO EIGHTHS':f<.46?'II　/　TURN ON EDGE':f<1?'III　/　FOLLOW THE OUTLINE':'IV　/　OPEN SEAM'
+}
+function tick(now){
+ requestAnimationFrame(tick);if(now-last<30)return
+ let dt=min(.08,(now-last)/1000);last=now
+ if(dialog.open)return;if(!data){if(raw)draw();return}
+ age+=dt;if(spin&&!flat)yaw+=dt*.55;draw()
+}
+onhashchange=start;example();requestAnimationFrame(tick)
+})()</script></html>
