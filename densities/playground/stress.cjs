@@ -1,0 +1,7 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const ctx=vm.createContext({self:{},postMessage(){},importScripts(){vm.runInContext(fs.readFileSync(__dirname+'/../create.js','utf8'),ctx)}});
+for(let f of ['play-engine.js','model.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+const res=JSON.parse(JSON.stringify(vm.runInContext(`(()=>{let r=PlayEngine.simulate('11223344556677889900abcd',100);let g=PlayModel.graph(r),s=PlayModel.chooseProjection(g);return {cycles:r.cycles,glyphs:r.glyphs.length,decisions:g.decisions,edges:g.edges.length,vertices:g.vertices.length,largest:g.largest,components:g.components,loops:g.cycles,bestProjection:s.best,screen:{...s.options[s.best],flagged:s.options[s.best].flagged.length}}})()`,ctx)));
+assert.equal(res.glyphs,47);assert(res.edges>0);assert(res.loopRank===undefined||res.loopRank>=0);require('./glb.js');
+let a=PlayGLB.glb([{a:[0,0,0],b:[0,1,0],owners:[0]},{a:[0,1,0],b:[1,1,0],owners:[1]}],['#112233','#334455'],false),d=new DataView(a.buffer);assert.equal(d.getUint32(0,true),0x46546c67);assert.equal(d.getUint32(8,true),a.length);let n=d.getUint32(12,true),o=JSON.parse(new TextDecoder().decode(a.subarray(20,20+n)));assert.equal(o.buffers[0].byteLength,d.getUint32(20+n,true));
+console.log(JSON.stringify({stress:res,glb:{bytes:a.length,accessors:o.accessors.length,headerAndChunkConsistency:true}},null,2));
