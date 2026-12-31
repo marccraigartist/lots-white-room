@@ -7,7 +7,7 @@
 #space{width:100%;height:100%;display:block}#details{max-height:87vh;overflow:auto}#details a{display:block;padding:4px 0;text-decoration:underline;height:auto;font-size:12px}#sample{display:block;overflow-wrap:anywhere;line-height:1.6}#why{font-size:14px}#operation{border-top:1px solid #111;padding-top:15px}#enter{height:32px;font-size:12px;padding:0 11px;border:1px solid #bbb}#enter.chosen{background:#111;color:white}#details h3{clear:both}#details p{margin:.75em 0}
 @media(max-width:480px){nav>*{font-size:11px;padding:0 8px}#enter{font-size:11px;padding:0 8px}nav strong{padding:0 8px}}
 </style>
-<header><div><b>WHITE ROOM</b>　<span>Marc Craig</span></div><div><a href="roll.html">Tissue roll ↗</a><button id=about>Source ＋</button></div></header>
+<header><div><b>WHITE ROOM</b>　<span>Marc Craig</span></div><div><a href="roll.html">Roll</a><a href="pasta.html">Pasta ↗</a><button id=about>Source ＋</button></div></header>
 <nav><a id=draw>Drawing</a><a id=loom>Weave</a><a id=wear>Dress</a><strong>Expressions</strong><button id=enter>Langlands</button></nav>
 <section><button id=prev aria-label="Previous experiment">←</button><select id=menu aria-label="Choose experiment"></select><button id=next aria-label="Next experiment">→</button></section>
 <main id=stage><canvas id=space hidden aria-label="Langlands sculpture. Drag to turn and pinch to zoom."></canvas><svg xmlns="http://www.w3.org/2000/svg" id=art stroke-linejoin="round" stroke-linecap="round"></svg></main>
@@ -40,6 +40,7 @@ notes.push('3,858 stitches in twelve tracks. The twelve programs choose among fi
 const two=n=>String(n).padStart(2,'0')
 names.forEach((s,i)=>$('menu').add(new Option(two(i+1)+'   '+s,i+1)))
 $('menu').add(new Option('The Roll of the Universe','roll'))
+$('menu').add(new Option('Pasta Impossibile','pasta'))
 let mode,seed,past,data,worker,z=1,x=0,y=0,angle=0,running=false,frame=0,last=0,box,classic=false,orbit=false,animations=[],lastLabel=''
 const action=$('action'),caption=$('caption')
 let scene,pitch=.52
@@ -186,7 +187,7 @@ $('oldRead').onclick=()=>{
  }
 }
 $('enter').onclick=()=>go(16,seed)
-$('menu').onchange=e=>{if(e.target.value==='roll'){location.href='roll.html';return}go(+e.target.value)};$('prev').onclick=()=>go(mode-1);$('next').onclick=()=>go(mode+1)
+$('menu').onchange=e=>{if(e.target.value==='pasta'){location.href='pasta.html';return}if(e.target.value==='roll'){location.href='roll.html';return}go(+e.target.value)};$('prev').onclick=()=>go(mode-1);$('next').onclick=()=>go(mode+1)
 $('fresh').onclick=()=>go(mode,fresh(),mode===12?past+(data?.next||''):'',classic)
 $('spin').onclick=()=>{if(!data)return;if(running)return stopSpin();running=true;$('spin').textContent='Stop';frame=requestAnimationFrame(tick)}
 $('fit').onclick=()=>{stopSpin();x=y=angle=0;z=1;pitch=.52;if(mode===16)angle=.35;if(data){if(orbit)paint(true);else view()}}
