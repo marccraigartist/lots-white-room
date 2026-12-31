@@ -1,13 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Broken Knowledge — Cups</title>
 <style>
 *{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:#161616;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) clamp(10px,3vw,36px) max(10px,env(safe-area-inset-bottom));font:14px Arial,sans-serif}header,footer,nav{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between}button,a,select{font:inherit;color:inherit;background:transparent;border:0;padding:10px 8px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #444}header button,header a{font-size:10px;letter-spacing:.09em;text-transform:uppercase}select{max-width:45vw;border-bottom:1px solid #bbb}h1{text-align:center;font:normal clamp(25px,4.6vw,45px) Georgia;letter-spacing:-.035em;margin:5px 0 3px}small,output{font:10px monospace;text-align:center;letter-spacing:.1em;display:block;color:#555}main{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#fff 25%,#f8f8f8 100%);margin:8px 0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#guide{position:absolute;top:8px;right:8px;pointer-events:none;font:10px monospace;color:#666}#status{min-height:13px}nav{margin:6px 0}nav button{border-radius:24px;border:1px solid #ddd;padding:9px 14px;font-size:12px}.active,.primary{color:white;background:#151515;border-radius:24px;border:1px solid #151515}.primary{padding:10px 16px}footer{gap:7px}footer button{font-size:12px}dialog{width:min(570px,94vw);max-height:84dvh;overflow:auto;border:1px solid #bbb;padding:20px;line-height:1.55}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}dialog h2,dialog h3{font-family:Georgia;font-weight:normal}table{font:11px monospace;border-collapse:collapse;width:100%;text-align:left}th,td{padding:5px;border-bottom:1px solid #ddd}#hint{font:13px Georgia;text-align:center;min-height:16px;color:#333;margin:2px 0 4px}@media(max-width:580px){body{padding-inline:6px}h1{font-size:28px}header a,header button{padding:8px 4px}footer button{font-size:11px;padding:9px 5px}nav button{padding:8px 11px}#hint{font-size:12px}header select{font-size:12px}}@media(max-height:500px){h1,small,#hint{display:none}nav{margin:1px}nav button,footer button{padding:6px}}
+#encounters{display:flex;gap:4px;justify-content:center;align-items:center;height:8px;margin:4px auto 2px;width:min(350px,80vw);visibility:hidden}#encounters.visible{visibility:visible}#encounters span{flex:1;height:3px;border-radius:2px;background:#dfdfdf}#encounters span.done{background:#444}#encounters span.current{height:6px;background:#111}#hint{min-height:32px;display:flex;align-items:center;justify-content:center;max-width:100%;padding-inline:5px}#storyline{display:block;width:min(350px,80vw);height:2px;background:#eaeaea;margin:0 auto 4px;overflow:hidden}#storyline i{display:block;height:100%;width:0%;background:#141414;transition:width .12s linear}#storyline[hidden]{display:none}@media(max-height:500px){#hint,#encounters{display:none}}
 </style></head><body>
 <header><a href="museum-autonomy.html">← Broken knowledge</a><select id="paper" aria-label="Choose paper"></select><button id="evidence">Paper +</button></header>
 <h1>Broken Knowledge</h1><small>ORGANIC PORCELAIN · BLACK INLAY · MARC CRAIG</small>
 <main><canvas aria-label="Interactive porcelain cup: drag to turn, pinch to zoom, two fingers to pan"></canvas><span id="guide">Drag · Pinch · Pan</span></main>
-<output id="status">READING THE PAPER</output><div id="hint"></div>
+<div id="encounters" role="img" aria-label="Progress of the twelve LOTS encounters"></div><div id="storyline" aria-hidden="true" hidden><i></i></div><output id="status" aria-live="polite">READING THE PAPER</output><div id="hint"></div>
 <nav id="modes"><button data-mode="0">Cup</button><button data-mode="1">Fracture</button><button data-mode="2" class="active">Black inlay</button></nav>
-<footer><button id="play">Reveal</button><button id="spin">Rotate</button><button id="fit">Fit</button><button id="share">Copy link</button><button id="fresh" class="primary">Recast</button></footer>
+<footer><button id="play" disabled>Replay</button><button id="spin">Rotate</button><button id="fit">Fit</button><button id="share">Copy link</button><button id="fresh" class="primary">Recast</button></footer>
 <dialog id="info"><button style="float:right" onclick="this.parentNode.close()">Close ×</button><div id="report"></div></dialog>
 <script>
 'use strict';
@@ -18,10 +19,18 @@ papers.forEach((p,i)=>$('paper').add(new Option(String(i+1).padStart(2,'0')+' ·
 const hash=s=>Array.from(s).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)
 function rnd(s){let n=hash(s)||1;return()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296}}
 const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),sub=(a,b)=>add(a,b,-1),mul=(a,k)=>a.map(x=>x*k),norm=a=>Math.hypot(...a),unit=a=>mul(a,1/(norm(a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
-let index,p,seed,job,data,design,parts=[],mode=2,yaw=0,pitch=.32,zoom=1,dx=0,dy=0,spin=false,reveal=0,dirty=true,last=0,runId=0
+let index,p,seed,job,data,design,parts=[],mode=2,yaw=0,pitch=.32,zoom=1,dx=0,dy=0,spin=false,dirty=true,last=0,runId=0
+let finalMesh=null,castFrames=[],castBuffers=[],castPosition=12,crackProgress=1,fillProgress=1
+let storyStart=null,pausedAt=null,lastStoryFrame=-Infinity,lastChapter='',storyElapsed=0
+const LOT_TIME=1.05,CLAY_TIME=1.2,FORM_END=CLAY_TIME+12*LOT_TIME,REST_END=FORM_END+1.5,CRACK_END=REST_END+6,FILL_END=CRACK_END+1.25+5.5,STORY_END=FILL_END+.7
+const ease=x=>{let t=cl(x);return t*t*(3-2*t)}
+const contributions=['Height','Radial scale','Foot & rim','Lip & asymmetry','Belly profile','Waist & curve','Oval & handle span','Surface & handle taper','Twist & handle lift','Fluting & handle sweep','Axis & phase','Wall & final drift']
 const rootFor=p=>({u:(hash(p.title+'|'+p.where+'|'+p.bad)%1000000)/1000000,v:p.y})
-function designCup(p,data,seed){
- let root=rootFor(p),F=(i,k=0)=>((data.clay[i%12][k%8]^data.encounters[i%12].values[(k+5)%24])&255)/255
+function designCup(p,data,seed,stage=12){
+ let root=rootFor(p),actual=(i,k=0)=>((data.clay[i%12][k%8]^data.encounters[i%12].values[(k+5)%24])&255)/255
+ // Each successive checkpoint introduces that LOT's real output; index layout
+ // stays fixed to the final mesh so the welded handle morphs without a seam.
+ const F=(i,k=0)=>i%12<stage?actual(i,k):.5
  // Cast a vessel, not a template mug: independent paper-band outputs control
  // the asymmetric swept profile, displaced axis, flowing rim and handle.
  let h=1.10+.94*F(0),R=.73+.30*F(1),foot=.48+.32*F(2),lip=.70+.49*F(3),belly=.13+.53*F(4),curve=.52+1.22*F(5)
@@ -39,7 +48,7 @@ function designCup(p,data,seed){
   let wav=lipWave*(.75*sin(t+phase)+.25*sin(3*t-twist))*v**4
   return [r*cos(t)+x,h*(v-.5)+wav,r*sin(t)+z]
  }
- return {root,F,h,R,foot,lip,belly,curve,wall,radial,at,handleAngle:root.u*T-PI/2,u0:(root.u+.5)%1}
+ return {root,F,layoutF:actual,stage,h,R,foot,lip,belly,curve,wall,radial,at,handleAngle:root.u*T-PI/2,u0:(root.u+.5)%1}
 }
 // A single fault root, seeded by the actual paper, location and printed form.
 // The branching is deterministic from the encounter and the casting seed.
@@ -47,19 +56,19 @@ function fracture(p,data,seed,root){
  let rand=rnd(seed+'|'+p.title+'|'+p.where+'|'+p.bad+'|'+data.encounters.map(x=>x.signal).join(','))
  const W=2048,H=1024,x0=root.u*W,y0=(1-root.v)*H
  let paths=[],budget=0,base=20+rand()*28,primary=2+Math.floor(rand()*4)
- function grow(x,y,angle,steps,width,depth){
+ function grow(x,y,angle,steps,width,depth,arrival=0){
   if(budget>=16)return;budget++
-  let a=angle,points=[{x,y,w:width}],fav=angle
+  let a=angle,points=[{x,y,w:width,t:arrival}],fav=angle
   for(let i=1;i<=steps;i++){
    let step=10+rand()*17;a+=((rand()-.5)*1.26)+.20*sin(fav-a)
    let xx=x+cos(a)*step,yy=y+sin(a)*step
-   if(yy<1||yy>H-1){let k=((yy<1?1:H-1)-y)/(yy-y);xx=x+(xx-x)*k;yy=yy<1?0:H;points.push({x:xx,y:yy,w:Math.max(2,width*(1-i/(steps+1))**.83)});break}
-   x=xx;y=yy
+   if(yy<1||yy>H-1){let k=((yy<1?1:H-1)-y)/(yy-y);xx=x+(xx-x)*k;yy=yy<1?0:H;points.push({x:xx,y:yy,w:Math.max(2,width*(1-i/(steps+1))**.83),t:arrival+Math.hypot(xx-x,yy-y)});break}
+   arrival+=Math.hypot(xx-x,yy-y);x=xx;y=yy
    let taper=Math.max(.035,(1-i/(steps+1))**.72),w=Math.max(1.7,width*taper*(.61+rand()*.82))
-   points.push({x,y,w})
+   points.push({x,y,w,t:arrival})
    if(depth<2&&i>3&&i<steps-5&&rand()<(.065+.035*depth)&&budget<16){
     let turn=(rand()<.5?-1:1)*(.7+rand()*1.04)
-    grow(x,y,a+turn,Math.max(6,Math.floor((steps-i)*(.32+rand()*.48))),w*(.38+rand()*.34),depth+1)
+    grow(x,y,a+turn,Math.max(6,Math.floor((steps-i)*(.32+rand()*.48))),w*(.38+rand()*.34),depth+1,arrival)
    }
   }
   paths.push(points)
@@ -69,10 +78,10 @@ function fracture(p,data,seed,root){
   let a=first+i*T/primary+(rand()-.5)*.68
   grow(x0,y0,a,Math.floor(25+rand()*46),base*(.5+rand()*.65),0)
  }
- return {paths,W,H,root,primary}
+ return {paths,W,H,root,primary,duration:Math.max(1,...paths.map(a=>a.at(-1).t))}
 }
 function makeMask(trace){
- let c=document.createElement('canvas');c.width=trace.W;c.height=trace.H;let z=c.getContext('2d')
+ let c=document.createElement('canvas');c.width=trace.W;c.height=trace.H;let z=c.getContext('2d',{willReadFrequently:true})
  z.fillStyle='black';z.fillRect(0,0,c.width,c.height);z.fillStyle='white'
  for(let path of trace.paths)for(let repeat=-2;repeat<=2;repeat++){
   let left=[],right=[],shift=repeat*c.width
@@ -82,6 +91,24 @@ function makeMask(trace){
   })
   z.beginPath();let all=left.concat(right.reverse());all.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.closePath();z.fill()
  }
+ // Encode the earliest arrival of each crack segment in the green channel.
+ // Keep the original red coverage exactly, including the organic taper.
+ const timeCanvas=document.createElement('canvas');timeCanvas.width=c.width;timeCanvas.height=c.height
+ const g=timeCanvas.getContext('2d',{willReadFrequently:true});g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
+ g.globalCompositeOperation='darken';g.lineCap='round';g.lineJoin='round'
+ const tone=t=>{let v=Math.round(254*cl(t/trace.duration));return 'rgb('+v+','+v+','+v+')'}
+ for(let path of trace.paths)for(let repeat=-2;repeat<=2;repeat++){
+  let shift=repeat*c.width
+  for(let j=1;j<path.length;j++){
+   let a=path[j-1],b=path[j],x=a.x+shift,y=a.y,xx=b.x+shift,yy=b.y
+   if(Math.max(x,xx)<-60||Math.min(x,xx)>c.width+60)continue
+   let gradient=g.createLinearGradient(x,y,xx,yy);gradient.addColorStop(0,tone(a.t));gradient.addColorStop(1,tone(b.t))
+   g.strokeStyle=gradient;g.lineWidth=Math.max(a.w,b.w)+5;g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.stroke()
+  }
+ }
+ const mask=z.getImageData(0,0,c.width,c.height),arrival=g.getImageData(0,0,c.width,c.height).data
+ for(let j=0;j<mask.data.length;j+=4)mask.data[j+1]=arrival[j]
+ z.putImageData(mask,0,0)
  return c
 }
 const gl=cv.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true})
@@ -94,11 +121,14 @@ vec3 rot(vec3 p){float c=cos(uAngle.x),s=sin(uAngle.x),d=cos(uAngle.y),e=sin(uAn
 void main(){vec3 p=rot(aPos);vN=rot(aNorm);vUV=aUV;vP=p;gl_Position=vec4(p.x*uScale.x+uPan.x,p.y*uScale.y+uPan.y,-p.z*.22,1.);}`
 const fs=`precision mediump float;
 varying vec3 vN;varying vec2 vUV;varying vec3 vP;
-uniform sampler2D uMask;uniform float uMasked;uniform float uMode;
+uniform sampler2D uMask;uniform float uMasked;uniform float uMode;uniform vec2 uProgress;
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
-float m=step(.5,uMasked)*texture2D(uMask,vUV).r;
-if(uMode>0.5 && uMode<1.5 && uMasked<1.5 && m>.43)discard;
-float ink=uMode>1.5&&uMasked<1.5?smoothstep(.20,.80,m):(uMode>.5&&uMode<1.5&&uMasked>1.5?.70*smoothstep(.15,.7,m):0.);
+vec4 mask=texture2D(uMask,vUV);
+float m=step(.5,uMasked)*mask.r;
+bool cracked=uMode>.5&&mask.g<=uProgress.x;
+bool filled=uMode>1.5&&mask.g<=uProgress.y;
+if(cracked&&!filled&&uMasked<1.5&&m>.43)discard;
+float ink=filled&&uMasked<1.5?smoothstep(.20,.80,m):(cracked&&!filled&&uMasked>1.5?.70*smoothstep(.15,.7,m):0.);
 vec3 l=normalize(vec3(-.45,.68,.86));vec3 view=vec3(0.,0.,1.);
 float diff=max(dot(n,l),0.);
 float bounce=max(dot(n,normalize(vec3(.9,-.26,.55))),0.);
@@ -114,7 +144,7 @@ function initGL(){
  if(!gl){if(!soft)throw Error('No compatible graphics context');return}
  program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program)
  for(let k of ['aPos','aNorm','aUV'])loc[k]=gl.getAttribLocation(program,k)
- for(let k of ['uAngle','uScale','uPan','uMask','uMasked','uMode'])loc[k]=gl.getUniformLocation(program,k)
+ for(let k of ['uAngle','uScale','uPan','uMask','uMasked','uMode','uProgress'])loc[k]=gl.getUniformLocation(program,k)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)
  maskTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
@@ -136,9 +166,9 @@ function surface(fn,N,M,masked,orient=1,uv=(u,v)=>[u,v]){
    are joined by a swept, filleted handle, reusing BOTH boundary vertex
    rings. No separate handle or intersecting solid is placed on the cup. */
 function integratedOuter(d,N,M){
- const {h,R,F,at,u0,handleAngle}=d,vertices=[],indices=[]
- const hw=Math.max(3,Math.round(N*(.024+.009*F(6,4)))),hh=Math.max(3,Math.round(M*(.048+.018*F(7,3))))
- const ic=N/4,jt=Math.round(M*(.69+.09*F(2,3))),jb=Math.round(M*(.22+.07*F(5,2)))
+ const {h,R,F,layoutF,stage,at,u0,handleAngle}=d,vertices=[],indices=[]
+ const hw=Math.max(3,Math.round(N*(.024+.009*layoutF(6,4)))),hh=Math.max(3,Math.round(M*(.048+.018*layoutF(7,3))))
+ const ic=N/4,jt=Math.round(M*(.69+.09*layoutF(2,3))),jb=Math.round(M*(.22+.07*layoutF(5,2)))
  const patches=[jt,jb],ix=(i,j)=>j*(N+1)+i
  function warpUV(i,j){
   let u=i/N,v=j/M
@@ -164,7 +194,7 @@ function integratedOuter(d,N,M){
  const top=offsets.map(([x,y])=>ix(ic+x,jt+y)),bottom=offsets.map(([x,y])=>ix(ic+x,jb-y))
  const centroid=ring=>mul(ring.reduce((s,i)=>add(s,point(i)),[0,0,0]),1/ring.length),a=centroid(top),b=centroid(bottom)
  const ra=[cos(handleAngle),0,sin(handleAngle)],ta=[-sin(handleAngle),0,cos(handleAngle)],up=[0,1,0]
- let reach=R*(.69+.70*F(6,4)),flair=(F(9,3)-.5)*R*.72
+ let opening=.11+.89*ease((stage-3)/6),reach=R*(.69+.70*F(6,4))*opening,flair=(F(9,3)-.5)*R*.72*opening
  let c=add(add(add(a,ra,reach*1.28),up,h*(.08+.26*F(8,3))),ta,flair)
  let e=add(add(add(b,ra,reach*1.33),up,-h*(.06+.20*F(9,4))),ta,-flair*.62)
  function path(t){let s=1-t;return add(add(mul(a,s*s*s),c,3*s*s*t),add(mul(e,3*s*t*t),b,t*t*t))}
@@ -213,29 +243,96 @@ function geometry(d){
  mesh.push(surface((u,v)=>{let a=outer(u,0);return [a[0]*v,a[1],a[2]*v]},N,8,0,1))
  let floorCenter=mul(Array.from({length:48},(_,i)=>inner(i/48,0)).reduce((s,a)=>add(s,a),[0,0,0]),1/48)
  mesh.push(surface((u,v)=>{let a=inner(u,0),p=add(floorCenter,sub(a,floorCenter),v);return add(p,[0,1,0],-.035*(1-v*v))},N,10,0,-1))
+ if(d.stage<12){
+  // One malleable clay body: a flattened blank rises from its eventual foot,
+  // with the continuous handle unfurling as its span and sweep are introduced.
+  let lift=.10+.90*ease(d.stage/8),spread=.62+.38*ease(d.stage/6),base=-(design?.h||d.h)*.5
+  for(let o of mesh)for(let i=0;i<o.vertices.length;i+=8){
+   let v=o.vertices;v[i]*=spread;v[i+1]=base+(v[i+1]+d.h*.5)*lift;v[i+2]*=spread
+   let n=unit([v[i+3]/spread,v[i+4]/lift,v[i+5]/spread]);v[i+3]=n[0];v[i+4]=n[1];v[i+5]=n[2]
+  }
+ }
  d.fitPoints=[]
  for(let o of mesh)for(let i=0;i<o.vertices.length;i+=32)d.fitPoints.push([o.vertices[i],o.vertices[i+1],o.vertices[i+2]])
  return mesh
 }
 function installMesh(mesh){if(!gl){parts=mesh;return}for(let o of parts){gl.deleteBuffer(o.v);gl.deleteBuffer(o.i)}parts=mesh.map(o=>{
- let v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,o.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,o.indices,gl.STATIC_DRAW);return {v,i,n:o.indices.length,masked:o.masked}
+ let v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,o.vertices,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,o.indices,gl.STATIC_DRAW);return {v,i,n:o.indices.length,masked:o.masked}
  })}
+function checkpoint(n){
+ if(!castFrames[n])castFrames[n]=n===12?finalMesh:geometry(designCup(p,data,seed,n))
+ return castFrames[n]
+}
+function applyCast(q){
+ q=Math.max(0,Math.min(12,q));if(Math.abs(q-castPosition)<.00001)return
+ const a=Math.floor(q),b=Math.min(12,a+1),t=ease(q-a),m0=checkpoint(a),m1=checkpoint(b)
+ for(let k=0;k<m0.length;k++){
+  const x=m0[k].vertices,y=m1[k].vertices
+  let v=t===0?x:(castBuffers[k]??=new Float32Array(x.length))
+  if(t!==0)for(let i=0;i<v.length;i++)v[i]=mix(x[i],y[i],t)
+  if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,parts[k].v);gl.bufferSubData(gl.ARRAY_BUFFER,0,v)}
+  else parts[k]={...m0[k],vertices:v}
+ }
+ castPosition=q;dirty=true
+}
 function fresh(n){location.hash=n+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
 function fit(){if(!design)return;yaw=design.root.u*T-PI/2;pitch=.34;zoom=1;dx=0;dy=0;dirty=true}
 function start(){
  let m=location.hash.match(/^#([0-9]|1[01])-([a-f0-9]{24})$/)
  if(!m)return fresh(0)
- index=+m[1];p=papers[index];seed=m[2];$('paper').selectedIndex=index;data=null;design=null;reveal=0;setMode(0)
+ index=+m[1];p=papers[index];seed=m[2];$('paper').selectedIndex=index;data=null;design=null;finalMesh=null;castFrames=[];castBuffers=[];castPosition=12;storyStart=null;pausedAt=null;setMode(0)
+ $('play').disabled=true;$('play').textContent='Replay';$('encounters').className='';$('storyline').hidden=true;dirty=true
  $('status').textContent='READING THE PAPER';$('hint').textContent=p.where;$('evidence').disabled=true
  if(!gl&&!soft){$('status').textContent='No compatible 3D renderer';return}
- job?.terminate();let id=++runId;job=new Worker('cup-kiln.js')
+ job?.terminate();let id=++runId;job=new Worker('cup-kiln.js?v=story1')
  job.onmessage=ev=>{if(id!==runId)return;if(ev.data.error){$('status').textContent='Unable to form · Recast';$('hint').textContent=ev.data.error;return}
-  try{data=ev.data;design=designCup(p,data,seed);design.trace=fracture(p,data,seed,design.root);installMesh(geometry(design));texture(makeMask(design.trace));fit();$('evidence').disabled=false;setMode(0);reveal=performance.now();$('play').textContent='Finish';dirty=true}catch(e){$('status').textContent='Unable to form · Recast';$('hint').textContent=String(e)}
+  try{data=ev.data;design=designCup(p,data,seed);design.trace=fracture(p,data,seed,design.root);finalMesh=geometry(design);castFrames[12]=finalMesh;installMesh(finalMesh.slice());texture(makeMask(design.trace));fit();$('evidence').disabled=false;$('play').disabled=false;startStory();dirty=true}catch(e){$('status').textContent='Unable to form · Recast';$('hint').textContent=String(e)}
  }
  job.onerror=e=>{$('status').textContent='Unable to form · Recast';$('hint').textContent=e.message||'Worker error'}
  job.postMessage({seed,p})
 }
-function setMode(m){mode=m;buttons.forEach((b,i)=>b.classList.toggle('active',i===m));if(design){$('status').textContent=['I  /  THE PAPER BECOMES PORCELAIN','II  /  ONE ORIGINATING FRACTURE','III  /  BLACK INLAY'][m];$('hint').textContent=[p.field,p.where,p.where+' · '+p.bad+' → '+p.fix][m]}dirty=true}
+function setMode(m,manual=true){
+ mode=m;buttons.forEach((b,i)=>b.classList.toggle('active',i===m))
+ if(manual){crackProgress=m>=1?1:0;fillProgress=m===2?1:-1;if(design){
+  $('status').textContent=['I  /  THE PAPER BECOMES PORCELAIN','II  /  ONE ORIGINATING FRACTURE','III  /  BLACK INLAY'][m]
+  $('hint').textContent=[p.field,p.where,p.where+' · '+p.bad+' → '+p.fix][m]
+ }}dirty=true
+}
+function chapter(key,title,hint,completed=12,active=-1){
+ if(lastChapter===key)return;lastChapter=key
+ $('status').textContent=title;$('hint').textContent=hint
+ const el=$('encounters');el.className=completed<12||active>=0?'visible':''
+ el.setAttribute('aria-label',completed+' of 12 LOTS contributions introduced'+(active>=0?', LOT '+(active+1)+' shaping':''))
+ el.innerHTML=Array.from({length:12},(_,i)=>'<span class="'+(i===active?'current':i<completed?'done':'')+'" title="LOT '+(i+1)+' · '+(i===active?'shaping':i<completed?'introduced':'waiting')+'"></span>').join('')
+}
+function startStory(){
+ if(!design)return;storyStart=performance.now();pausedAt=null;storyElapsed=0;lastStoryFrame=-Infinity;lastChapter=''
+ $('play').textContent='Pause';$('storyline').hidden=false;setMode(0,false);applyCast(0);stepStory(0);dirty=true
+}
+function finishStory(m=2){
+ storyStart=null;pausedAt=null;$('play').textContent='Replay';$('storyline').hidden=true;$('encounters').className=''
+ if(design)applyCast(12);setMode(m);lastChapter='';dirty=true
+}
+function timeline(s){
+ if(s<CLAY_TIME)return {phase:'clay',cast:0,crack:-1,fill:-1,done:0}
+ if(s<FORM_END){let q=(s-CLAY_TIME)/LOT_TIME,i=Math.min(11,Math.floor(q));return {phase:'lot',cast:q,crack:-1,fill:-1,done:i,i}}
+ if(s<REST_END)return {phase:'cup',cast:12,crack:-1,fill:-1,done:12}
+ if(s<CRACK_END)return {phase:'crack',cast:12,crack:cl((s-REST_END)/(CRACK_END-REST_END)),fill:-1,done:12}
+ if(s<CRACK_END+1.25)return {phase:'open',cast:12,crack:1,fill:-1,done:12}
+ if(s<FILL_END)return {phase:'fill',cast:12,crack:1,fill:cl((s-CRACK_END-1.25)/(FILL_END-CRACK_END-1.25)),done:12}
+ return {phase:'finished',cast:12,crack:1,fill:1,done:12}
+}
+function stepStory(s){
+ storyElapsed=s;let state=timeline(s);applyCast(state.cast);crackProgress=state.crack;fillProgress=state.fill
+ const bar=$('storyline').firstElementChild;if(bar)bar.style.width=(cl(s/STORY_END)*100)+'%'
+ if(state.phase==='clay'){setMode(0,false);chapter('clay','I  /  THE PAPER BECOMES CLAY',p.field+' · 12 LOTS · 12 Langlands inputs',0)}
+ else if(state.phase==='lot'){let i=state.i,a=data.encounters[i];setMode(0,false);chapter('LOT'+i,'LOT '+String(i+1).padStart(2,'0')+' / 12  ·  '+contributions[i].toUpperCase(),names[a.rule]+' · signal '+a.signal+(a.glyphs?.length?' · '+a.glyphs.length+' executed glyphs':''),i,i)}
+ else if(state.phase==='cup'){setMode(0,false);chapter('cup','I  /  THE CUP IS FORMED','12 encounter outputs woven into one porcelain body')}
+ else if(state.phase==='crack'||state.phase==='open'){setMode(1,false);chapter('crack','II  /  THE FAULT SPREADS',p.where+' · '+p.bad+' → '+p.fix)}
+ else if(state.phase==='fill'){setMode(2,false);chapter('fill','III  /  BLACK FILLS THE FRACTURE','The same fault, traced in black · no growth')}
+ else {setMode(2,false);chapter('finished','III  /  BLACK INLAY',p.where+' · '+p.bad+' → '+p.fix)}
+ dirty=true
+}
 function framing(W,H){
  let ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch),loX=Infinity,loY=Infinity,hiX=-Infinity,hiY=-Infinity
  for(let v of design.fitPoints){let x=ca*v[0]+sa*v[2],z=-sa*v[0]+ca*v[2],y=cp*v[1]-sp*z;loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y)}
@@ -246,7 +343,7 @@ function render(){if(!gl){renderSoft();return;}let W=cv.clientWidth,H=cv.clientH
  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
  gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!design)return
  let {aspect,scale,panX,panY}=framing(W,H)
- gl.useProgram(program);gl.uniform2f(loc.uAngle,yaw,pitch);gl.uniform2f(loc.uScale,scale/aspect,scale);gl.uniform2f(loc.uPan,panX,panY);gl.uniform1f(loc.uMode,mode);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.uniform1i(loc.uMask,0)
+ gl.useProgram(program);gl.uniform2f(loc.uAngle,yaw,pitch);gl.uniform2f(loc.uScale,scale/aspect,scale);gl.uniform2f(loc.uPan,panX,panY);gl.uniform1f(loc.uMode,mode);gl.uniform2f(loc.uProgress,crackProgress,fillProgress);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.uniform1i(loc.uMask,0)
  for(let o of parts){gl.uniform1f(loc.uMasked,o.masked);gl.bindBuffer(gl.ARRAY_BUFFER,o.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.i);for(let [k,n,off] of [['aPos',3,0],['aNorm',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],n,gl.FLOAT,false,32,off)}gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_SHORT,0)}
 }
 // Portable software triangle rasterizer. Same geometry, normals, UV mask and
@@ -254,7 +351,7 @@ function render(){if(!gl){renderSoft();return;}let W=cv.clientWidth,H=cv.clientH
 let depthBuffer=null,imageBuffer=null
 function renderSoft(){
  if(!soft)return
- let CW=cv.clientWidth,CH=cv.clientHeight,d=Math.min(1.4,900/Math.max(CW,CH)),W=Math.max(1,Math.round(CW*d)),H=Math.max(1,Math.round(CH*d))
+ let CW=cv.clientWidth,CH=cv.clientHeight,d=Math.min(1.4,(storyStart!==null&&pausedAt===null?700:900)/Math.max(CW,CH)),W=Math.max(1,Math.round(CW*d)),H=Math.max(1,Math.round(CH*d))
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;imageBuffer=null}
  if(!design){soft.clearRect(0,0,W,H);return}
  if(!imageBuffer){imageBuffer=soft.createImageData(W,H);depthBuffer=new Float32Array(W*H)}
@@ -264,7 +361,7 @@ function renderSoft(){
  const L=unit([-.45,.68,.86]),B=unit([.9,-.26,.55]),Q=unit(add(L,[0,0,1]))
  function transform(x,y,z){let a=ca*x+sa*z,b=-sa*x+ca*z;return [a,cp*y-sp*b,sp*y+cp*b]}
  for(let o of parts){
-  const v=o.vertices,ind=o.indices,P=new Float32Array(v.length),masked=o.masked&&(mode===1||(mode===2&&o.masked===1))
+  const v=o.vertices,ind=o.indices,P=new Float32Array(v.length),masked=o.masked&&mode>0
   for(let i=0;i<v.length;i+=8){
    let a=transform(v[i],v[i+1],v[i+2]),n=transform(v[i+3],v[i+4],v[i+5])
    P[i]=(a[0]*scale/aspect+panX+1)*W*.5;P[i+1]=(1-a[1]*scale-panY)*H*.5;P[i+2]=a[2]
@@ -287,9 +384,11 @@ function renderSoft(){
       let u=wa*P[a+6]+wb*P[b+6]+wc*P[c+6],vv=wa*P[a+7]+wb*P[b+7]+wc*P[c+7],mx=(u-Math.floor(u))*maskW-.5,my=(1-cl(vv))*(maskH-1),ix=Math.floor(mx),iy=Math.floor(my),f=mx-ix,g=my-iy
       let xx=(ix+maskW)%maskW,xx2=(xx+1)%maskW,yy2=Math.min(maskH-1,iy+1),m00=maskPixels[(iy*maskW+xx)*4],m10=maskPixels[(iy*maskW+xx2)*4],m01=maskPixels[(yy2*maskW+xx)*4],m11=maskPixels[(yy2*maskW+xx2)*4]
       let m=(mix(m00,m10,f)*(1-g)+mix(m01,m11,f)*g)/255
-      if(mode===1&&o.masked===1&&m>.43)continue
-      if(mode===1&&o.masked===2)ink=.7*m
-      if(mode===2){let q=cl((m-.2)/.6);ink=q*q*(3-2*q)}
+      let t00=maskPixels[(iy*maskW+xx)*4+1],t10=maskPixels[(iy*maskW+xx2)*4+1],t01=maskPixels[(yy2*maskW+xx)*4+1],t11=maskPixels[(yy2*maskW+xx2)*4+1]
+      let arrival=(mix(t00,t10,f)*(1-g)+mix(t01,t11,f)*g)/255,cracked=arrival<=crackProgress,filled=mode===2&&arrival<=fillProgress
+      if(cracked&&!filled&&o.masked===1&&m>.43)continue
+      if(cracked&&!filled&&o.masked===2)ink=.7*m
+      if(filled&&o.masked===1){let q=cl((m-.2)/.6);ink=q*q*(3-2*q)}
      }
      let nx=sign*(wa*P[a+3]+wb*P[b+3]+wc*P[c+3]),ny=sign*(wa*P[a+4]+wb*P[b+4]+wc*P[c+4]),nz=sign*(wa*P[a+5]+wb*P[b+5]+wc*P[c+5]),nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl
      let diffuse=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),bounce=Math.max(0,nx*B[0]+ny*B[1]+nz*B[2]),gloss=Math.max(0,nx*Q[0]+ny*Q[1]+nz*Q[2])**42,rim=(1-Math.max(0,nz))**3
@@ -302,18 +401,30 @@ function renderSoft(){
  }
  soft.putImageData(imageBuffer,0,0)
 }
-function tick(t){let dt=Math.min(.08,(t-last)/1000);last=t;if(spin&&design){yaw+=dt*.36;dirty=true}if(reveal){let s=(t-reveal)/1000;let m=s<2?0:s<4?1:2;if(m!==mode)setMode(m);if(s>4){reveal=0;$('play').textContent='Reveal'}}if(dirty){render();dirty=false}requestAnimationFrame(tick)}
+function tick(t){
+ let dt=Math.min(.08,(t-last)/1000);last=t;if(spin&&design){yaw+=dt*.36;dirty=true}
+ if(storyStart!==null&&pausedAt===null&&t-lastStoryFrame>=(gl?28:85)){
+  let s=Math.max(0,(t-storyStart)/1000);lastStoryFrame=t
+  if(s>=STORY_END)finishStory(2);else stepStory(s)
+ }
+ if(dirty){render();dirty=false}requestAnimationFrame(tick)
+}
 const names=['Half sum · ρ','Real character','Complex character','Rotation','Holomorphic exponent','Conjugate exponent','Isobaric rank','Satake shift','Infinitesimal shift','Euler polynomial','Tensor products','Local power']
 const lines=[782,794,796,798,830,832,4050,4055,4058,4081,4083,4085]
 const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 $('evidence').onclick=()=>{
- if(!data||!design)return;spin=false;$('spin').textContent='Rotate'
- $('report').innerHTML='<h2>'+esc(p.field)+'</h2><p><a href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></p><p><b>'+esc(p.where)+'</b><br>Printed: '+esc(p.bad)+' · documented correction: '+esc(p.fix)+'<br><a href="'+p.notice+'" target="_blank" rel="noopener">Correction evidence ↗</a></p><h3>One fault, one inlay</h3><p>The vertical root ('+Math.round(design.root.v*100)+'% from the foot) preserves the earlier vase’s curated mapping of the documented location. Its angle is a deterministic hash of the paper, location and printed value. Recast changes the shape and branching, not the root. Every black branch descends from that single origin.</p><p>The porcelain form derives from the twelve inherited paper-band fingerprints and twelve LOTS47 encounters. The organic handle is a continuous part of the outer porcelain surface, joined through shared boundary vertices — not an added intersecting solid. The vessel geometry, fracture and black-inlay rules are artistic mappings supplied by the artist/programmer. The black layer is flush with the rendered surface; this is a digital design, not a manufacturing or whole-paper proof.</p><h3>12 LOTS · '+data.glyphs.length+'/47 distinct executed glyphs</h3><table><tr><th>LOT</th><th>Langlands input</th><th>Signal</th></tr>'+data.encounters.map((a,i)=>'<tr><td>'+a.lot+'</td><td><a target="_blank" rel="noopener" href="'+source+lines[a.rule]+'">'+names[a.rule]+'</a></td><td>'+a.signal+'</td></tr>').join('')+'</table><p>Seed '+seed+'</p>'
+ if(!data||!design)return;spin=false;$('spin').textContent='Rotate';if(storyStart!==null&&pausedAt===null){pausedAt=performance.now();$('play').textContent='Resume';dirty=true}
+ $('report').innerHTML='<h2>'+esc(p.field)+'</h2><p><a href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></p><p><b>'+esc(p.where)+'</b><br>Printed: '+esc(p.bad)+' · documented correction: '+esc(p.fix)+'<br><a href="'+p.notice+'" target="_blank" rel="noopener">Correction evidence ↗</a></p><h3>One fault, one inlay</h3><p>The vertical root ('+Math.round(design.root.v*100)+'% from the foot) preserves the earlier vase’s curated mapping of the documented location. Its angle is a deterministic hash of the paper, location and printed value. Recast changes the shape and branching, not the root. Every black branch descends from that single origin.</p><p>The porcelain form derives from the twelve inherited paper-band fingerprints and twelve LOTS47 encounters. The organic handle is a continuous part of the outer porcelain surface, joined through shared boundary vertices — not an added intersecting solid. The vessel geometry, fracture and black-inlay rules are artistic mappings supplied by the artist/programmer. The performance replays the actual synchronous encounter outputs in twelve sequential visual contributions. Neutral input values are replaced with each LOT’s real output, with intermediate clay checkpoints interpolated on the same mesh. The timing, deformation and material rules are designed, not autonomously discovered. The crack and fill both follow the same root-connected travel-time field. The black layer is flush with the rendered surface; this is a digital design, not a manufacturing or whole-paper proof.</p><h3>12 LOTS · '+data.glyphs.length+'/47 distinct executed glyphs</h3><table><tr><th>LOT</th><th>Langlands input</th><th>Signal</th><th>Shaping</th><th>Glyphs</th></tr>'+data.encounters.map((a,i)=>'<tr><td>'+a.lot+'</td><td><a target="_blank" rel="noopener" href="'+source+lines[a.rule]+'">'+names[a.rule]+'</a></td><td>'+a.signal+'</td><td>'+contributions[i]+'</td><td>'+(a.glyphs?.length??'—')+'</td></tr>').join('')+'</table><p>Seed '+seed+'</p>'
  $('info').showModal()
 }
-buttons.forEach((b,i)=>b.onclick=()=>{reveal=0;$('play').textContent='Reveal';setMode(i)})
-$('play').onclick=()=>{if(reveal){reveal=0;setMode(2);$('play').textContent='Reveal'}else{reveal=performance.now();setMode(0);$('play').textContent='Finish'}}
+buttons.forEach((b,i)=>b.onclick=()=>{if(design)finishStory(i)})
+$('play').onclick=()=>{
+ if(!design)return
+ if(storyStart===null){startStory();return}
+ if(pausedAt===null){pausedAt=performance.now();$('play').textContent='Resume';dirty=true}
+ else {storyStart+=performance.now()-pausedAt;pausedAt=null;lastStoryFrame=-Infinity;$('play').textContent='Pause';dirty=true}
+}
 $('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
 $('fit').onclick=fit;$('fresh').onclick=()=>fresh(index);$('paper').onchange=e=>location.hash=e.target.selectedIndex+'-'+seed
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Copy link',location.href)}}
