@@ -1,0 +1,191 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>A Bench for Three · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>A Bench for Three</h1>
+<output id=status>OPENING THE ROOM</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
+<nav><button id=auto class=on>Pause</button><button id=first>First</button><button id=pressure>Pressure</button><button id=lab>Test ＋</button></nav>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=replay>Replay</button><button id=fresh>New bench</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<script src="create.js"></script><script src="tree12.js"></script><script>(()=>{
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const cl=x=>min(1,max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+let data,age,last=0,yaw,pitch,zoom,dx,dy,spin=false,see=false,orbit=true,t=-1,res,seed
+function reset(){yaw=-.55;pitch=.34;zoom=1;dx=dy=0}
+let gen,historyLog,clock,viewing,auto,learn,latest,original,prev,blend
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
+function params(g,j){
+ let u=max(0,min(11,(j+.5)/4-.5)),i=Math.floor(u)
+ return g[i].map((x,k)=>x+(g[min(11,i+1)][k]-x)*ease(u-i))
+}
+function seat(p,u){
+ return p[0]+p[1]*(u-.5)+p[2]*cos(T*u)+p[3]*sin(T*u)-32*u**10
+}
+let trials=[]
+for(let pos of [8,24,40])for(let m of [55,75,95]){
+ let nodes=[]
+ for(let j=pos-7;j<pos+7;j++)for(let k=0;k<16;k++){
+ let x=abs((j+.5-pos)*37.5)/(155+.85*m),u=(k+.5)/16
+ if(x*x+((u-.36)/.49)**2<1||x<.76&&u>.34&&u<m*.002+.78)
+ nodes.push([j,k,43*(x-.37)**2+54*(u-.31)**2+12*max(0,u-.48)])
+ }
+ trials.push({nodes,m,pos})
+}
+function evaluate(g){
+ let ribs=arr(48,j=>params(g,j)),surface=ribs.map(p=>arr(16,k=>seat(p,(k+.5)/16)))
+ let map=arr(48,()=>arr(16,()=>0))
+ let peaks=trials.map(({nodes,m})=>{
+ let d=nodes.map(([j,k,y])=>surface[j][k]-y),lo=180,hi=550
+ for(let n=0;n<21;n++){
+ let mid=(lo+hi)/2,sum=0
+ for(let z of d)sum+=max(0,z-mid)
+ if(sum*.42*.032*28<m*9.81*.75)hi=mid;else lo=mid
+ }
+ let peak=0
+ nodes.forEach(([j,k],i)=>{let p=.42*max(0,d[i]-lo);peak=max(p,peak);map[j][k]=max(map[j][k],p)})
+ return peak
+ })
+ return {g,ribs,map,peaks,value:.6*mean(peaks)+.4*max(...peaks)}
+}
+function mode(v){auto=v;$('auto').disabled=gen===47;$('auto').textContent=v?'Pause':gen===47?'Complete':'Resume'}
+function start(){
+ gen=1;historyLog=[];clock=0;viewing=false;mode(true)
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html'
+ reset();age=0;t=-1;res=null
+ let deck=Deal12.order(seed),glyphs=new Set()
+ let people=seed.match(/../g).map((s,i)=>{let a=artist(parseInt(s,16),i);a.tape=bootstrap(a);a.mail=a.memory;return a})
+ function propose(n){
+ let mail=people.map(a=>a.mail)
+ return people.map((a,i)=>{
+ let l=mail[(i+11)%12],r=mail[(i+1)%12],w=Deal12.pulse(deck[i],a.memory,l,r)
+ let run=execute(a.tape,[a.memory,l,r,Math.round(127*(w+1)),a.loss??60,a.load??30,n,a.mail])
+ for(let s of run.steps)for(let o of s.path)glyphs.add(language.names[o.g])
+ let v=run.r.map(x=>x/255)
+ a.tape=run.next;a.mail=run.stream.at(-1);a.memory=crossWord(a.memory,run.r[3])
+ return [400+70*v[0]+10*w,80*(v[1]-.5),38*(v[2]-.4),34*(v[3]-.5),210+290*v[4],60+165*v[5],v[6]]
+ })
+ }
+ propose(0)
+ original=prev=latest=evaluate(propose(1));blend=1
+ data={deck,glyphs:glyphs.size}
+ learn=()=>{
+ people.forEach((a,i)=>{
+ let loads=latest.map.slice(i*4,i*4+4).flat()
+ a.loss=min(255,Math.round(max(...loads)*9));a.load=16*(loads.indexOf(max(...loads))%16)
+ a.memory=crossWord(a.memory,a.loss^a.load)
+ })
+ prev=latest
+ let next=propose(gen+1),winner=-1
+ next.forEach((v,i)=>{
+ let g=prev.g.slice();g[i]=v.map((x,k)=>prev.g[i][k]+(x-prev.g[i][k])*(gen<16?1:gen<32?.55:.25))
+ let trial=evaluate(g)
+ if(trial.value<latest.value){latest=trial;winner=i}
+ })
+ historyLog.push(winner);data.glyphs=glyphs.size;gen++;blend=0
+ if(gen===47)mode(false)
+ }
+}
+$('first').onclick=()=>{mode(false);viewing=!viewing;age=6;blend=1}
+$('auto').onclick=()=>{viewing=false;mode(!auto)}
+$('pressure').onclick=()=>{
+ $('pressure').classList.toggle('on',see=!see)
+ if(see){pitch=1.19;yaw=0;spin=false;$('spin').textContent='Rotate'}else reset()
+}
+$('lab').onclick=()=>{
+ article.innerHTML='<h2>Nine sitting tests</h2><p>Three simplified body shapes weighing 55, 75 and 95 kg each try all three positions. Darker patches show higher peak contact pressure across these tests, saturating at 20 kPa.</p><table><tr><th>Place · kg</th><th>First kPa</th><th>Latest kPa</th></tr>'+trials.map(({m,pos},i)=>'<tr><td>'+(['Left','Centre','Right'][Math.floor(i/3)])+' · '+m+'</td><td>'+original.peaks[i].toFixed(2)+'</td><td>'+latest.peaks[i].toFixed(2)+'</td></tr>').join('')+'</table><p>'+historyLog.filter(i=>i>=0).length+' revisions retained from '+historyLog.length*12+' proposals. Each LOT remembers its local peak and where it occurred. The room keeps the best reduction in a score combining 60% mean and 40% worst peak. Individual tests may worsen.</p><p>Each seat strip is 32 mm wide, sampled every 28 mm. Independent springs at an assumed 0.42 kPa/mm support 75% of body weight. We solve for vertical equilibrium. The seat contours affect the score. Backrests and bases are artistic extensions.</p><p>Illustrative pressure model only. No human comfort trials, structural checks, posture or long-term effects. <a href="https://www.mdpi.com/2076-3417/14/17/7753" target="_blank">Background on seating comfort</a></p>'
+ dialog.showModal()
+}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+$('notes').onclick=()=>{
+ article.innerHTML='<h2>Twelve sections</h2><p>Each LOT reads its neighbours and one numerical interpretation of a Lean definition. Its glyph program proposes seat height, slope, curvature, back height, sweep and base profile. The room sets the strip layout and scoring rule.</p>'+data.deck.map((k,i)=>{let [line,name,f]=rules[k];return '<p>'+(i+1)+' · <a target="_blank" rel="noopener" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+line+'">'+name+'</a>　'+f+'</p>'}).join('')+'<p>'+data.glyphs+' distinct glyphs used so far.</p>'
+ dialog.showModal()
+}
+$('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh;$('replay').onclick=start
+let pts=new Map(),origin
+canvas.style.touchAction='none'
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);origin=pts.size===1?e:null}
+canvas.onpointermove=e=>{
+ let p=pts.get(e.pointerId);if(!p)return
+ let x=e.clientX-p.clientX,y=e.clientY-p.clientY
+ if(pts.size===2){
+ let q=[...pts.values()].find(v=>v!==p),dist=v=>Math.max(1,Math.hypot(q.clientX-v.clientX,q.clientY-v.clientY))
+ zoom=Math.max(.25,Math.min(10,zoom*dist(e)/dist(p)));dx+=x/2;dy+=y/2
+ }else if(orbit){yaw-=x*.012;if(t<0)pitch+=y*.012}
+ pts.set(e.pointerId,e)
+}
+canvas.onpointercancel=e=>{pts.delete(e.pointerId);origin=null}
+canvas.onpointerup=canvas.onpointercancel
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(10,zoom*Math.exp(-e.deltaY*.002)))}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ let s=min(W/2150,H/1610)*zoom,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.lineJoin='round'
+ let list=[],r=viewing?original:latest
+ for(let z of [-155,125]){let x=-900+1800*cl(age/2.55);face([proj(-900,306,z),proj(x,306,z),proj(x,329,z),proj(-900,329,z)],"#111")}
+ function proj(x,y,z){let l=x*sy+z*cy;return [x*cy-z*sy,l*sp-(y-440)*cp,l*cp+(y-440)*sp]}
+ function face(q,ink,w=.65){
+ list.push([mean(q.map(a=>a[2])),q,ink,w])
+ }
+ for(let j=0;j<48;j++){
+ let x=(j-23.5)*37.5,p=r.ribs[j].map((v,k)=>v+(prev.ribs[j][k]-v)*(viewing?0:1-ease(blend)))
+ let a=cl((age-j*.052)/2.4),path=[]
+ if(!a)continue
+ for(let k=0;k<=16;k++)path.push([seat(p,k/16),448*k/16-224])
+ let y=seat(p,1),foot=150+65*p[6],lift=max(0,285*(sin(PI*(j+.5)/16)**2)-5)
+ function curve(h,z,Y,Z,n){
+ let [a,b]=path.at(-1)
+ for(let k=1;k<=n;k++){let u=k/n,v=1-u;path.push([a*v*v+2*h*v*u+Y*u*u,b*v*v+2*z*v*u+Z*u*u])}
+ }
+ curve(y-5,272,y-65,248,5)
+ curve(lift+15,foot-115,lift,foot,5)
+ curve(lift-2,0,lift,-185,4)
+ curve(lift,-285,400,-285,5)
+ curve(520,-285,440+p[4],-230-p[5],7)
+ curve(480+p[4],-220-p[5],435+p[4],-180-p[5],4)
+ curve(550,-240,seat(p,0)+48,-230,7)
+ curve(seat(p,0),-230,seat(p,0),-224,3)
+ let rows=path.map(([y,z])=>[proj(x-16,y,z),proj(x+16,y,z)])
+ for(let k=1;k<rows.length&&k<=Math.ceil((rows.length-1)*a);k++){
+ let [l,b]=rows[k-1],[e,f]=rows[k],shade=see&&k<=16?255-245*cl(r.map[j][k-1]/20):k<=16?250:237
+ face([l,b,f,e],'rgb('+[shade,shade,shade]+')',k<=16?.48:.68)
+ }
+ }
+ for(let [,q,ink,w] of list.sort((a,b)=>a[0]-b[0])){
+ c.beginPath();for(let p of q)c.lineTo(p[0],p[1]);c.closePath();c.fillStyle=ink;c.fill();c.lineWidth=w/s;c.strokeStyle='#111';c.stroke()
+ }
+ $('status').textContent=age<5?'I　/　48 RIBBONS':(viewing?'FIRST':gen===47?'COMPLETE':auto?'EVOLVING':'PAUSED')+'　/　GEN '+(viewing?1:gen)+' OF 47'
+ $('stats').textContent='Pressure score　'+original.value.toFixed(1)+' → '+r.value.toFixed(1)+' kPa'
+ $('help').textContent=see?'Darker areas carry more pressure · Drag to turn':'Lower is better · Drag to turn · Pinch to zoom'
+ $('first').textContent=viewing?'Latest':'First'
+}
+function tick(now){
+ requestAnimationFrame(tick);if(now-last<32)return
+ let dt=min(.1,(now-last)/1000);last=now
+ if(!data||dialog.open)return
+ age+=dt;blend=cl(blend+dt*2.5);if(spin)yaw+=dt*.47
+ if(auto&&age>5){clock+=dt;if(clock>.6){clock=0;learn()}}
+ draw()
+}
+onhashchange=start;start();requestAnimationFrame(tick)
+})()</script></html>
