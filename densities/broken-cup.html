@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:#161616;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) clamp(10px,3vw,36px) max(10px,env(safe-area-inset-bottom));font:14px Arial,sans-serif}header,footer,nav{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between}button,a,select{font:inherit;color:inherit;background:transparent;border:0;padding:10px 8px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #444}header button,header a{font-size:10px;letter-spacing:.09em;text-transform:uppercase}select{max-width:45vw;border-bottom:1px solid #bbb}h1{text-align:center;font:normal clamp(25px,4.6vw,45px) Georgia;letter-spacing:-.035em;margin:5px 0 3px}small,output{font:10px monospace;text-align:center;letter-spacing:.1em;display:block;color:#555}main{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#fff 25%,#f8f8f8 100%);margin:8px 0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#guide{position:absolute;top:8px;right:8px;pointer-events:none;font:10px monospace;color:#666}#status{min-height:13px}nav{margin:6px 0}nav button{border-radius:24px;border:1px solid #ddd;padding:9px 14px;font-size:12px}.active,.primary{color:white;background:#151515;border-radius:24px;border:1px solid #151515}.primary{padding:10px 16px}footer{gap:7px}footer button{font-size:12px}dialog{width:min(570px,94vw);max-height:84dvh;overflow:auto;border:1px solid #bbb;padding:20px;line-height:1.55}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}dialog h2,dialog h3{font-family:Georgia;font-weight:normal}table{font:11px monospace;border-collapse:collapse;width:100%;text-align:left}th,td{padding:5px;border-bottom:1px solid #ddd}#hint{font:13px Georgia;text-align:center;min-height:16px;color:#333;margin:2px 0 4px}@media(max-width:580px){body{padding-inline:6px}h1{font-size:28px}header a,header button{padding:8px 4px}footer button{font-size:11px;padding:9px 5px}nav button{padding:8px 11px}#hint{font-size:12px}header select{font-size:12px}}@media(max-height:500px){h1,small,#hint{display:none}nav{margin:1px}nav button,footer button{padding:6px}}
 </style></head><body>
 <header><a href="museum-autonomy.html">← Broken knowledge</a><select id="paper" aria-label="Choose paper"></select><button id="evidence">Paper +</button></header>
-<h1>Broken Knowledge</h1><small>PORCELAIN · BLACK INLAY · MARC CRAIG</small>
+<h1>Broken Knowledge</h1><small>ORGANIC PORCELAIN · BLACK INLAY · MARC CRAIG</small>
 <main><canvas aria-label="Interactive porcelain cup: drag to turn, pinch to zoom, two fingers to pan"></canvas><span id="guide">Drag · Pinch · Pan</span></main>
 <output id="status">READING THE PAPER</output><div id="hint"></div>
 <nav id="modes"><button data-mode="0">Cup</button><button data-mode="1">Fracture</button><button data-mode="2" class="active">Black inlay</button></nav>
@@ -22,16 +22,24 @@ let index,p,seed,job,data,design,parts=[],mode=2,yaw=0,pitch=.32,zoom=1,dx=0,dy=
 const rootFor=p=>({u:(hash(p.title+'|'+p.where+'|'+p.bad)%1000000)/1000000,v:p.y})
 function designCup(p,data,seed){
  let root=rootFor(p),F=(i,k=0)=>((data.clay[i%12][k%8]^data.encounters[i%12].values[(k+5)%24])&255)/255
- // Same paper-band data and glyph encounters as the vase; cup constraints
- // keep the lip open, the foot flat and the interior hollow.
- let h=1.25+F(0)*.68,R=.77+.22*F(1),foot=.67+.21*F(2),lip=.91+.18*F(3),belly=(F(4)-.24)*.26,curve=.65+F(5)*.95
- let oval=.025+.065*F(6),warp=.012+.032*F(7),twist=(F(8)-.5)*1.4,flutes=2+Math.floor(4*F(9)),lean=(F(10)-.5)*.12,wall=.078+.022*F(11)
- function radial(t,v){let u=v**curve,profile=mix(foot,lip,u)+belly*sin(PI*v);return R*profile*(1+oval*cos(2*t+twist*v)+warp*sin(flutes*t+twist*v)*sin(PI*v)**2)}
- function at(t,v,inside=false){
-  let r=radial(t,v)-(inside?wall:0),off=lean*v*v
-  return [r*cos(t)+off,h*(v-.5),r*sin(t)]
+ // Cast a vessel, not a template mug: independent paper-band outputs control
+ // the asymmetric swept profile, displaced axis, flowing rim and handle.
+ let h=1.10+.94*F(0),R=.73+.30*F(1),foot=.48+.32*F(2),lip=.70+.49*F(3),belly=.13+.53*F(4),curve=.52+1.22*F(5)
+ let peak=.22+.56*F(4,1),waist=(F(5,2)-.50)*.56,oval=.05+.13*F(6),warp=.035+.09*F(7),twist=(F(8)-.5)*3.8
+ let flutes=2+Math.floor(4*F(9)),phase=T*F(10,2),lean=(F(10)-.5)*.39,leanZ=(F(11,2)-.5)*.30,wall=.077+.027*F(11)
+ let lipWave=.065+.13*F(2,4),bias=.08+.14*F(3,5)
+ function radial(t,v){
+  let u=v**curve,envelope=sin(PI*v),bulge=belly*envelope*Math.exp(-(((v-peak)/(.32+.28*F(4,2)))**2))
+  let profile=mix(foot,lip,u)+bulge+waist*sin(T*v+.8)*envelope
+  let form=1+oval*cos(2*t+twist*v+phase)+warp*sin(flutes*t+twist*v+phase)*envelope**2+bias*sin(t+phase+twist*v)*envelope
+  return R*Math.max(.34,profile)*form
  }
- return {root,F,h,R,foot,lip,belly,curve,wall,radial,at,handleAngle:root.u*T-PI/2}
+ function at(t,v,inside=false){
+  let r=radial(t,v)-(inside?wall:0),x=lean*v*v+.075*R*sin(T*v+phase)*v,z=leanZ*v*v+.08*R*sin(PI*v+phase)*v
+  let wav=lipWave*(.75*sin(t+phase)+.25*sin(3*t-twist))*v**4
+  return [r*cos(t)+x,h*(v-.5)+wav,r*sin(t)+z]
+ }
+ return {root,F,h,R,foot,lip,belly,curve,wall,radial,at,handleAngle:root.u*T-PI/2,u0:(root.u+.5)%1}
 }
 // A single fault root, seeded by the actual paper, location and printed form.
 // The branching is deterministic from the encounter and the casting seed.
@@ -124,52 +132,121 @@ function surface(fn,N,M,masked,orient=1,uv=(u,v)=>[u,v]){
  if(orient===1)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c)}
  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices),masked}
 }
-function geometry(d){
- let {h,R,wall,radial,at,handleAngle,F}=d,N=gl?144:96,M=gl?56:40,outer=(u,v)=>at(u*T,v)
- let inner=(u,v)=>at(u*T,.075+.925*v,true)
- let mesh=[surface(outer,N,M,1),surface(inner,N,M,2,-1,(u,v)=>[u,.075+.925*v])]
- // Round lip: joins the exterior and interior wall at the same coordinates.
- mesh.push(surface((u,v)=>{let a=outer(u,1),b=inner(u,1),t=PI*v,mid=mul(add(a,b),.5);return add(add(mid,sub(a,b),.5*cos(t)),[0,1,0],wall*.5*sin(t))},N,12,1,1,(u,v)=>[u,1]))
- // Flat outer and inner floors, visible from above or below.
- mesh.push(surface((u,v)=>{let a=outer(u,0);return [a[0]*v,a[1],a[2]*v]},N,8,0,1))
- mesh.push(surface((u,v)=>{let a=inner(u,0);return [a[0]*v,a[1]-.035*(1-v*v),a[2]*v]},N,10,0,-1))
- // Sculpted D-shaped ceramic handle with a variable cross-section.
- let ra=[cos(handleAngle),0,sin(handleAngle)],ta=[-sin(handleAngle),0,cos(handleAngle)],top=.77+.055*F(2,3),bottom=.18+.045*F(5,2)
- let a=add(at(handleAngle,top),ra,-wall*.4),b=add(at(handleAngle,bottom),ra,-wall*.4),reach=R*(.75+.33*F(6,4))
- let c=add(add(a,ra,reach*1.32),[0,1,0],h*.22),e=add(add(b,ra,reach*1.30),[0,1,0],-h*.13)
- function path(t){let s=1-t;return add(add(mul(a,s*s*s),c,3*s*s*t),add(mul(e,3*s*t*t),b,t*t*t))}
- let handle=(u,v)=>{
-  let q=path(v),k=unit(sub(path(Math.min(1,v+.001)),path(Math.max(0,v-.001)))),n=unit(cross(k,ta)),angle=u*T
-  let r=R*(.098+.037*F(7,5))*(.79+.21*sin(PI*v)+.13*cos(T*v))
-  return add(add(q,n,r*cos(angle)),ta,r*(.85+.22*F(9,1))*sin(angle))
+/* One connected indexed outer surface. Two open patches in the cup wall
+   are joined by a swept, filleted handle, reusing BOTH boundary vertex
+   rings. No separate handle or intersecting solid is placed on the cup. */
+function integratedOuter(d,N,M){
+ const {h,R,F,at,u0,handleAngle}=d,vertices=[],indices=[]
+ const hw=Math.max(3,Math.round(N*(.024+.009*F(6,4)))),hh=Math.max(3,Math.round(M*(.048+.018*F(7,3))))
+ const ic=N/4,jt=Math.round(M*(.69+.09*F(2,3))),jb=Math.round(M*(.22+.07*F(5,2)))
+ const patches=[jt,jb],ix=(i,j)=>j*(N+1)+i
+ function warpUV(i,j){
+  let u=i/N,v=j/M
+  for(let row of patches){
+   let x=(i-ic)/hw,y=(j-row)/hh,m=Math.max(Math.abs(x),Math.abs(y)),r=Math.hypot(x,y)
+   if(m<=1.85&&r>1e-7){let f=1-cl((m-1)/.85),s=m/r;u+=f*(s-1)*x*hw/N;v+=f*(s-1)*y*hh/M}
+  }
+  return [u0+u,v]
  }
- mesh.push(surface(handle,gl?44:28,gl?64:44,0))
+ const point=i=>vertices.slice(i*8,i*8+3)
+ const uv=i=>vertices.slice(i*8+6,i*8+8)
+ const put=(p,u,v)=>{let i=vertices.length/8;vertices.push(...p,0,0,0,u,v);return i}
+ for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){let [u,v]=warpUV(i,j);put(at(u*T,v),u,v)}
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){
+  if(i>=ic-hw&&i<ic+hw&&patches.some(row=>j>=row-hh&&j<row+hh))continue
+  let a=ix(i,j),b=a+1,c=a+N+1,e=c+1;indices.push(a,c,b,b,c,e)
+ }
+ const offsets=[]
+ for(let x=-hw;x<hw;x++)offsets.push([x,-hh])
+ for(let y=-hh;y<hh;y++)offsets.push([hw,y])
+ for(let x=hw;x>-hw;x--)offsets.push([x,hh])
+ for(let y=hh;y>-hh;y--)offsets.push([-hw,y])
+ const top=offsets.map(([x,y])=>ix(ic+x,jt+y)),bottom=offsets.map(([x,y])=>ix(ic+x,jb-y))
+ const centroid=ring=>mul(ring.reduce((s,i)=>add(s,point(i)),[0,0,0]),1/ring.length),a=centroid(top),b=centroid(bottom)
+ const ra=[cos(handleAngle),0,sin(handleAngle)],ta=[-sin(handleAngle),0,cos(handleAngle)],up=[0,1,0]
+ let reach=R*(.69+.70*F(6,4)),flair=(F(9,3)-.5)*R*.72
+ let c=add(add(add(a,ra,reach*1.28),up,h*(.08+.26*F(8,3))),ta,flair)
+ let e=add(add(add(b,ra,reach*1.33),up,-h*(.06+.20*F(9,4))),ta,-flair*.62)
+ function path(t){let s=1-t;return add(add(mul(a,s*s*s),c,3*s*s*t),add(mul(e,3*s*t*t),b,t*t*t))}
+ function radius(ring,center,axis){return Math.max(.045,...ring.map(i=>Math.abs(dot(sub(point(i),center),axis))))}
+ let sideA=radius(top,a,ta),sideB=radius(bottom,b,ta),riseA=radius(top,a,up),riseB=radius(bottom,b,up)
+ const J=gl?56:44,K=top.length
+ let rings=[top]
+ for(let j=1;j<J;j++){
+  let t=j/J,s=t*t*(3-2*t),center=path(s),k=unit(sub(path(Math.min(1,s+.001)),path(Math.max(0,s-.001))))
+  let side=unit(sub(ta,mul(k,dot(ta,k)))),rise=unit(cross(side,k))
+  let taper=1-(.36+.28*F(7,5))*sin(PI*t)**.78,tw=(F(8,5)-.5)*2.25*sin(PI*t),rib=1+.11*sin(T*t+T*F(11,4))*sin(PI*t)
+  let sx=mix(sideA,sideB,t)*taper*1.07* rib,sy=mix(riseA,riseB,t)*taper*(.72+.54*F(9,1))*rib
+  let ring=[]
+  for(let i=0;i<K;i++){
+   let [x,y]=offsets[i],theta=Math.atan2(y/hh,x/hw)+tw
+   let ideal=add(mul(side,sx*cos(theta)),rise,sy*sin(theta))
+   let wa=Math.max(0,1-t/.19)**2,wb=Math.max(0,1-(1-t)/.19)**2
+   let va=mul(sub(point(top[i]),a),taper),vb=mul(sub(point(bottom[i]),b),taper)
+   let delta=add(add(mul(ideal,1-wa-wb),va,wa),vb,wb)
+   let [u1,v1]=uv(top[i]),[u2,v2]=uv(bottom[i])
+   ring.push(put(add(center,delta),mix(u1,u2,t),mix(v1,v2,t)))
+  }
+  rings.push(ring)
+ }
+ rings.push(bottom)
+ for(let j=0;j<J;j++)for(let i=0;i<K;i++){
+  let n=(i+1)%K,a=rings[j][i],b=rings[j][n],c=rings[j+1][i],e=rings[j+1][n]
+  indices.push(a,c,b,b,c,e)
+ }
+ // Area-weighted normals share both welds. Also join lighting at UV seam.
+ let normals=new Float64Array(vertices.length/8*3)
+ for(let t=0;t<indices.length;t+=3){
+  let a=indices[t],b=indices[t+1],c=indices[t+2],n=cross(sub(point(b),point(a)),sub(point(c),point(a)))
+  for(let i of [a,b,c])for(let k=0;k<3;k++)normals[i*3+k]+=n[k]
+ }
+ for(let j=0;j<=M;j++){let a=ix(0,j),b=ix(N,j);for(let k=0;k<3;k++){let s=normals[a*3+k]+normals[b*3+k];normals[a*3+k]=normals[b*3+k]=s}}
+ for(let i=0;i<vertices.length/8;i++){let n=unit(Array.from(normals.slice(i*3,i*3+3)));for(let k=0;k<3;k++)vertices[i*8+3+k]=n[k]}
+ return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices),masked:1,welds:[top,bottom],bodyVertexCount:(N+1)*(M+1),tubeRings:J}
+}
+function geometry(d){
+ let {h,R,wall,at,u0}=d,N=gl?144:96,M=gl?64:48
+ const outer=(u,v)=>at((u0+u)*T,v),inner=(u,v)=>at((u0+u)*T,.075+.925*v,true)
+ let mesh=[integratedOuter(d,N,M),surface(inner,N,M,2,-1,(u,v)=>[u0+u,.075+.925*v])]
+ // Round lip joins the same organic exterior and interior.
+ mesh.push(surface((u,v)=>{let a=outer(u,1),b=inner(u,1),t=PI*v,mid=mul(add(a,b),.5);return add(add(mid,sub(a,b),.5*cos(t)),[0,1,0],wall*.5*sin(t))},N,12,1,1,(u,v)=>[u0+u,1]))
+ mesh.push(surface((u,v)=>{let a=outer(u,0);return [a[0]*v,a[1],a[2]*v]},N,8,0,1))
+ let floorCenter=mul(Array.from({length:48},(_,i)=>inner(i/48,0)).reduce((s,a)=>add(s,a),[0,0,0]),1/48)
+ mesh.push(surface((u,v)=>{let a=inner(u,0),p=add(floorCenter,sub(a,floorCenter),v);return add(p,[0,1,0],-.035*(1-v*v))},N,10,0,-1))
+ d.fitPoints=[]
+ for(let o of mesh)for(let i=0;i<o.vertices.length;i+=32)d.fitPoints.push([o.vertices[i],o.vertices[i+1],o.vertices[i+2]])
  return mesh
 }
 function installMesh(mesh){if(!gl){parts=mesh;return}for(let o of parts){gl.deleteBuffer(o.v);gl.deleteBuffer(o.i)}parts=mesh.map(o=>{
  let v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,o.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,o.indices,gl.STATIC_DRAW);return {v,i,n:o.indices.length,masked:o.masked}
  })}
 function fresh(n){location.hash=n+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
-function fit(){if(!design)return;yaw=design.root.u*T-PI/2;pitch=.34;zoom=1;dx=-.06;dy=0;dirty=true}
+function fit(){if(!design)return;yaw=design.root.u*T-PI/2;pitch=.34;zoom=1;dx=0;dy=0;dirty=true}
 function start(){
  let m=location.hash.match(/^#([0-9]|1[01])-([a-f0-9]{24})$/)
  if(!m)return fresh(0)
- index=+m[1];p=papers[index];seed=m[2];$('paper').selectedIndex=index;data=null;design=null;reveal=0;setMode(2)
+ index=+m[1];p=papers[index];seed=m[2];$('paper').selectedIndex=index;data=null;design=null;reveal=0;setMode(0)
  $('status').textContent='READING THE PAPER';$('hint').textContent=p.where;$('evidence').disabled=true
  if(!gl&&!soft){$('status').textContent='No compatible 3D renderer';return}
  job?.terminate();let id=++runId;job=new Worker('cup-kiln.js')
  job.onmessage=ev=>{if(id!==runId)return;if(ev.data.error){$('status').textContent='Unable to form · Recast';$('hint').textContent=ev.data.error;return}
-  try{data=ev.data;design=designCup(p,data,seed);design.trace=fracture(p,data,seed,design.root);installMesh(geometry(design));texture(makeMask(design.trace));fit();$('evidence').disabled=false;setMode(2);dirty=true}catch(e){$('status').textContent='Unable to form · Recast';$('hint').textContent=String(e)}
+  try{data=ev.data;design=designCup(p,data,seed);design.trace=fracture(p,data,seed,design.root);installMesh(geometry(design));texture(makeMask(design.trace));fit();$('evidence').disabled=false;setMode(0);reveal=performance.now();$('play').textContent='Finish';dirty=true}catch(e){$('status').textContent='Unable to form · Recast';$('hint').textContent=String(e)}
  }
  job.onerror=e=>{$('status').textContent='Unable to form · Recast';$('hint').textContent=e.message||'Worker error'}
  job.postMessage({seed,p})
 }
 function setMode(m){mode=m;buttons.forEach((b,i)=>b.classList.toggle('active',i===m));if(design){$('status').textContent=['I  /  THE PAPER BECOMES PORCELAIN','II  /  ONE ORIGINATING FRACTURE','III  /  BLACK INLAY'][m];$('hint').textContent=[p.field,p.where,p.where+' · '+p.bad+' → '+p.fix][m]}dirty=true}
+function framing(W,H){
+ let ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch),loX=Infinity,loY=Infinity,hiX=-Infinity,hiY=-Infinity
+ for(let v of design.fitPoints){let x=ca*v[0]+sa*v[2],z=-sa*v[0]+ca*v[2],y=cp*v[1]-sp*z;loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y)}
+ let aspect=W/H,scale=zoom*1.70/Math.max(hiY-loY,(hiX-loX)/aspect,.1)
+ return {aspect,scale,panX:dx-(loX+hiX)*.5*scale/aspect,panY:dy-(loY+hiY)*.5*scale}
+}
 function render(){if(!gl){renderSoft();return;}let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio);if(W<1||H<1)return
  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
  gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!design)return
- let aspect=W/H,maxWidth=design.R*3.15,scale=zoom*1.59/Math.max(design.h+.35,maxWidth/aspect)
- gl.useProgram(program);gl.uniform2f(loc.uAngle,yaw,pitch);gl.uniform2f(loc.uScale,scale/aspect,scale);gl.uniform2f(loc.uPan,dx,dy);gl.uniform1f(loc.uMode,mode);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.uniform1i(loc.uMask,0)
+ let {aspect,scale,panX,panY}=framing(W,H)
+ gl.useProgram(program);gl.uniform2f(loc.uAngle,yaw,pitch);gl.uniform2f(loc.uScale,scale/aspect,scale);gl.uniform2f(loc.uPan,panX,panY);gl.uniform1f(loc.uMode,mode);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.uniform1i(loc.uMask,0)
  for(let o of parts){gl.uniform1f(loc.uMasked,o.masked);gl.bindBuffer(gl.ARRAY_BUFFER,o.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.i);for(let [k,n,off] of [['aPos',3,0],['aNorm',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],n,gl.FLOAT,false,32,off)}gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_SHORT,0)}
 }
 // Portable software triangle rasterizer. Same geometry, normals, UV mask and
@@ -182,7 +259,7 @@ function renderSoft(){
  if(!design){soft.clearRect(0,0,W,H);return}
  if(!imageBuffer){imageBuffer=soft.createImageData(W,H);depthBuffer=new Float32Array(W*H)}
  let pixels=imageBuffer.data;pixels.fill(0);depthBuffer.fill(-Infinity)
- let aspect=W/H,scale=zoom*1.59/Math.max(design.h+.35,design.R*3.15/aspect)
+ let {aspect,scale,panX,panY}=framing(W,H)
  let ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch)
  const L=unit([-.45,.68,.86]),B=unit([.9,-.26,.55]),Q=unit(add(L,[0,0,1]))
  function transform(x,y,z){let a=ca*x+sa*z,b=-sa*x+ca*z;return [a,cp*y-sp*b,sp*y+cp*b]}
@@ -190,7 +267,7 @@ function renderSoft(){
   const v=o.vertices,ind=o.indices,P=new Float32Array(v.length),masked=o.masked&&(mode===1||(mode===2&&o.masked===1))
   for(let i=0;i<v.length;i+=8){
    let a=transform(v[i],v[i+1],v[i+2]),n=transform(v[i+3],v[i+4],v[i+5])
-   P[i]=(a[0]*scale/aspect+dx+1)*W*.5;P[i+1]=(1-a[1]*scale-dy)*H*.5;P[i+2]=a[2]
+   P[i]=(a[0]*scale/aspect+panX+1)*W*.5;P[i+1]=(1-a[1]*scale-panY)*H*.5;P[i+2]=a[2]
    P[i+3]=n[0];P[i+4]=n[1];P[i+5]=n[2];P[i+6]=v[i+6];P[i+7]=v[i+7]
   }
   for(let t=0;t<ind.length;t+=3){
@@ -232,7 +309,7 @@ const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 $('evidence').onclick=()=>{
  if(!data||!design)return;spin=false;$('spin').textContent='Rotate'
- $('report').innerHTML='<h2>'+esc(p.field)+'</h2><p><a href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></p><p><b>'+esc(p.where)+'</b><br>Printed: '+esc(p.bad)+' · documented correction: '+esc(p.fix)+'<br><a href="'+p.notice+'" target="_blank" rel="noopener">Correction evidence ↗</a></p><h3>One fault, one inlay</h3><p>The vertical root ('+Math.round(design.root.v*100)+'% from the foot) preserves the earlier vase’s curated mapping of the documented location. Its angle is a deterministic hash of the paper, location and printed value. Recast changes the shape and branching, not the root. Every black branch descends from that single origin.</p><p>The porcelain form derives from the twelve inherited paper-band fingerprints and twelve LOTS47 encounters. The handle, wall, rim, fracturing and black-inlay material rules are design constraints supplied by the artist/programmer. The black layer is flush with the rendered surface; this is a digital design, not a manufacturing or whole-paper proof.</p><h3>12 LOTS · '+data.glyphs.length+'/47 distinct executed glyphs</h3><table><tr><th>LOT</th><th>Langlands input</th><th>Signal</th></tr>'+data.encounters.map((a,i)=>'<tr><td>'+a.lot+'</td><td><a target="_blank" rel="noopener" href="'+source+lines[a.rule]+'">'+names[a.rule]+'</a></td><td>'+a.signal+'</td></tr>').join('')+'</table><p>Seed '+seed+'</p>'
+ $('report').innerHTML='<h2>'+esc(p.field)+'</h2><p><a href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></p><p><b>'+esc(p.where)+'</b><br>Printed: '+esc(p.bad)+' · documented correction: '+esc(p.fix)+'<br><a href="'+p.notice+'" target="_blank" rel="noopener">Correction evidence ↗</a></p><h3>One fault, one inlay</h3><p>The vertical root ('+Math.round(design.root.v*100)+'% from the foot) preserves the earlier vase’s curated mapping of the documented location. Its angle is a deterministic hash of the paper, location and printed value. Recast changes the shape and branching, not the root. Every black branch descends from that single origin.</p><p>The porcelain form derives from the twelve inherited paper-band fingerprints and twelve LOTS47 encounters. The organic handle is a continuous part of the outer porcelain surface, joined through shared boundary vertices — not an added intersecting solid. The vessel geometry, fracture and black-inlay rules are artistic mappings supplied by the artist/programmer. The black layer is flush with the rendered surface; this is a digital design, not a manufacturing or whole-paper proof.</p><h3>12 LOTS · '+data.glyphs.length+'/47 distinct executed glyphs</h3><table><tr><th>LOT</th><th>Langlands input</th><th>Signal</th></tr>'+data.encounters.map((a,i)=>'<tr><td>'+a.lot+'</td><td><a target="_blank" rel="noopener" href="'+source+lines[a.rule]+'">'+names[a.rule]+'</a></td><td>'+a.signal+'</td></tr>').join('')+'</table><p>Seed '+seed+'</p>'
  $('info').showModal()
 }
 buttons.forEach((b,i)=>b.onclick=()=>{reveal=0;$('play').textContent='Reveal';setMode(i)})
