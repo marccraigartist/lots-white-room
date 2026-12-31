@@ -1,0 +1,188 @@
+{
+  "status": "passed",
+  "runs": 10,
+  "glbChecks": 4,
+  "scope": "Geometry and room-route graph checks only; no certification or full collision/clearance or engineering analysis.",
+  "results": [
+    {
+      "seed": "bd74c47536d54dd0a8543fb9436b4148",
+      "rounds": 36,
+      "langlands": true,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        47,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 28700,
+      "planHash": "cef72e001ef2a026d33f7843494243f51cea9b0b93d451c3a3eba2b959344a9b"
+    },
+    {
+      "seed": "bd74c47536d54dd0a8543fb9436b4148",
+      "rounds": 36,
+      "langlands": false,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        46,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 28668,
+      "planHash": "a1891e7011777880b635a8bf884d23bc77b6a89a43355924d25ce8c7d77e7ba2"
+    },
+    {
+      "seed": "2ba21771b4c7ef9953705fe118a49aff",
+      "rounds": 48,
+      "langlands": true,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        40,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 28160,
+      "planHash": "0f1ef239a8bed9d26fdfeff6d217ad9b47b2975e1e6b6f06b9bfafcae5975c49"
+    },
+    {
+      "seed": "2ba21771b4c7ef9953705fe118a49aff",
+      "rounds": 48,
+      "langlands": false,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        52,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 29314,
+      "planHash": "6f57c2df0065321673fc82fe70c36b63ac45ca693bc02112c64a7a39ef0ea3e9"
+    },
+    {
+      "seed": "914fb046a90f3a5e8ea11776eb4d4110",
+      "rounds": 72,
+      "langlands": true,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        55,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 29122,
+      "planHash": "a548a9146e42c1bb0464c0b49d9506db9bcd07c18c3caedad590ecc389eff127"
+    },
+    {
+      "seed": "914fb046a90f3a5e8ea11776eb4d4110",
+      "rounds": 72,
+      "langlands": false,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        43,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 28360,
+      "planHash": "e09fe3bdb584bb3680370e92044eee5a550d8e5f952797a2e7849cc489d473d9"
+    },
+    {
+      "seed": "7f7bb67a1e60eec1b7df8297abefb08f",
+      "rounds": 100,
+      "langlands": true,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        76,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 30816,
+      "planHash": "50fc1d0a392348dd3140da86c15dcafabe2c0713b2453a0e7ef9fbd04e63c11e"
+    },
+    {
+      "seed": "7f7bb67a1e60eec1b7df8297abefb08f",
+      "rounds": 100,
+      "langlands": false,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        61,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 30008,
+      "planHash": "f4c02929107e2e6a54345d8fe65f66479b01c6bfe2e84c48b72f12d0c43b6d8d"
+    },
+    {
+      "seed": "464de38e4a1a828ad81e3bf32b4401f5",
+      "rounds": 72,
+      "langlands": true,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        50,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 29056,
+      "planHash": "f1eb9583af5395cbc80cf67aafde1c38f2c81373ff8d0536be5fd03aad050b4f"
+    },
+    {
+      "seed": "464de38e4a1a828ad81e3bf32b4401f5",
+      "rounds": 72,
+      "langlands": false,
+      "rooms": 12,
+      "ensuites": 4,
+      "levels": 4,
+      "stairs": [
+        62,
+        18,
+        18,
+        18
+      ],
+      "routes": 12,
+      "grafts": 12,
+      "triangles": 29766,
+      "planHash": "a329423880defcb9691958e828e7bb3d488ac5acfdb4575530373b5f205376c0"
+    }
+  ]
+}
