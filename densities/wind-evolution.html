@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Wind Trial · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#111;font:14px Arial,sans-serif}body{min-height:100dvh;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 4vw max(15px,env(safe-area-inset-bottom));max-width:1300px;margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{font:11px monospace;letter-spacing:.1em}a{color:inherit}header a{text-decoration:none}button,select{border:1px solid #bbb;border-radius:24px;background:#fff;color:#111;cursor:pointer;padding:11px 15px;font:inherit;touch-action:manipulation}button:hover{border-color:#111}button:disabled{opacity:.35;cursor:default}.on,#fresh{background:#111;color:white;border-color:#111}h1{font:clamp(29px,5vw,56px) Georgia,serif;letter-spacing:-.035em;margin:14px 0 4px;text-align:center}#sub{text-align:center;color:#555;font-size:12px;margin:0 0 10px}#stage{text-align:center;font:11px monospace;letter-spacing:.12em;min-height:18px}main{height:clamp(300px,53dvh,630px);position:relative;border-bottom:1px solid #ddd}canvas#scene{width:100%;height:100%;touch-action:none;cursor:grab;display:block}#legend{position:absolute;top:6px;left:2px;font:11px monospace;pointer-events:none;color:#555}#windtag{position:absolute;top:6px;right:2px;font:11px monospace;pointer-events:none}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}#metrics div{border-right:1px solid #ddd;padding:4px 8px;text-align:center}#metrics div:last-child{border:0}#metrics strong{font:clamp(19px,3.4vw,31px) Georgia;display:block;font-variant-numeric:tabular-nums}#metrics small{font:11px Arial;color:#555}nav{justify-content:center;margin:4px 0}input{accent-color:#111;min-width:0;flex:1}label{display:flex;align-items:center;gap:8px;font-size:12px;flex:1;min-width:150px}.sliders{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}.progress{height:3px;background:#eee;margin:9px 0}.progress div{height:3px;background:#111;transition:width .2s}#verdict{font:15px Georgia;text-align:center;margin:6px 0;min-height:18px}#chart{width:100%;height:90px;display:block}#details{font-size:11px;color:#555;text-align:center;margin:4px 0 12px}#timeline{flex:1}dialog{border:1px solid #111;border-radius:3px;width:min(760px,94vw);max-height:88dvh;padding:20px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffffff0}dialog h2{font:28px Georgia;margin:0 0 12px}dialog p{font-size:14px}table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;border-bottom:1px solid #ddd;text-align:left}th{font-weight:600}#close{float:right}#result{margin-top:9px}#result button{margin:4px 0}#result strong{font-weight:normal}.muted{color:#666}footer{text-align:center;font-size:11px;color:#666;margin-top:8px}#compare{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}#compare button{min-width:88px}#error{color:#9b2525;text-align:center}body[data-mode=working] #final{opacity:.5}@media(max-width:520px){body{padding-inline:3vw;font-size:12px}header{font-size:10px}header span{display:none}button,select{padding:9px 10px}main{height:clamp(260px,43dvh,500px)}#metrics div{padding:3px}#metrics small{font-size:10px}#chart{height:65px}#sub{font-size:11px}#details{font-size:10px}}@media(max-height:550px) and (orientation:landscape){main{height:320px}} 
+</style></head><body>
+<header><a href="wind.html">← ORIGINAL UMBRELLA</a><span>MARC CRAIG · WHITE ROOM</span><button id="method">Method / 12 LOTS</button></header>
+<h1>The Wind Trial</h1><p id="sub">Twelve LOTS47 evolve an umbrella against simulated wind.</p>
+<div id="stage" role="status">Preparing the laboratory…</div>
+<main><canvas id="scene" aria-label="Interactive 3D umbrella; drag to rotate and pinch to zoom"></canvas><div id="legend">Predicted deflection · drag to turn</div><div id="windtag"></div></main>
+<div id="metrics">
+<div><strong id="force">—</strong><small>Wind force · N</small></div><div><strong id="bend">—</strong><small>Maximum bend · mm</small></div><div><strong id="cover">—</strong><small>Head rain cover</small></div><div><strong id="risk">—</strong><small>Load / limit</small></div>
+</div>
+<nav id="compare"><button data-view="base">Baseline</button><button data-view="lots" class="on">LOTS47</button><button data-view="ctrl">Random</button><button id="stress">Load map</button><button id="rain" class="on">Rain</button><button id="fit">Fit</button></nav>
+<div class="sliders"><label>Wind <input id="speed" type="range" min="0" max="25" step=".5" value="20"><span id="speedval">20 m/s</span></label><label>Direction <input id="direction" type="range" min="0" max="360" value="25"><span id="dirval">25°</span></label></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="row"><label>Generation <input id="timeline" type="range" min="0" max="0" value="0"><span id="gen">0</span></label><button id="follow" class="on">Follow latest</button></div>
+<canvas id="chart" aria-label="Training loss chart, lower is better"></canvas><p id="details">Black: LOTS47 · dashed: random control · lower loss is better</p>
+<div id="verdict">Training and unseen tests are separate.</div>
+<div id="result"></div>
+<nav><button id="final" disabled>Unseen tests</button><button id="download" disabled>Export research</button><select id="rounds" aria-label="Generations for new experiment"><option value="36">36 generations</option><option value="72">72 generations</option><option value="144">144 generations</option></select><button id="fresh">New evolution</button></nav>
+<div id="error" role="alert"></div><footer>Numerical screening only · no windproof or safety certification</footer>
+<dialog id="dialog"><button id="close">Close ×</button><article></article></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=$('scene'),cx=cv.getContext('2d'),graph=$('chart'),gc=graph.getContext('2d'),dialog=$('dialog'),article=dialog.querySelector('article');
+const TAU=2*Math.PI,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),pct=x=>(100*x).toFixed(0)+'%',num=x=>x.toFixed(2),blend=(a,b,t)=>a+(b-a)*t;
+const names=[[782,'Half sum · ρ'],[794,'Real character'],[796,'Complex character'],[798,'Rotation'],[830,'Holomorphic exponent'],[832,'Conjugate exponent'],[4050,'Isobaric rank'],[4055,'Satake shift'],[4058,'Infinitesimal shift'],[4081,'Euler polynomial'],[4083,'Tensor products'],[4085,'Local power']];
+let engine,probeWorker,seed,entries=[],done,meta,view='lots',index=0,follow=true,request=0,probe=null,opening=0,seenAt=0,yaw=.45,pitch=.27,zoom=1,panX=0,panY=0,rain=true,stress=false,startTime=0,lastFrame=0,selectedScenario=null;
+function randomSeed(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')}
+function design(){return entries[index]?.[view]}
+function liveScenario(){return {speed:+$('speed').value,az:+$('direction').value*Math.PI/180,tilt:.16,coef:1.25,suction:.14,relief:.475,fall:8}}
+function scenario(){return selectedScenario||liveScenario()}
+function askProbe(){const d=design();if(!d)return;probeWorker.postMessage({type:'probe',id:++request,g:d.g,scenario:scenario()});}
+function makeWorkers(){
+ engine?.terminate();probeWorker?.terminate();
+ engine=new Worker('wind-evolution.js?v=1');probeWorker=new Worker('wind-evolution.js?v=1');
+ engine.onerror=probeWorker.onerror=e=>{$('error').textContent='Worker failed: '+e.message;document.body.dataset.mode='error'};
+ probeWorker.onmessage=e=>{
+ let d=e.data;if(d.type==='error'){$('error').textContent=d.message;return}
+ if(d.id!==request||d.type!=='probe')return;probe=d;seenAt=performance.now();updateMetrics();
+ };
+ engine.onmessage=e=>{
+ let d=e.data;
+ if(d.type==='error'){$('error').textContent=d.message;return}
+ if(d.type==='generation'){
+   if(!entries.length)entries.push({generation:0,lots:d.base,ctrl:d.base,base:d.base});
+   entries.push(d);meta=d;$('timeline').max=d.generation;$('bar').style.width=(100*d.generation/d.total)+'%';
+   if(follow){index=entries.length-1;selectGeneration(false)}
+   $('stage').textContent='GENERATION '+d.generation+' / '+d.total+' · '+(d.winner?'LOT '+String(d.winner).padStart(2,'0')+' RETAINED':'NO CHANGE SURVIVED');
+   drawChart();$('verdict').textContent='Learning from '+(d.generation*12)+' LOTS proposals · '+d.glyphs+'/47 glyphs executed';
+ }else if(d.type==='done'){
+   done=d;document.body.dataset.mode='done';$('final').disabled=$('download').disabled=false;
+   $('stage').textContent='EVOLUTION COMPLETE · UNSEEN TESTS REVEALED';$('bar').style.width='100%';renderResult();if(follow)selectGeneration(false)
+ }
+ };
+}
+function begin(newSeed){
+ seed=newSeed;let rounds=+$('rounds').value;history.replaceState(null,'',location.pathname+'?g='+rounds+'#'+seed);entries=[];done=null;meta=null;index=0;follow=true;view='lots';probe=null;selectedScenario=null;request=0;startTime=performance.now();opening=0;document.body.dataset.mode='working';
+ $('error').textContent='';$('result').innerHTML='';$('stage').textContent='12 LOTS ENTER THE WIND LAB';$('verdict').textContent='Training begins · unseen tests remain sealed';$('bar').style.width='0';$('timeline').value=0;$('timeline').max=0;$('gen').textContent='0';$('final').disabled=$('download').disabled=true;['force','bend','cover','risk'].forEach(id=>$(id).textContent='—');
+ setButtons();makeWorkers();engine.postMessage({type:'start',seed,gens:rounds});drawChart()
+}
+function setButtons(){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));$('follow').classList.toggle('on',follow)}
+function selectGeneration(clearScenario=true){
+ if(clearScenario)selectedScenario=null;setButtons();$('timeline').value=index;$('gen').textContent=index;
+ if(entries[index])askProbe();
+}
+function updateMetrics(){
+ if(!probe)return;const l=probe.load;
+ $('force').textContent=l.pull.toFixed(1);$('bend').textContent=(1000*Math.max(...l.disp)).toFixed(0);$('cover').textContent=pct(probe.rain.cover);$('risk').textContent=l.risk.toFixed(2)+'×';
+ $('risk').style.color=l.risk>1?'#a52b21':'#111';
+ const s=probe.scenario;$('windtag').textContent=(s.speed*3.6).toFixed(0)+' km/h · '+l.q.toFixed(0)+' Pa';
+ $('legend').textContent=(selectedScenario?'Held-out wind case':'Predicted bend')+' · '+(l.risk<=1?'within model limits':'model limit exceeded');
+}
+function renderResult(){
+ const f=done.final,better=f.lots.loss<f.random.loss,passed=f.lots.pass===f.lots.records.length&&f.lots.area<=1.85;
+ $('verdict').textContent=passed?'All unseen load cases within model limits — not physically certified': 'Wind-resistant target not yet met · '+f.lots.pass+'/'+f.lots.records.length+' unseen load cases within limits';
+ $('result').innerHTML='<table><thead><tr><th>Unseen tests</th><th>Baseline</th><th>LOTS47</th><th>Random</th></tr></thead><tbody>'+
+ [['Load cases passed',x=>x.pass+'/'+x.records.length],['Worst load ratio',x=>num(x.worst)+'×'],['Worst moderate-wind rain cover',x=>pct(x.coverage)],['Combined loss ↓',x=>num(x.loss)],['Rib mass',x=>(1000*x.mass).toFixed(0)+' g']].map(([name,format])=>'<tr><td>'+name+'</td>'+[f.base,f.lots,f.random].map(x=>'<td>'+format(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="muted" style="text-align:center;font-size:11px">'+(better?'LOTS47 beat the random control on this unseen set.':'Random control matched or beat LOTS47 on this unseen set.')+' One seed is not evidence of consistent superiority.</p>'
+}
+function drawChart(){
+ let w=graph.clientWidth,h=graph.clientHeight,d=Math.min(2,devicePixelRatio||1);graph.width=w*d;graph.height=h*d;gc.setTransform(d,0,0,d,0,0);gc.clearRect(0,0,w,h);if(entries.length<2)return;
+ let scores=entries.flatMap(e=>[e.lots.loss,e.ctrl.loss]),hi=Math.max(...scores),lo=Math.min(...scores);if(hi===lo)hi+=1;
+ gc.strokeStyle='#e4e4e4';gc.beginPath();gc.moveTo(0,h-5);gc.lineTo(w,h-5);gc.stroke();
+ for(let key of ['ctrl','lots']){gc.strokeStyle=key==='lots'?'#111':'#999';gc.lineWidth=key==='lots'?2:1.5;gc.setLineDash(key==='ctrl'?[5,4]:[]);gc.beginPath();entries.forEach((e,i)=>{let x=5+(w-10)*i/(entries.length-1),y=5+(h-10)*(hi-e[key].loss)/(hi-lo);i?gc.lineTo(x,y):gc.moveTo(x,y)});gc.stroke()}
+ gc.setLineDash([]);let x=5+(w-10)*index/(entries.length-1);gc.strokeStyle='#bbb';gc.beginPath();gc.moveTo(x,0);gc.lineTo(x,h);gc.stroke()
+}
+function draw(now){
+ requestAnimationFrame(draw);if(now-lastFrame<27)return;lastFrame=now;
+ const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+ if(!probe){cx.fillStyle='#777';cx.font='12px monospace';cx.textAlign='center';cx.fillText('The twelve LOTS are entering…',w/2,h/2);return}
+ const {mesh,design,load,scenario:s,rain:rs}=probe,sz=Math.min(w/1.9,h/1.65)*zoom,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const proj=p=>{let [x,y,z]=p,o=x*sy+z*cy;return [w/2+panX+sz*(x*cy-z*sy),h*.42+panY+sz*(o*sp-(y+.27)*cp),o*cp+y*sp]};
+ opening=Math.min(1,(now-startTime)/2500);let open=.08+.92*opening*opening*(3-2*opening),items=[];
+ function add(p,stroke,width,fill,bias=0){let v=p.map(proj);items.push([v.reduce((t,q)=>t+q[2],0)/v.length+bias,v,stroke,width,fill])}
+ function bend(p,i,t){let radial=Math.min(1,Math.hypot(p[0],p[2])/blend(design.d[i][0],design.d[(i+1)%12][0],t)),tip=load.tip[i].map((v,k)=>blend(v,load.tip[(i+1)%12][k],t)*radial**2);let v=p.map((x,k)=>x+tip[k]);return [v[0]*open,v[1]-radial*(1-open)*.55,v[2]*open]}
+ // The shaft and hook, connected to the actual canopy hub.
+ for(let j=0;j<20;j++)add([[0,-.67*j/20,0],[0,-.67*(j+1)/20,0]],'#1b1b1b',3);
+ for(let j=0;j<22;j++){let p=k=>[.105*(1-Math.cos(Math.PI*k/22)),-.67-.105*Math.sin(Math.PI*k/22),0];add([p(j),p(j+1)],'#151515',5)}
+ for(let p of mesh){
+  let g=p.grid.map(row=>row.map((v,k)=>bend(v,p.i,k/(row.length-1))));
+  for(let j=1;j<g.length;j++)for(let k=1;k<g[j].length;k++){
+    let risk=blend(load.ratios[p.i],load.ratios[(p.i+1)%12],k/g[j].length),shade=Math.round(239+12*Math.cos(p.i*TAU/12+yaw)-3*j/g.length);
+    let fill=stress?(risk>1?'rgba(179,57,36,'+cl(.17+risk*.14,.2,.75)+')':'rgba(90,135,146,'+cl(.12+risk*.43,.17,.65)+')'):'rgb('+shade+','+shade+','+shade+')';
+    let a=g[j-1][k-1],b=g[j-1][k],c=g[j][k],e=g[j][k-1];add([a,b,c,e],'#989898',.45,fill);
+  }
+  for(let j=1;j<g.length;j++)add([g[j-1][0],g[j][0]],'#171717',p.cap?1.1:cl(design.d[p.i][3]*450,1.1,3.5),null,.002);
+  if(!p.cap){let rib=g[Math.floor(g.length*.5)][0];add([[0,-.37,0],rib],'#444',1.2,null,.001)}
+  const rim=g.at(-1);for(let i=1;i<rim.length;i++)add([rim[i-1],rim[i]],'#222',1.2,null,.001)
+ }
+ // Render only the ray-traced incoming rain, terminating on the tested intersection.
+ if(rain&&opening>.99){let vx=s.speed*Math.cos(s.az)/s.fall,vz=s.speed*Math.sin(s.az)/s.fall;
+  for(let i=0;i<rs.samples.length;i++){
+    let [x,z]=rs.samples[i],floor=Math.max(-.48,rs.highest[i]),a=.69-((now*.0008+i*.618)%1.25);
+    if(a<floor)continue;let b=Math.min(.72,a+.048),p=y=>[x-vx*(y+.48),y,z-vz*(y+.48)];add([p(a),p(b)],'#819da9',.8)
+  }
+ }
+ items.sort((a,b)=>a[0]-b[0]);cx.lineCap=cx.lineJoin='round';
+ for(let [,pts,stroke,width,fill] of items){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(fill){cx.closePath();cx.fillStyle=fill;cx.fill()}cx.strokeStyle=stroke;cx.lineWidth=width;cx.stroke()}
+ // Wind compass arrow: incoming direction, not calculated streamlines.
+ cx.save();cx.translate(w-36,51);cx.rotate(s.az-yaw);cx.strokeStyle='#222';cx.lineWidth=1;cx.beginPath();cx.moveTo(-16,0);cx.lineTo(16,0);cx.lineTo(10,-5);cx.moveTo(16,0);cx.lineTo(10,5);cx.stroke();cx.restore()
+}
+const pointers=new Map();function pair(){let [a,b]=pointers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+cv.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;let before=pointers.size>=2?pair():null;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(before){let next=pair();zoom=cl(zoom*next.d/before.d,.35,7);panX+=next.x-before.x;panY+=next.y-before.y}else{yaw+=(e.clientX-p.x)*.013;pitch=cl(pitch+(e.clientY-p.y)*.013,-1.56,1.56)}};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pointers.delete(e.pointerId);
+cv.onwheel=e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.deltaY*.002),.35,7)};
+$('fit').onclick=()=>{yaw=.45;pitch=.27;zoom=1;panX=panY=0};cv.ondblclick=$('fit').onclick;
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;selectGeneration(false)});
+$('follow').onclick=()=>{follow=!follow;if(follow)index=Math.max(0,entries.length-1);selectGeneration();drawChart()};
+$('timeline').oninput=()=>{follow=false;index=+$('timeline').value;selectGeneration();drawChart()};
+$('speed').oninput=$('direction').oninput=()=>{selectedScenario=null;$('speedval').textContent=$('speed').value+' m/s';$('dirval').textContent=$('direction').value+'°';askProbe()};
+$('rain').onclick=()=>{rain=!rain;$('rain').classList.toggle('on',rain)};$('stress').onclick=()=>{stress=!stress;$('stress').classList.toggle('on',stress)};
+$('fresh').onclick=()=>begin(randomSeed());$('close').onclick=()=>dialog.close();
+$('method').onclick=()=>{
+ let deck=meta?.deck||done?.deck;
+ article.innerHTML='<h2>The experiment</h2><p>Twelve native LOTS47 interpreters exchange messages with neighbours, consume one different Langlands-derived numerical input each, and propose local changes to a shared canopy. Every generation retains the best improving proposal; each LOT receives the result of its own proposal and carries its programme, memory, previous mutation and step size forward. The objective and geometry bounds are supplied by the experiment, not chosen by the LOTS.</p>'+
+ '<p>Both cohorts start with the same symmetric baseline canopy. Each receives 12 candidate evaluations per generation, the same dimensional constraints, pressure calculations, objective and acceptance rule. The random cohort uses independent random bytes and independent adaptive step memory.</p>'+
+ '<h3>Physical screening</h3><p>Dynamic pressure q = ½ρV², ρ = 1.225 kg/m³. The reduced-order pressure model integrates signed normal wind loading, assumed suction, tangential drag and uncertain vent relief over actual canopy triangles. Each panel shares load between two ribs. Equivalent straight cantilever ribs use circular sections, E = 45 GPa, assumed strength 400 MPa with factor 1.5; the design has 0.65 m RMS radius and a 320 g rib budget.</p>'+
+ '<p>A load case passes when estimated rib stress, deflection (160 mm), upward deflection relative to canopy depth, net load (90 N) and shaft/hand moment (45 N·m) are all within their model limits. Those limits are research assumptions, not safe-use ratings. The objective also penalises low geometric rain interception and fabric area above 1.85 m². 61 head-plane rain rays are traced through the deformed canopy; water spray, leakage and splash are not modelled.</p>'+
+ '<p>Training uses 12 wind cases including 20 m/s (72 km/h). After evolution ends, 24 independently seeded direction, elevation, speed, rain and coefficient cases are evaluated on a finer mesh, without feedback. The adjustable viewer wind is a separate illustrative probe of the same model. This is quasistatic screening, not Navier–Stokes CFD, membrane/hinge FEA, gust dynamics or a physical wind tunnel. Inversion is only approximated; no safety or novelty claim is made.</p>'+
+ '<p>Reference: <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/modern-drag-equation/" target="_blank" rel="noopener">NASA drag equation</a>. Actual pressure coefficients and strength must be measured. The 12 Langlands inputs are numerical interpretations of the linked Lean definitions, not mathematical proofs of umbrella performance.</p>'+
+ '<h3>Langlands inputs</h3>'+(deck?deck.map((j,i)=>'<p style="border-bottom:1px solid #ddd">LOT '+(i+1)+' · <a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+names[j][0]+'" target="_blank" rel="noopener">'+names[j][1]+'</a></p>').join(''):'Inputs appear as the first generation arrives.')+
+ '<h3>Next verification</h3><p>Use measured materials, a controlled wind tunnel or qualified lab, pressure taps, load cells and high-speed video. Compare the same mass/coverage baseline; validate coefficients on separate physical prototypes, including cyclical gusts and actual inversion.</p>';
+ dialog.showModal();
+};
+$('final').onclick=()=>{
+ if(!done)return;let f=done.final,v=f[view==='ctrl'?'random':view],coarse=done.coarse[view==='ctrl'?'random':view];
+ article.innerHTML='<h2>Unseen wind tests</h2><p>Final '+(view==='ctrl'?'random control':view==='base'?'regular baseline':'LOTS47')+' · '+v.pass+'/'+v.records.length+' load cases passed · coarse → refined worst ratio '+num(coarse.worst)+' → '+num(v.worst)+'×. Tap a test to inspect its predicted deformation.</p><table><tr><th>Wind</th><th>Load / limit</th><th>Force</th><th>Rain cover</th><th></th></tr>'+v.records.map((r,i)=>'<tr><td>'+r.s.speed.toFixed(1)+' m/s</td><td>'+num(r.risk)+'×</td><td>'+r.pull.toFixed(0)+' N</td><td>'+pct(r.cover)+'</td><td><button data-case="'+i+'">View</button></td></tr>').join('')+'</table><p>Hold-out data did not guide any candidate. Repeated tuning against these same cases would invalidate their hold-out status.</p>';
+ article.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{selectedScenario=v.records[+b.dataset.case].s;follow=false;index=entries.length-1;$('speed').value=selectedScenario.speed;$('direction').value=selectedScenario.az/TAU*360;$('speedval').textContent=selectedScenario.speed.toFixed(1)+' m/s';$('dirval').textContent=(selectedScenario.az/TAU*360).toFixed(0)+'°';selectGeneration(false);dialog.close()});dialog.showModal();
+};
+$('download').onclick=()=>{if(!done)return;let data=new Blob([JSON.stringify(done)],{type:'application/json'}),url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download='WHITE_ROOM_WIND_'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+window.onresize=drawChart;requestAnimationFrame(draw);
+let q=+new URLSearchParams(location.search).get('g');if([36,72,144].includes(q))$('rounds').value=q;let hash=location.hash.slice(1);begin(/^[a-f0-9]{24}$/.test(hash)?hash:randomSeed());
+</script></body></html>
