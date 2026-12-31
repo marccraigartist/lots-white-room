@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;color:#111;background:white;font:14px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;padding: max(9px,env(safe-area-inset-top)) 3% max(12px,env(safe-area-inset-bottom))}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:5px}a,button,select{color:inherit;font:inherit;background:white;border:none;text-decoration:none;cursor:pointer;padding:10px 6px}b,header a{letter-spacing:.14em;font-size:11px;font-weight:bold}main{position:relative;flex:1;min-height:0}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}h1{text-align:center;font:normal clamp(23px,4vw,42px) Georgia;margin:7px 0}small,output{display:block;text-align:center;font:11px monospace;letter-spacing:.09em}nav,footer{justify-content:center;flex-wrap:wrap}nav button{border-bottom:1px solid #ddd;color:#666}button.active,footer button:last-child{background:#111;color:white;border-radius:30px;padding:11px 16px}input{accent-color:black;width:min(590px,90%);margin:9px auto}dialog{width:min(550px,94vw);max-height:84dvh;overflow:auto;border:1px solid;padding:21px;line-height:1.5}dialog a{text-decoration:underline;padding:0}dialog::backdrop{background:#fffc}table{font:12px monospace;width:100%;text-align:left}td{border-bottom:1px solid #ddd;padding:5px 0}#hint{font:14px Georgia;text-align:center;min-height:20px;margin:5px auto}select{max-width:43vw}button{touch-action:manipulation}@media(max-width:540px){body{font-size:12px;padding-inline:1%}nav,footer{gap:1px}button.active,footer button:last-child{padding:10px 9px}header a{letter-spacing:.04em}#hint{font-size:13px}}@media(max-height:520px){h1,small{display:none}button,select{padding-block:5px}input{margin:1px auto}}
 @media(max-width:540px){h1{font-size:20px}footer button{font-size:11px;padding-inline:4px}}#hint{overflow-wrap:anywhere}dialog{overflow-wrap:anywhere}</style>
-<header><a id=back>← WHITE ROOM</a><b>10　/　MARC CRAIG</b><button id=notes>12 LOTS ＋</button></header>
+<header><a id=back>← WHITE ROOM</a><a id=collective href="twelve-shadows.html">12 ROOMS ↗</a><button id=notes>12 LOTS ＋</button></header>
 <h1>The Fourth Shadow</h1><small id=reading>TWELVE ENCOUNTERS</small>
 <main><canvas aria-label="Drag to rotate, pinch to zoom and pan"></canvas></main>
 <output id=status>ENTERING FOUR DIMENSIONS</output><div id=hint></div>
@@ -34,7 +34,7 @@ function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(
 function start(){
  seed=location.hash.slice(1);if(!/^[0-9a-f]{24}$/.test(seed))return fresh()
  $('back').href='expressions.html#10-'+seed
- clock=0;frame=0;playing=true;fit();data=null;$('notes').disabled=true;$('status').textContent='READING THE ROOM'
+ $('collective').href='twelve-shadows.html#'+seed;clock=0;frame=0;playing=true;fit();data=null;$('notes').disabled=true;$('status').textContent='READING THE ROOM'
  worker?.terminate();worker=new Worker('fourth-engine.js')
  worker.onmessage=e=>{data=e.data;last=performance.now();dirty=true;$('notes').disabled=false}
  worker.onerror=()=>$('status').textContent='Unable to load · Try New universe'
