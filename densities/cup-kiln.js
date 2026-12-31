@@ -14,8 +14,8 @@ self.onmessage=({data:{seed,p}})=>{
   const left=prior[(i+11)%12],right=prior[(i+1)%12],rule=deck[i]
   let w=Deal12.pulse(rule,a.memory,left,right),h=Math.round(127*(1+w))
   let r=execute(a.tape,[h,left,right,clay[i][0],clay[i][1],a.goal,a.memory,i])
-  r.steps.forEach(s=>s.path.forEach(o=>glyphs.add(language.names[o.g])))
-  return {lot:i+1,rule,w,signal:r.r[5],memory:crossWord(a.memory,r.r[3]),values:r.r.concat(r.stream,r.next).slice(0,24)}
+  const used=new Set();r.steps.forEach(s=>s.path.forEach(o=>{let g=language.names[o.g];glyphs.add(g);used.add(g)}))
+  return {lot:i+1,rule,w,glyphs:[...used].sort(),signal:r.r[5],memory:crossWord(a.memory,r.r[3]),values:r.r.concat(r.stream,r.next).slice(0,24)}
  })
  postMessage({clay,deck,encounters,glyphs:[...glyphs].sort()})
  }catch(e){postMessage({error:String(e.stack||e)})}
