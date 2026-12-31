@@ -37,12 +37,78 @@ window.CrochetLight=(()=>{
   if(!best)for(let k=0;k<count;k++){let c=candidate(k);if(c&&(!best||c.score>best.score))best=c}
   if(!best){let c=centre(nodes);return {...c,bulbRadius:c.radius*.18}}return {position:best.position,radius:best.radius,bulbRadius:best.bulbRadius};
  }
- // Approximate geometric shadows onto a plane behind the object, using actual stitch edges.
- function shadows(ctx,shapes,lamp,scale,W,H,radius,dim=1,reveal=1){
-  if(!shapes.length||dim<=0||reveal<=0)return;let plane=radius*1.25,minDepth=radius*.025,step=Math.max(1,Math.ceil(shapes.length/4500));ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(22,14,9,'+(.43*dim*reveal)+')';ctx.lineWidth=Math.max(.65,Math.min(3,scale*.09));ctx.beginPath();
-  function cast(p,depth){let d=lamp[2]-depth;if(d<minDepth)return null;let t=plane/d;if(t<1||t>12)return null;let x=lamp[0]+(p[0]-lamp[0])*t,y=lamp[1]+(p[1]-lamp[1])*t;return Math.abs(x-W/2)<W*3&&Math.abs(y-H/2)<H*3?[x,y]:null}
-  for(let i=0;i<shapes.length;i+=step){let o=shapes[i],p=[cast(o.l,o.a[2]),cast(o.a,o.a[2]),cast(o.rr,o.a[2]),cast(o.parent2,o.parent2[2]),cast(o.parent,o.parent[2]),cast(o.l,o.a[2])];for(let k=1;k<p.length;k++)if(p[k-1]&&p[k]){ctx.moveTo(...p[k-1]);ctx.lineTo(...p[k])}}
-  ctx.stroke();ctx.restore();
+ // The receiver is a camera-facing plane behind the light and stitch geometry.
+ // Each sampled centreline is projected by a ray from the bulb. Width grows
+ // with ray magnification; soft edges approximate a finite luminous source.
+ function wall(ctx,W,H,x,y,dim=1,reveal=1){
+  const v=(a,b)=>Math.round(a+(b-a)*reveal);
+  ctx.fillStyle='rgb('+v(255,49)+','+v(255,33)+','+v(255,23)+')';ctx.fillRect(0,0,W,H);
+  const r=Math.hypot(W,H)*.80,g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'rgba(255,229,177,.98)');g.addColorStop(.26,'rgba(247,207,149,.93)');g.addColorStop(.60,'rgba(202,139,74,.62)');g.addColorStop(1,'rgba(110,64,31,0)');
+  ctx.save();ctx.globalAlpha=dim*reveal;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
  }
- return {centre,strength,yarn,background,bulb,focus,shadows,clamp};
+ const blend=(a,b,t=.5)=>a.map((x,i)=>x+(b[i]-x)*t);
+ const offset=(p,x,y)=>[p[0]+x,p[1]+y,p[2]];
+ // Reconstruct the displayed yarn centreline, including the rounded crown and
+ // parent connections. z is interpolated along each control polygon; this is
+ // the same orthographic stitch-layout surrogate, not measured yarn geometry.
+ function paths(o,scale,emit,detail=true){
+  const {a,l,rr,parent,parent2}=o;if(o.kind==='contact'){emit(a,offset(blend(a,parent),0,Math.max(1,o.width*.6)),parent);return}
+  if(!detail||o.kind==='fine'){emit(l,a);emit(a,rr);emit(rr,parent2);emit(parent2,parent);emit(parent,l);return}
+  let single=o.kind==='single',f=single?.20:.14,ex=(a[0]-parent[0])*f,ey=(a[1]-parent[1])*f;
+  if(single){
+   emit(l,offset(l,ex,ey),offset(rr,ex,ey),rr);
+   emit(rr,blend(rr,parent2,.45),parent2);
+   emit(parent2,offset(blend(parent,parent2),-ex*.25,-ey*.25),parent);
+   emit(parent,blend(l,parent,.45),l);
+  }else{
+   let lx=rr[0]-l[0],ly=rr[1]-l[1],ln=Math.hypot(lx,ly)||1,shoulder=Math.min(o.span*.13,ln*.28),bx=lx/ln*shoulder,by=ly/ln*shoulder;
+   emit(l,offset(blend(l,a),ex,ey),a);emit(a,offset(blend(a,rr),ex,ey),rr);
+   emit(rr,offset(blend(rr,parent2,.45),bx,by),parent2);
+   emit(parent2,offset(blend(parent,parent2),-ex*.25,-ey*.25),parent);
+   emit(parent,offset(blend(l,parent,.45),-bx,-by),l);
+  }
+  if(single||(scale>4&&o.span>4)){
+   emit(l,offset(a,-ex,-ey),rr);
+   emit(a,offset(blend(a,parent2),Math.max(.85,Math.min(3.7,scale*.16))*.3,0),parent2);
+  }
+ }
+ let shadowCanvas=null;
+ function shadows(ctx,shapes,lamp,scale,W,H,radius,dim=1,reveal=1,reach=1){
+  if(!shapes.length||dim<=0||reveal<=0)return;
+  let far=0;for(const o of shapes)for(const p of [o.a,o.l,o.rr,o.parent,o.parent2])if(p&&Number.isFinite(p[2]))far=Math.max(far,lamp[2]-p[2]);
+  if(far<=1e-8)return;
+  const plane=Math.max(far*1.025,radius*.74)*(1+.55*clamp(reach,.15,2.8)),near=Math.max(radius*.025,plane*.009,1e-6);
+  const step=Math.max(1,Math.ceil(shapes.length/16000)),detail=shapes.length<=18000,groups=Array.from({length:7},()=>[]);
+  function cast(p){let d=lamp[2]-p[2],t=plane/d;return [lamp[0]+(p[0]-lamp[0])*t,lamp[1]+(p[1]-lamp[1])*t,t]}
+  function segment(a,b,width){
+   let da=lamp[2]-a[2],db=lamp[2]-b[2];if(da<near&&db<near)return;
+   if(da<near)a=blend(a,b,(near-da)/(db-da));else if(db<near)b=blend(b,a,(near-db)/(da-db));
+   a=cast(a);b=cast(b);if(!a.every(Number.isFinite)||!b.every(Number.isFinite))return;
+   const m=16;
+   if(Math.max(a[0],b[0])<-m||Math.min(a[0],b[0])>W+m||Math.max(a[1],b[1])<-m||Math.min(a[1],b[1])>H+m)return;
+   const w=clamp(width*Math.sqrt(a[2]*b[2])*.76,.65,10),bin=Math.min(6,Math.max(0,Math.floor(Math.log2(w/.65)*1.48)));
+   groups[bin].push(a[0],a[1],b[0],b[1]);
+  }
+  for(let i=0;i<shapes.length;i++){let o=shapes[i];if(i%step!==0&&o.kind!=='contact')continue;let width=o.width??clamp(scale*.12,.6,3.4);
+   paths(o,scale,(...p)=>{if(p.length===2){segment(p[0],p[1],width);return}
+    let prev=p[0],n=p.length===4?7:4;
+    for(let j=1;j<=n;j++){let t=j/n,u=1-t,q=p[0].map((_,k)=>p.length===3?u*u*p[0][k]+2*u*t*p[1][k]+t*t*p[2][k]:u*u*u*p[0][k]+3*u*u*t*p[1][k]+3*u*t*t*p[2][k]+t*t*t*p[3][k]);segment(prev,q,width);prev=q}
+   },detail);
+  }
+  // A single union mask represents blocked rays; overlapping stitches do not
+  // multiply darkness. The soft edge approximates the bulb's finite size.
+  if(!shadowCanvas&&typeof document!=='undefined'&&document.createElement)shadowCanvas=document.createElement('canvas');
+  if(shadowCanvas){
+   const mw=Math.max(1,Math.round(W)),mh=Math.max(1,Math.round(H));if(shadowCanvas.width!==mw||shadowCanvas.height!==mh){shadowCanvas.width=mw;shadowCanvas.height=mh}
+   const m=shadowCanvas.getContext('2d');m.clearRect(0,0,mw,mh);m.lineCap='round';m.lineJoin='round';m.strokeStyle='#29190f';
+   for(let i=0;i<groups.length;i++){const g=groups[i];if(!g.length)continue;m.beginPath();for(let j=0;j<g.length;j+=4){m.moveTo(g[j],g[j+1]);m.lineTo(g[j+2],g[j+3])}m.lineWidth=.74*Math.pow(2,(i+.5)/1.48);m.stroke()}
+   ctx.save();ctx.globalAlpha=.78*dim*reveal;ctx.shadowColor='rgba(41,25,15,.48)';ctx.shadowBlur=clamp(3.5*reach,2,9);ctx.drawImage(shadowCanvas,0,0,W,H);ctx.restore();
+  }else{
+   // Headless/minimal canvas fallback.
+   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(41,25,15,'+(.78*dim*reveal)+')';
+   for(let i=0;i<groups.length;i++){const g=groups[i];if(!g.length)continue;ctx.beginPath();for(let j=0;j<g.length;j+=4){ctx.moveTo(g[j],g[j+1]);ctx.lineTo(g[j+2],g[j+3])}ctx.lineWidth=.74*Math.pow(2,(i+.5)/1.48);ctx.stroke()}ctx.restore();
+  }
+ }
+ return {centre,strength,yarn,background,wall,bulb,focus,shadows,paths,clamp};
 })();

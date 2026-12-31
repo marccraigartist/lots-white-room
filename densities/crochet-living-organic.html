@@ -16,7 +16,7 @@
 </style>
 <link rel="stylesheet" href="crochet-mode-nav.css?v=1">
 <script defer src="crochet-mode-nav.js?v=4"></script>
-<script src="crochet-light.js?v=2"></script>
+<script src="crochet-light.js?v=3"></script>
 <script src="crochet-camera.js?v=1"></script>
 </head><body>
 <header><strong>WHITE ROOM / MARC CRAIG</strong><nav class="links" aria-label="Crochet editions and controls"><a href="crochet-encounter.html" title="The Uncommitted Thread — twelve LOTS47 and one continuous thread">Single LOTS47</a><a href="crochet-living-shadow.html">Living Shadow</a><button id="about">About</button><button id="filesBtn">Trace &amp; patterns</button></nav></header>
@@ -33,14 +33,14 @@
  <label for="roundCount">Rounds per cycle</label><input id="roundCount" type="range" min="1" max="100" value="30" aria-label="Maximum rounds per room per growth cycle"><output id="roundValue">30</output><label for="cycleCount">Growth cycles</label><input id="cycleCount" type="range" min="1" max="12" value="6" aria-label="Growth cycles"><output id="cycleValue">6</output><button id="apply" disabled>Apply</button></div></div>
  <canvas id="canvas" aria-label="Three-dimensional crochet sculptures binding and continuing to grow"></canvas>
  <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="final" disabled>Final form</button><button id="light" aria-pressed="false" disabled>Lampshade</button><button id="expandView">Full view</button><button id="rotate">Rotate</button><button id="compare">K off</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><label class="check"><input id="joins" type="checkbox" checked> Mark joins</label></div>
-<div class="lamp-controls"><label>Brightness <input type="range" id="brightness" min="5" max="100" value="85" aria-label="Bulb brightness"></label><label><input type="checkbox" id="shadows" checked> Wall shadows</label><button id="moveBulb" aria-pressed="false" disabled>Move bulb</button><button id="autoBulb" disabled>Auto position</button><button id="focusBulb" disabled>Focus bulb</button><span id="lampStatus" role="status"></span></div></main>
+<div class="lamp-controls"><label>Brightness <input type="range" id="brightness" min="5" max="100" value="85" aria-label="Bulb brightness"></label><label><input type="checkbox" id="shadows" checked> Wall shadows</label><label>Wall distance <input type="range" id="shadowReach" min="15" max="280" value="100" aria-label="Virtual wall distance"></label><button id="shadowOnly" aria-pressed="false" disabled>Shadow only</button><button id="moveBulb" aria-pressed="false" disabled>Move bulb</button><button id="autoBulb" disabled>Auto position</button><button id="focusBulb" disabled>Focus bulb</button><span id="lampStatus" role="status"></span></div></main>
 <aside class="sidebar">
  <div id="phase" class="phase" role="status">Preparing the rooms…</div><div class="metrics" id="metrics">0 loops · 0 bindings</div>
  <div class="timeline"><input type="range" id="timeline" min="0" max="0" value="0" disabled aria-label="Encounter and contact timeline"><span id="index">0 / 0</span></div>
  <button id="kPanel" class="kPanel" aria-label="View seven K inputs"><div class="kHeader"><span>Live K inputs</span><span id="kCount">0 inputs</span></div><div id="kBars" class="kBars"></div></button><div id="roomList" class="roomList"></div>
  <div id="contacts" class="contacts"><h2>Bindings</h2><div class="note">Nothing has touched.</div></div><div class="note">Room-graph cycles count independent binding paths, not physical knots.</div>
 </aside></div>
-<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Living Shadow — Organic</h2><p>The original joined sculpture remains unlit. Open Lampshade to see the same completed structure first, then the gradual light reveal. The bulb seeks the broader body, not the centre of the overall bounding box; reposition it, dim it or display approximate projected stitch shadows. No stitch, bind or LOTS decision changes. This is an illustrative lighting study, not a tested physical lighting product.</p>
+<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Living Shadow — Organic</h2><p>The original joined sculpture remains unlit. Open Lampshade to see the same completed structure first, then the gradual light reveal. The bulb seeks the broader body, not the centre of the overall bounding box; reposition it, dim it or isolate the projected stitch shadows or adjust the virtual wall distance. No stitch, bind or LOTS decision changes. This is an illustrative lighting study, not a tested physical lighting product.</p>
 <p>Up to twelve White Rooms, each with twelve LOTS and one continuous working thread. Each LOTS has exactly one compulsory encounter. After contact, a live agent may return, wait until a later growth cycle, or withdraw permanently. Waiting agents only enter again if their own native decision accepts an invitation.</p>
 <p>Seven K channels are measured at each encounter: a room-specific numerical analogue of a pinned Langlands definition, binding topology, biology-inspired growth signals, geometric tension proxies, projected negative space, memory, and an opaque fingerprint derived from a separate White Room research record. Seven separate bytes enter seven native registers. The unchanged LOTS47 interpreter scores the legal actions and future consent. There is no target shape or reward for complexity.</p>
 <p>When a LOTS chooses to create material, its native tape independently scores five signed settings for each of six geometric freedoms: direction and curvature, expansion and contraction, folding and twisting, asymmetry, tension, and neighbour influence. The neighbour profile is the latest material decision from a directly bound room. Zero is neutral; negative neighbour influence can oppose the neighbouring profile. New stitches use their actual parents and inherited local frame; existing stitches do not move as a row grows. Geometric measurements feed back into the seven K bytes. These are bounded digital material laws, not a physical yarn simulator. No shape presets.</p><p>Tap the K strip to inspect the current input and enable or disable each channel. K off replays the same universe seed, capacity and cycle limit with the seven inputs removed. A new K measurement is generated before and after each encounter, and during voluntary invitations. Contact and local messages remain in the control condition.</p>
@@ -55,15 +55,18 @@ const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d'),C
 let result=null,worker=null,seed='',activeRooms=12,activeRounds=30,activeCycles=6,activeMask=127,frame=0,totalFrames=0,animation=false,orbit=false,yaw=.53,pitch=.62,zoom=1,dirty=true,lastPaint=0,lastStep=0,meshes=[],meshFrame=-1,view=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const cam=CrochetCamera.create(.53,.62);function lampURL(){let u=new URL(location.href);u.searchParams.set('lamp','1');return u.href}
-let lampMode=new URL(location.href).searchParams.get('lamp')==='1',lightOn=false,finished=false,revealStart=0,reveal=0,dim=.85,lampFit=null,picked=null,worldCloud=[],hitCloud=[],movingBulb=false;
+let lampMode=new URL(location.href).searchParams.get('lamp')==='1',lightOn=false,finished=false,revealStart=0,reveal=0,dim=.85,lampFit=null,picked=null,worldCloud=[],hitCloud=[],movingBulb=false,shadowOnly=false,shadowReach=1;
  document.body.classList.toggle('lamp-mode',lampMode);
- function updateLampControls(ready){for(const id of ['moveBulb','autoBulb','focusBulb'])$(id).disabled=!ready||!lampMode}
+ function updateLampControls(ready){for(const id of ['moveBulb','autoBulb','focusBulb','shadowOnly','shadowReach'])$(id).disabled=!ready||!lampMode}
  function setLight(on,delay=0){let ready=!!result&&frame===totalFrames&&meshes.some(m=>m.nodes.length);lightOn=!!on&&ready&&lampMode;reveal=0;revealStart=lightOn?performance.now()+delay:0;$('light').disabled=!ready;$('light').textContent=lampMode?(lightOn?'Light on':'Light off'):'Lampshade';$('light').setAttribute('aria-pressed',String(lightOn));updateLampControls(ready);if(lampMode)$('lampStatus').textContent=ready?(lightOn?(delay?'Finished sculpture · light follows':'Lighting study'):'Finished sculpture · light off'):'Waiting for the finished sculpture';dirty=true}
- function lampTick(t){if(lightOn&&reveal<1){let x=Math.max(0,Math.min(1,(t-revealStart)/1700)),r=x*x*(3-2*x);if(r!==reveal){if(reveal===0&&r>0){let l=getLamp();if(l&&l.bulbRadius*cam.scale<10)cam.focus(l.position,l.radius,cv.clientWidth,cv.clientHeight,true)}reveal=r;dirty=true}if(reveal===1)$('lampStatus').textContent='Light through the original stitches'}}
+ function lampTick(t){if(lightOn&&reveal<1){let x=Math.max(0,Math.min(1,(t-revealStart)/1700)),r=x*x*(3-2*x);if(r!==reveal){if(reveal===0&&r>0){let l=getLamp();if(l&&l.bulbRadius*cam.scale<10)cam.focus(l.position,l.radius,cv.clientWidth,cv.clientHeight,true)}reveal=r;dirty=true}if(reveal===1)$('lampStatus').textContent='Light and shadows from the original stitches'}}
  function resetLamp(){lampFit=null;picked=null;movingBulb=false;$('moveBulb').setAttribute('aria-pressed','false');$('moveBulb').textContent='Move bulb';setLight(false)}
  function getLamp(){if(!lampFit&&worldCloud.length)lampFit=CrochetLight.focus(worldCloud,picked);return lampFit}
  $('brightness').oninput=e=>{dim=+e.target.value/100;dirty=true};
- $('shadows').onchange=()=>dirty=true;
+ $('shadows').onchange=()=>{if(!$('shadows').checked){shadowOnly=false;$('shadowOnly').setAttribute('aria-pressed','false');$('shadowOnly').textContent='Shadow only'}dirty=true};
+ $('shadowReach').oninput=e=>{shadowReach=Number(e.target.value)/100;dirty=true};
+ $('shadowOnly').onclick=()=>{shadowOnly=!shadowOnly;if(shadowOnly){$('shadows').checked=true;if(!lightOn)setLight(true)}$('shadowOnly').setAttribute('aria-pressed',String(shadowOnly));$('shadowOnly').textContent=shadowOnly?'Show sculpture':'Shadow only';dirty=true};
+
  $('moveBulb').onclick=()=>{movingBulb=!movingBulb;$('moveBulb').setAttribute('aria-pressed',String(movingBulb));$('moveBulb').textContent=movingBulb?'Tap a body':'Move bulb';$('lampStatus').textContent=movingBulb?'Tap the area you want to illuminate':'Lighting study'};
  $('autoBulb').onclick=()=>{picked=null;lampFit=null;getLamp();dirty=true;$('lampStatus').textContent='Bulb positioned in the main sculptural mass'};
  $('focusBulb').onclick=()=>{let l=getLamp();if(l){cam.focus(l.position,l.radius,cv.clientWidth,cv.clientHeight);dirty=true}};
@@ -152,23 +155,26 @@ function paint(){
  const scale=cam.frame(W,H,lo,hi,45);
  const screen=p=>cam.screen(p,W,H,scale);
  const lampP=lamp?project(lamp.position):null, lampS=lampP?screen(lampP):null, bulbR=lamp?Math.max(2,lamp.bulbRadius*scale):0;
- if(lampS)light.background(ctx,W,H,lampS[0],lampS[1],lamp.radius*scale*3,dim,reveal);
+ if(lampS){if($('shadows').checked)light.wall(ctx,W,H,lampS[0],lampS[1],dim,reveal);else light.background(ctx,W,H,lampS[0],lampS[1],lamp.radius*scale*3,dim,reveal)}
  points=points.map(row=>row.map(screen));hitCloud=points.flat();
- let shapes=[],fine=[];
+ let shapes=[],fine=[],shadowShapes=[];
  meshes.forEach((m,r)=>m.rows.forEach((row,j)=>row.forEach((p,k)=>{
   let a=points[r][p.id],prev=points[r][row[(k-1+row.length)%row.length].id],next=points[r][row[(k+1)%row.length].id],full=j<m.completed;
   if(!full&&k===0)prev=a;if(!full&&k===row.length-1)next=a;
-  let l=[(a[0]+prev[0])*.5,(a[1]+prev[1])*.5],rr=[(a[0]+next[0])*.5,(a[1]+next[1])*.5];
+  let l=[(a[0]+prev[0])*.5,(a[1]+prev[1])*.5,(a[2]+prev[2])*.5],rr=[(a[0]+next[0])*.5,(a[1]+next[1])*.5,(a[2]+next[2])*.5];
   let parent=p.parents.length?points[r][p.parents[0]]:[a[0],a[1]+Math.max(1.2,scale*.37),a[2]];
   let parent2=p.parents.length>1?points[r][p.parents[1]]:parent;
-  if(Math.max(a[0],l[0],rr[0],parent[0],parent2[0])<-20||Math.min(a[0],l[0],rr[0],parent[0],parent2[0])>W+20||Math.max(a[1],l[1],rr[1],parent[1],parent2[1])<-20||Math.min(a[1],l[1],rr[1],parent[1],parent2[1])>H+20)return;
+
   // Crown touches its actual stitch centre (a), both shared rim endpoints
   // and every actual parent. Even at subpixel size no stitch is omitted.
   const span=Math.max(Math.hypot(l[0]-a[0],l[1]-a[1]),Math.hypot(rr[0]-a[0],rr[1]-a[1]),Math.hypot(a[0]-parent[0],a[1]-parent[1]),Math.hypot(a[0]-parent2[0],a[1]-parent2[1]));
   const shape={a,l,rr,parent,parent2,z:a[2]+parent[2],span,threadWeight:clamp(1-.085*(p.effective?.[4]??0),.76,1.24),illumination:lampS?light.strength([(a[0]-lampS[0])/scale,(a[1]-lampS[1])/scale,a[2]-lampS[2]],[0,0,0],lamp.radius):1};
+  shape.kind=span<2.4?'fine':'combined';shape.width=span<2.4?Math.min(.58,clamp(scale*.14,.48,3.6)):Math.min(clamp(scale*.14,.48,3.6)*shape.threadWeight,Math.max(.48,span*.35));
+  if(lampS&&$('shadows').checked)shadowShapes.push(shape);
+  if(Math.max(a[0],l[0],rr[0],parent[0],parent2[0])<-20||Math.min(a[0],l[0],rr[0],parent[0],parent2[0])>W+20||Math.max(a[1],l[1],rr[1],parent[1],parent2[1])<-20||Math.min(a[1],l[1],rr[1],parent[1],parent2[1])>H+20)return;
   (span<2.4?fine:shapes).push(shape);
  })));
- if(lampS&&$('shadows').checked)light.shadows(ctx,shapes.concat(fine),lampS,scale,W,H,lamp.radius,dim,reveal);shapes.sort((a,b)=>a.z-b.z);ctx.lineCap='round';ctx.lineJoin='round';let width=clamp(scale*.14,.48,3.6);
+ if(lampS&&$('shadows').checked){for(const c of view.contacts){let a=points[c.a.room][c.a.loop],b=points[c.b.room][c.b.loop];if(a&&b)shadowShapes.push({kind:'contact',a,parent:b,width:Math.max(1,clamp(scale*.14,.48,3.6))})}light.shadows(ctx,shadowShapes,lampS,scale,W,H,lamp.radius,dim,reveal,shadowReach)}if(lampS&&shadowOnly)return;shapes.sort((a,b)=>a.z-b.z);ctx.lineCap='round';ctx.lineJoin='round';let width=clamp(scale*.14,.48,3.6);
  function cord(path,t=width,intensity=1){ctx.beginPath();path();if(lampS){ctx.strokeStyle='rgba(19,13,9,.7)';ctx.lineWidth=t*1.5;ctx.stroke();ctx.strokeStyle=light.yarn(intensity*dim);ctx.lineWidth=Math.max(.43,t*.83);ctx.stroke();if(t>=1.05){ctx.strokeStyle='rgba(255,245,215,'+(.2+.45*intensity*dim)+')';ctx.lineWidth=t*.32;ctx.stroke()}return}
  ctx.strokeStyle='#202020';ctx.lineWidth=t;ctx.stroke();if(t>=1.05){ctx.strokeStyle='#fdfdfd';ctx.lineWidth=t*.61;ctx.stroke()}}
  // Subpixel loops retain their entire connected outline in a single batched
