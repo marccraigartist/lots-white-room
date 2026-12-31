@@ -7,7 +7,9 @@
 <output id=status>KNEADING THE DOUGH</output>
 <main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
 <div id=stats></div><div id=help></div>
-<nav><select id=sauce aria-label="Sauce"><option>Thin</option><option selected>Tomato</option><option>Thick</option></select><button id=pour>Pour sauce</button><button id=clear>Rinse</button><button id=lab>The test ＋</button></nav>
+<nav><select id=sauce aria-label="Pesto"><option>Light pesto</option><option selected>Classic pesto</option><option>Thick pesto</option></select><button id=pour>Dip & lift</button><button id=clear>Replay</button><button id=lab>Test ＋</button></nav>
+<label><button id=play>Pause</button><input id=seek type=range min=0 max=24 step=.01 value=0 aria-label="Story time"></label>
+<style>#pour{background:#455421!important}label{margin:0 auto}#help{min-height:18px}select{max-width:33vw}@media(max-height:480px){#stats{margin:0}#help{display:none}nav,footer{margin:0}button{padding-block:5px!important}}</style>
 <footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=copy>Copy link</button><button id=fresh>New pasta</button></footer>
 <dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
 <style>select{font:inherit;background:white;border:1px solid #ddd;border-radius:20px;padding:9px;color:black}#pour{background:#ac2314;color:white;border-radius:24px;padding-inline:17px}#stats{font-variant-numeric:tabular-nums}nav{margin-bottom:6px}#help{min-height:16px}</style>
@@ -28,19 +30,39 @@ const rules=[
 ]
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
 const {sin,cos,PI}=Math,T=2*PI
-let seed,data,job,spin=false,yaw,pitch,dx,dy,zoom,dirty=true,time=-1,last=0
+let seed,data,job,spin=false,yaw,pitch,dx,dy,zoom,dirty=true,time=0,last=0
 function reset(){yaw=-.42;pitch=.6;dx=dy=0;zoom=1;dirty=true}
 function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
 function start(){
  seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
  $('back').href='expressions.html#16-'+seed
- reset();data=null;time=-1;canvas.width=canvas.width
+ reset();playing=true;data=null;time=0;canvas.width=canvas.width
  $('status').textContent='12 LOTS　/　KNEADING';$('stats').textContent='Testing 96 possible changes…'
  $('notes').disabled=$('lab').disabled=$('pour').disabled=true
- job?.terminate();job=new Worker('semolina.js')
+ job?.terminate();job=new Worker('knead.js')
  job.onerror=()=>$('status').textContent='Unable to load · Try New pasta'
- job.onmessage=e=>{data=e.data;dirty=true;$('notes').disabled=$('lab').disabled=$('pour').disabled=false;$('status').textContent='12 LOTS　/　8 ROUNDS　/　'+seed.slice(-6).toUpperCase()}
+ job.onmessage=e=>{data=e.data;last=performance.now();dirty=true;$('notes').disabled=$('lab').disabled=$('pour').disabled=false;$('status').textContent='12 LOTS　/　8 ROUNDS　/　'+seed.slice(-6).toUpperCase()}
  job.postMessage(seed)
+}
+const roles=['Curl','Radius','Bend','Twist','Ripples','Sway','Frill','Fluting','Undulation','Pinch','Length','Orientation']
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+let playing=true
+function form(){
+ let {stages,trials,mesh}=data
+ if(time>=16)return mesh.pts
+ if(time<4){
+ let knead=ease(time/1.6),t=ease((time-1.45)/2.55)
+ return stages[0].map((p,i)=>{
+ let u=Math.floor(i/45)/60,v=i%45/44,a=T*v,l=PI*u
+ let r=.65*sin(l)*(1+.045*sin(4*a+l*6+time*2)),x=-.68*cos(l),y=r*cos(a),z=r*sin(a)
+ let ball=[x*(1+.6*knead),y*(1-.5*knead),z]
+ let progress=ease((t-.3*u)/.7)
+ return p.map((q,k)=>ball[k]+progress*(q-ball[k]))
+ })
+ }
+ let b=(time-4)/1.5,n=Math.floor(b),u=b-n
+ let f=trials[n],ratio=ease(u/.61)*(data.log[n]<0?1-ease((u-.65)/.35):1)
+ return stages[n].map((p,i)=>p.map((x,j)=>x+ratio*(f.pts[i][j]-x)))
 }
 function draw(){
  let W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(2,devicePixelRatio)
@@ -48,76 +70,93 @@ function draw(){
  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
  let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),list=[],{mesh}=data
  function project([x,y,z]){let u=x*cy-z*sy,l=x*sy+z*cy;return [u,l*sp-y*cp,y*sp+l*cp]}
- let pts=mesh.pts.map(project),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
+ let shape=form(),pts=shape.map(project),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
  for(let p of pts)for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
- let s=.83*zoom*Math.min(W/(hi[0]-lo[0]),H/(hi[1]-lo[1]))
- c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.translate(-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2);c.lineJoin='round'
+ let dip=ease((time-16)/2.1)*(1-ease((time-18.65)/2.35))
+ let pan=ease((time-16)/1.1)*(1-ease((time-22.2)/1.8))
+ let s=.78*zoom*Math.min(W/(hi[0]-lo[0]),H/(hi[1]-lo[1]))
+ if(time<4)s*=.55+.45*ease(time/4)
+ let R=mesh.radius*1.26
+ s=s*(1-pan)+pan*zoom*Math.min(W,H)/(R*2.8)
+ let level=mesh.radius*(-1.6+2.75*dip),lift=-level*cp*.32*pan
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.translate(-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2+lift)
+ function bath(front){
+ if(!pan)return
+ let y=-level*cp,h=R*Math.max(.06,Math.abs(sp))
+ c.save();c.globalAlpha=pan;c.lineWidth=1.1/s;c.strokeStyle='#343722'
+ if(!front){
+ c.beginPath();c.ellipse(0,y,R,h,0,0,T);c.fillStyle='#6b802a';c.fill();c.stroke()
+ for(let j=0;j<330;j++){
+ let t=j*2.4,r=Math.sqrt((j+.5)/330)*.99
+ c.fillStyle=['#36491c','#a4ad4c','#566328'][j%3];c.beginPath();c.ellipse(R*cos(t)*r,y+h*sin(t)*r,.014*R,.005*R,t,0,T);c.fill()
+ }
+ c.beginPath();c.ellipse(0,y,R*1.04,h*1.04,0,0,T);c.stroke()
+ }else{
+ c.beginPath();c.ellipse(0,y,R,h,0,0,PI);c.lineTo(-R*1.05,y);c.bezierCurveTo(-R*.86,y+h+R*.45,R*.86,y+h+R*.45,R*1.05,y);c.closePath();c.fillStyle='#fffdf6';c.fill();c.stroke()
+ }
+ c.restore()
+ }
+ bath(false)
  for(let k=0;k<mesh.faces.length;k++){
  let [i,j,l]=mesh.faces[k],a=pts[i],b=pts[j],v=pts[l],x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=v[0]-a[0],Y=v[1]-a[1],Z=v[2]-a[2]
+ if(pan&&(shape[i][1]+shape[j][1]+shape[l][1])/3<level)continue
  let A=y*Z-z*Y,B=z*X-x*Z,C=x*Y-y*X,D=Math.hypot(A,B,C)||1
  let val=Math.round(175+76*Math.abs((C*.81-A*.32-B*.49)/D))
  list.push({depth:(a[2]+b[2]+v[2])/3,a,b,v,val,k,edge:Math.abs(C/D)<.15})
  }
- let test=data.tests[$('sauce').selectedIndex],landed=0,held=0,miss=0,drain=0
- if(time>=0)test.paths.forEach(({path,x,z,hit,stuck},i)=>{
- let u=time-3.7*i/900
- if(u<0)return
- let p=path[0]||[x,-2.8,z],pos
- if(u<.76){
- let t=u/.76
- pos=[p[0]*(.04+.96*t*t),mesh.radius+.9+(p[1]-mesh.radius-.9)*t*t,p[2]*(.04+.96*t*t)]
- }else if(!hit){miss++;return}
- else{
- landed++
- let t=(u-.76)/1.04
- if(t<1)pos=path[Math.floor(path.length*t)]
- else if(stuck){pos=path.at(-1);held++}
- else if(t<1.67){pos=path.at(-1).slice();pos[1]-=9*(t-1)**2}
- else{drain++;return}
+ let test=data.tests[$('sauce').selectedIndex]
+ if(time>=18.65)test.paths.forEach(({path,stuck},i)=>{
+ let t=clamp((time-19-i%19*.027)/2.2)
+ let j=Math.floor(t*(path.length-1)),p=path[j]
+ if(!stuck&&t===1){
+ let d=(time-21.2-i%19*.027)
+ p=[p[0],p[1]-4*d*d,p[2]]
  }
- let a=project(pos),fall=u<.76||u>1.8&&!stuck
- if(hit&&u>=.76){
- let limit=Math.min(path.length-1,Math.floor(path.length*(u-.76)/1.04))
- for(let j=1;j<=limit;j++){
- let p=project(path[j-1]),q=project(path[j])
- list.push({depth:(p[2]+q[2])/2+.023,a:p,b:q,trail:true,i})
- }
- }
- list.push({depth:a[2]+.036,a,drop:true,i,fall})
+ if(p[1]<level)return
+ let a=project(p)
+ list.push({depth:a[2]+.027,a,drop:true,i,fall:!stuck&&t===1})
  })
  list.sort((a,b)=>a.depth-b.depth)
  function line(a,b,w,col){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w/s;c.stroke()}
  for(let {a,b,v,val,k,edge,drop,i,fall,trail} of list){
  if(trail){line(a,b,.041*s,'#b92a12ba');continue}
  if(drop){
- let r=fall?.019+.012*(i%7)/7:.05+.022*(i%7)/7
- c.fillStyle=['#9d1d0c','#c02b11','#ae1a08','#cc3716'][i%4];c.beginPath();c.ellipse(a[0],a[1],r,r*(fall?2.45:.81),fall?0:i,0,T);c.fill()
- if(i%9===0){c.fillStyle='#ffc898';c.beginPath();c.arc(a[0]-.011,a[1]-.012,.006,0,T);c.fill()}
+ let r=fall?.019+.012*(i%7)/7:.028+.011*(i%7)/7
+ c.fillStyle=['#556b21','#637e26','#344719','#889736'][i%4];c.beginPath();c.ellipse(a[0],a[1],r,r*(fall?2.45:.81),fall?0:i,0,T);c.fill()
+ if(i%9===0){c.fillStyle='#e5dd8e';c.beginPath();c.arc(a[0]-.011,a[1]-.012,.006,0,T);c.fill()}
  continue
  }
  c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(v[0],v[1]);c.closePath()
- c.fillStyle=c.strokeStyle='rgb('+val+','+(val-3)+','+(val-12)+')';c.lineWidth=1/s;c.fill();c.stroke()
+ c.fillStyle=c.strokeStyle='rgb('+val+','+Math.round(val*.84)+','+Math.round(val*.55)+')';c.lineWidth=1/s;c.fill();c.stroke()
  let col=(k>>1)%44,row=Math.floor(k/88)
  if(!(k%2)){line(a,b,col===0?1.35:.46,col===0?'#181510':'#73695677');if(row===59)line(b,v,1.3,'#181510')}
  else{if(col===43)line(b,v,1.35,'#181510');if(!row)line(a,v,1.3,'#181510')}
  if(edge)line(a,b,.73,'#382b24')
  }
- $('stats').textContent=time<0?'One sheet　·　Three sauces　·　900 drops':time>=6.3?held+' held　·　'+drain+' ran off　·　'+miss+' missed':landed+' landed　·　'+held+' held'
- $('help').textContent=time<0?'Drag to turn · Pinch to zoom · Tap Pour sauce':time>=6.3?'Model retention　'+(landed?100*held/landed:0).toFixed(1)+'% of landed drops · '+(held/9).toFixed(1)+'% of pour':'Simulating gravity and drainage…'
- $('pour').textContent=time<0?'Pour sauce':'Pour again'
+
+ bath(true)
+ $('seek').value=time;$('play').textContent=time===24?'Play':playing?'Pause':'Play'
+ let n=Math.min(7,Math.max(0,Math.floor((time-4)/1.5))),trial=data.trials[n]
+ $('status').textContent=time<1.5?'I　/　KNEAD':time<4?'II　/　THE FIRST FOLD':time<16?'III　/　ROUND '+(n+1)+' OF 8':time<21?'IV　/　PESTO BATH':'V　/　DRAIN'
+ $('stats').textContent=time<4?'12 LOTS　·　47 glyphs　·　One piece of dough':time<16?'LOT '+(trial.lot+1)+'　·　'+roles[trial.lot]+'　·　'+(data.log[n]<0?'Fold undone':'Fold kept'):time<18.65?'Dip the pasta':time<21?'Lift the pasta':time<23?'Let the excess drain':test.held+' held　·　'+(900-test.held)+' drained　·　'+(test.held/9).toFixed(1)+'%'
+ $('help').textContent=time<4?'Drag to turn · Pinch to zoom':time<16?'Best of 12 trials · '+trial.prior+' → '+trial.score+' held out of 233':time<23?'900 simulated portions · Gravity acts on each fold':'Choose another pesto to compare'
 }
 function tick(now){
  let dt=Math.min(.1,(now-last)/1000);last=now
  if(spin){yaw+=dt*.38;dirty=true}
- if(time>=0&&time<6.3){time=Math.min(6.3,time+dt);dirty=true}
+ if(data&&playing&&!dialog.open){time=Math.min(24,time+dt);if(time===24)playing=false;dirty=true}
  if(dirty&&data){draw();dirty=false}
  requestAnimationFrame(tick)
 }
-$('pour').onclick=()=>{time=0;dirty=true}
-$('clear').onclick=$('sauce').onchange=()=>{time=-1;dirty=true}
+
+$('pour').onclick=$('sauce').onchange=()=>{time=16;playing=true;dirty=true}
+$('clear').onclick=()=>{time=0;playing=true;dirty=true}
+$('play').onclick=()=>{if(time===24){time=0;playing=true}else playing=!playing;dirty=true}
+$('seek').oninput=e=>{time=+e.target.value;playing=false;dirty=true}
 $('lab').onclick=()=>{
  let {initial,score,tests}=data
- article.innerHTML='<h2>The sauce test</h2><p>Eight rounds. Twelve changes per round. Each LOT adjusts one part of a folded sheet. We rescale every mesh to ten square model units and keep an edit only if more drops stay on it.</p><p>Tomato search · '+initial+' → '+score+' held out of 233. The table below repeats the test at higher resolution with 900 drops.</p><table><tr><th>Sauce</th><th>Held</th><th>Runoff</th><th>Missed</th></tr>'+tests.map((x,i)=>'<tr><td>'+['Thin','Tomato','Thick'][i]+'</td><td>'+x.held+'</td><td>'+(x.landed-x.held)+'</td><td>'+(900-x.landed)+'</td></tr>').join('')+'</table><p>Equal drops fall across the same circular footprint. On the upper surface each follows the steepest downhill path until it reaches a pocket or the slope falls below a threshold (0.08, 0.24 or 0.48). Steep drops and exposed edges count as runoff. The red trails illustrate each flow path. Only the resting drops count towards retention. Rotation moves the camera only.</p><p>These thresholds are illustrative. The model omits wetting, flow between drops, filling limits, cooking and undercuts. Sheets may intersect. A real test would weigh retained sauce after a timed drain on equal masses of cooked pasta.</p><a href="https://physicstoday.aip.org/quick-study/physical-properties-of-a-perfect-pasta-sauce" target="_blank">Physics Today · Pasta sauce ↗</a>'
+
+ article.innerHTML='<h2>Dip, lift, drain</h2><p>The first kneading is an illustration. Each following round shows the strongest of twelve actual LOTS47 proposals. A rejected change unwinds. Equal model area is maintained at each scored shape.</p><p>Classic pesto search · '+initial+' → '+score+' held out of 233. A second test uses 900 equal portions distributed by surface area.</p><table><tr><th>Pesto</th><th>Held</th><th>Drained</th></tr>'+tests.map((x,i)=>'<tr><td>'+['Light','Classic','Thick'][i]+'</td><td>'+x.held+'</td><td>'+(900-x.held)+'</td></tr>').join('')+'</table><p>Portions follow the steepest downward mesh edges until they reach a shallow slope or pocket. Rim losses and excess above a small local capacity drain. Thresholds of 0.08, 0.24 and 0.48 are artistic settings. There is no measured viscosity or wetting model. The surface can intersect itself. Rotation moves the camera only.</p><p>Real retention needs cooking and weighing after a timed drain.</p><a target="_blank" href="https://physicstoday.aip.org/quick-study/physical-properties-of-a-perfect-pasta-sauce">Physics Today · Pasta sauce ↗</a>'
  dialog.showModal()
 }
 $('notes').onclick=()=>{
