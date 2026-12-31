@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Birth of Paper · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fcfbf8;color:#191918;font-family:Arial,sans-serif}body{height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:1.8px;text-transform:uppercase}a{color:inherit;text-underline-offset:4px}header a{text-decoration:none}h1{font:clamp(27px,5vw,46px)/1.04 Georgia,serif;text-align:center;margin:12px 0 5px;font-weight:400;letter-spacing:-1.5px}
+#subtitle{text-align:center;font-size:12px;color:#696660;min-height:16px}main{position:relative;flex:1;min-height:130px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.hud{pointer-events:none;position:absolute;top:12px;left:0;font-size:10px;line-height:1.9;letter-spacing:1px;color:#666;white-space:pre-line}.legend{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#777;font-size:11px;pointer-events:none}.makers{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;max-width:620px;width:100%;margin:auto}.maker{height:5px;background:#dedbd5;border-radius:4px;transition:background .2s}.maker.done{background:#99958b}.maker.on{background:#1a1a19}.maker.end{background:#433f37}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);max-width:640px;margin:10px auto 7px;width:100%;text-align:center}.measure{font:clamp(18px,3.6vw,28px) Georgia;white-space:nowrap}.measure small{font:10px Arial;letter-spacing:.5px;color:#777;display:block;margin-top:2px}.controls{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}button,select{font:12px Arial;color:inherit;background:transparent;border:1px solid #d9d6cf;border-radius:30px;padding:9px 12px;cursor:pointer;touch-action:manipulation}button.active,button.primary{color:white;background:#222;border-color:#222}button:disabled{opacity:.42;cursor:default}button:hover:not(:disabled){border-color:#222}#candidate{max-width:190px}#scrub{accent-color:#242424;width:min(245px,43vw)}#phase{font-size:11px;color:#555;min-width:100px;text-align:center}dialog{width:min(690px,95vw);max-height:88dvh;background:#fcfbf8;color:#191918;border:1px solid #242424;padding:24px;overflow:auto;border-radius:8px}dialog::backdrop{background:#0008}dialog h2{font:29px Georgia;margin:0 0 15px}dialog h3{font:21px Georgia;margin:23px 0 8px}dialog p,dialog li{font-size:13px;line-height:1.6}table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid #ddd}th{font-size:10px;text-transform:uppercase;color:#777}code{overflow-wrap:anywhere;font-size:11px}.close{float:right}#error{text-align:center;color:#b00;font-size:12px}#seed{font-variant-numeric:tabular-nums}#help{color:#777;text-align:center;font-size:10px;margin-top:3px}.tiny{color:#777;font-size:11px}.chart{width:100%;height:auto;background:white;border:1px solid #ddd}
+@media(max-width:540px){body{padding-inline:9px}header{font-size:9px;letter-spacing:1px}h1{margin-top:11px}button,select{padding:8px 10px;font-size:11px}dialog{padding:16px}#metrics{margin-top:6px}.hud{font-size:9px}.legend{font-size:10px}}@media(max-height:580px){h1{font-size:24px;margin:4px 0}#help,.hud{display:none}button{padding:5px 9px}#metrics{margin:3px auto}.measure{font-size:18px}header{font-size:9px}}
+</style></head><body>
+<header><a href="roll-autonomy.html">← Autonomous roll</a><span>MARC CRAIG · WHITE ROOM</span><span id="seed"></span></header>
+<h1>The Birth of Paper</h1><div id="subtitle" role="status">Twelve LOTS · one compulsory encounter each</div>
+<main><canvas aria-label="Interactive paper roll. Drag to rotate, pinch to zoom."></canvas><div class="hud" id="hud"></div><div class="legend" id="legend">Drag to rotate · pinch to zoom</div></main>
+<div id="error" role="alert"></div><div class="makers" id="makers" aria-label="Twelve LOTS"></div>
+<div id="metrics"><div class="measure" id="mass">—<small>GRAMMAGE</small></div><div class="measure" id="thick">—<small>NOMINAL THICKNESS</small></div><div class="measure" id="plies">—<small>LAYERS</small></div></div>
+<div class="controls" id="views"><button class="active" data-view="4">Birth</button><button data-view="0">Roll</button><button data-view="1">Unspool</button><button data-view="2">Layers</button><button data-view="3">Fibre concept</button></div>
+<div class="controls"><button id="play">Replay</button><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Encounter timeline"><span id="phase">Waiting</span><select id="candidate" aria-label="Material candidate" disabled><option>None</option></select></div>
+<div class="controls"><button id="lots" disabled>12 LOTS</button><button id="lab" disabled>Material lab</button><button id="control" disabled>Control</button><button id="save" disabled>Export JSON</button><button id="new" class="primary">New roll</button></div>
+<div id="help">Measured paper stocks · estimated stacks · conceptual surface patterns</div>
+<dialog id="dialog"><button class="close" id="close">Close ×</button><article id="detail"></article></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),T=2*Math.PI,PI=Math.PI,{sin,cos,sqrt,hypot}=Math;
+const SOURCE='https://doi.org/10.3390/ma15124324',LEAN='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L';
+let job,data,design,texture=[],view=4,yaw=-.54,pitch=.49,zoom=1,dirty=true,step=0,playing=false,tickAt=0,panX=0,panY=0,shownId=null;
+$('makers').innerHTML=Array.from({length:12},(_,i)=>'<div class="maker" title="LOT '+(i+1)+'"></div>').join('');
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){const seed=location.hash.slice(1);if(!/^[0-9a-f]{24}$/.test(seed)){fresh();return}job?.terminate();data=null;design=null;shownId=null;dirty=true;playing=false;step=0;reset();$('seed').textContent=seed.slice(0,6).toUpperCase();$('subtitle').textContent='Twelve LOTS are entering the room…';$('error').textContent='';['lots','lab','control','save','candidate','play','scrub'].forEach(id=>$(id).disabled=true);$('makers').querySelectorAll('div').forEach(el=>el.className='maker');$('hud').textContent='';updateMetrics();job=new Worker('roll-birth.js');job.onerror=e=>{$('error').textContent='Worker failed: '+e.message};job.onmessage=({data:d})=>{if(d.error){$('error').textContent=d.error;return}data=d;['lots','lab','control','save','play','scrub'].forEach(id=>$(id).disabled=false);$('scrub').max=d.events.length+1;$('candidate').innerHTML='<option value="auto">Room selection</option>'+d.archive.map(p=>'<option value="'+p.id+'">LOT '+(p.lot+1)+' · '+p.layers.length+' ply · '+d.tally[p.id]+' votes</option>').join('');$('candidate').disabled=!d.archive.length;storyStart();};job.postMessage(seed)}
+function reset(){yaw=-.54;pitch=.49;zoom=1;panX=panY=0;dirty=true}
+function stockName(s){return s.stock+' · '+s.kind+(s.p?' · '+(s.p/10).toFixed(1)+' bar':'')}
+function updateMetrics(){const display=(id,v,label)=>$(id).innerHTML=v+'<small>'+label+'</small>';display('mass',design?(design.mass/10).toFixed(1)+'<span style="font-size:12px"> g/m²</span>':'—','GRAMMAGE');display('thick',design?(design.t/1000).toFixed(3)+'<span style="font-size:12px"> mm</span>':'—','NOMINAL THICKNESS');display('plies',design?design.layers.length:'—','LAYERS')}
+function setDesign(id){if(id===shownId)return;shownId=id;design=id!==null?data.archive[id]:null;texture=design?design.layers.map((s,i)=>makeTexture(design,i,data.stock[s])):[];updateMetrics();dirty=true}
+function display(){
+ if(!data)return;
+ $('scrub').value=step;
+ const end=step>data.events.length,latest=step>0&&!end?data.events[step-1]:null;
+ let seen=new Set(data.events.slice(0,Math.min(step,data.events.length)).flat().map(e=>e.lot));
+ $('makers').querySelectorAll('div').forEach((el,i)=>el.className='maker '+(end?'end':latest?.some(e=>e.lot===i)?'on':seen.has(i)?'done':''));
+ if(end){let id=$('candidate').value==='auto'?data.selected:Number($('candidate').value);setDesign(id);$('phase').textContent='Room complete';$('subtitle').textContent=id===null?'The room declined to produce a roll':$('candidate').value==='auto'?'Room selection · '+data.tally[id]+' endorsements':'Exploring an archived proposal';$('hud').textContent=data.agents.reduce((s,a)=>s+a.contacts,0)+' PARTICIPATIONS\n'+data.archive.length+' PROPOSALS\n'+data.glyphs.length+'/47 GLYPHS';}
+ else{const latestIds=data.events.slice(0,step).flat().map(e=>e.action).filter(Number.isInteger);setDesign(latestIds.length?latestIds.at(-1):null);$('phase').textContent=step+' / '+data.events.length+' encounters';$('subtitle').textContent=latest?'LOT '+(latest[0].lot+1)+' ↔ LOT '+(latest[1].lot+1)+(latest[0].forced?' · compulsory':' · voluntary'):'The room is empty';$('hud').textContent=latest?'K '+data.rules[data.agents[latest[0].lot].k]+'\nK '+data.rules[data.agents[latest[1].lot].k]:'12 INDEPENDENT AGENTS'}
+ $('play').textContent=playing?'Pause':end?'Replay':'Play';dirty=true;
+}
+function makeTexture(p,i,s){
+ const W=768,H=384,can=document.createElement('canvas');can.width=W;can.height=H;let g=can.getContext('2d'),im=g.createImageData(W,H),h=new Float32Array(W*H),z=p.genes.map((v,j)=>(v+data.gifts.reduce((sum,g)=>sum+((g.seed>>>(j%4*8))&255)*(1+g.pattern%5)+g.orientation+g.curl,0))&255);
+ let rnd=(p.id*21371+z[0]*7851+i*199+parseInt(data.seed.slice(0,8),16))>>>0;
+ const random=()=>((rnd=Math.imul(1664525,rnd)+1013904223>>>0)/4294967296);
+ const f1=2+z[0]%8,f2=2+z[1]%9,f3=1+z[2]%5,angle=z[3]/255*PI,w=z[4]/255*2.8+.7,phase=z[5]/255*T;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const u=x/W*T,v=y/H*T,xx=u*cos(angle)+v*sin(angle),yy=v*cos(angle)-u*sin(angle);
+  const f=sin(f1*xx+phase+w*sin(f3*yy))+cos(f2*yy+i*.8+w*sin(xx*2))+0.6*sin((1+z[6]%4)*(u+v)+phase);
+  const contour=Math.exp(-32*(sin(f*1.1+z[7]/90))**2);
+  const spot=Math.max(0,cos(f1*4*u+f*2)*sin(f2*4*v-f*2))**4;
+  const relief=s.kind==='Plain'?.09*contour:s.kind==='Deco'?.68*contour:.40*contour+.70*spot;
+  h[y*W+x]=relief;
+ }
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let k=y*W+x,delta=h[k]-h[((y+H-3)%H)*W+((x+W-3)%W)],v=249-random()*13-18*h[k]+delta*(s.kind==='Micro'?185:150);v=Math.max(44,Math.min(255,v));im.data.set([v,v-1,v-3,255],4*k);
+ }
+ g.putImageData(im,0,0);
+ // The actual digital fibre network is used in the finished ply texture.
+ for(const f of data.web[i]||[]){let p=f.points.map(x=>x/10000);g.beginPath();g.moveTo(p[0]*W,p[1]*H);g.bezierCurveTo(p[2]*W,p[3]*H,p[4]*W,p[5]*H,p[6]*W,p[7]*H);g.lineWidth=.38+f.width*.18;g.strokeStyle='rgba(70,64,54,.19)';g.stroke();g.beginPath();g.moveTo(p[0]*W+.4,p[1]*H-.5);g.bezierCurveTo(p[2]*W+.4,p[3]*H-.5,p[4]*W+.4,p[5]*H-.5,p[6]*W+.4,p[7]*H-.5);g.strokeStyle='rgba(255,255,250,.42)';g.stroke()}
+ return can;
+}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+ if(view===4){drawBirth(W,H);return}
+ if(!design){ctx.fillStyle='#aaa49a';ctx.font='18px Georgia';ctx.textAlign='center';ctx.fillText(data?'No material proposed at this point.':'Entering the room…',W/2,H*.5);return}
+ if(view===3){drawFibres(W,H);return}
+ let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),walls=[],bounds=[Infinity,Infinity,-Infinity,-Infinity];
+ function project(x,y,z){let u=x*cy-z*sy,l=x*sy+z*cy,v=l*sp-y*cp;bounds=[Math.min(bounds[0],u),Math.min(bounds[1],v),Math.max(bounds[2],u),Math.max(bounds[3],v)];return [u,v,l*cp+y*sp]}
+ const height=1.80,rad=1.04;
+ function wall(layer,N,fn,repeat=1){
+  let prev;for(let j=0;j<=N;j++){let [x,z]=fn(j/N),a=project(x,height/2,z),b=project(x,-height/2,z);if(prev){let [p,q]=prev;walls.push({p,q,a,b,layer,depth:(p[2]+q[2]+a[2]+b[2])/4,u:((j-1)/N*repeat)%1,w:repeat/N,edge:j===N})}prev=[a,b]}
+ }
+ if(view<2){wall(0,220,u=>[rad*sin(T*u),rad*cos(T*u)],3);if(view===1)wall(0,240,u=>[4.1*u,rad+.17*sin(9*u)+.35*u*u],3.8)}
+ else{let n=design.layers.length;for(let i=0;i<n;i++)wall(i,160,u=>[(u-.5)*3.55,(i-(n-1)/2)*(.32+.7/n)+.16*sin(T*u+i*.45)],1.9)}
+ let [x,y,X,Y]=bounds,scale=Math.min(W/(X-x+.65),H/(Y-y+.5))*.95*zoom;
+ ctx.save();ctx.translate(W/2+panX,H/2+panY);ctx.scale(scale,scale);ctx.translate(-(x+X)/2,-(y+Y)/2);
+ function line(a,b,c='#aaa49a',w=.55){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=w/scale;ctx.stroke()}
+ walls.sort((a,b)=>a.depth-b.depth);
+ for(const w of walls){let {p,q,a,b,layer,u}=w;ctx.save();ctx.transform((a[0]-p[0])*1.10,(a[1]-p[1])*1.10,q[0]-p[0],q[1]-p[1],p[0],p[1]);let img=texture[layer],sx=Math.min(img.width-1,u*img.width),cw=Math.max(1,Math.min(img.width-sx,w.w*img.width+1));ctx.drawImage(img,sx,0,cw,img.height,0,0,1,1);let light=Math.abs(a[2]-p[2])/Math.max(.001,hypot(a[0]-p[0],a[2]-p[2]));ctx.fillStyle='rgba(47,39,25,'+(.04+.25*light)+')';ctx.fillRect(0,0,1,1);ctx.restore();line(p,a);line(q,b);if(w.edge)line(a,b,'#777',.9);if(view===1&&Math.floor(u*6)!==Math.floor((u+w.w)*6)){ctx.setLineDash([.026,.026]);line(a,b,'#827a70',.7);ctx.setLineDash([])}}
+ if(view<2){
+  function oval(r,fill,stroke,width){ctx.beginPath();for(let j=0;j<=180;j++){let a=T*j/180,[u,v]=project(r*cos(a),Math.sign(sp||1)*height/2,r*sin(a));j?ctx.lineTo(u,v):ctx.moveTo(u,v)}ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=stroke;ctx.lineWidth=width/scale;ctx.stroke()}
+  oval(rad,'#f7f5ef','#aaa69d',.8);let rings=Math.max(18,Math.min(100,Math.round(36000/design.t)));for(let j=1;j<rings;j++)oval(rad-(rad-.34)*j/rings,null,j%5===0?'#aaa59a':'#ccc7bc',.5);
+  oval(.34,'#c9bba8','#9d8c75',1.1);oval(.30,'#514b43','#827361',1.1);oval(.27,'#37342e','#49443b',.4);
+ }
+ ctx.restore()
+}
+function drawFibres(W,H){
+ const paths=data.web[0]||[],sw=Math.min(W*.94,H*1.7),sh=sw*.58;
+ ctx.save();ctx.translate(W/2+panX,H/2+panY);ctx.rotate((yaw+.54)*.4);ctx.scale(zoom*1.3,zoom*1.3);ctx.translate(-W/2,-H/2);
+ ctx.fillStyle='#252420';ctx.fillRect(-W,-H,W*3,H*3);
+ for(const f of paths){strand(f,W/2,H/2,sw,sh,.6,'#0e0d0b',2.2+f.width);strand(f,W/2,H/2,sw,sh,.85,'#d8d2c4',.65+f.width*.55)}
+ ctx.restore();
+}
+$('new').onclick=fresh;
+ $('play').onclick=()=>{if(!data)return;if(storyTime>=storyDuration||view!==4){storyStart();return}playing=!playing;storyLast=performance.now();storyDisplay()};
+ $('scrub').oninput=e=>{if(!data)return;playing=false;storyTime=storyDuration*(+e.target.value/1000);activeView(storyTime>=storyDuration&&design?0:4);storyDisplay()};
+ $('candidate').onchange=()=>{if(!data)return;storyStart()};
+ $('views').onclick=e=>{if(e.target.dataset.view===undefined)return;let n=+e.target.dataset.view;if(n===4){if(data)storyStart();return}playing=false;storyTime=storyDuration;activeView(n);reset();storyDisplay();$('legend').textContent=n===3?'Actual digital fibre paths · not a micrograph':n===2?'Exploded conceptual ply stack · not to scale':'Drag to rotate · pinch to zoom'};
+const pointers=new Map();canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])};canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=[...pointers.values()],[x,y]=pointers.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){yaw+=dx*.012;pitch=Math.max(-1.35,Math.min(1.35,pitch+dy*.012))}else if(pointers.size===2){let dist=v=>hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);zoom=Math.max(.4,Math.min(6,zoom*dist([...pointers.values()])/Math.max(1,dist(old))));panX+=dx/2;panY+=dy/2}dirty=true};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));dirty=true};canvas.ondblclick=reset;window.onresize=()=>dirty=true;window.onhashchange=start;
+function open(html){$('detail').innerHTML=html;$('dialog').showModal()}$('close').onclick=()=>$('dialog').close();
+$('lots').onclick=()=>{let d=data;open('<h2>The twelve LOTS</h2><p>'+d.gifts.length+' accepted fibre contributions are retained in the shared digital web. '+(d.web[0]?.length||0)+' paths per conceptual ply. Each fibre offer is decoded from the LOT’s actual evolving registers and K input; a withheld offer leaves its previous contribution intact.</p><p>One mandatory encounter each, then optional participation. A LOT may decline a proposal, retire or abstain. Its own evolving programme produces the signed evaluation weights. The material interface, pairing allocator, bounds and vote tally are externally specified.</p><table><tr><th>LOT</th><th>Langlands adapter ↗</th><th>Encounters</th><th>Endorsement</th></tr>'+d.agents.map(a=>'<tr><td>'+ (a.lot+1)+'</td><td><a target="_blank" rel="noopener" href="'+LEAN+d.lines[a.k]+'">'+d.rules[a.k]+'</a></td><td>'+a.contacts+'</td><td>'+(a.vote===null?'Abstained':'Proposal '+(a.vote+1))+'</td></tr>').join('')+'</table><h3>Execution</h3><p>'+d.glyphs.length+' / 47 distinct glyphs executed this run. '+d.events.length+' pair encounters. The six initial pairs cover all 12 LOTS exactly once. Numerical adapters are inspired by linked Lean definitions, not proofs about tissue.</p><details><summary>Encounter record</summary>'+d.events.map((e,i)=>'<p>'+ (i+1)+'. '+e.map(a=>'LOT '+(a.lot+1)+': '+(a.gift?'fibre gift · ':'fibre withheld · ')+(a.action==='declined'?'proposal declined':'proposal '+(a.action+1))+(a.active?' · remained active':' · retired')).join(' ↔ ')+'</p>').join('')+'</details><h3>Glyphs executed</h3><p>'+d.glyphs.join(' · ')+'</p>')};
+$('lab').onclick=()=>{let p=design;open('<h2>Material laboratory</h2><p><a target="_blank" rel="noopener" href="'+SOURCE+'">Vieira et al., Materials 15, 4324 (2022), Tables 1–2</a>. Fourteen measured stock/treatment states; plain, decorative and micro-embossed tissue at 2.4, 2.8 or 3.2 bar. Thickness, bulk and apparent porosity are from the study; grammage uses measured base-stock values, assuming no material loss.</p>'+(p?'<h3>Current proposal · LOT '+(p.lot+1)+'</h3><table><tr><th>Layer</th><th>Stock / treatment</th><th>Thickness µm</th><th>Porosity</th></tr>'+p.layers.map((id,i)=>{let s=data.stock[id];return '<tr><td>'+(i+1)+'</td><td>'+stockName(s)+'</td><td>'+s.t+' ± '+s.sd+'</td><td>'+(s.por/10).toFixed(1)+'%</td></tr>'}).join('')+'</table><p>Nominal uncompressed stack: <b>'+(p.mass/10).toFixed(1)+' g/m² · '+p.t+' µm · '+(p.voidN/1000).toFixed(1)+' mL/m² apparent void volume.</b> Sum of individual thickness standard deviations: '+p.sd+' µm (not a measured stack uncertainty).</p><p>Face stock handfeel retention: <b>'+(p.faceHF===null?'not digitised for this treatment':p.faceHF+'% of its own plain base stock')+'</b>. This is a relative single-ply reference, not the new roll’s comfort rating.</p><p>Mass and thickness sum in integer units. Apparent void volume = Σ(thickness × apparent porosity). It is not measured liquid uptake.</p>':'<p>No proposal selected.</p>')+'<h3>The softness trade-off</h3><p>At the study’s 2.8 bar setting, reported approximate handfeel retention was A deco 89%, B deco 87%, A micro 91%, B micro 88%, compared with each stock’s own unembossed reference. These are not absolute comparable softness scores. LOTS can weigh the available face-stock retention and whether evidence is present; no handfeel value is invented for other treatment pressures.</p><p>The seven evolving evaluation channels are mass, thickness, nominal void volume, apparent porosity, nominal bulk, relative handfeel retention and evidence availability.</p><h3>Unknown until measured</h3><p>Softness, dry/wet strength, liquid uptake, tear performance and disintegration. The fibre network is a deterministic geometry decoded from accepted LOTS47 encounters. The exact same paths contribute to each ply’s displayed texture. Pressing, drying and winding are conceptual stages, not mechanically simulated material processes. The new texture is a visual hypothesis, not a measured surface. New physical geometries require new measurements. The renderer is not a manufacturing model.</p><p>Prototype tests: ISO 12625-4 tensile, 12625-5 wet tensile, 12625-8 absorption, 12625-17 disintegration. No flushability claims.</p><h3>Arithmetic checks</h3><p>One compulsory pair participation per LOT, unique K inputs, valid stocks and ply counts, exact integer arithmetic and replay checks. The original engine is reused; no new Lean theorem has been kernel-checked for this material model.</p>')};
+$('control').onclick=()=>{let d=data,A=d.archive,B=d.control;let x=i=>35+(i.mass/1352)*290,y=i=>190-i.voidN/2160000*155;
+ let dots=B.map(p=>'<circle cx="'+x(p)+'" cy="'+y(p)+'" r="4" fill="none" stroke="#a49e92"/>').join('')+A.map(p=>'<circle cx="'+x(p)+'" cy="'+y(p)+'" r="3.5" fill="#252420"/>').join('');
+ open('<h2>Matched control</h2><p>Uniform random material selections use the same number of retained proposals, exact corresponding ply counts and the same 14-state stock catalogue. Independent seeded draw; no claim of superiority from one run.</p><svg viewBox="0 0 360 230" class="chart"><path d="M35 20V190H332" fill="none" stroke="#a7a298"/><text x="35" y="13" font-size="9">Apparent void volume (mL/m²)</text><text x="30" y="205" font-size="9">0</text><text x="282" y="205" font-size="9">135 g/m²</text><text x="178" y="220" font-size="10" text-anchor="middle">Grammage</text>'+dots+'</svg><p>● LOTS47 ('+A.length+') &nbsp; ○ matched random ('+B.length+')</p><p>Non-dominated candidates within each archive (lower mass, higher nominal void): <b>'+d.frontier.length+' LOTS47 · '+d.controlFrontier.length+' random</b>. These are restricted geometric comparisons, not comfort or absorbency rankings. Duplicated points can share a frontier.</p>')};
+$('save').onclick=()=>{const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='LOTS47-material-'+data.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+// A replay of the actual fibre offers, followed by a conceptual forming process.
+let storyTime=0,storyLast=0,storyDuration=1,stageKey='',selectedId=null;
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function timing(){let lead=3.2,enc=lead+(data?.events.length||0)*.72;return {lead,enc,form:enc+3.0,press:enc+5.4,stack:enc+8.0,end:enc+11.3}}
+function activeView(n){view=n;Array.from($('views').children).forEach(b=>b.classList.toggle('active',Number(b.dataset.view)===n));dirty=true}
+function storyStart(){
+ storyTime=0;storyLast=performance.now();storyDuration=timing().end;step=0;stageKey='';playing=true;
+ activeView(4);reset();$('scrub').max=1000;$('scrub').value=0;
+ selectedId=$('candidate').value==='auto'?data.selected:Number($('candidate').value);
+ setDesign(selectedId);storyDisplay();
+}
+function storyDisplay(){
+ if(!data)return;
+ const q=timing(),t=storyTime,idx=Math.min(data.events.length,Math.max(0,Math.floor((t-q.lead)/.72)+1));
+ const seen=new Set(data.events.slice(0,idx).flat().map(e=>e.lot)),latest=idx?data.events[idx-1]:null;
+ $('makers').querySelectorAll('div').forEach((el,i)=>el.className='maker '+(t>=q.enc?'end':latest?.some(e=>e.lot===i)?'on':seen.has(i)?'done':''));
+ $('scrub').value=Math.round(1000*t/q.end);
+ let k,headline,sub,hud;
+ if(t<q.lead){k='seed';headline='Twelve separate fibre signatures';sub='01 · SEED';hud='12 LOTS47\n12 DIFFERENT K INPUTS'}
+ else if(t<q.enc){k='enc'+idx;headline=latest?'LOT '+(latest[0].lot+1)+' ↔ LOT '+(latest[1].lot+1)+' · '+(latest[0].forced?'compulsory':'voluntary'):'First contact';sub='02 · ENCOUNTER';hud=latest?latest.map(e=>'LOT '+(e.lot+1)+' · '+(e.gift?'fibre offered':'withheld')+'\n'+data.rules[data.agents[e.lot].k]).join('\n'):''}
+ else if(t<q.form){k='web';headline='Many fibres. One shared paper web.';sub='03 · FORM';hud=data.gifts.length+' CONTRIBUTING LOTS\n'+(data.web[0]?.length||0)+' DIGITAL FIBRE PATHS'}
+ else if(t<q.press){k='press';headline='The web settles into a single ply';sub='04 · CONSOLIDATE';hud='FORMING / PRESSING / DRYING\nCONCEPTUAL PROCESS'}
+ else if(t<q.stack){k='stack';headline=design?'The shared web becomes '+design.layers.length+(design.layers.length===1?' ply':' plies'):'No material selected';sub='05 · COMBINE';hud=design?design.layers.map((id,i)=>'PLY '+(i+1)+' · '+stockName(data.stock[id])).join('\n'):'THE ROOM MAY DECLINE'}
+ else if(t<q.end){k='wind';headline=design?'The paper finds its final form':'The fibre web remains unfinished';sub='06 · WIND';hud=design?'LOT '+(design.lot+1)+' PROPOSAL\n'+data.tally[design.id]+' ENDORSEMENTS':'NO ROLL SELECTED'}
+ else{k='done';headline=design?'From twelve signatures to one material':'The room chose not to produce a roll';sub='07 · MATERIAL';hud=data.glyphs.length+'/47 GLYPHS\n'+data.gifts.length+' CONTRIBUTING LOTS\n'+(data.web[0]?.length||0)+' FIBRE PATHS PER CONCEPTUAL PLY'}
+ if(k!==stageKey){stageKey=k;$('subtitle').textContent=headline;$('phase').textContent=sub;$('hud').textContent=hud; if(t>=q.press)updateMetrics();else clearStoryMetrics()}
+ $('play').textContent=playing?'Pause':t>=q.end?'Replay birth':'Continue';
+ dirty=true;
+}
+function clearStoryMetrics(){for(const [id,l] of [['mass','GRAMMAGE'],['thick','NOMINAL THICKNESS'],['plies','LAYERS']])$(id).innerHTML='—<small>'+l+'</small>'}
+function strand(f,cx,cy,w,h,alpha,color,lw=1){
+ const p=f.points.map(x=>x/10000),x=v=>cx+(v-.5)*w,y=v=>cy+(v-.5)*h;
+ ctx.beginPath();ctx.moveTo(x(p[0]),y(p[1]));ctx.bezierCurveTo(x(p[2]),y(p[3]),x(p[4]),y(p[5]),x(p[6]),y(p[7]));
+ ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.lineWidth=lw;ctx.stroke();
+}
+const fibreColors=['#8b765b','#849198','#a4937c','#716f69','#9d8074','#71877c','#a8a191','#7e7c92','#9a8861','#8a9690','#ad8c7c','#626d76'];
+function drawBirth(W,H){
+ if(!data){ctx.fillStyle='#aaa49a';ctx.font='18px Georgia';ctx.textAlign='center';ctx.fillText('Entering the room…',W/2,H/2);return}
+ const q=timing(),t=storyTime,cx=W/2,cy=H*.51,sw=Math.min(W*.71,H*1.23),sh=sw*.58;
+ ctx.save();ctx.translate(cx+panX,cy+panY);ctx.rotate((yaw+.54)*.18);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
+ if(t<q.form||!design){
+  const form=smooth((t-q.enc)/3),radiusX=Math.min(W*.35,H*.59),radiusY=H*.32;
+  const initial=Array(12),states=Array(12).fill(null);
+  for(const pair of data.events)for(const e of pair)if(e.forced)initial[e.lot]=e;
+  data.events.forEach((pair,i)=>{const arrival=q.lead+i*.72;if(t>=arrival)for(const e of pair){if(e.gift)states[e.lot]={e,arrival,accepted:true};else if(!states[e.lot])states[e.lot]={e,arrival,accepted:false}}});
+  if(t>=q.enc&&data.gifts.length){ctx.globalAlpha=.07+form*.23;ctx.fillStyle='#e8e2d6';ctx.shadowColor='#84756233';ctx.shadowBlur=18*form;ctx.fillRect(cx-sw/2,cy-sh/2,sw,sh);ctx.shadowBlur=0}
+  for(let i=0;i<12;i++){
+   const b=initial[i],s=states[i];if(!b)continue;const theta=i*T/12-PI/2,originX=cx+radiusX*cos(theta),originY=cy+radiusY*sin(theta);
+   let e=s?.accepted?s.e:b,p=s?smooth((t-s.arrival)/1.8):0;
+   if(t>q.enc)p=1;const rejected=s&&!s.accepted;let fade=rejected?1-p:1;
+   if(!s&&t>=q.enc)fade=0;
+   let arrive=s?.accepted?p:0,scale=lerp(.22,1,arrive),x=lerp(originX,cx,arrive),y=lerp(originY,cy,arrive),birth=smooth((t-i*.12)/1.45);
+   if(fade<=0)continue;
+   const paths=e.paths;
+   for(let j=0;j<paths.length;j++){
+    let f=paths[j],a=birth*fade*Math.min(1,.18+(t/(q.lead||1)))*lerp(.79,.52,arrive);
+    if(birth*paths.length<j)continue;
+    // Small, individual strands move from each LOT's bundle into the shared sheet.
+    strand(f,x,y,sw*scale,sh*scale,a,fibreColors[i],Math.max(.42,(1.2+f.width*.28)*(1-.35*arrive)));
+    if(arrive>.6)strand(f,x+.35,y-.38,sw*scale,sh*scale,a*.64,'#fcfaf3',.52);
+   }
+   if(arrive<.83){ctx.globalAlpha=(1-arrive)*fade*birth*.78;ctx.fillStyle='#5f5b54';ctx.textAlign='center';ctx.font='10px Arial';ctx.fillText('LOT '+String(i+1).padStart(2,'0'),x,y+sh*.13+11)}
+  }
+  if(t>=q.enc&&design){let a=smooth((t-q.enc-1.0)/2);if(a>0){ctx.globalAlpha=a*.76;ctx.drawImage(texture[0],cx-sw/2,cy-sh/2,sw,sh)}}
+ }else if(t<q.stack){
+  let press=smooth((t-q.form)/(q.press-q.form)),stack=smooth((t-q.press)/(q.stack-q.press)),n=design.layers.length;
+  let visible=t<q.press?1:n;
+  for(let i=visible-1;i>=0;i--){
+   const gap=(1-stack)*Math.min(34,sh*.28/Math.max(1,n-1)),offset=i*gap,centerY=cy+offset-(visible-1)*gap/2;
+   ctx.save();ctx.globalAlpha=i===0?1:Math.min(1,stack*3);ctx.translate(cx,centerY);ctx.transform(1,-.115,.28,.83,0,0);
+   ctx.shadowColor='rgba(63,48,23,.14)';ctx.shadowBlur=12;ctx.shadowOffsetX=3;ctx.shadowOffsetY=5;
+   ctx.fillStyle='#f1eee7';ctx.fillRect(-sw*.5,-sh*.5,sw,sh);ctx.shadowColor='transparent';
+   ctx.globalAlpha=i===0?(.45+.55*press):Math.min(1,stack*3);
+   ctx.drawImage(texture[i],-sw*.5,-sh*.5,sw,sh);ctx.strokeStyle='#b4ad9f';ctx.lineWidth=.7;ctx.strokeRect(-sw*.5,-sh*.5,sw,sh);
+   ctx.restore();
+  }
+ }else{
+  // A continuous geometrical curl of the same sheet, then the normal roll view.
+  const a=smooth((t-q.stack)/(q.end-q.stack)),theta=Math.max(.0001,a*T),L=sw*1.15,rad=L/theta,hh=sh*1.05,parts=[];
+  function point(u,v){let ang=theta*(u-.5),x=rad*sin(ang),z=rad*(cos(ang)-1);return [cx+x*.91+z*.30,cy+v*hh+z*.32,z]}
+  for(let i=0;i<150;i++){let u=i/150,p=point(u,-.5),b=point(u,.5),r=point((i+1)/150,-.5);parts.push({p,b,r,u,depth:p[2]})}
+  parts.sort((x,y)=>x.depth-y.depth);
+  ctx.globalAlpha=1;
+  for(let {p,b,r,u} of parts){ctx.save();ctx.transform((r[0]-p[0])*1.12,(r[1]-p[1])*1.12,b[0]-p[0],b[1]-p[1],p[0],p[1]);let im=texture[0];ctx.drawImage(im,u*im.width,0,Math.min(im.width-u*im.width,im.width/150+1),im.height,0,0,1,1);ctx.fillStyle='rgba(60,46,24,'+(.04+.13*Math.abs(sin(theta*(u-.5))))+')';ctx.fillRect(0,0,1,1);ctx.restore()}
+ }
+ ctx.restore();ctx.globalAlpha=1;
+}
+function birthFrame(now){
+ if(playing&&data){const dt=Math.min(.10,Math.max(0,(now-storyLast)/1000));storyLast=now;storyTime=Math.min(storyDuration,storyTime+dt);if(storyTime>=storyDuration){playing=false;activeView(design?0:4);$('legend').textContent=design?'Drag to rotate · pinch to zoom':'No roll selected · explore the encounter record'}storyDisplay()}
+ if(dirty){draw();dirty=false}requestAnimationFrame(birthFrame)
+}
+
+start();requestAnimationFrame(birthFrame);
+</script></body></html>
