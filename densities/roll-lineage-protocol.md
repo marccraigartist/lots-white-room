@@ -1,10 +1,22 @@
 # WHITE ROOM PAPER — 1–27 January 2027
 One continuing lineage. London time. No paid runners, external APIs or added subscriptions.
 
-## Daily cycle
-- 00:00 SEED1: load the preceding completed SEED2 checkpoint (January 1 uses a neutral baseline).
-- FORM1: the 12 identity-indexed LOTS47 carry prior attempt VM tapes/memories, accepted genotype, latest trial and directional credit; propose bounded changes (or decline). The matched random-register arm uses the identical learning rule.
-- 12:00 VOID: inject a new vector of 12 actual Langlands-inspired numerical adapter responses. The bytes depend on the date, previous K and pooled training shortfalls, weighted towards the declared focus. The exact inputs and outputs are recorded. They are numerical adapters, not a new Langlands theorem.
+## The macro SFVFS cycle (27 days)
+
+| Date | Stage | Research focus |
+|---|---|---|
+| 1–3 Jan | SEED1 | Establish the inherited fibre/material vocabulary |
+| 4–12 Jan | FORM1 | Build and strengthen the first material body |
+| 13–15 Jan | VOID | Confront void capacity, projected occupancy and grammage trade-offs; introduce new K without discarding the first body |
+| 16–24 Jan | FORM2 | Transform the material through wet/dry, robustness and manufacturing conflicts |
+| 25–27 Jan | SEED2 | Consolidate inheritance and perform the locked final test |
+
+These stages express the research programme, not a change of objective or a reset. Every calendar day still introduces its own distinct K vector.
+
+## Daily cycle — midnight DOING → DONE, midday DONE → DOING
+- 00:00 DOING → DONE / SEED1: load the preceding completed SEED2 checkpoint (January 1 uses a neutral baseline).
+- FORM1 (frozen prospective design): the 12 identity-indexed LOTS47 carry prior attempt VM tapes/memories, accepted genotype, latest trial and directional credit; propose bounded changes (or decline). The matched random-register arm uses the identical learning rule.
+- 12:00 DONE → DOING / VOID: inject a new vector of 12 actual Langlands-inspired numerical adapter responses. The bytes depend on the date, previous K and pooled training shortfalls, weighted towards the declared focus. The exact inputs and outputs are recorded. They are numerical adapters, not a new Langlands theorem.
 - FORM2: remeasure both incumbent and candidate for each arm on the same three fresh training seeds, same daily K and same inherited VM state within an arm. Same exact fibre contact engine and material objective.
 - SEED2: compare each candidate to its remeasured incumbent, retain selected genotype **and** last attempted tape/memory, including failures and signed team-level credit. Archive both full trial metrics, proposals and one actual selected sample. Never discard a checkpoint.
 The focus changes the K input, not the scoring objective. Different daily K contexts make cross-day raw scores non-comparable; daily matched comparisons are meaningful inside the model.
