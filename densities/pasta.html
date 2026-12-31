@@ -1,0 +1,143 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pasta Impossibile · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>Pasta Impossibile</h1>
+<output id=status>KNEADING THE DOUGH</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help></div>
+<nav><select id=sauce aria-label="Sauce"><option>Thin</option><option selected>Tomato</option><option>Thick</option></select><button id=pour>Pour sauce</button><button id=clear>Rinse</button><button id=lab>The test ＋</button></nav>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=copy>Copy link</button><button id=fresh>New pasta</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<style>select{font:inherit;background:white;border:1px solid #ddd;border-radius:20px;padding:9px;color:black}#pour{background:#ac2314;color:white;border-radius:24px;padding-inline:17px}#stats{font-variant-numeric:tabular-nums}nav{margin-bottom:6px}#help{min-height:16px}</style>
+<script>
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const {sin,cos,PI}=Math,T=2*PI
+let seed,data,job,spin=false,yaw,pitch,dx,dy,zoom,dirty=true,time=-1,last=0
+function reset(){yaw=-.42;pitch=.6;dx=dy=0;zoom=1;dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function start(){
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html#16-'+seed
+ reset();data=null;time=-1;canvas.width=canvas.width
+ $('status').textContent='12 LOTS　/　KNEADING';$('stats').textContent='Testing 96 possible changes…'
+ $('notes').disabled=$('lab').disabled=$('pour').disabled=true
+ job?.terminate();job=new Worker('semolina.js')
+ job.onerror=()=>$('status').textContent='Unable to load · Try New pasta'
+ job.onmessage=e=>{data=e.data;dirty=true;$('notes').disabled=$('lab').disabled=$('pour').disabled=false;$('status').textContent='12 LOTS　/　8 ROUNDS　/　'+seed.slice(-6).toUpperCase()}
+ job.postMessage(seed)
+}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),list=[],{mesh}=data
+ function project([x,y,z]){let u=x*cy-z*sy,l=x*sy+z*cy;return [u,l*sp-y*cp,y*sp+l*cp]}
+ let pts=mesh.pts.map(project),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
+ for(let p of pts)for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+ let s=.83*zoom*Math.min(W/(hi[0]-lo[0]),H/(hi[1]-lo[1]))
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.translate(-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2);c.lineJoin='round'
+ for(let k=0;k<mesh.faces.length;k++){
+ let [i,j,l]=mesh.faces[k],a=pts[i],b=pts[j],v=pts[l],x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=v[0]-a[0],Y=v[1]-a[1],Z=v[2]-a[2]
+ let A=y*Z-z*Y,B=z*X-x*Z,C=x*Y-y*X,D=Math.hypot(A,B,C)||1
+ let val=Math.round(175+76*Math.abs((C*.81-A*.32-B*.49)/D))
+ list.push({depth:(a[2]+b[2]+v[2])/3,a,b,v,val,k,edge:Math.abs(C/D)<.15})
+ }
+ let test=data.tests[$('sauce').selectedIndex],landed=0,held=0,miss=0,drain=0
+ if(time>=0)test.paths.forEach(({path,x,z,hit,stuck},i)=>{
+ let u=time-3.7*i/900
+ if(u<0)return
+ let p=path[0]||[x,-2.8,z],pos
+ if(u<.76){
+ let t=u/.76
+ pos=[p[0]*(.04+.96*t*t),mesh.radius+.9+(p[1]-mesh.radius-.9)*t*t,p[2]*(.04+.96*t*t)]
+ }else if(!hit){miss++;return}
+ else{
+ landed++
+ let t=(u-.76)/1.04
+ if(t<1)pos=path[Math.floor(path.length*t)]
+ else if(stuck){pos=path.at(-1);held++}
+ else if(t<1.67){pos=path.at(-1).slice();pos[1]-=9*(t-1)**2}
+ else{drain++;return}
+ }
+ let a=project(pos),fall=u<.76||u>1.8&&!stuck
+ if(hit&&u>=.76){
+ let limit=Math.min(path.length-1,Math.floor(path.length*(u-.76)/1.04))
+ for(let j=1;j<=limit;j++){
+ let p=project(path[j-1]),q=project(path[j])
+ list.push({depth:(p[2]+q[2])/2+.023,a:p,b:q,trail:true,i})
+ }
+ }
+ list.push({depth:a[2]+.036,a,drop:true,i,fall})
+ })
+ list.sort((a,b)=>a.depth-b.depth)
+ function line(a,b,w,col){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w/s;c.stroke()}
+ for(let {a,b,v,val,k,edge,drop,i,fall,trail} of list){
+ if(trail){line(a,b,.041*s,'#b92a12ba');continue}
+ if(drop){
+ let r=fall?.019+.012*(i%7)/7:.05+.022*(i%7)/7
+ c.fillStyle=['#9d1d0c','#c02b11','#ae1a08','#cc3716'][i%4];c.beginPath();c.ellipse(a[0],a[1],r,r*(fall?2.45:.81),fall?0:i,0,T);c.fill()
+ if(i%9===0){c.fillStyle='#ffc898';c.beginPath();c.arc(a[0]-.011,a[1]-.012,.006,0,T);c.fill()}
+ continue
+ }
+ c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(v[0],v[1]);c.closePath()
+ c.fillStyle=c.strokeStyle='rgb('+val+','+(val-3)+','+(val-12)+')';c.lineWidth=1/s;c.fill();c.stroke()
+ let col=(k>>1)%44,row=Math.floor(k/88)
+ if(!(k%2)){line(a,b,col===0?1.35:.46,col===0?'#181510':'#73695677');if(row===59)line(b,v,1.3,'#181510')}
+ else{if(col===43)line(b,v,1.35,'#181510');if(!row)line(a,v,1.3,'#181510')}
+ if(edge)line(a,b,.73,'#382b24')
+ }
+ $('stats').textContent=time<0?'One sheet　·　Three sauces　·　900 drops':time>=6.3?held+' held　·　'+drain+' ran off　·　'+miss+' missed':landed+' landed　·　'+held+' held'
+ $('help').textContent=time<0?'Drag to turn · Pinch to zoom · Tap Pour sauce':time>=6.3?'Model retention　'+(landed?100*held/landed:0).toFixed(1)+'% of landed drops · '+(held/9).toFixed(1)+'% of pour':'Simulating gravity and drainage…'
+ $('pour').textContent=time<0?'Pour sauce':'Pour again'
+}
+function tick(now){
+ let dt=Math.min(.1,(now-last)/1000);last=now
+ if(spin){yaw+=dt*.38;dirty=true}
+ if(time>=0&&time<6.3){time=Math.min(6.3,time+dt);dirty=true}
+ if(dirty&&data){draw();dirty=false}
+ requestAnimationFrame(tick)
+}
+$('pour').onclick=()=>{time=0;dirty=true}
+$('clear').onclick=$('sauce').onchange=()=>{time=-1;dirty=true}
+$('lab').onclick=()=>{
+ let {initial,score,tests}=data
+ article.innerHTML='<h2>The sauce test</h2><p>Eight rounds. Twelve changes per round. Each LOT adjusts one part of a folded sheet. We rescale every mesh to ten square model units and keep an edit only if more drops stay on it.</p><p>Tomato search · '+initial+' → '+score+' held out of 233. The table below repeats the test at higher resolution with 900 drops.</p><table><tr><th>Sauce</th><th>Held</th><th>Runoff</th><th>Missed</th></tr>'+tests.map((x,i)=>'<tr><td>'+['Thin','Tomato','Thick'][i]+'</td><td>'+x.held+'</td><td>'+(x.landed-x.held)+'</td><td>'+(900-x.landed)+'</td></tr>').join('')+'</table><p>Equal drops fall across the same circular footprint. On the upper surface each follows the steepest downhill path until it reaches a pocket or the slope falls below a threshold (0.08, 0.24 or 0.48). Steep drops and exposed edges count as runoff. The red trails illustrate each flow path. Only the resting drops count towards retention. Rotation moves the camera only.</p><p>These thresholds are illustrative. The model omits wetting, flow between drops, filling limits, cooking and undercuts. Sheets may intersect. A real test would weigh retained sauce after a timed drain on equal masses of cooked pasta.</p><a href="https://physicstoday.aip.org/quick-study/physical-properties-of-a-perfect-pasta-sauce" target="_blank">Physics Today · Pasta sauce ↗</a>'
+ dialog.showModal()
+}
+$('notes').onclick=()=>{
+ let roles=['Curl','Radius','Bend','Twist','Ripple count','Sway','Frill','Fluting','Undulation','Pinch','Length','Orientation']
+ article.innerHTML='<h2>Twelve pasta makers</h2><p>'+data.glyphs+' glyphs used. Each LOT receives a different numerical interpretation of a Langlands definition and reads messages from its neighbours. The allowed shape changes and scoring rule are programmed.</p><table><tr><th>LOT</th><th>Control</th><th>Input ↗</th><th>Wins</th></tr>'+data.deck.map((k,i)=>'<tr><td>'+(i+1)+'</td><td>'+roles[i]+'</td><td><a target="_blank" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+rules[k][0]+'">'+rules[k][1]+'</a></td><td>'+data.log.filter(x=>x===i).length+'</td></tr>').join('')+'</table>'
+ dialog.showModal()
+}
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy link',location.href)}}
+const pts=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])}
+canvas.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return
+ let old=[...pts.values()],[x,y]=pts.get(e.pointerId),u=e.clientX-x,v=e.clientY-y
+ pts.set(e.pointerId,[e.clientX,e.clientY])
+ if(pts.size===1){yaw+=.01*u;pitch=Math.max(-1.48,Math.min(1.48,pitch+.01*v))}
+ else{zoom=Math.min(9,Math.max(.3,zoom*dist([...pts.values()])/Math.max(1,dist(old))));dx+=u/2;dy+=v/2}
+ dirty=true
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(9,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)</script></html>
