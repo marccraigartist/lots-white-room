@@ -1,0 +1,892 @@
+{
+  "passed": true,
+  "configurations": 36,
+  "unchangedGrowthReceipts": 6,
+  "edgeChecks": 158730,
+  "ballots": 4446,
+  "executions": 9824,
+  "roleTotals": {
+    "frame": 51918,
+    "walk": 683,
+    "ladder": 814,
+    "slide": 143,
+    "pole": 203,
+    "net": 129,
+    "climb": 275,
+    "squares": 92,
+    "rectangles": 37
+  },
+  "nativeDifferences": 401,
+  "distinctGlyphs": 47,
+  "tamperingRejected": true,
+  "exactSeams": 5,
+  "joinedSourceEdges": 26455,
+  "glbBytes": 6577876,
+  "results": [
+    {
+      "seed": "00112233445566778899aabb",
+      "p": 0,
+      "edges": 4585,
+      "native": {
+        "valid": true,
+        "records": 1442,
+        "ballots": 125,
+        "executions": 290,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1361,
+        "walk": 19,
+        "ladder": 27,
+        "slide": 12,
+        "pole": 6,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "p": 1,
+      "edges": 4585,
+      "native": {
+        "valid": true,
+        "records": 1442,
+        "ballots": 125,
+        "executions": 290,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1361,
+        "walk": 19,
+        "ladder": 27,
+        "slide": 12,
+        "pole": 6,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "p": 2,
+      "edges": 4585,
+      "native": {
+        "valid": true,
+        "records": 1442,
+        "ballots": 125,
+        "executions": 267,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1379,
+        "walk": 20,
+        "ladder": 23,
+        "slide": 0,
+        "pole": 5,
+        "net": 3,
+        "climb": 7,
+        "squares": 3,
+        "rectangles": 0
+      }
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "p": 3,
+      "edges": 4585,
+      "native": {
+        "valid": true,
+        "records": 1442,
+        "ballots": 125,
+        "executions": 267,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1379,
+        "walk": 20,
+        "ladder": 23,
+        "slide": 0,
+        "pole": 5,
+        "net": 3,
+        "climb": 7,
+        "squares": 3,
+        "rectangles": 0
+      }
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "p": 4,
+      "edges": 4585,
+      "native": {
+        "valid": true,
+        "records": 1442,
+        "ballots": 125,
+        "executions": 290,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1369,
+        "walk": 16,
+        "ladder": 26,
+        "slide": 6,
+        "pole": 8,
+        "net": 3,
+        "climb": 9,
+        "squares": 3,
+        "rectangles": 0
+      }
+    },
+    {
+      "seed": "00112233445566778899aabb",
+      "p": 5,
+      "edges": 4585,
+      "native": {
+        "valid": true,
+        "records": 1442,
+        "ballots": 125,
+        "executions": 290,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1361,
+        "walk": 19,
+        "ladder": 27,
+        "slide": 12,
+        "pole": 6,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "p": 0,
+      "edges": 4102,
+      "native": {
+        "valid": true,
+        "records": 1434,
+        "ballots": 117,
+        "executions": 265,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1367,
+        "walk": 23,
+        "ladder": 20,
+        "slide": 3,
+        "pole": 7,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "p": 1,
+      "edges": 4102,
+      "native": {
+        "valid": true,
+        "records": 1434,
+        "ballots": 117,
+        "executions": 265,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1367,
+        "walk": 23,
+        "ladder": 20,
+        "slide": 3,
+        "pole": 7,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "p": 2,
+      "edges": 4102,
+      "native": {
+        "valid": true,
+        "records": 1434,
+        "ballots": 117,
+        "executions": 246,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1367,
+        "walk": 22,
+        "ladder": 22,
+        "slide": 0,
+        "pole": 7,
+        "net": 2,
+        "climb": 11,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "p": 3,
+      "edges": 4102,
+      "native": {
+        "valid": true,
+        "records": 1434,
+        "ballots": 117,
+        "executions": 246,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1367,
+        "walk": 22,
+        "ladder": 22,
+        "slide": 0,
+        "pole": 7,
+        "net": 2,
+        "climb": 11,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "p": 4,
+      "edges": 4102,
+      "native": {
+        "valid": true,
+        "records": 1434,
+        "ballots": 117,
+        "executions": 265,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1371,
+        "walk": 16,
+        "ladder": 21,
+        "slide": 5,
+        "pole": 7,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "p": 5,
+      "edges": 4102,
+      "native": {
+        "valid": true,
+        "records": 1434,
+        "ballots": 117,
+        "executions": 265,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1367,
+        "walk": 23,
+        "ladder": 20,
+        "slide": 3,
+        "pole": 7,
+        "net": 2,
+        "climb": 9,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "p": 0,
+      "edges": 4742,
+      "native": {
+        "valid": true,
+        "records": 1727,
+        "ballots": 145,
+        "executions": 327,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1655,
+        "walk": 19,
+        "ladder": 18,
+        "slide": 6,
+        "pole": 8,
+        "net": 2,
+        "climb": 8,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "p": 1,
+      "edges": 4742,
+      "native": {
+        "valid": true,
+        "records": 1727,
+        "ballots": 145,
+        "executions": 327,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1655,
+        "walk": 19,
+        "ladder": 18,
+        "slide": 6,
+        "pole": 8,
+        "net": 2,
+        "climb": 8,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "p": 2,
+      "edges": 4742,
+      "native": {
+        "valid": true,
+        "records": 1727,
+        "ballots": 145,
+        "executions": 303,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1654,
+        "walk": 20,
+        "ladder": 24,
+        "slide": 0,
+        "pole": 4,
+        "net": 3,
+        "climb": 12,
+        "squares": 3,
+        "rectangles": 0
+      }
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "p": 3,
+      "edges": 4742,
+      "native": {
+        "valid": true,
+        "records": 1727,
+        "ballots": 145,
+        "executions": 303,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1654,
+        "walk": 20,
+        "ladder": 24,
+        "slide": 0,
+        "pole": 4,
+        "net": 3,
+        "climb": 12,
+        "squares": 3,
+        "rectangles": 0
+      }
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "p": 4,
+      "edges": 4742,
+      "native": {
+        "valid": true,
+        "records": 1727,
+        "ballots": 145,
+        "executions": 327,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1648,
+        "walk": 20,
+        "ladder": 25,
+        "slide": 5,
+        "pole": 6,
+        "net": 5,
+        "climb": 10,
+        "squares": 3,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "p": 5,
+      "edges": 4742,
+      "native": {
+        "valid": true,
+        "records": 1727,
+        "ballots": 145,
+        "executions": 327,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1655,
+        "walk": 19,
+        "ladder": 18,
+        "slide": 6,
+        "pole": 8,
+        "net": 2,
+        "climb": 8,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "123456789012345678901234",
+      "p": 0,
+      "edges": 4177,
+      "native": {
+        "valid": true,
+        "records": 1637,
+        "ballots": 130,
+        "executions": 290,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1564,
+        "walk": 13,
+        "ladder": 25,
+        "slide": 4,
+        "pole": 8,
+        "net": 8,
+        "climb": 7,
+        "squares": 7,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "123456789012345678901234",
+      "p": 1,
+      "edges": 4177,
+      "native": {
+        "valid": true,
+        "records": 1637,
+        "ballots": 130,
+        "executions": 290,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1564,
+        "walk": 13,
+        "ladder": 25,
+        "slide": 4,
+        "pole": 8,
+        "net": 8,
+        "climb": 7,
+        "squares": 7,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "123456789012345678901234",
+      "p": 2,
+      "edges": 4177,
+      "native": {
+        "valid": true,
+        "records": 1637,
+        "ballots": 130,
+        "executions": 274,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1565,
+        "walk": 17,
+        "ladder": 25,
+        "slide": 0,
+        "pole": 6,
+        "net": 8,
+        "climb": 8,
+        "squares": 7,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "123456789012345678901234",
+      "p": 3,
+      "edges": 4177,
+      "native": {
+        "valid": true,
+        "records": 1637,
+        "ballots": 130,
+        "executions": 274,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1565,
+        "walk": 17,
+        "ladder": 25,
+        "slide": 0,
+        "pole": 6,
+        "net": 8,
+        "climb": 8,
+        "squares": 7,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "123456789012345678901234",
+      "p": 4,
+      "edges": 4177,
+      "native": {
+        "valid": true,
+        "records": 1637,
+        "ballots": 130,
+        "executions": 290,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1566,
+        "walk": 16,
+        "ladder": 23,
+        "slide": 6,
+        "pole": 6,
+        "net": 7,
+        "climb": 4,
+        "squares": 7,
+        "rectangles": 0
+      }
+    },
+    {
+      "seed": "123456789012345678901234",
+      "p": 5,
+      "edges": 4177,
+      "native": {
+        "valid": true,
+        "records": 1637,
+        "ballots": 130,
+        "executions": 290,
+        "activeVoters": 11,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1564,
+        "walk": 13,
+        "ladder": 25,
+        "slide": 4,
+        "pole": 8,
+        "net": 8,
+        "climb": 7,
+        "squares": 7,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "p": 0,
+      "edges": 3953,
+      "native": {
+        "valid": true,
+        "records": 1333,
+        "ballots": 100,
+        "executions": 227,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1280,
+        "walk": 15,
+        "ladder": 17,
+        "slide": 3,
+        "pole": 5,
+        "net": 3,
+        "climb": 7,
+        "squares": 2,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "p": 1,
+      "edges": 3953,
+      "native": {
+        "valid": true,
+        "records": 1333,
+        "ballots": 100,
+        "executions": 227,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1280,
+        "walk": 15,
+        "ladder": 17,
+        "slide": 3,
+        "pole": 5,
+        "net": 3,
+        "climb": 7,
+        "squares": 2,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "p": 2,
+      "edges": 3953,
+      "native": {
+        "valid": true,
+        "records": 1333,
+        "ballots": 100,
+        "executions": 212,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1283,
+        "walk": 13,
+        "ladder": 17,
+        "slide": 0,
+        "pole": 5,
+        "net": 5,
+        "climb": 9,
+        "squares": 3,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "p": 3,
+      "edges": 3953,
+      "native": {
+        "valid": true,
+        "records": 1333,
+        "ballots": 100,
+        "executions": 212,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1283,
+        "walk": 13,
+        "ladder": 17,
+        "slide": 0,
+        "pole": 5,
+        "net": 5,
+        "climb": 9,
+        "squares": 3,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "p": 4,
+      "edges": 3953,
+      "native": {
+        "valid": true,
+        "records": 1333,
+        "ballots": 100,
+        "executions": 227,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1276,
+        "walk": 14,
+        "ladder": 18,
+        "slide": 7,
+        "pole": 7,
+        "net": 4,
+        "climb": 5,
+        "squares": 2,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "p": 5,
+      "edges": 3953,
+      "native": {
+        "valid": true,
+        "records": 1333,
+        "ballots": 100,
+        "executions": 227,
+        "activeVoters": 9,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1280,
+        "walk": 15,
+        "ladder": 17,
+        "slide": 3,
+        "pole": 5,
+        "net": 3,
+        "climb": 7,
+        "squares": 2,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "p": 0,
+      "edges": 4896,
+      "native": {
+        "valid": true,
+        "records": 1488,
+        "ballots": 124,
+        "executions": 276,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1415,
+        "walk": 25,
+        "ladder": 29,
+        "slide": 7,
+        "pole": 2,
+        "net": 2,
+        "climb": 3,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "p": 1,
+      "edges": 4896,
+      "native": {
+        "valid": true,
+        "records": 1488,
+        "ballots": 124,
+        "executions": 276,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1415,
+        "walk": 25,
+        "ladder": 29,
+        "slide": 7,
+        "pole": 2,
+        "net": 2,
+        "climb": 3,
+        "squares": 1,
+        "rectangles": 1
+      }
+    },
+    {
+      "seed": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "p": 2,
+      "edges": 4896,
+      "native": {
+        "valid": true,
+        "records": 1488,
+        "ballots": 124,
+        "executions": 260,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1426,
+        "walk": 24,
+        "ladder": 23,
+        "slide": 0,
+        "pole": 2,
+        "net": 3,
+        "climb": 6,
+        "squares": 1,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "p": 3,
+      "edges": 4896,
+      "native": {
+        "valid": true,
+        "records": 1488,
+        "ballots": 124,
+        "executions": 260,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1426,
+        "walk": 24,
+        "ladder": 23,
+        "slide": 0,
+        "pole": 2,
+        "net": 3,
+        "climb": 6,
+        "squares": 1,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "p": 4,
+      "edges": 4896,
+      "native": {
+        "valid": true,
+        "records": 1488,
+        "ballots": 124,
+        "executions": 276,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1414,
+        "walk": 27,
+        "ladder": 25,
+        "slide": 9,
+        "pole": 3,
+        "net": 3,
+        "climb": 3,
+        "squares": 1,
+        "rectangles": 2
+      }
+    },
+    {
+      "seed": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "p": 5,
+      "edges": 4896,
+      "native": {
+        "valid": true,
+        "records": 1488,
+        "ballots": 124,
+        "executions": 276,
+        "activeVoters": 10,
+        "glyphs": 47
+      },
+      "roles": {
+        "frame": 1415,
+        "walk": 25,
+        "ladder": 29,
+        "slide": 7,
+        "pole": 2,
+        "net": 2,
+        "climb": 3,
+        "squares": 1,
+        "rectangles": 1
+      }
+    }
+  ],
+  "scope": "Computational audit only. Not playground safety, formal Lean proof, or proof of a Langlands correspondence."
+}
