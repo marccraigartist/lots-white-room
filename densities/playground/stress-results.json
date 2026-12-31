@@ -1,0 +1,29 @@
+{
+  "stress": {
+    "cycles": 100,
+    "glyphs": 47,
+    "decisions": 913,
+    "edges": 14887,
+    "vertices": 14871,
+    "largest": 13019,
+    "components": 56,
+    "loops": 72,
+    "bestProjection": 5,
+    "screen": {
+      "projection": 5,
+      "vertexCoincidencePairs": 65,
+      "maxCoincident": 2,
+      "crossingPairs": 255,
+      "overlapPairs": 16,
+      "flagged": 262,
+      "testedPairs": 37296,
+      "lowestFifthVertices": 1457,
+      "projectedVertices": 14871
+    }
+  },
+  "glb": {
+    "bytes": 3500,
+    "accessors": 3,
+    "headerAndChunkConsistency": true
+  }
+}
