@@ -1,0 +1,212 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Ultimate Pasta — Evolution · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:13px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>The Ultimate Pasta · Evolution</h1>
+<output id=status>TWELVE LOTS MEET</output><div id=lineage aria-live="polite"></div>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help></div>
+<nav><button class="on" id=auto>Auto · on</button><button id=next>Next generation</button><select id=sauce aria-label="Model sauce yield stress"><option>Low yield · 2 Pa</option><option selected>Medium yield · 5 Pa</option><option>High yield · 8 Pa</option></select><button id=pour>Dip & lift</button><button id=clear>Replay</button><button id=lab>Evidence ＋</button></nav>
+<label><button id=play>Pause</button><input id=seek type=range min=0 max=24 step=.01 value=0 aria-label="Story time"></label>
+<style>#pour{background:#455421!important}label{margin:0 auto}#help{min-height:18px}select{max-width:44vw}@media(max-height:480px){#stats{margin:0}#help{display:none}nav,footer{margin:0}button{padding-block:5px!important}}</style>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=copy>Copy seed link</button><button id=export>Lineage record</button><a href="ultimate-pasta.html">Previous experiment</a><button id=fresh>New lineage</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<style>#lineage{font:12px monospace;text-align:center;min-height:15px;margin:4px 0;color:#333} #auto{border:1px solid #111;border-radius:30px} #next{border:1px solid #ddd;border-radius:30px} button:disabled{opacity:.45} @media(max-width:540px){#lineage{font-size:10px}#next{padding:8px}h1{font-size:23px}nav{margin-bottom:0}} select{font:inherit;background:white;border:1px solid #ddd;border-radius:20px;padding:9px;color:black}#pour{background:#ac2314;color:white;border-radius:24px;padding-inline:17px}#stats{font-variant-numeric:tabular-nums}nav{margin-bottom:6px}#help{min-height:16px}</style>
+<script>
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const {sin,cos,PI}=Math,T=2*PI
+let seed,data,job,checkpoint=null,sessionAudit=[],busy=false,auto=true,target=12,spin=false,yaw,pitch,dx,dy,zoom,dirty=true,time=0,last=0;
+function reset(){yaw=-.42;pitch=.6;dx=dy=0;zoom=1;dirty=true}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+const storageKey=()=> 'WR-pasta-evolution-v1:'+seed;
+function controls(){
+ $('auto').textContent=auto?'Auto · on':'Auto · off';$('auto').classList.toggle('on',auto);
+ $('next').disabled=busy||!data;
+ $('notes').disabled=$('lab').disabled=$('pour').disabled=$('export').disabled=busy||!data;
+}
+function start(){
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh();
+ $('back').href='expressions.html#16-'+seed;
+ reset();playing=false;data=null;checkpoint=null;sessionAudit=[];time=0;busy=false;auto=true;canvas.width=canvas.width;
+ try{const saved=JSON.parse(localStorage.getItem(storageKey())||'null');if(saved&&saved.seed===seed&&saved.version===1)checkpoint=saved}catch{}
+ target=(checkpoint?.gen||0)+12;
+ job?.terminate();job=new Worker('evolution-knead.js?v=1');
+ job.onerror=e=>{busy=false;auto=false;playing=false;controls();$('status').textContent='Generation failed';$('stats').textContent=e.message||'Worker failed. Start a new lineage.'};
+ job.onmessage=e=>{
+  data=e.data;checkpoint=data.checkpoint;sessionAudit.push(...data.audit);
+  try{localStorage.setItem(storageKey(),JSON.stringify(checkpoint))}catch{}
+  busy=false;time=0;playing=true;last=performance.now();dirty=true;controls();
+  $('lineage').textContent='GEN '+data.generation+' · '+data.total+' offers · '+data.history.at(-1).niches+' shape niches · LOTS '+data.score+' / random '+data.controlScore+' (search index)';
+ };
+ nextGeneration();
+}
+function nextGeneration(){
+ if(busy)return;
+ busy=true;playing=false;controls();
+ const gen=(checkpoint?.gen||0)+1;
+ $('status').textContent='GENERATION '+gen+' / LEARNING';
+ $('stats').textContent=checkpoint?'Inheriting 12 programmes, the previous shape and its actual scores…':'12 LOTS · one starting sheet · 12 distinct K inputs';
+ $('help').textContent='Testing up to 96 proposed mutations against the same food-physics model';
+ if(checkpoint)$('lineage').textContent='GEN '+checkpoint.gen+' COMPLETE · '+checkpoint.total+' actual offers';
+ job.postMessage({seed,checkpoint});
+}
+const roles=['Curl','Width','Bend','Twist','Rib count','Rib depth','Ruffle','Flute count','Swirl','Waist','Length','Orientation']
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+let playing=true
+function form(){
+ let {stages,trials,mesh}=data
+ if(time>=16)return mesh.pts
+ if(time<4)return stages[0];
+ let b=(time-4)/1.5,n=Math.floor(b),u=b-n
+ let f=trials[n],ratio=ease(u/.61)*(data.log[n]<0?1-ease((u-.65)/.35):1)
+ return stages[n].map((p,i)=>p.map((x,j)=>x+ratio*(f.pts[i][j]-x)))
+}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),list=[],{mesh}=data
+ function project([x,y,z]){let u=x*cy-z*sy,l=x*sy+z*cy;return [u,l*sp-y*cp,y*sp+l*cp]}
+ let shape=form(),pts=shape.map(project),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity]
+ for(let p of pts)for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+ let dip=ease((time-16)/2.1)*(1-ease((time-18.65)/2.35))
+ let pan=ease((time-16)/1.1)*(1-ease((time-22.2)/1.8))
+ let s=.78*zoom*Math.min(W/(hi[0]-lo[0]),H/(hi[1]-lo[1]))
+ if(time<4)s*=.86+.14*ease(time/4)
+ let R=mesh.radius*1.26
+ s=s*(1-pan)+pan*zoom*Math.min(W,H)/(R*2.8)
+ let level=mesh.radius*(-1.6+2.75*dip),lift=-level*cp*.32*pan
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s);c.translate(-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2+lift)
+ function bath(front){
+ if(!pan)return
+ let y=-level*cp,h=R*Math.max(.06,Math.abs(sp))
+ c.save();c.globalAlpha=pan;c.lineWidth=1.1/s;c.strokeStyle='#343722'
+ if(!front){
+ c.beginPath();c.ellipse(0,y,R,h,0,0,T);c.fillStyle='#6b802a';c.fill();c.stroke()
+ for(let j=0;j<330;j++){
+ let t=j*2.4,r=Math.sqrt((j+.5)/330)*.99
+ c.fillStyle=['#36491c','#a4ad4c','#566328'][j%3];c.beginPath();c.ellipse(R*cos(t)*r,y+h*sin(t)*r,.014*R,.005*R,t,0,T);c.fill()
+ }
+ c.beginPath();c.ellipse(0,y,R*1.04,h*1.04,0,0,T);c.stroke()
+ }else{
+ c.beginPath();c.ellipse(0,y,R,h,0,0,PI);c.lineTo(-R*1.05,y);c.bezierCurveTo(-R*.86,y+h+R*.45,R*.86,y+h+R*.45,R*1.05,y);c.closePath();c.fillStyle='#fffdf6';c.fill();c.stroke()
+ }
+ c.restore()
+ }
+ bath(false)
+ for(let k=0;k<mesh.faces.length;k++){
+ let [i,j,l]=mesh.faces[k],a=pts[i],b=pts[j],v=pts[l],x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=v[0]-a[0],Y=v[1]-a[1],Z=v[2]-a[2]
+ if(pan&&(shape[i][1]+shape[j][1]+shape[l][1])/3<level)continue
+ let A=y*Z-z*Y,B=z*X-x*Z,C=x*Y-y*X,D=Math.hypot(A,B,C)||1
+ let val=Math.round(175+76*Math.abs((C*.81-A*.32-B*.49)/D))
+ list.push({depth:(a[2]+b[2]+v[2])/3,a,b,v,val,k,edge:Math.abs(C/D)<.15})
+ }
+ let test=data.tests[$('sauce').selectedIndex]
+ if(time>=18.65)test.paths.forEach(({path,stuck},i)=>{
+ let t=clamp((time-19-i%19*.027)/2.2)
+ let j=Math.floor(t*(path.length-1)),p=path[j]
+ if(!stuck&&t===1){
+ let d=(time-21.2-i%19*.027)
+ p=[p[0],p[1]-4*d*d,p[2]]
+ }
+ if(p[1]<level)return
+ let a=project(p)
+ list.push({depth:a[2]+.027,a,drop:true,i,fall:!stuck&&t===1})
+ })
+ list.sort((a,b)=>a.depth-b.depth)
+ function line(a,b,w,col){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w/s;c.stroke()}
+ for(let {a,b,v,val,k,edge,drop,i,fall,trail} of list){
+ if(trail){line(a,b,.041*s,'#b92a12ba');continue}
+ if(drop){
+ let r=fall?.019+.012*(i%7)/7:.028+.011*(i%7)/7
+ c.fillStyle=['#556b21','#637e26','#344719','#889736'][i%4];c.beginPath();c.ellipse(a[0],a[1],r,r*(fall?2.45:.81),fall?0:i,0,T);c.fill()
+ if(i%9===0){c.fillStyle='#e5dd8e';c.beginPath();c.arc(a[0]-.011,a[1]-.012,.006,0,T);c.fill()}
+ continue
+ }
+ c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(v[0],v[1]);c.closePath()
+ c.fillStyle=c.strokeStyle='rgb('+val+','+Math.round(val*.84)+','+Math.round(val*.55)+')';c.lineWidth=1/s;c.fill();c.stroke()
+ let col=(k>>1)%44,row=Math.floor(k/88)
+ if(!(k%2)){line(a,b,col===0?1.35:.46,col===0?'#181510':'#73695677');if(row===59)line(b,v,1.3,'#181510')}
+ else{if(col===43)line(b,v,1.35,'#181510');if(!row)line(a,v,1.3,'#181510')}
+ if(edge)line(a,b,.73,'#382b24')
+ }
+
+ bath(true)
+ $('seek').value=time;$('play').textContent=time===24?'Play':playing?'Pause':'Play'
+ let n=Math.min(7,Math.max(0,Math.floor((time-4)/1.5))),trial=data.trials[n]
+ if(!busy){
+ $('status').textContent='GEN '+data.generation+' / '+(time<4?(data.generation===1?'ONE SHEET · TWELVE ENCOUNTERS':'INHERITED SHAPE · MEMORY'):time<16?'ROUND '+(n+1)+' OF 8':time<21?'SAUCE BATH':'DRAIN');
+ $('stats').textContent=time<4?(data.generation===1?'One sheet · 12 Langlands-derived inputs':'Previous champion · programmes and measured-in-model feedback inherited'):time<16?'LOT '+(trial.lot+1)+' · '+(trial.axes.map(i=>roles[i]).join(' + ')||'No proposal')+' · '+(trial.accepted?'Kept':'Not kept'):time<18.65?'Dip the pasta':time<21?'Lift the pasta':time<23?'Let the excess drain':test.held+' / '+test.count+' simulated portions held';
+ $('help').textContent=time<4?'Actual inherited geometry; movement between evaluated shapes is interpolated.':time<16?trial.offers+' offers · '+trial.prior+' → '+Math.max(trial.prior,trial.score)+' / 1000':time<23?'Illustrated bath · computed parcel paths · no cooking simulation':'Validation: LOTS '+data.hold.score+' · random '+data.controlHold.score+' / 1000'+(data.stagnant>=5?' · plateau, not proof':'');
+ }
+
+}
+function tick(now){
+ let dt=Math.min(.1,(now-last)/1000);last=now;
+ if(spin){yaw+=dt*.38;dirty=true}
+ if(data&&playing&&!busy&&!dialog.open){
+  time=Math.min(24,time+dt*(auto?3:1));dirty=true;
+  if(time===24){
+   playing=false;
+   if(auto&&data.generation<target&&data.stagnant<5){draw();dirty=false;nextGeneration()}
+   else if(auto){auto=false;controls();$('lineage').textContent+=' · '+(data.stagnant>=5?'plateau: continue manually':'batch complete')}
+  }
+ }
+ if(dirty&&data){draw();dirty=false}
+ requestAnimationFrame(tick)
+}
+$('auto').onclick=()=>{auto=!auto;if(auto){target=(checkpoint?.gen||0)+12;if(!busy&&time===24)nextGeneration()}controls()};
+$('next').onclick=()=>{if(!busy){auto=false;nextGeneration()}};
+$('pour').onclick=$('sauce').onchange=()=>{if(!busy){auto=false;controls();time=16;playing=true;dirty=true}};
+$('clear').onclick=()=>{if(!busy){auto=false;controls();time=0;playing=true;dirty=true}};
+$('play').onclick=()=>{if(!busy){if(time===24){time=0;playing=true}else playing=!playing;dirty=true}};
+$('seek').oninput=e=>{if(!busy){auto=false;controls();time=+e.target.value;playing=false;dirty=true}};
+const fixed=(x,d=1)=>Number.isFinite(x)?x.toFixed(d):'—';
+$('lab').onclick=()=>{
+ const d=data,q=d.quality;
+ article.innerHTML='<h2>Evidence · generation '+d.generation+'</h2><p>The best encountered shape is carried forward; no proof of global optimality. Search index (0–1000) = 500 × (mean simulated retention + worst simulated retention). A perfect score is not a physical guarantee.</p><table><tr><th>Candidate</th><th>Search</th><th>Validation</th><th>Fine mesh</th></tr><tr><td>Starting sheet</td><td>'+d.baseTraining.score+'</td><td>'+d.baseHold.score+'</td><td>'+d.baseFine.score+'</td></tr><tr><td>Matched random</td><td>'+d.controlScore+'</td><td>'+d.controlHold.score+'</td><td>'+d.controlFine.score+'</td></tr><tr><td><b>LOTS47</b></td><td>'+d.score+'</td><td>'+d.hold.score+'</td><td>'+d.fine.score+'</td></tr></table><p>'+ (d.hold.score>d.controlHold.score?'LOTS beats random on this validation set.':d.hold.score===d.controlHold.score?'LOTS ties random on validation.':'Random beats LOTS on validation.')+' '+(d.fine.score>d.controlFine.score?'LOTS beats random on fine mesh.':d.fine.score===d.controlFine.score?'Fine mesh ties.':'Random beats LOTS on fine mesh.')+' A single lineage is not evidence of a general LOTS advantage.</p><h3>Inherited history</h3><table><tr><th>Gen</th><th>LOTS</th><th>Random</th><th>Validation L / R</th><th>Offers</th></tr>'+d.history.map(r=>'<tr><td>'+r.gen+'</td><td>'+r.score+'</td><td>'+r.controlScore+'</td><td>'+r.hold+' / '+r.controlHold+'</td><td>'+r.tested+'</td></tr>').join('')+'</table><p>'+d.total+' actual offers in each search, same mutation operator and opportunity count. Both searches preserve a 12-cell diversity archive (curl × twist). Agents choose their own parent among archived alternatives or the champion; random uses the same parent-choice rule. This allows different forms to survive even when not globally best. Training uses six cardinal gravity directions × three yield stresses; eight diagonal directions × three stresses are never fed back to the agents. Fine mesh uses the same diagonal directions at higher resolution and more parcels. Fixed validation is informative, not a blind external test or CFD. Auto pauses after 12 generations or 5 consecutive generations without training improvement; neither proves optimality.</p><h3>What is computed?</h3><p>Actual native LOTS47 programmes choose their proposals, receive their own numerical results, revise their state, and pass programmes and the winning geometry to the next generation. Area is normalized to 1,800 mm²; model sheet is nominally 1 mm thick. Rim gap '+fixed(q.rimMm)+' mm, sampled bend radius '+fixed(q.bendMm)+' mm; envelope '+q.sizeMm.map(x=>fixed(x)).join(' × ')+' mm. Analytic mid-surface is injective; this does not certify a thick shell or physical manufacture.</p><h3>What is simplified?</h3><p>Modelled gravitational drainage uses sin θ ≤ τ/(ρgh), with assumed ρ=1050 kg/m³, film h=1 mm, g=9.81 m/s², and hypothetical τ=2, 5, 8 Pa. Area-weighted parcels follow downward mesh edges; shallow slopes and capacity rules retain them. These are proxies, not calibrated rheology, thermal diffusion, cooked dough strength or sensory quality. The shape family and scoring rule are human-designed, as are Langlands-to-byte mappings.</p><h3>What is illustration?</h3><p>The evaluated start/end geometries and scored gravity paths are data-driven. The in-between folding animation is vertex interpolation, not dough mechanics; the bath, falling droplets, colour, lighting and camera are exhibition rendering, not CFD. The displayed bath shows one upright direction; it is not the complete score.</p><h3>Physical experiment required</h3><p>Make replicate candidates and controls with the same dough, dry mass and thickness. Measure water uptake, cooking loss, breakage, firmness, retained sauce mass per gram after fixed drain, and blind sensory scores. Use fixed recipe, temperature and time; preregister weights and uncertainty. A real-world winner requires this evidence.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.jcs.2008.06.010">Cafieri et al. · pasta hydration and shape (2008)</a></p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1002/jsfa.9515">Cooking water and quality (2018)</a></p><p><a target="_blank" rel="noopener" href="https://physicstoday.aip.org/quick-study/physical-properties-of-a-perfect-pasta-sauce">Physics Today · sauce rheology</a></p>';
+ dialog.showModal()
+}
+$('notes').onclick=()=>{
+ const d=data;
+ article.innerHTML='<h2>Twelve inherited programmes</h2><p>'+d.glyphs+' of 47 native glyphs executed across this lineage. Each LOT retains its tape, memory, goal, message, previous score feedback and decision. After its proposal is evaluated, the native interpreter executes a feedback response. The resulting tape becomes the next round’s starting tape and survives across generations. This is outcome-conditioned computation, not a claim that intelligence or performance must improve.</p><table><tr><th>LOT</th><th>Langlands input ↗</th><th>Offers / kept</th></tr>'+d.deck.map((k,i)=>'<tr><td>'+(i+1)+'</td><td><a target="_blank" rel="noopener" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+rules[k][0]+'">'+rules[k][1]+'</a></td><td>'+d.audit.filter(x=>x.lot===i+1&&x.offered).length+' / '+d.log.filter(x=>x===i).length+'</td></tr>').join('')+'</table><p>First-generation ring encounter compulsory; later peers, proposals, refusals and programme revisions are native decisions within a bounded host. Langlands definitions are numeric interpretations, not a theorem linking number theory and pasta.</p><p>Each generation continues the prior LOTS and random incumbents and diverse ancestor archives; feedback compares each offer to its chosen parent; the validation measurements never enter their feedback. Same seed and generation count reproduce the lineage. Saved checkpoint on this browser resumes the next generation; a copied seed link can replay from generation one on another device.</p>';
+ dialog.showModal()
+}
+$('export').onclick=()=>{
+ if(!data)return;
+ const blob=new Blob([JSON.stringify({version:1,seed:data.seed,generation:data.generation,checkpoint,sessionAudit,latest:{quality:data.quality,training:data.training,holdout:data.hold,fine:data.fine,controlHoldout:data.controlHold,controlFine:data.controlFine,log:data.log,trials:data.trials.map(({pts,...t})=>t)},note:'Checkpoint contains every generation’s champion and current programmes; audit contains every event computed in this browser visit. Prior events can be reproduced from seed.'},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='LOTS47-pasta-lineage-'+data.seed+'-gen'+data.generation+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+};
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy seed link',1200)}catch{prompt('Copy seed link',location.href)}}
+const pts=new Map(),dist=([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])}
+canvas.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return
+ let old=[...pts.values()],[x,y]=pts.get(e.pointerId),u=e.clientX-x,v=e.clientY-y
+ pts.set(e.pointerId,[e.clientX,e.clientY])
+ if(pts.size===1){yaw+=.01*u;pitch=Math.max(-1.48,Math.min(1.48,pitch+.01*v))}
+ else{zoom=Math.min(9,Math.max(.3,zoom*dist([...pts.values()])/Math.max(1,dist(old))));dx+=u/2;dy+=v/2}
+ dirty=true
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(9,Math.max(.3,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onresize=()=>dirty=true;onhashchange=start;start();requestAnimationFrame(tick)</script></html>
+
+
