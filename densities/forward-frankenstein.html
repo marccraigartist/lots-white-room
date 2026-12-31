@@ -337,8 +337,8 @@ function makeSkeleton(run,envelope=null){
  }
  // External membranes follow skeletal regions. No inflated cube surrounding all limbs.
  const skin=(name,fn)=>{let m=mesh();fn(m);if(m.tris.length)skinParts.push({m,name})};
- const skinEll=(m,c,r,rough=.05)=>{let q=mesh();organic(q,c,r,ph,rough,28,48);appendMesh(m,scaleMesh(q,[l.width,l.height,l.depth]))};
- skin('Head',m=>skinEll(m,[hc[0],hc[1]-.03,hc[2]],[1.24,1.19,1.03],.065));
+ const skinEll=(m,c,r,rough=.05,rows=28,cols=48)=>{let q=mesh();organic(q,c,r,ph,rough,rows,cols);appendMesh(m,scaleMesh(q,[l.width,l.height,l.depth]))};
+ skin('Head',m=>skinEll(m,[hc[0],hc[1]-.03,hc[2]],[1.24,1.19,1.03],.065,56,96));
  skin('Neck and torso',m=>{tub(m,[[hc[0],hc[1]-1.0,.01],[0,3.10,-.06],[0,2.42,-.10],[0,1.50,.00],[0,.40,.08],[0,-.83,.02],[0,-1.86,.00],[0,-2.76,-.05]].map(world),u=>{let v=cat([[.47,0,0],[.60,0,0],[1.26,0,0],[1.58,0,0],[1.53,0,0],[1.30,0,0],[1.27,0,0],[.82,0,0]],u)[0];return v*l.width},ph,75,48,.065)});
  for(let v of limbData){let {shoulder,elbow,wrist,hip,knee,ankle}=v;
   skin('Arm membrane',m=>{tub(m,[shoulder,P(shoulder,elbow,.50),elbow,P(elbow,wrist,.50),wrist].map(world),u=>.24+.14*Math.sin(PI*u)+.10*Math.sin(PI*u)**2,ph,40,24,.07);skinEll(m,A(wrist,[0,-.34,.04]),[.27,.45,.23],.07)});
@@ -406,7 +406,7 @@ function protectiveEnvelope(parts){
 }
 
 function makeSenses(run,headMesh){
- let parts=[],paths=[],hc=run.organs[0].center,f=run.organs[0].f,s=run.organs[11].f,ph=run.organs[0].phase;
+ let parts=[],paths=[],apertures=[],hc=run.organs[0].center,f=run.organs[0].f,s=run.organs[11].f,ph=run.organs[0].phase;
  const world=p=>warpPoint(W(p,run),run),size=[run.layout.width,run.layout.height,run.layout.depth],F=(x,y,z)=>[hc[0]+x,hc[1]+y,hc[2]+z];
  function front(x,y){
   let origin=world(F(x,y,0)),delta=A(world(F(x,y,1)),origin,-1),best=-Infinity;
@@ -425,6 +425,7 @@ function makeSenses(run,headMesh){
  const skin='#cfab98',rim='#9c786e',iris=['#718e72','#b28c58','#557a86','#6f637e'][Math.floor(f[8]*4)%4];
  for(let j of [-1,1]){
   let x=j*(.40+.085*f[3]),y=.08+.15*f[4]+j*.05*(s[6]-.5),z=front(x,y),r=.15+.075*f[(j+4)%24],v=r*(.68+.32*s[4]),sensor=j<0?'Right eye':'Left eye';
+  apertures.push({x,y,rx:r*1.42,ry:v*1.55,depth:.24});
   object(sensor+' socket',skin,F(x,y,z-.015),[r*1.30,v*1.28,.13],{sensor,skin:true,rough:.035});
   object(sensor+' rim',rim,F(x,y,z+.056),[r*1.09,v*1.02,.080],{sensor});
   object(sensor+' sclera','#f2e5cb',F(x,y,z+.087),[r*.92,v*.87,.085],{sensor});
@@ -446,12 +447,38 @@ function makeSenses(run,headMesh){
  for(let j of [-1,1]){object('Nostril wing',skin,F(j*nr*.80,tipY-.042,tipZ-.04),[nr*.70,.085,.11],{sensor:'Nose',skin:true});object('Nostril','#5e403d',F(j*nr*.61,tipY-.073,tipZ+.044),[nr*.36,.036,.017],{sensor:'Nose'})}
  hose('Olfactory pathway','#dbac47',[F(0,tipY,tipZ-.10),F(0,-.17,.65),F(0,.08,.34),F(0,.20,-.02)],u=>.021*(1-.22*u),'Smell',true);
  let my=-.60-.085*f[9],mw=.27+.14*s[12],mz=front(0,my)+.035;
+ apertures.push({x:0,y:my,rx:mw*1.20,ry:.19,depth:.23});
  object('Mouth opening','#473238',F(0,my,mz),[mw,.085+.025*f[15],.053],{sensor:'Mouth',rough:.018});
  let upper=[],lower=[];for(let i=0;i<=12;i++){let t=i/12,x=(2*t-1)*mw,h=Math.sin(PI*t);upper.push(F(x,my+.075*h+.018*Math.sin(t*TAU+ph),front(x,my)+.065));lower.push(F(x,my-.074*h,front(x,my)+.067))}
  hose('Upper lip','#a6746f',upper,u=>.037+.023*Math.sin(PI*u),'Mouth');hose('Lower lip','#b78479',lower,u=>.040+.029*Math.sin(PI*u),'Mouth');
  object('Chin',skin,F(0,my-.15,front(0,my-.15)+.025),[mw*.66,.13,.08],{sensor:'Mouth',skin:true});
  hose('Taste pathway','#dbac47',[F(0,my,mz-.03),F(0,my,.61),F(.07,-.34,.38),F(.11,-.10,.04)],u=>.024*(1-.33*u),'Taste',true);
- return {parts,paths,head:world(F(0,.05,.25))}
+ return {parts,paths,apertures,head:world(F(0,.05,.25))}
+}
+
+// Sculpt the head membrane around the seed-specific facial openings without
+// changing its perimeter, overall pose, or any other organ. Operate in the
+// unwarped head frame, then restore the existing LOTS-derived deformation.
+function recessFacialSkin(m,run,apertures){
+ const hc=run.organs[0].center,l=run.layout;
+ for(let i=0;i<m.points.length;i++){
+  let p=m.points[i],w=warpParams(p[1],run),xx=p[0]-w[4],zz=p[2]-w[5],
+      x=(xx*w[0]-zz*w[1])/(w[2]*l.width)-hc[0],
+      y=p[1]/l.height-hc[1],z=(xx*w[1]+zz*w[0])/(w[3]*l.depth)-hc[2];
+  if(z<.43)continue;
+  let depth=0;
+  for(let a of apertures){let d=Math.hypot((x-a.x)/a.rx,(y-a.y)/a.ry);
+   depth=Math.max(depth,a.depth*(1-smooth((d-.43)/.57)));
+  }
+  if(depth<=0)continue;
+  let q=warpPoint(W([x+hc[0],y+hc[1],z+hc[2]-depth],run),run);
+  m.points[i]=q;for(let k=0;k<3;k++)m.v[3*i+k]=q[k];
+ }
+ // Accumulate outward normals with original orientation, for smooth inset edges.
+ let ns=m.points.map(()=>[0,0,0]);
+ for(let t=0;t<m.tris.length;t+=3){let ids=m.tris.slice(t,t+3),[a,b,c]=ids.map(i=>m.points[i]),n=X(A(b,a,-1),A(c,a,-1)),old=m.n.slice(ids[0]*3,ids[0]*3+3);if(D(n,old)<0)n=S(n,-1);for(let i of ids)ns[i]=A(ns[i],n)}
+ for(let i=0;i<ns.length;i++){if(L(ns[i])<1e-10)continue;let n=U(ns[i]);for(let k=0;k<3;k++)m.n[3*i+k]=n[k]}
+ delete m.bounds;return m
 }
 
 /* Unrestricted local orbit, in-place hit testing and finger-centred zoom.
@@ -581,10 +608,13 @@ function start(s){
  boneObjects=skeleton.parts.map(p=>{let m=warpMesh(p.m,[0,0,0],run,[0,0,0]),v=postEnvelope.verify(m),fix=v.bad?postEnvelope.correct(m):{removed:0,...v};return {...p,clearance:{removed:(p.clearance?.removed||0)+fix.removed,bad:fix.bad,min:fix.min},obj:renderer.upload(m)}});
  clearanceReport=boneObjects.reduce((a,p)=>({triangles:a.triangles+p.obj.m.tris.length/3,removed:a.removed+p.clearance.removed,unseparated:a.unseparated+p.clearance.bad,min:Math.min(a.min,p.clearance.min)}),{triangles:0,removed:0,unseparated:0,min:Infinity});
  if(clearanceReport.unseparated)throw Error('Bone clearance verification failed');
- skinObjects=run.skin?skeleton.skinParts.map(p=>({...p,obj:renderer.upload(warpMesh(p.m,[0,0,0],run,[0,0,0]))})):[];
+ let skinMeshes=run.skin?skeleton.skinParts.map(p=>({...p,m:warpMesh(p.m,[0,0,0],run,[0,0,0])})):[];
+ let sensory=run.skin?makeSenses(run,skinMeshes.find(p=>p.name==='Head').m):null;
+ if(sensory)recessFacialSkin(skinMeshes.find(p=>p.name==='Head').m,run,sensory.apertures);
+ skinObjects=skinMeshes.map(p=>({...p,obj:renderer.upload(p.m)}));
 
  let parts=[...boneObjects.map(p=>({m:p.obj.m,off:[0,0,0],type:'bone'})),...skinObjects.map(p=>({m:p.obj.m,off:[0,0,0],type:'skin'})),...organObjects.flatMap((ps,i)=>ps.map(p=>({m:p.obj.m,off:warpPoint(run.organs[i].position,run),type:'organ'})))];
- if(run.skin){let head=skinObjects.find(p=>p.name==='Head');let sensory=makeSenses(run,head.obj.m);faceHead=sensory.head;faceObjects=sensory.parts.map(p=>({...p,obj:renderer.upload(p.m)}));nerveObjects=sensory.paths.map(p=>({...p,obj:renderer.upload(p.m)}));parts.push(...faceObjects.map(p=>({m:p.obj.m,off:p.center})))}
+ if(sensory){faceHead=sensory.head;faceObjects=sensory.parts.map(p=>({...p,obj:renderer.upload(p.m)}));nerveObjects=sensory.paths.map(p=>({...p,obj:renderer.upload(p.m)}));parts.push(...faceObjects.map(p=>({m:p.obj.m,off:p.center})))}
 
  wholeBounds=fitBounds(parts);birthBounds=fitBounds([...organObjects.flatMap((ps,i)=>ps.map(p=>({m:p.obj.m,off:roomPosition(run.organs[i],run)}))),{m:seedObjects[11].m,off:roomPosition(run.organs[11],run)}]);$('birthLabels').replaceChildren(...run.organs.map(o=>{let e=document.createElement('span');e.textContent=o.name;return e}));fit();makeKey();makeEvidence();$('empty').hidden=true;$('play').disabled=false;$('info').disabled=false;play(true);dirty=true;
  }catch(e){$('empty').hidden=false;$('empty').textContent='Anatomy renderer: '+e.message;$('status').textContent='Unable to display.';console.error(e)}};
@@ -623,7 +653,7 @@ function render(now){
  let mode=focus===11?'fitted':skinMode,alpha=mode==='translucent'||now<senseUntil?.24:1;
  if(mode!=='off')for(let p of skinObjects)items.push({obj:p.obj,off:[0,0,0],scale:1,alpha:alpha*Math.min(1,cover*2),color:col(11),skin:true,reveal:cover,name:p.name});
  }
- let faceGrow=smooth((age-.93)/.07),showFace=run.skin&&faceGrow>.005&&(layers==='senses'||layers==='all'&&skinMode!=='off'&&skinMode!=='legacy')&&(focus===-1||focus===11);
+ let faceGrow=smooth((age-.93)/.07),showFace=run.skin&&faceGrow>.005&&(layers==='senses'||layers==='all'&&skinMode!=='off')&&(focus===-1||focus===11);
  if(showFace)for(let p of faceObjects){let off=p.mobile?A(p.center,[gaze[0]*.032,gaze[1]*.022,0]):p.center;items.push({obj:p.obj,off,scale:1,alpha:Math.min(1,faceGrow*2),color:p.skin?col(11):palette===2?rgb('#d3c8b5'):rgb(p.color),reveal:faceGrow,name:p.name,sensor:p.sensor})}
 
  let responding=now<senseUntil;for(let p of nerveObjects){if(!showFace||!(layers==='senses'||responding&&p.sensor===activeSense))continue;let reveal=responding&&p.sensor===activeSense?clamp((1-(senseUntil-now)/1800)*2.5,0,1):faceGrow;if(reveal>0)items.push({obj:p.obj,off:[0,0,0],scale:1,alpha:1,color:rgb(responding&&p.sensor===activeSense?'#e89c14':p.color),reveal,name:p.name})}
