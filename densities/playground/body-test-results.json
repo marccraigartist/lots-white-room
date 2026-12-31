@@ -1,0 +1,398 @@
+{
+  "scope": "Five 24-cycle native runs; six projections at four growth stages. Exact source anchors, path adjacency, path length, unchanged source, repeatability, tree edge count, finite coordinates, GLB containers. No engineering or safety validation.",
+  "cases": 5,
+  "configurations": 120,
+  "passed": true,
+  "results": [
+    {
+      "seed": "00112233445566778899aabb",
+      "final": [
+        {
+          "cycle": 24,
+          "p": 0,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true,
+          "glbBytes": 4165380
+        },
+        {
+          "cycle": 24,
+          "p": 1,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 2,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 3,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 4,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 5,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        }
+      ]
+    },
+    {
+      "seed": "0123456789abcdef01234567",
+      "final": [
+        {
+          "cycle": 24,
+          "p": 0,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true,
+          "glbBytes": 3802588
+        },
+        {
+          "cycle": 24,
+          "p": 1,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 2,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 3,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 4,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 5,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        }
+      ]
+    },
+    {
+      "seed": "fedcba9876543210abcdef12",
+      "final": [
+        {
+          "cycle": 24,
+          "p": 0,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true,
+          "glbBytes": 4355120
+        },
+        {
+          "cycle": 24,
+          "p": 1,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 2,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 3,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 4,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 5,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        }
+      ]
+    },
+    {
+      "seed": "123456789012345678901234",
+      "final": [
+        {
+          "cycle": 24,
+          "p": 0,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true,
+          "glbBytes": 3366700
+        },
+        {
+          "cycle": 24,
+          "p": 1,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 2,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 3,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 4,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 5,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        }
+      ]
+    },
+    {
+      "seed": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "final": [
+        {
+          "cycle": 24,
+          "p": 0,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true,
+          "glbBytes": 4666412
+        },
+        {
+          "cycle": 24,
+          "p": 1,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 2,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 3,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 4,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        },
+        {
+          "cycle": 24,
+          "p": 5,
+          "stations": 6,
+          "links": 5,
+          "same": true,
+          "det": true,
+          "anchors": true,
+          "paths": true,
+          "tree": true,
+          "finite": true
+        }
+      ]
+    }
+  ]
+}
