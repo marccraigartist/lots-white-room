@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Living Ply · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#faf9f6;color:#20201e;font-family:Arial,sans-serif;min-height:100%;}body{height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+header{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;gap:10px}header a{color:inherit;text-decoration:none}h1{font:clamp(30px,5.3vw,50px)/1.04 Georgia,serif;font-weight:400;letter-spacing:-1.8px;text-align:center;margin:13px 0 5px}
+#status{text-align:center;font-size:12px;color:#5d5c56;min-height:16px}main{flex:1;position:relative;min-height:140px;overflow:hidden;border-radius:3px}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hud{position:absolute;top:12px;left:6px;font:10px/1.65 Arial;color:#69665e;white-space:pre-line;pointer-events:none;max-width:40%}#hint{position:absolute;bottom:7px;left:0;right:0;text-align:center;color:#7a766e;font-size:10px;pointer-events:none}
+#agents{max-width:680px;width:100%;margin:7px auto 0;display:grid;grid-template-columns:repeat(12,1fr);gap:4px}.agent{height:5px;border-radius:5px;background:#ddd;position:relative}.agent.live{background:var(--agent)}.agent.retired{opacity:.38}.agent.pulse{height:9px;margin-top:-2px;box-shadow:0 0 3px 1px var(--agent)}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);max-width:760px;width:100%;margin:10px auto 4px;text-align:center;gap:4px}.metric{font:clamp(18px,3.3vw,27px) Georgia;line-height:1.1;font-variant-numeric:tabular-nums}.metric small{display:block;font:9px Arial;letter-spacing:.35px;color:#777;margin-top:3px}
+.controls{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0}button,select{background:transparent;color:#222;border:1px solid #d5d2cb;border-radius:30px;padding:9px 12px;font:12px Arial;cursor:pointer;touch-action:manipulation}button.active,button.primary{background:#222;color:white;border-color:#222}button:disabled,select:disabled{opacity:.4;cursor:default}button:hover:not(:disabled){border-color:#222}#runstate{font:11px Arial;color:#5d5c56;min-width:95px;text-align:center}#foot{font-size:10px;text-align:center;color:#716e66;min-height:13px;margin-top:4px}#error{color:#a22;font-size:12px;text-align:center}dialog{width:min(700px,95vw);max-height:88dvh;border:1px solid #555;padding:23px;background:#faf9f6;color:#222;overflow:auto;border-radius:6px}dialog::backdrop{background:#0007}dialog a{color:inherit;text-decoration:underline;text-underline-offset:3px}dialog h2{font:29px Georgia;line-height:1.15;margin:0 0 14px}dialog h3{font:20px Georgia;margin:20px 0 8px}dialog p,dialog li{font-size:13px;line-height:1.6}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:7px 4px;border-bottom:1px solid #ddd;text-align:left}th{text-transform:uppercase;font-size:10px;color:#777}#close{float:right}
+@media(max-width:540px){body{padding-inline:8px}header{font-size:9px;letter-spacing:.6px}button,select{padding:8px 9px;font-size:11px}#hud{left:1px;font-size:9px;max-width:33%}#metrics{margin-top:6px}.metric small{font-size:8px}dialog{padding:15px}h1{margin-top:9px}#runstate{font-size:10px}}
+@media(max-height:570px){h1{font-size:25px;margin:4px 0}#hud,#foot{display:none}button,select{padding:5px 8px}#metrics{margin:3px auto}.metric{font-size:17px}}
+</style></head><body>
+<header><a href="roll-birth.html">← Birth of paper</a><span>MARC CRAIG · WHITE ROOM</span><span id="seed">—</span></header>
+<h1>The Living Ply</h1><div id="status" role="status">Entering the empty forming field…</div>
+<main><canvas aria-label="Live computational fibre formation. Drag to pan or rotate the wrap; pinch to zoom."></canvas><div id="hud"></div><div id="hint">Independent fibres · actual geometric contacts</div></main>
+<div id="error" role="alert"></div><div id="agents" aria-label="Twelve LOTS47"></div>
+<div id="metrics"><div class="metric" id="fibres">0<small>FIBRES</small></div><div class="metric" id="bonds">0<small>BONDS</small></div><div class="metric" id="largest">0%<small>LARGEST WEB</small></div><div class="metric" id="owners">0 / 12<small>LOTS IN WEB</small></div></div>
+<div class="controls" id="views"><button data-mode="0" class="active">Formation</button><button data-mode="1">Bond map</button><button data-mode="2">Material</button><button data-mode="3" disabled>Wrap web</button></div>
+<div class="controls"><button id="play" disabled>Pause</button><button id="step" disabled>Step</button><select id="speed" aria-label="Simulation speed"><option value="1">1× speed</option><option value="2">2× speed</option><option value="4">4× speed</option></select><button id="fit">Fit view</button><span id="runstate">Step 0</span></div>
+<div class="controls"><button id="lots" disabled>12 LOTS</button><button id="lab" disabled>Material lab</button><button id="audit" disabled>Audit / export</button><button id="new" class="primary">New room</button></div>
+<div id="foot">Live planar geometry · measured fibre reference · no preformed sheet</div>
+<dialog id="dialog"><button id="close">Close ×</button><article id="detail"></article></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),T=Math.PI*2;
+const COLORS=['#b87958','#637f95','#b3a15e','#767d6d','#a56d71','#658d83','#8d7358','#827b9f','#b58b49','#52687b','#916a69','#779480'];
+const LEAN='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L',STUDY='https://pmc.ncbi.nlm.nih.gov/articles/PMC7152708/',VIEIRA='https://doi.org/10.3390/ma15124324';
+let worker,frame=null,measured=null,running=false,pending=false,mode=0,last=0,dirty=true,zoom=1,panX=0,panY=0,yaw=-.45,pitch=.37,twist=0,events=[],auditData=null,wantAudit=false,epoch=0;
+$('agents').innerHTML=COLORS.map((v,i)=>'<div class="agent" title="LOT '+(i+1)+'" style="--agent:'+v+'"></div>').join('');
+function newSeed(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+function resetView(){zoom=1;panX=panY=twist=0;yaw=-.45;pitch=.37;dirty=true}
+function view(n){mode=n;Array.from($('views').children).forEach(b=>b.classList.toggle('active',+b.dataset.mode===n));resetView();$('hint').textContent=['Drag to pan · pinch to zoom · two-finger twist','Actual geometric contacts · recent bonds highlighted','Largest connected component · no filled outline','Wrap of the actual web · not a manufactured roll'][n]}
+function start(){
+ let seed=location.hash.slice(1);if(!/^[0-9a-f]{24}$/.test(seed)){newSeed();return}
+ worker?.terminate();let my=++epoch;frame=measured=auditData=null;events=[];pending=true;running=true;wantAudit=false;last=0;view(0);$('seed').textContent=seed.slice(0,6).toUpperCase();$('status').textContent='Starting from an empty forming field…';$('error').textContent='';$('runstate').textContent='Step 0';['play','step','lots','lab','audit'].forEach(id=>$(id).disabled=true);$('play').textContent='Pause';$('views').children[3].disabled=true;
+ worker=new Worker('roll-live.js');worker.onerror=e=>{if(my!==epoch)return;running=pending=false;$('error').textContent='Worker error: '+e.message};
+ worker.onmessage=({data:d})=>{
+  if(my!==epoch)return;pending=false;if(d.type==='error'){running=false;$('error').textContent=d.error;return}
+  if(d.type==='audit'){auditData=d;showAudit();return}
+  if(d.type!=='frame')return;
+  frame=d;if(d.stats.coverage!==null)measured={...d.stats,tick:d.tick};if(d.event)events.push(d.event);if(d.done)running=false;
+  if(wantAudit){wantAudit=false;pending=true;worker.postMessage({type:'audit'});}
+  update();dirty=true;
+ };
+ worker.postMessage({type:'init',seed,budget:180});
+}
+function num(id,value,label){$(id).innerHTML=value+'<small>'+label+'</small>'}
+function update(){
+ if(!frame)return;const s=frame.stats,e=frame.event,d=frame;
+ num('fibres',s.fibres.toLocaleString(),'FIBRES');num('bonds',s.bonds.toLocaleString(),'BONDS');num('largest',Math.round(s.fraction*100)+'%','LARGEST WEB');num('owners',s.owners+' / 12','LOTS IN WEB');
+ $('agents').querySelectorAll('div').forEach((el,i)=>{let a=d.agents[i];el.className='agent '+(a.created?'live ':'')+(!a.active?'retired ':'')+(e?.pair?.includes(i)?'pulse':'');el.title='LOT '+(i+1)+' · '+d.rules[a.k]+' · '+a.created+' fibres · '+a.bonds+' bond participations'});
+ if(d.done){$('status').textContent=s.web?'A connected paper-web candidate emerged':'The room ended without a qualifying paper web'}
+ else if(d.tick===0)$('status').textContent='Twelve independent LOTS · an empty field';
+ else if(e?.type==='compulsory')$('status').textContent='LOT '+(e.pair[0]+1)+' ↔ LOT '+(e.pair[1]+1)+' · compulsory encounter';
+ else if(e?.type==='voluntary')$('status').textContent='LOT '+(e.pair[0]+1)+' ↔ LOT '+(e.pair[1]+1)+' · voluntary encounter';
+ else if(e?.type==='invitation declined')$('status').textContent='LOT '+(e.pair[0]+1)+' · invitation declined';
+ else if(e)$('status').textContent='LOT '+(e.pair[0]+1)+' · independent formation';
+ else $('status').textContent='Settling unbound fibres…';
+ $('hud').textContent=(d.tick<=6?'COMPULSORY ENCOUNTERS\n'+d.agents.reduce((n,a)=>n+a.compulsory,0)+'/12 PARTICIPATIONS':s.cross+' CROSS-LOT BONDS\n'+s.components+' COMPONENTS\n'+s.mobile+' MOVING FIBRES')+'\n'+d.glyphs+'/47 GLYPHS EXECUTED';
+ if(mode===2||mode===3)$('hud').textContent=s.largest+' FIBRES IN LARGEST WEB\n'+s.owners+' CONTRIBUTING LOTS\n'+(measured?'COVERAGE '+(measured.coverage*100).toFixed(1)+'% · STEP '+measured.tick:'');
+ $('runstate').textContent='Step '+d.tick+(d.done?' · ended':' / '+d.budget);$('play').textContent=d.done?'Repeat seed':running?'Pause':'Continue';$('play').disabled=false;$('step').disabled=running||pending||d.done;['lots','lab','audit'].forEach(id=>$(id).disabled=false);
+ $('views').children[3].disabled=s.largest<3; $('views').children[3].textContent=measured?.web?'Wrap web':'Wrap fragment';
+ $('foot').textContent=d.done?d.reason+' · observer criterion '+(s.web?'met':'not met')+' · not a validated tissue product':'Live computation · every accepted bond changes the network';
+}
+function step(){if(!frame||pending||frame.done)return;pending=true;worker.postMessage({type:'step'});}
+function loop(now){if(running&&frame&&!pending&&!frame.done){let interval=(frame.tick<6?310:96)/Number($('speed').value);if(now-last>=interval){last=now;step()}}if(dirty){draw();dirty=false}requestAnimationFrame(loop)}
+function drawPath(f,transform){let p=transform(f[5],f[6]);c.beginPath();c.moveTo(p[0],p[1]);for(let i=7;i<f.length;i+=2){p=transform(f[i],f[i+1]);c.lineTo(p[0],p[1])}}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ if(!frame)return;
+ if(mode===3){drawWrap(W,H);return}
+ const s=frame.stats,F=frame.field,material=mode===2,bonds=mode===1,selected=new Set(s.ids);
+ const b=material&&s.largest?s.bbox:[0,0,F,F],bw=Math.max(60,b[2]-b[0]),bh=Math.max(60,b[3]-b[1]),scale=Math.min(W/(bw+68),H/(bh+62))*zoom;
+ const mx=(b[0]+b[2])/2,my=(b[1]+b[3])/2;
+ if(material){c.fillStyle='#ddd9d0';c.fillRect(0,0,W,H)}
+ c.save();c.translate(W/2+panX,H/2+panY);c.rotate(twist);c.scale(scale,scale);c.translate(-mx,-my);
+ const transform=(x,y)=>[x,y];c.lineCap='round';c.lineJoin='round';
+ if(!material){c.strokeStyle='#e0ddd5';c.lineWidth=.55/scale;c.setLineDash([2/scale,7/scale]);c.strokeRect(0,0,F,F);c.setLineDash([])}
+ const fs=material?frame.fibres.filter(f=>selected.has(f[0])):frame.fibres;
+ if(material){
+  // Two strokes of the same measured-width path give relief; no surface fill or pre-made sheet.
+  c.globalAlpha=.23;c.strokeStyle='#7d7567';for(const f of fs){drawPath(f,(x,y)=>[x+.8,y+1]);c.lineWidth=f[2]+.8;c.stroke()}
+  c.globalAlpha=.93;c.strokeStyle='#fbf9f0';for(const f of fs){drawPath(f,transform);c.lineWidth=f[2];c.stroke()}
+  c.globalAlpha=.46;c.strokeStyle='#fefdf7';for(const f of fs){drawPath(f,(x,y)=>[x-.35,y-.35]);c.lineWidth=Math.max(.38,f[2]*.34);c.stroke()}
+ }else{
+  for(const f of fs){drawPath(f,transform);c.lineWidth=Math.max(f[2],.8/scale);c.strokeStyle=bonds?'#777268':COLORS[f[1]];c.globalAlpha=bonds?.25:(f[3]?.88:.70);c.stroke()}
+  if(bonds||frame.tick<24){
+   for(const e of frame.edges){let age=frame.tick-e[4];if(!bonds&&age>4)continue;let a=frame.fibres[e[0]],g=frame.fibres[e[1]],cross=a[1]!==g[1];c.beginPath();c.arc(e[2],e[3],(age<3?2.7:1.2)/scale,0,T);c.fillStyle=age<3?'#211f1b':cross?'#6d5440':'#a49c8f';c.globalAlpha=age<3?.85:.35;c.fill()}
+  }
+  // Agent glyphs indicate the current actual deposition anchor, not a sheet template.
+  if(frame.tick<20||bonds){for(const a of frame.agents){let [x,y]=a.anchor;c.globalAlpha=a.active?.8:.25;c.fillStyle=COLORS[a.lot];c.beginPath();c.arc(x,y,3.4/scale,0,T);c.fill();if(frame.tick<13){c.font=(9/scale)+'px Arial';c.textAlign='center';c.fillText('LOT '+(a.lot+1),x,y+13/scale)}}}
+ }
+ c.restore();c.globalAlpha=1;
+}
+function drawWrap(W,H){
+ const s=frame.stats;if(s.largest<3)return;
+ c.fillStyle='#dedbd3';c.fillRect(0,0,W,H);
+ const b=s.bbox,w=Math.max(1,b[2]-b[0]),h=Math.max(1,b[3]-b[1]),r=w/T,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),scale=Math.min(W/(2*r+60),H/(h+2*r*.7+60))*.93*zoom;
+ const project=(x,y)=>{const a=(x-b[0])/w*T-Math.PI,u=r*Math.sin(a),z=r*Math.cos(a),v=(y-(b[1]+b[3])/2);let X=u*cy-z*sy,Z=u*sy+z*cy;return [W/2+panX+X*scale,H/2+panY+(v*cp+Z*sp)*scale,Z*cp-v*sp]};
+ let segments=[];for(const id of s.ids){const f=frame.fibres[id];for(let i=5;i<f.length-2;i+=2){let x=f[i],y=f[i+1],dx=f[i+2]-x,dy=f[i+3]-y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/5));for(let j=0;j<n;j++){let a=project(x+dx*j/n,y+dy*j/n),b=project(x+dx*(j+1)/n,y+dy*(j+1)/n);segments.push({a,b,w:f[2],z:(a[2]+b[2])/2})}}}
+ segments.sort((a,b)=>a.z-b.z);c.lineCap='round';
+ for(const e of segments){let light=.62+.36*(e.z/Math.max(1,r)+1)/2,shade=Math.round(160+80*Math.max(0,Math.min(1,light)));c.strokeStyle='rgba('+shade+','+(shade-3)+','+(shade-10)+',.90)';c.lineWidth=Math.max(.45,e.w*scale);c.beginPath();c.moveTo(e.a[0],e.a[1]);c.lineTo(e.b[0],e.b[1]);c.stroke()}
+}
+const points=new Map();const dist=x=>Math.hypot(x[0][0]-x[1][0],x[0][1]-x[1][1]);const ang=x=>Math.atan2(x[1][1]-x[0][1],x[1][0]-x[0][0]);
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onpointermove=e=>{if(!points.has(e.pointerId))return;let old=[...points.values()],[x,y]=points.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;points.set(e.pointerId,[e.clientX,e.clientY]);let now=[...points.values()];if(points.size===1){if(mode===3){yaw+=dx*.012;pitch=Math.max(-1.48,Math.min(1.48,pitch+dy*.012))}else{panX+=dx;panY+=dy}}else if(points.size===2){zoom=Math.max(.3,Math.min(10,zoom*dist(now)/Math.max(1,dist(old))));if(mode===3)yaw+=ang(now)-ang(old);else twist+=ang(now)-ang(old);panX+=dx/2;panY+=dy/2}dirty=true};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId);canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.3,Math.min(10,zoom*Math.exp(-e.deltaY*.001)));dirty=true};canvas.ondblclick=resetView;window.onresize=()=>dirty=true;window.onhashchange=start;
+$('views').onclick=e=>{if(e.target.dataset.mode===undefined||e.target.disabled)return;view(+e.target.dataset.mode);update()};
+$('fit').onclick=resetView;$('new').onclick=newSeed;$('step').onclick=()=>{running=false;step();update()};$('play').onclick=()=>{if(!frame)return;if(frame.done){start();return}running=!running;last=performance.now();update()};
+function open(html){$('detail').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}$('close').onclick=()=>$('dialog').close();
+function pause(){running=false;update()}
+$('lots').onclick=()=>{if(!frame)return;pause();let d=frame;
+ open('<h2>The twelve LOTS47</h2><p>Each uses the original executable glyph engine and a unique, numerical Langlands adapter. The six compulsory pair encounters happen only as the live worker advances. Later invitations, deposition, refusals and retirement depend on native programme output.</p><table><tr><th>LOT</th><th>K input ↗</th><th>Fibres</th><th>Bond participations</th><th>State</th></tr>'+d.agents.map(a=>'<tr><td>'+(a.lot+1)+'</td><td><a target="_blank" rel="noopener" href="'+LEAN+d.lines[a.k]+'">'+d.rules[a.k]+'</a></td><td>'+a.created+'</td><td>'+a.bonds+'</td><td>'+(a.active?'Active':'Retired')+'</td></tr>').join('')+'</table><h3>Recent actual decisions</h3>'+events.slice(-12).reverse().map(e=>'<p>Step '+e.tick+' · '+e.type+' · '+e.actions.map(a=>'LOT '+(a.lot+1)+' made '+a.created.length+' fibres').join(' ↔ ')+'</p>').join('')+'<p>Each K is a numerical adaptation, not a Langlands theorem about paper. The decoder, field limits and contact rule are fixed by the model; the resulting geometry is not.</p>')};
+$('lab').onclick=()=>{if(!frame)return;pause();let s=frame.stats,m=measured;
+ open('<h2>Material laboratory</h2><p>This is a planar geometric deposition and consent model, inspired by <a href="https://www.sciencedirect.com/science/article/pii/S0020722508000499" target="_blank" rel="noopener">particle-level paper formation research</a> and <a href="https://doi.org/10.1038/srep02432" target="_blank" rel="noopener">measured fibre–fibre bonding</a>. It is not computational fluid dynamics, finite element mechanics or a hydrogen-bond simulation.</p><h3>Measured input reference</h3><p><a href="'+STUDY+'" target="_blank" rel="noopener">Experimental 3D fibre data for tissue papers applications, Table 1</a>: measured eucalyptus pulp arithmetic mean length 0.687 mm, mean width 18.8 µm, coarseness 0.0956 mg/m. Model uses a 10 µm coordinate grid, synthetic nominal lengths 0.45–1.00 mm and widths 10–30 µm around those means. The range is a modelling choice, not measured sample extrema.</p><h3>Current computation</h3><table><tr><th>Quantity</th><th>Value</th></tr><tr><td>Mean centre-line length</td><td>'+s.meanLengthMM.toFixed(3)+' mm</td></tr><tr><td>Mean width parameter</td><td>'+s.meanWidthUM.toFixed(1)+' µm</td></tr><tr><td>Accepted bonds / geometric contact examinations</td><td>'+s.bonds+' / '+s.attempts+'</td></tr><tr><td>Cross-LOT bonds</td><td>'+s.cross+'</td></tr><tr><td>Largest web / all fibres</td><td>'+s.largest+' / '+s.fibres+'</td></tr><tr><td>Largest web estimated grammage¹</td><td>'+s.nominalGrammage.toFixed(2)+' g/m²</td></tr><tr><td>Projected cell coverage²</td><td>'+(m?(m.coverage*100).toFixed(1)+'% (step '+m.tick+')':'Awaiting network')+'</td></tr></table><p>¹ Estimated from centre-line length × measured coarseness, divided by the largest component’s bounding-box area. ² Discrete projected 20 µm cell coverage. Neither is a measured manufactured sheet. Open projected area is not three-dimensional porosity.</p><h3>What counts as a web?</h3><p>The observer calls a network candidate a web if at least 24 fibres form one component comprising ≥60% of all fibres, at least six LOTS contribute, its two spans exceed 1 mm and projected coverage is ≥12%. These are computational criteria only. A failed result is retained. They do not cause growth or select bonds.</p><p><a href="'+VIEIRA+'" target="_blank" rel="noopener">Vieira et al. (2022)</a> measured industrial tissue samples of 16.9 and 16.7 g/m²; actual softness and tensile properties varied with embossing. The model does not assign a comfort score or simulate strength, absorption, hydrogen bonding, drying chemistry or flushability.</p>')};
+$('audit').onclick=()=>{if(!frame)return;pause();if(pending){wantAudit=true;$('status').textContent='Waiting for current step before audit…'}else{pending=true;worker.postMessage({type:'audit'})}};
+function showAudit(){let a=auditData;open('<h2>Exact geometry audit</h2><p>Verified at step '+a.tick+'. '+a.fibres.length+' fibres; '+a.edges.length+' accepted contacts.</p><ul><li>All deposited fibres accounted for.</li><li>Every accepted edge joins intersecting integer centre-line segments at the recorded contact.</li><li>Both LOTS-derived consent tests pass.</li><li>Bonded fibres are not subsequently translated.</li><li>Fibre lengths and nominal masses remain invariant.</li><li>Unique edges and degree sum agree.</li><li>Compulsory encounter counts are checked.</li></ul><p>The audit checks runtime invariants; these are not new Lean kernel-checked theorems. The seed and step count allow a deterministic replay of the numerical model (same implementation and numeric environment).</p><p><button id="download" class="primary">Export complete JSON</button></p>');$('download').onclick=()=>{let blob=new Blob([JSON.stringify(a,null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='LOTS47-live-ply-'+a.seed+'-step-'+a.tick+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};update()};
+start();requestAnimationFrame(loop);
+</script></body></html>
