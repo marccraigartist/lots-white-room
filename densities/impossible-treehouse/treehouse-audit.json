@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "runs": 8,
+  "treehouseGlbExports": 4,
+  "results": [
+    {
+      "seed": "fabfad94afa257c63ba2cea035eb8a1d",
+      "rounds": 36,
+      "langlands": true,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 17726,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "d4ea764b6cef3479c4a0252588995f26c7fa291c5dcc7ab727351185127be517"
+    },
+    {
+      "seed": "fabfad94afa257c63ba2cea035eb8a1d",
+      "rounds": 36,
+      "langlands": false,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 17709,
+      "entryRoutes": 0,
+      "connectedBody": 1,
+      "planHash": "3756085e6c3ad06d36e9077e3b96f6db8c74ee0a708a2dc1bd6074fdc6d11059"
+    },
+    {
+      "seed": "33352cc7a0c41b3ff8c55fc36f426a4e",
+      "rounds": 72,
+      "langlands": true,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 21776,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "c93bf1184355c360bb82e86e77db942c98d7b240df416b80f5ee65b00b74e146"
+    },
+    {
+      "seed": "33352cc7a0c41b3ff8c55fc36f426a4e",
+      "rounds": 72,
+      "langlands": false,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 22074,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "38cae60731c722ce040495626cf41a5c49ffefb930549b9e5f994a9d09d74c60"
+    },
+    {
+      "seed": "2334efcca242f801dfc5317f2362cf2b",
+      "rounds": 72,
+      "langlands": true,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 21284,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "a6b8325963524b999bde2540ee3e28231c28800856cd41445ec300321ce23076"
+    },
+    {
+      "seed": "2334efcca242f801dfc5317f2362cf2b",
+      "rounds": 72,
+      "langlands": false,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 21938,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "f0db19d046c51c6b1dddd11a89bd14ac48eb3541515f801052aebe92ea503b5d"
+    },
+    {
+      "seed": "9e4bbf31ccc20ade210b535ee69028a7",
+      "rounds": 100,
+      "langlands": true,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 22711,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "b5a48ea164c5dd980ad013eca5635ad2a6e773652286696f5ad5184234661b10"
+    },
+    {
+      "seed": "9e4bbf31ccc20ade210b535ee69028a7",
+      "rounds": 100,
+      "langlands": false,
+      "rooms": 12,
+      "bridges": 12,
+      "architectureTriangles": 24730,
+      "entryRoutes": 1,
+      "connectedBody": 1,
+      "planHash": "1649805d030a15ffd03dfd3214db322f6648d163880e7839cd1517fed4fd1e5c"
+    }
+  ]
+}
