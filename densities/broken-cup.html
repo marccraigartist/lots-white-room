@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Broken Knowledge — Cups</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:#161616;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) clamp(10px,3vw,36px) max(10px,env(safe-area-inset-bottom));font:14px Arial,sans-serif}header,footer,nav{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between}button,a,select{font:inherit;color:inherit;background:transparent;border:0;padding:10px 8px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #444}header button,header a{font-size:10px;letter-spacing:.09em;text-transform:uppercase}select{max-width:45vw;border-bottom:1px solid #bbb}h1{text-align:center;font:normal clamp(25px,4.6vw,45px) Georgia;letter-spacing:-.035em;margin:5px 0 3px}small,output{font:10px monospace;text-align:center;letter-spacing:.1em;display:block;color:#555}main{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#fff 25%,#f8f8f8 100%);margin:8px 0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#guide{position:absolute;top:8px;right:8px;pointer-events:none;font:10px monospace;color:#666}#status{min-height:13px}nav{margin:6px 0}nav button{border-radius:24px;border:1px solid #ddd;padding:9px 14px;font-size:12px}.active,.primary{color:white;background:#151515;border-radius:24px;border:1px solid #151515}.primary{padding:10px 16px}footer{gap:7px}footer button{font-size:12px}dialog{width:min(570px,94vw);max-height:84dvh;overflow:auto;border:1px solid #bbb;padding:20px;line-height:1.55}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}dialog h2,dialog h3{font-family:Georgia;font-weight:normal}table{font:11px monospace;border-collapse:collapse;width:100%;text-align:left}th,td{padding:5px;border-bottom:1px solid #ddd}#hint{font:13px Georgia;text-align:center;min-height:16px;color:#333;margin:2px 0 4px}@media(max-width:580px){body{padding-inline:6px}h1{font-size:28px}header a,header button{padding:8px 4px}footer button{font-size:11px;padding:9px 5px}nav button{padding:8px 11px}#hint{font-size:12px}header select{font-size:12px}}@media(max-height:500px){h1,small,#hint{display:none}nav{margin:1px}nav button,footer button{padding:6px}}
+</style></head><body>
+<header><a href="museum-autonomy.html">← Broken knowledge</a><select id="paper" aria-label="Choose paper"></select><button id="evidence">Paper +</button></header>
+<h1>Broken Knowledge</h1><small>PORCELAIN · BLACK INLAY · MARC CRAIG</small>
+<main><canvas aria-label="Interactive porcelain cup: drag to turn, pinch to zoom, two fingers to pan"></canvas><span id="guide">Drag · Pinch · Pan</span></main>
+<output id="status">READING THE PAPER</output><div id="hint"></div>
+<nav id="modes"><button data-mode="0">Cup</button><button data-mode="1">Fracture</button><button data-mode="2" class="active">Black inlay</button></nav>
+<footer><button id="play">Reveal</button><button id="spin">Rotate</button><button id="fit">Fit</button><button id="share">Copy link</button><button id="fresh" class="primary">Recast</button></footer>
+<dialog id="info"><button style="float:right" onclick="this.parentNode.close()">Close ×</button><div id="report"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),cv=document.querySelector('canvas'),buttons=[...$('modes').children]
+const {sin,cos,PI}=Math,T=2*PI,cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t
+const papers=[{"title": "Palaeoclimate constraints on the impact of 2 °C anthropogenic warming and beyond", "url": "https://doi.org/10.1038/s41561-018-0146-0", "notice": "https://doi.org/10.1038/s41561-018-0196-3", "field": "Palaeoclimate", "where": "Ice cover · reference number", "bad": "010", "fix": "107", "pool": [], "y": 0.86, "sig": [[89, 12, 17, -6.946808], [121, 219, 16, -10.453151], [125, 83, 17, -5.513878], [117, 145, 16, -7.777487], [96, 112, 13, -5.783869], [98, 187, 9, -7.305413], [86, 124, 12, -9.48244], [97, 184, 13, -2.740239], [98, 240, 7, -2.592114], [107, 19, 16, -6.956549], [119, 223, 17, -3.020611], [86, 0, 7, -2.597396]], "words": 226, "links": 80}, {"title": "Ocean heat forced West Antarctic Ice Sheet retreat after the Last Glacial Maximum", "url": "https://doi.org/10.1038/s41467-026-68949-5", "notice": "https://doi.org/10.1038/s41467-026-72192-3", "field": "Glaciology", "where": "Figure 1 · sediment core PS75/", "bad": "191", "fix": "192", "pool": [], "y": 0.27, "sig": [[66, 139, 4, 0.453619], [81, 50, 2, 0.8942], [81, 202, 3, 0.686832], [90, 87, 5, 0.490434], [67, 103, 2, 0.816966], [74, 221, 3, 0.8413], [55, 196, 7, 0.145516], [70, 107, 3, 0.7355], [67, 90, 1, 0.9471], [107, 251, 4, 0.61656], [68, 79, 2, 0.816966], [75, 112, 6, 0.292452]], "words": 174, "links": 21}, {"title": "In the observational record half a degree matters", "url": "https://doi.org/10.1038/nclimate3320", "notice": "https://doi.org/10.1038/s41558-017-0055-z", "field": "Climate observations", "where": "Figure 1 · HadEX2 legend", "bad": "red", "fix": "blue", "pool": ["red", "blue", "grey", "green", "violet", "orange", "black", "pink", "gold", "cyan", "white", "brown"], "y": 0.31, "sig": [[17, 22, 0, 1.0], [16, 165, 0, 1.0], [17, 252, 0, 1.0], [12, 20, 0, 1.0], [9, 190, 0, 1.0], [16, 191, 0, 1.0], [10, 4, 0, 1.0], [11, 161, 0, 1.0], [15, 56, 0, 1.0], [19, 248, 0, 1.0], [22, 64, 0, 1.0], [18, 179, 0, 1.0]], "words": 32, "links": 0}, {"title": "Immunisation of koalas against Chlamydia pecorum results in significant protection against chlamydial disease and mortality", "url": "https://doi.org/10.1038/s41541-024-00938-5", "notice": "https://doi.org/10.1038/s41541-026-01419-7", "field": "Wildlife health", "where": "Abstract · vaccinated koalas", "bad": "165", "fix": "163", "pool": [], "y": 0.12, "sig": [[57, 221, 2, 0.7884], [63, 116, 0, 1.0], [60, 206, 5, 0.403373], [69, 165, 4, 0.366702], [56, 181, 5, -0.016893], [61, 230, 7, -0.089146], [45, 55, 2, 0.816966], [63, 89, 4, 0.246251], [74, 224, 6, -0.016893], [71, 107, 6, 0.156354], [53, 243, 3, 0.126605], [69, 235, 2, 0.7884]], "words": 132, "links": 23}, {"title": "Chromosome-level genome assembly of Jiaobai (Zizania latifolia, Poceace)", "url": "https://doi.org/10.1038/s41597-025-04853-9", "notice": "https://doi.org/10.1038/s41597-025-05007-7", "field": "Plant genomics", "where": "Figure 2 · Zizania species", "bad": "palustris", "fix": "latifolia", "pool": ["palustris", "latifolia", "aquatica", "texana"], "y": 0.43, "sig": [[65, 51, 2, 0.816966], [41, 83, 2, 0.8942], [57, 233, 0, 1.0], [53, 211, 3, 0.766864], [63, 110, 5, 0.592226], [41, 2, 3, 0.766864], [26, 146, 0, 1.0], [69, 203, 1, 0.9471], [46, 57, 2, 0.816966], [52, 85, 3, 0.686832], [78, 254, 2, 0.8942], [82, 51, 3, 0.766864]], "words": 130, "links": 13}, {"title": "Gate controlling of quantum interference and direct observation of anti-resonances in single molecule charge transport", "url": "https://doi.org/10.1038/s41563-018-0280-5", "notice": "https://doi.org/10.1038/s41563-019-0552-8", "field": "Nanoelectronics", "where": "Subthreshold swing · mV per decade", "bad": "017", "fix": "170", "pool": [], "y": 0.52, "sig": [[84, 106, 10, -1.4836], [60, 31, 8, -0.494472], [71, 211, 6, -1.216147], [57, 240, 7, -0.701117], [65, 236, 6, -0.67089], [69, 237, 4, 0.61656], [84, 115, 11, -1.20395], [83, 195, 9, -1.314697], [82, 85, 2, 0.7884], [68, 153, 5, -1.216147], [64, 251, 5, 0.566458], [91, 24, 1, 0.9471]], "words": 149, "links": 37}, {"title": "Polygonal motion and adaptable phototaxis via flagellar beat switching in the microswimmer Euglena gracilis", "url": "https://doi.org/10.1038/s41567-018-0277-7", "notice": "https://doi.org/10.1038/s41567-018-0336-0", "field": "Biophysics", "where": "Figure 4a · amplitude oscillation", "bad": "ζ", "fix": "ξ", "pool": ["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ", "λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "τ", "υ", "φ", "χ", "ψ", "ω"], "y": 0.68, "sig": [[97, 227, 5, 0.274894], [89, 143, 1, 0.9471], [79, 54, 3, 0.8413], [97, 38, 7, 0.040504], [80, 193, 4, 0.7884], [93, 209, 6, 0.135482], [93, 227, 3, 0.592226], [114, 188, 6, 0.074704], [104, 197, 3, 0.592226], [102, 242, 2, 0.816966], [81, 184, 3, 0.592226], [111, 205, 7, -0.164514]], "words": 174, "links": 25}, {"title": "Energy investment needs for fulfilling the Paris Agreement and achieving the Sustainable Development Goals", "url": "https://doi.org/10.1038/s41560-018-0179-z", "notice": "https://doi.org/10.1038/s41560-018-0215-z", "field": "Energy economics", "where": "Supplement · electricity capacity unit", "bad": "EJ/yr", "fix": "GW", "pool": ["EJ/yr", "GW", "MW", "kW", "TJ", "W", "kWh", "GJ", "PJ", "TW", "EJ", "TWh"], "y": 0.91, "sig": [[77, 186, 11, -0.655994], [84, 36, 2, -0.049536], [70, 106, 2, 0.633932], [78, 198, 0, 1.0], [79, 143, 2, 0.633932], [61, 245, 4, -0.818739], [81, 232, 0, 1.0], [82, 203, 4, 0.274894], [62, 131, 0, 1.0], [64, 194, 4, 0.274894], [68, 157, 8, -0.976093], [70, 93, 7, -0.976093]], "words": 159, "links": 22}, {"title": "HAWC observations of the acceleration of very-high-energy cosmic rays in the Cygnus Cocoon", "url": "https://doi.org/10.1038/s41550-021-01318-y", "notice": "https://doi.org/10.1038/s41550-021-01361-9", "field": "Astrophysics", "where": "Figure 2b · black triangle unit", "bad": "TeV", "fix": "GeV", "pool": ["TeV", "GeV", "keV", "MeV", "PeV", "eV", "EeV", "meV"], "y": 0.48, "sig": [[65, 81, 13, -3.593787], [80, 109, 5, -0.371178], [81, 200, 7, -3.394358], [81, 167, 1, 0.9471], [69, 212, 7, -1.868548], [73, 220, 4, -0.981602], [72, 247, 12, -3.481937], [76, 218, 8, -2.78099], [74, 16, 13, -3.603844], [93, 35, 13, -3.586087], [86, 241, 3, -0.305572], [91, 86, 10, -2.682635]], "words": 192, "links": 48}, {"title": "Semantic memory disorganization linked to social functioning in patients with schizophrenia", "url": "https://doi.org/10.1038/s41537-025-00615-z", "notice": "https://doi.org/10.1038/s41537-026-00740-3", "field": "Psychiatry", "where": "Methods · recruitment start, YYYYMM", "bad": "201312", "fix": "201406", "pool": [], "y": 0.34, "sig": [[109, 202, 22, -100.055864], [104, 9, 17, -50.543131], [102, 152, 29, 159.219119], [98, 35, 15, -60.858235], [107, 28, 19, -120.06223], [119, 47, 3, 0.226158], [106, 17, 23, -130.498213], [107, 167, 22, 159.219119], [97, 153, 26, 159.219119], [67, 247, 17, 32.661587], [94, 55, 32, 159.219119], [109, 30, 33, 159.219119]], "words": 191, "links": 129}, {"title": "Optimal Pruning for Neural Architectures using Fisher Information Distances", "url": "https://arxiv.org/pdf/2609.16129v1#page=9", "notice": "https://matharena.ai/literature_mistakes/", "field": "Machine learning", "where": "Equation 3.5 · straight path, unit Fisher factor", "bad": "x", "fix": "|x|", "pool": [], "y": 0.51, "sig": [[103, 254, 20, 0.35244], [91, 94, 9, -17.698184], [106, 149, 18, -19.190223], [100, 173, 15, -19.779381], [110, 71, 22, 0.340862], [117, 143, 13, -6.238089], [119, 41, 11, -9.25742], [74, 162, 7, -9.568367], [123, 132, 13, 0.35244], [130, 83, 3, -0.35151], [119, 21, 16, 0.35244], [109, 198, 9, -9.568367]], "words": 223, "links": 78}, {"title": "An O(n)-Algorithm for the Higher-Order Kinematics and Inverse Dynamics of Serial Manipulators using Spatial Representation of Twists", "url": "https://arxiv.org/pdf/2506.10686v1#page=3", "notice": "https://matharena.ai/literature_mistakes/", "field": "Robotics", "where": "Algorithm 1 · gravity in the screw derivative", "bad": "Motion + gravity", "fix": "Motion only", "pool": [], "y": 0.24, "sig": [[60, 34, 0, 1.0], [63, 138, 1, 0.9471], [56, 150, 1, 0.9471], [65, 105, 1, 0.9471], [57, 242, 3, 0.686832], [61, 190, 3, 0.686832], [62, 66, 3, 0.766864], [70, 130, 4, 0.6826], [72, 26, 2, 0.7884], [49, 139, 3, 0.766864], [66, 143, 1, 0.9471], [54, 68, 0, 1.0]], "words": 136, "links": 11}] 
+papers.forEach((p,i)=>$('paper').add(new Option(String(i+1).padStart(2,'0')+' · '+p.field,i)))
+const hash=s=>Array.from(s).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)
+function rnd(s){let n=hash(s)||1;return()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296}}
+const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),sub=(a,b)=>add(a,b,-1),mul=(a,k)=>a.map(x=>x*k),norm=a=>Math.hypot(...a),unit=a=>mul(a,1/(norm(a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+let index,p,seed,job,data,design,parts=[],mode=2,yaw=0,pitch=.32,zoom=1,dx=0,dy=0,spin=false,reveal=0,dirty=true,last=0,runId=0
+const rootFor=p=>({u:(hash(p.title+'|'+p.where+'|'+p.bad)%1000000)/1000000,v:p.y})
+function designCup(p,data,seed){
+ let root=rootFor(p),F=(i,k=0)=>((data.clay[i%12][k%8]^data.encounters[i%12].values[(k+5)%24])&255)/255
+ // Same paper-band data and glyph encounters as the vase; cup constraints
+ // keep the lip open, the foot flat and the interior hollow.
+ let h=1.25+F(0)*.68,R=.77+.22*F(1),foot=.67+.21*F(2),lip=.91+.18*F(3),belly=(F(4)-.24)*.26,curve=.65+F(5)*.95
+ let oval=.025+.065*F(6),warp=.012+.032*F(7),twist=(F(8)-.5)*1.4,flutes=2+Math.floor(4*F(9)),lean=(F(10)-.5)*.12,wall=.078+.022*F(11)
+ function radial(t,v){let u=v**curve,profile=mix(foot,lip,u)+belly*sin(PI*v);return R*profile*(1+oval*cos(2*t+twist*v)+warp*sin(flutes*t+twist*v)*sin(PI*v)**2)}
+ function at(t,v,inside=false){
+  let r=radial(t,v)-(inside?wall:0),off=lean*v*v
+  return [r*cos(t)+off,h*(v-.5),r*sin(t)]
+ }
+ return {root,F,h,R,foot,lip,belly,curve,wall,radial,at,handleAngle:root.u*T-PI/2}
+}
+// A single fault root, seeded by the actual paper, location and printed form.
+// The branching is deterministic from the encounter and the casting seed.
+function fracture(p,data,seed,root){
+ let rand=rnd(seed+'|'+p.title+'|'+p.where+'|'+p.bad+'|'+data.encounters.map(x=>x.signal).join(','))
+ const W=2048,H=1024,x0=root.u*W,y0=(1-root.v)*H
+ let paths=[],budget=0,base=20+rand()*28,primary=2+Math.floor(rand()*4)
+ function grow(x,y,angle,steps,width,depth){
+  if(budget>=16)return;budget++
+  let a=angle,points=[{x,y,w:width}],fav=angle
+  for(let i=1;i<=steps;i++){
+   let step=10+rand()*17;a+=((rand()-.5)*1.26)+.20*sin(fav-a)
+   let xx=x+cos(a)*step,yy=y+sin(a)*step
+   if(yy<1||yy>H-1){let k=((yy<1?1:H-1)-y)/(yy-y);xx=x+(xx-x)*k;yy=yy<1?0:H;points.push({x:xx,y:yy,w:Math.max(2,width*(1-i/(steps+1))**.83)});break}
+   x=xx;y=yy
+   let taper=Math.max(.035,(1-i/(steps+1))**.72),w=Math.max(1.7,width*taper*(.61+rand()*.82))
+   points.push({x,y,w})
+   if(depth<2&&i>3&&i<steps-5&&rand()<(.065+.035*depth)&&budget<16){
+    let turn=(rand()<.5?-1:1)*(.7+rand()*1.04)
+    grow(x,y,a+turn,Math.max(6,Math.floor((steps-i)*(.32+rand()*.48))),w*(.38+rand()*.34),depth+1)
+   }
+  }
+  paths.push(points)
+ }
+ let first=-PI*.55+(rand()-.5)*1.8
+ for(let i=0;i<primary;i++){
+  let a=first+i*T/primary+(rand()-.5)*.68
+  grow(x0,y0,a,Math.floor(25+rand()*46),base*(.5+rand()*.65),0)
+ }
+ return {paths,W,H,root,primary}
+}
+function makeMask(trace){
+ let c=document.createElement('canvas');c.width=trace.W;c.height=trace.H;let z=c.getContext('2d')
+ z.fillStyle='black';z.fillRect(0,0,c.width,c.height);z.fillStyle='white'
+ for(let path of trace.paths)for(let repeat=-2;repeat<=2;repeat++){
+  let left=[],right=[],shift=repeat*c.width
+  path.forEach((q,i)=>{
+   let a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],d=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d
+   left.push([q.x+shift+nx*q.w*.5,q.y+ny*q.w*.5]);right.push([q.x+shift-nx*q.w*.5,q.y-ny*q.w*.5])
+  })
+  z.beginPath();let all=left.concat(right.reverse());all.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.closePath();z.fill()
+ }
+ return c
+}
+const gl=cv.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true})
+const vs=`attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUV;
+uniform vec2 uAngle;uniform vec2 uScale;uniform vec2 uPan;
+varying vec3 vN;varying vec2 vUV;varying vec3 vP;
+vec3 rot(vec3 p){float c=cos(uAngle.x),s=sin(uAngle.x),d=cos(uAngle.y),e=sin(uAngle.y);
+ vec3 a=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);return vec3(a.x,d*a.y-e*a.z,e*a.y+d*a.z);}
+void main(){vec3 p=rot(aPos);vN=rot(aNorm);vUV=aUV;vP=p;gl_Position=vec4(p.x*uScale.x+uPan.x,p.y*uScale.y+uPan.y,-p.z*.22,1.);}`
+const fs=`precision mediump float;
+varying vec3 vN;varying vec2 vUV;varying vec3 vP;
+uniform sampler2D uMask;uniform float uMasked;uniform float uMode;
+void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
+float m=uMasked*texture2D(uMask,vUV).r;
+if(uMode>0.5 && uMode<1.5 && m>.43)discard;
+float ink=uMode>1.5?smoothstep(.20,.80,m):0.;
+vec3 l=normalize(vec3(-.45,.68,.86));vec3 view=vec3(0.,0.,1.);
+float diff=max(dot(n,l),0.);
+float bounce=max(dot(n,normalize(vec3(.9,-.26,.55))),0.);
+float gloss=pow(max(dot(n,normalize(l+view)),0.),42.);
+float rim=pow(1.-max(dot(n,view),0.),3.);
+vec3 porcelain=vec3(.95,.95,.935)*(.52+.43*diff+.13*bounce)+vec3(.22*gloss+.035*rim);
+vec3 black=vec3(.005,.005,.005)+vec3(.013*diff+.015*gloss);
+gl_FragColor=vec4(mix(porcelain,black,ink),1.);
+}`
+let program,maskTex,loc={}
+function shader(kind,code){let s=gl.createShader(kind);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+function initGL(){
+ if(!gl)throw Error('WebGL unavailable on this browser')
+ program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program)
+ for(let k of ['aPos','aNorm','aUV'])loc[k]=gl.getAttribLocation(program,k)
+ for(let k of ['uAngle','uScale','uPan','uMask','uMasked','uMode'])loc[k]=gl.getUniformLocation(program,k)
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)
+ maskTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+}
+function texture(c){gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+// Smooth parametric surface with numerical normals and indexed triangles.
+function surface(fn,N,M,masked,orient=1,uv=(u,v)=>[u,v]){
+ let vertices=[],indices=[]
+ for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+  let u=i/N,v=j/M,pos=fn(u,v),du=sub(fn(u+.0002,v),fn(u-.0002,v)),dv=sub(fn(u,Math.min(1,v+.0002)),fn(u,Math.max(0,v-.0002)))
+  let n=mul(unit(cross(dv,du)),orient);if(norm(n)<.001)n=[0,orient,0]
+  vertices.push(...pos,...n,...uv(u,v))
+ }
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){let a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1
+ if(orient===1)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c)}
+ return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices),masked}
+}
+function geometry(d){
+ let {h,R,wall,radial,at,handleAngle,F}=d,N=144,M=56,outer=(u,v)=>at(u*T,v)
+ let inner=(u,v)=>at(u*T,.075+.925*v,true)
+ let mesh=[surface(outer,N,M,1),surface(inner,N,M,0,-1)]
+ // Round lip: joins the exterior and interior wall at the same coordinates.
+ mesh.push(surface((u,v)=>{let a=outer(u,1),b=inner(u,1),t=PI*v,mid=mul(add(a,b),.5);return add(add(mid,sub(a,b),.5*cos(t)),[0,1,0],wall*.5*sin(t))},N,12,1,1,(u,v)=>[u,1]))
+ // Flat outer and inner floors, visible from above or below.
+ mesh.push(surface((u,v)=>{let a=outer(u,0);return [a[0]*v,a[1],a[2]*v]},N,8,0,1))
+ mesh.push(surface((u,v)=>{let a=inner(u,0);return [a[0]*v,a[1]-.035*(1-v*v),a[2]*v]},N,10,0,-1))
+ // Sculpted D-shaped ceramic handle with a variable cross-section.
+ let ra=[cos(handleAngle),0,sin(handleAngle)],ta=[-sin(handleAngle),0,cos(handleAngle)],top=.77+.055*F(2,3),bottom=.18+.045*F(5,2)
+ let a=add(at(handleAngle,top),ra,-wall*.4),b=add(at(handleAngle,bottom),ra,-wall*.4),reach=R*(.75+.33*F(6,4))
+ let c=add(add(a,ra,reach*1.32),[0,1,0],h*.22),e=add(add(b,ra,reach*1.30),[0,1,0],-h*.13)
+ function path(t){let s=1-t;return add(add(mul(a,s*s*s),c,3*s*s*t),add(mul(e,3*s*t*t),b,t*t*t))}
+ let handle=(u,v)=>{
+  let q=path(v),k=unit(sub(path(Math.min(1,v+.001)),path(Math.max(0,v-.001)))),n=unit(cross(k,ta)),angle=u*T
+  let r=R*(.098+.037*F(7,5))*(.79+.21*sin(PI*v)+.13*cos(T*v))
+  return add(add(q,n,r*cos(angle)),ta,r*(.85+.22*F(9,1))*sin(angle))
+ }
+ mesh.push(surface(handle,44,64,0))
+ return mesh
+}
+function installMesh(mesh){for(let o of parts){gl.deleteBuffer(o.v);gl.deleteBuffer(o.i)}parts=mesh.map(o=>{
+ let v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,o.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,o.indices,gl.STATIC_DRAW);return {v,i,n:o.indices.length,masked:o.masked}
+ })}
+function fresh(n){location.hash=n+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
+function fit(){if(!design)return;yaw=design.root.u*T-PI/2;pitch=.34;zoom=1;dx=-.06;dy=0;dirty=true}
+function start(){
+ let m=location.hash.match(/^#([0-9]|1[01])-([a-f0-9]{24})$/)
+ if(!m)return fresh(0)
+ index=+m[1];p=papers[index];seed=m[2];$('paper').selectedIndex=index;data=null;design=null;reveal=0;setMode(2)
+ $('status').textContent='READING THE PAPER';$('hint').textContent=p.where;$('evidence').disabled=true
+ if(!gl){$('status').textContent='3D rendering requires WebGL';return}
+ job?.terminate();let id=++runId;job=new Worker('cup-kiln.js')
+ job.onmessage=ev=>{if(id!==runId)return;if(ev.data.error){$('status').textContent='Unable to form · Recast';$('hint').textContent=ev.data.error;return}
+  try{data=ev.data;design=designCup(p,data,seed);design.trace=fracture(p,data,seed,design.root);installMesh(geometry(design));texture(makeMask(design.trace));fit();$('evidence').disabled=false;setMode(2);dirty=true}catch(e){$('status').textContent='Unable to form · Recast';$('hint').textContent=String(e)}
+ }
+ job.onerror=e=>{$('status').textContent='Unable to form · Recast';$('hint').textContent=e.message||'Worker error'}
+ job.postMessage({seed,p})
+}
+function setMode(m){mode=m;buttons.forEach((b,i)=>b.classList.toggle('active',i===m));if(design){$('status').textContent=['I  /  THE PAPER BECOMES PORCELAIN','II  /  ONE ORIGINATING FRACTURE','III  /  BLACK INLAY'][m];$('hint').textContent=[p.field,p.where,p.where+' · '+p.bad+' → '+p.fix][m]}dirty=true}
+function render(){if(!gl)return;let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio);if(W<1||H<1)return
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!design)return
+ let aspect=W/H,maxWidth=design.R*3.15,scale=zoom*1.59/Math.max(design.h+.35,maxWidth/aspect)
+ gl.useProgram(program);gl.uniform2f(loc.uAngle,yaw,pitch);gl.uniform2f(loc.uScale,scale/aspect,scale);gl.uniform2f(loc.uPan,dx,dy);gl.uniform1f(loc.uMode,mode);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.uniform1i(loc.uMask,0)
+ for(let o of parts){gl.uniform1f(loc.uMasked,o.masked);gl.bindBuffer(gl.ARRAY_BUFFER,o.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.i);for(let [k,n,off] of [['aPos',3,0],['aNorm',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],n,gl.FLOAT,false,32,off)}gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_SHORT,0)}
+}
+function tick(t){let dt=Math.min(.08,(t-last)/1000);last=t;if(spin&&design){yaw+=dt*.36;dirty=true}if(reveal){let s=(t-reveal)/1000;let m=s<2?0:s<4?1:2;if(m!==mode)setMode(m);if(s>4){reveal=0;$('play').textContent='Reveal'}}if(dirty){render();dirty=false}requestAnimationFrame(tick)}
+const names=['Half sum · ρ','Real character','Complex character','Rotation','Holomorphic exponent','Conjugate exponent','Isobaric rank','Satake shift','Infinitesimal shift','Euler polynomial','Tensor products','Local power']
+const lines=[782,794,796,798,830,832,4050,4055,4058,4081,4083,4085]
+const source='https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+$('evidence').onclick=()=>{
+ if(!data||!design)return;spin=false;$('spin').textContent='Rotate'
+ $('report').innerHTML='<h2>'+esc(p.field)+'</h2><p><a href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></p><p><b>'+esc(p.where)+'</b><br>Printed: '+esc(p.bad)+' · documented correction: '+esc(p.fix)+'<br><a href="'+p.notice+'" target="_blank" rel="noopener">Correction evidence ↗</a></p><h3>One fault, one inlay</h3><p>The vertical root ('+Math.round(design.root.v*100)+'% from the foot) preserves the earlier vase’s curated mapping of the documented location. Its angle is a deterministic hash of the paper, location and printed value. Recast changes the shape and branching, not the root. Every black branch descends from that single origin.</p><p>The porcelain form derives from the twelve inherited paper-band fingerprints and twelve LOTS47 encounters. The handle, wall, rim, fracturing and black-inlay material rules are design constraints supplied by the artist/programmer. The black layer is flush with the rendered surface; this is a digital design, not a manufacturing or whole-paper proof.</p><h3>12 LOTS · '+data.glyphs.length+'/47 distinct executed glyphs</h3><table><tr><th>LOT</th><th>Langlands input</th><th>Signal</th></tr>'+data.encounters.map((a,i)=>'<tr><td>'+a.lot+'</td><td><a target="_blank" rel="noopener" href="'+source+lines[a.rule]+'">'+names[a.rule]+'</a></td><td>'+a.signal+'</td></tr>').join('')+'</table><p>Seed '+seed+'</p>'
+ $('info').showModal()
+}
+buttons.forEach((b,i)=>b.onclick=()=>{reveal=0;$('play').textContent='Reveal';setMode(i)})
+$('play').onclick=()=>{if(reveal){reveal=0;setMode(2);$('play').textContent='Reveal'}else{reveal=performance.now();setMode(0);$('play').textContent='Finish'}}
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Rotate'}
+$('fit').onclick=fit;$('fresh').onclick=()=>fresh(index);$('paper').onchange=e=>location.hash=e.target.selectedIndex+'-'+seed
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Copy link',location.href)}}
+let pointers=new Map(),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
+cv.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=[...pointers.values()],[x,y]=pointers.get(e.pointerId),u=e.clientX-x,v=e.clientY-y;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){yaw+=u*.009;pitch=Math.max(-1.54,Math.min(1.54,pitch+v*.009))}else if(pointers.size===2){let n=[...pointers.values()];zoom=Math.min(8,Math.max(.25,zoom*dist(...n)/Math.max(1,dist(...old))));dx+=u/cv.clientWidth;dy-=v/cv.clientHeight}dirty=true}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pointers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();zoom=Math.min(8,Math.max(.25,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+onhashchange=start;onresize=()=>dirty=true
+try{initGL();start();requestAnimationFrame(tick)}catch(e){$('status').textContent='3D rendering unavailable';$('hint').textContent=String(e)}
+</script></body></html>
