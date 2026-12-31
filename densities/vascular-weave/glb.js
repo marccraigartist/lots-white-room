@@ -1,23 +1,49 @@
 'use strict';
-// Export the same world-space ring/graft geometry used by the live canvas.
-// No rendering snapshots, external libraries or server-side conversions.
-function makeWeaveGLB(view,run,age){
+// Shared, camera-independent topology of the selected specimen.
+function weaveGraph(view,run,age){
  const {tubes,geo,N,inc}=view.geometry(run,age),G=new Map(),rings=[],edges=new Map();
- const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),mul=(a,k)=>a.map(x=>x*k),unit=a=>mul(a,1/(Math.hypot(...a)||1)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,t)=>add(a,add(b,a,-1),t);
  function id(g){if(!G.has(g)){G.set(g,rings.length);rings.push(g);}return G.get(g);}
- for(let t of tubes){id(t.a);id(t.b);}
- for(let g of geo)if(g)id(g);
+ for(const t of tubes){id(t.a);id(t.b);}for(const g of geo)if(g)id(g);
  if(!rings.length)throw Error('No visible tissue at this stage');
- function hsl(h,s,l){h=((h%360+360)%360)/60;let c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h%2-1)),m=l-c/2;let a=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];return a.map(v=>{let u=v+m;return Math.round(255*(u<=.04045?u/12.92:((u+.055)/1.055)**2.4))});}
- function color(g,fiber){let h=g.n.hue,s=fiber?.34:.45,l=fiber?.54:.39;if(view.ink){h=40;s=.025;l=fiber?.64:.31;}return [...hsl(h,s,l),255];}
- const pos=new Float32Array(rings.length*N*3),norm=new Float32Array(pos.length),col=new Uint8Array(rings.length*N*4),surface=new Uint32Array(tubes.length*N*6),V=[];
- for(let i=0;i<rings.length;i++){const g=rings[i];for(let j=0;j<N;j++){let p=g.world[j],normal=unit(add(p,g.center,-1)),n=i*N+j;pos.set(p,n*3);norm.set(normal,n*3);col.set(color(g,false),n*4);V[n]={p,normal,g};}}
+ const vertices=rings.flatMap(g=>g.world.map(p=>p.slice())),surface=new Uint32Array(tubes.length*N*6);
+ function edge(a,b,kind){if(a===b)return;const key=a<b?a+':'+b:b+':'+a;if(!edges.has(key))edges.set(key,{a,b,kind});}
  let index=0;
- function edge(a,b,kind){if(a===b)return;let k=a<b?a+':'+b:b+':'+a;if(!edges.has(k))edges.set(k,{a,b,kind});}
  for(const t of tubes){let a=id(t.a)*N,b=id(t.b)*N;for(let j=0;j<N;j++){let k=(j+1)%N,p=a+j,q=b+j,r=b+k,z=a+k;
   surface.set([p,r,q,p,z,r],index);index+=6;edge(p,q,'axial');edge(q,r,'ring');edge(p,z,'ring');edge(p,r,'diagonal');}}
- // Seed rings and isolated tissue remain exportable even before their first growth step.
  for(let i=0;i<rings.length;i++)for(let j=0;j<N;j++)edge(i*N+j,i*N+(j+1)%N,'ring');
+ return {tubes,N,inc,rings,vertices,edges,surface};
+}
+function weaveBounds(vertices){
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(const p of vertices)for(let i=0;i<3;i++){min[i]=Math.min(min[i],p[i]);max[i]=Math.max(max[i],p[i]);}
+ return {min,max,size:max.map((v,i)=>v-min[i]),origin:[(min[0]+max[0])/2,min[1],(min[2]+max[2])/2]};
+}
+const designUses={
+ trellis:{name:'Plant support / garden trellis',prompt:'Explore a freestanding sculptural framework for climbing plants, or isolate a lineage for a smaller plant support.',next:'Assess the chosen growing species, anchoring, outdoor durability, wind loads and safe openings with a landscape designer or engineer.'},
+ lighting:{name:'Sculptural lighting shade',prompt:'Explore the shadow cast by layered triangular strands around an independent low-temperature light source.',next:'Prototype with a non-powered mock-up; a qualified lighting designer must assess heat, flammability, wiring, clearance and electrical compliance.'},
+ sculpture:{name:'Sculptural screen / installation',prompt:'Explore porous, visually layered screens and freestanding botanical sculptures, using a single lineage or the merged organism.',next:'Assess scale, material, fabrication, stability, attachment, public safety and applicable regulations with a professional.'}
+};
+function makeDesignStudy(view,run,age,heightCm,use='trellis'){
+ if(!Number.isFinite(heightCm)||heightCm<=0||heightCm>10000)throw Error('Enter a target height from 1 to 10,000 cm.');
+ const g=weaveGraph(view,run,age),b=weaveBounds(g.vertices);if(b.size[1]<1e-6)throw Error('Grow the organism a little before scaling it.');
+ const scale=heightCm/b.size[1],xyz=g.vertices.map(p=>p.map((x,i)=>(x-b.origin[i])*scale)),degree=new Uint32Array(xyz.length),parent=Int32Array.from(xyz,(_,i)=>i);
+ const find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
+ let sum=0,shortest=Infinity,longest=0;const members=[];
+ for(const e of g.edges.values()){let d=Math.hypot(...xyz[e.a].map((x,i)=>x-xyz[e.b][i]));if(!Number.isFinite(d))throw Error('Nonfinite member length');
+  degree[e.a]++;degree[e.b]++;parent[find(e.a)]=find(e.b);sum+=d;shortest=Math.min(shortest,d);longest=Math.max(longest,d);members.push({from:e.a,to:e.b,kind:e.kind,length_cm:d});}
+ const roots=new Set(Array.from(degree,(_,i)=>find(i))),useInfo=designUses[use]||designUses.trellis;
+ return {schema:'LOTS47 vascular lattice concept study v1',seed:run.seed,round:g.inc,total_rounds:run.rounds,langlands:run.langlands,lot:view.isolate<0?null:view.isolate+1,use:useInfo.name,design_prompt:useInfo.prompt,review:useInfo.next,units:'centimetres; Y up; base centred; scale applies to centreline lattice',warning:'Concept geometry, not structural analysis, a bill of materials or a fabrication-ready design. Straight centre-to-centre lengths exclude curved strand bulges, joints, overlaps, waste and thickness.',
+  metrics:{height_cm:heightCm,width_cm:b.size[0]*scale,depth_cm:b.size[2]*scale,nodes:xyz.length,members:members.length,triangles:g.surface.length/3,connected_components:roots.size,junctions:Array.from(degree).filter(d=>d>=3).length,total_centreline_m:sum/100,mean_member_cm:members.length?sum/members.length:0,shortest_member_cm:members.length?shortest:0,longest_member_cm:longest},vertices:xyz,members};
+}
+// Export the same world-space ring/graft geometry used by the live canvas.
+function makeWeaveGLB(view,run,age,options={}){
+ const {tubes,N,inc,rings,vertices,edges,surface}=weaveGraph(view,run,age);
+ const lattice=options.layer==='lattice',target=options.heightCm;
+ const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),mul=(a,k)=>a.map(x=>x*k),unit=a=>mul(a,1/(Math.hypot(...a)||1)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,t)=>add(a,add(b,a,-1),t);
+ function hsl(h,s,l){h=((h%360+360)%360)/60;let c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h%2-1)),m=l-c/2;let a=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];return a.map(v=>{let u=v+m;return Math.round(255*(u<=.04045?u/12.92:((u+.055)/1.055)**2.4))});}
+ function color(g,fiber){let h=g.n.hue,s=fiber?.34:.45,l=fiber?.54:.39;if(lattice){h=45;s=.045;l=.32;}else if(view.ink){h=40;s=.025;l=fiber?.64:.31;}return [...hsl(h,s,l),255];}
+ const pos=new Float32Array(rings.length*N*3),norm=new Float32Array(pos.length),col=new Uint8Array(rings.length*N*4),V=[];
+ for(let i=0;i<rings.length;i++){const g=rings[i];for(let j=0;j<N;j++){let p=g.world[j],normal=unit(add(p,g.center,-1)),n=i*N+j;pos.set(p,n*3);norm.set(normal,n*3);col.set(color(g,false),n*4);V[n]={p,normal,g};}}
  // Raised cylindrical strands, not camera-facing lines. They are separate from the membrane
  // so Blender users can select, edit or hide either layer. Keep five-sided cross sections
  // for a compact mobile export; smooth normals give the strands a rounded appearance.
@@ -39,7 +65,7 @@ function makeWeaveGLB(view,run,age){
  const json={asset:{version:'2.0',generator:'WHITE ROOM — LOTS47 Vascular Weave'},scene:0,scenes:[{name:'Vascular Weave',nodes:[]}],nodes:[],meshes:[],materials:[
   {name:'Living membrane',doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.88}},
   {name:'Raised woven fibres',doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.72}}
- ],buffers:[{byteLength:0}],bufferViews:[],accessors:[],extras:{seed:run.seed,langlands:run.langlands,round:inc,isolateLot:view.isolate<0?null:view.isolate+1,tissueRings:rings.length,visibleStrips:tubes.length,allLineagesJoined:inc>=run.joinEnd+1.15&&view.isolate<0}};
+ ],buffers:[{byteLength:0}],bufferViews:[],accessors:[],extras:{seed:run.seed,langlands:run.langlands,round:inc,isolateLot:view.isolate<0?null:view.isolate+1,tissueRings:rings.length,visibleStrips:tubes.length,allLineagesJoined:inc>=run.joinEnd+1.15&&view.isolate<0,layer:lattice?'lattice':'natural',targetCentrelineHeightCm:target??null}};
  // The glTF BIN chunk holds aligned typed buffers with no external resources.
  let chunks=[],offset=0;
  function accessor(array,type,componentType,target,normalized=false,bounds=false){const byteOffset=offset,byteLength=array.byteLength;chunks.push({array,byteOffset});offset=(offset+byteLength+3)&~3;let bv=json.bufferViews.length;json.bufferViews.push({buffer:0,byteOffset,byteLength,target});let stride=type==='VEC3'?3:type==='VEC4'?4:1,a={bufferView:bv,componentType,count:array.length/stride,type};if(normalized)a.normalized=true;
@@ -47,7 +73,10 @@ function makeWeaveGLB(view,run,age){
   let id=json.accessors.length;json.accessors.push(a);return id;
  }
  function mesh(name,p,n,c,i,mat){if(!i.length)return;let attributes={POSITION:accessor(p,'VEC3',5126,34962,false,true),NORMAL:accessor(n,'VEC3',5126,34962),COLOR_0:accessor(c,'VEC4',5121,34962,true)},indices=accessor(i,'SCALAR',5125,34963);let m=json.meshes.length;json.meshes.push({name,primitives:[{attributes,indices,material:mat,mode:4}]});let node=json.nodes.length;json.nodes.push({name,mesh:m});json.scenes[0].nodes.push(node);}
- mesh('Living tissue',pos,norm,col,surface,0);mesh('Woven fibres',fp,fn,fc,fi,1);
+ if(!lattice)mesh('Living tissue',pos,norm,col,surface,0);mesh('Woven fibres',fp,fn,fc,fi,1);
+ if(target!==undefined){const b=weaveBounds(vertices);if(!Number.isFinite(target)||target<1||target>10000||b.size[1]<1e-6)throw Error('Invalid scaled lattice height');
+  const q=target/100/b.size[1];for(const n of json.nodes){n.scale=[q,q,q];n.translation=b.origin.map(x=>-x*q);}}
+
  json.buffers[0].byteLength=offset;
  let enc=new TextEncoder().encode(JSON.stringify(json)),jsonLength=(enc.length+3)&~3,binOffset=12+8+jsonLength+8,total=binOffset+offset,buffer=new ArrayBuffer(total),dv=new DataView(buffer),bytes=new Uint8Array(buffer);
  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,jsonLength,true);dv.setUint32(16,0x4E4F534A,true);bytes.fill(0x20,20,20+jsonLength);bytes.set(enc,20);dv.setUint32(20+jsonLength,offset,true);dv.setUint32(24+jsonLength,0x004E4942,true);

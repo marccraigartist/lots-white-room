@@ -5,7 +5,7 @@
       "age": 0,
       "isolate": -1,
       "meshCount": 1,
-      "bytes": 96576,
+      "bytes": 96624,
       "triangles": 2880,
       "visibleStrips": 0
     },
@@ -13,23 +13,23 @@
       "age": 31,
       "isolate": -1,
       "meshCount": 2,
-      "bytes": 11001132,
+      "bytes": 11001180,
       "triangles": 335448,
       "visibleStrips": 447
     },
     {
-      "age": 31,
+      "age": 36.5,
       "isolate": -1,
       "meshCount": 2,
-      "bytes": 11001132,
-      "triangles": 335448,
-      "visibleStrips": 447
+      "bytes": 13528476,
+      "triangles": 412608,
+      "visibleStrips": 552
     },
     {
       "age": 43.6,
       "isolate": -1,
       "meshCount": 2,
-      "bytes": 17323308,
+      "bytes": 17323356,
       "triangles": 528480,
       "visibleStrips": 710
     },
@@ -37,7 +37,7 @@
       "age": 74,
       "isolate": -1,
       "meshCount": 2,
-      "bytes": 28921844,
+      "bytes": 28921892,
       "triangles": 882384,
       "visibleStrips": 1186
     },
@@ -45,7 +45,7 @@
       "age": 74,
       "isolate": 2,
       "meshCount": 2,
-      "bytes": 2076176,
+      "bytes": 2076224,
       "triangles": 63168,
       "visibleStrips": 82
     }
