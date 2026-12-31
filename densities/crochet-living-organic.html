@@ -12,10 +12,12 @@
 @media(max-width:760px){.sidebar{grid-template-rows:auto auto auto minmax(0,1fr)}.kPanel{grid-column:1/3;grid-row:3;padding:4px 6px}.kHeader{margin-bottom:1px;font-size:9px}.kCell i{margin:1px 0}.roomList,.contacts{grid-row:4}.kCell small{font-size:8px}.kCell b{font-size:9px}.settings button{grid-row:1/4}.stagefoot button{padding:6px 8px}.metrics{font-size:10px}.sidebar{gap:4px 8px}}
 .links{flex-wrap:wrap;justify-content:flex-end}.links a{white-space:nowrap;font-size:11px}.links a:first-child{font-weight:600}@media(max-width:760px){header{flex-wrap:wrap;gap:5px}.links{justify-content:flex-start;gap:5px 10px}.links a{font-size:10px}}
 #light[aria-pressed=true]{background:#26221c;color:#ffe8b5;border-color:#26221c}#light{font-weight:600;white-space:nowrap}#light:disabled{opacity:.42}
+#light[aria-pressed=true]{background:#26221c;color:#ffe8b5;border-color:#26221c}.lamp-controls{display:none;align-items:center;justify-content:center;gap:6px 12px;padding:4px 8px;flex-wrap:wrap;border-top:1px solid #eee;font-size:11px;background:#fff;flex:none}.lamp-mode .lamp-controls{display:flex}.lamp-controls label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lamp-controls input[type=range]{width:84px;accent-color:#222}.lamp-controls button{font-size:10px;padding:5px 9px}.lamp-controls button[aria-pressed=true]{background:#222;color:#fff}.lamp-controls button:disabled{opacity:.4}#lampStatus{font-size:10px;color:#666;max-width:100%;text-align:center}.expand-view header,.expand-view .crochet-modes,.expand-view .sidebar,.expand-view .stagehead{display:none!important}.expand-view .layout{display:flex!important;flex:1;min-height:0}.expand-view .stage{flex:1;width:100%;height:100%;min-height:0}.expand-view .stagefoot{padding-bottom:max(8px,env(safe-area-inset-bottom))}.expand-view canvas{min-height:0}.stage{min-height:0}.stagefoot button{white-space:nowrap}@media(max-width:760px){.lamp-controls{gap:4px 7px;padding:4px 6px}.lamp-controls input[type=range]{width:65px}.lamp-controls button{padding:5px 7px}.stagefoot{gap:4px}}
 </style>
 <link rel="stylesheet" href="crochet-mode-nav.css?v=1">
-<script defer src="crochet-mode-nav.js?v=3"></script>
-<script src="crochet-light.js?v=1"></script>
+<script defer src="crochet-mode-nav.js?v=4"></script>
+<script src="crochet-light.js?v=2"></script>
+<script src="crochet-camera.js?v=1"></script>
 </head><body>
 <header><strong>WHITE ROOM / MARC CRAIG</strong><nav class="links" aria-label="Crochet editions and controls"><a href="crochet-encounter.html" title="The Uncommitted Thread — twelve LOTS47 and one continuous thread">Single LOTS47</a><a href="crochet-living-shadow.html">Living Shadow</a><button id="about">About</button><button id="filesBtn">Trace &amp; patterns</button></nav></header>
 <nav class="crochet-modes" aria-label="Switch crochet experience">
@@ -30,15 +32,15 @@
  <div class="settings"><label for="roomCount">White rooms</label><input id="roomCount" type="range" min="1" max="12" value="12" aria-label="White rooms"><output id="roomValue">12</output>
  <label for="roundCount">Rounds per cycle</label><input id="roundCount" type="range" min="1" max="100" value="30" aria-label="Maximum rounds per room per growth cycle"><output id="roundValue">30</output><label for="cycleCount">Growth cycles</label><input id="cycleCount" type="range" min="1" max="12" value="6" aria-label="Growth cycles"><output id="cycleValue">6</output><button id="apply" disabled>Apply</button></div></div>
  <canvas id="canvas" aria-label="Three-dimensional crochet sculptures binding and continuing to grow"></canvas>
- <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="final" disabled>Final form</button><button id="light" aria-pressed="false" disabled>Light off</button><button id="rotate">Rotate</button><button id="compare">K off</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><label class="check"><input id="joins" type="checkbox" checked> Mark joins</label></div>
-</main>
+ <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="final" disabled>Final form</button><button id="light" aria-pressed="false" disabled>Lampshade</button><button id="expandView">Full view</button><button id="rotate">Rotate</button><button id="compare">K off</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><label class="check"><input id="joins" type="checkbox" checked> Mark joins</label></div>
+<div class="lamp-controls"><label>Brightness <input type="range" id="brightness" min="5" max="100" value="85" aria-label="Bulb brightness"></label><label><input type="checkbox" id="shadows" checked> Wall shadows</label><button id="moveBulb" aria-pressed="false" disabled>Move bulb</button><button id="autoBulb" disabled>Auto position</button><button id="focusBulb" disabled>Focus bulb</button><span id="lampStatus" role="status"></span></div></main>
 <aside class="sidebar">
  <div id="phase" class="phase" role="status">Preparing the rooms…</div><div class="metrics" id="metrics">0 loops · 0 bindings</div>
  <div class="timeline"><input type="range" id="timeline" min="0" max="0" value="0" disabled aria-label="Encounter and contact timeline"><span id="index">0 / 0</span></div>
  <button id="kPanel" class="kPanel" aria-label="View seven K inputs"><div class="kHeader"><span>Live K inputs</span><span id="kCount">0 inputs</span></div><div id="kBars" class="kBars"></div></button><div id="roomList" class="roomList"></div>
  <div id="contacts" class="contacts"><h2>Bindings</h2><div class="note">Nothing has touched.</div></div><div class="note">Room-graph cycles count independent binding paths, not physical knots.</div>
 </aside></div>
-<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Living Shadow — Organic</h2><p>After growth ends, the actual joined sculpture becomes a virtual lampshade: a visible bulb is centred in the combined geometry and each loop is shaded according to distance from it. Toggle Light on/off to see the original sculpture. No stitch, bind or LOTS decision changes. This is an illustrative lighting study, not a tested physical lighting product.</p>
+<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Living Shadow — Organic</h2><p>The original joined sculpture remains unlit. Open Lampshade to see the same completed structure first, then the gradual light reveal. The bulb seeks the broader body, not the centre of the overall bounding box; reposition it, dim it or display approximate projected stitch shadows. No stitch, bind or LOTS decision changes. This is an illustrative lighting study, not a tested physical lighting product.</p>
 <p>Up to twelve White Rooms, each with twelve LOTS and one continuous working thread. Each LOTS has exactly one compulsory encounter. After contact, a live agent may return, wait until a later growth cycle, or withdraw permanently. Waiting agents only enter again if their own native decision accepts an invitation.</p>
 <p>Seven K channels are measured at each encounter: a room-specific numerical analogue of a pinned Langlands definition, binding topology, biology-inspired growth signals, geometric tension proxies, projected negative space, memory, and an opaque fingerprint derived from a separate White Room research record. Seven separate bytes enter seven native registers. The unchanged LOTS47 interpreter scores the legal actions and future consent. There is no target shape or reward for complexity.</p>
 <p>When a LOTS chooses to create material, its native tape independently scores five signed settings for each of six geometric freedoms: direction and curvature, expansion and contraction, folding and twisting, asymmetry, tension, and neighbour influence. The neighbour profile is the latest material decision from a directly bound room. Zero is neutral; negative neighbour influence can oppose the neighbouring profile. New stitches use their actual parents and inherited local frame; existing stitches do not move as a row grows. Geometric measurements feed back into the seven K bytes. These are bounded digital material laws, not a physical yarn simulator. No shape presets.</p><p>Tap the K strip to inspect the current input and enable or disable each channel. K off replays the same universe seed, capacity and cycle limit with the seven inputs removed. A new K measurement is generated before and after each encounter, and during voluntary invitations. Contact and local messages remain in the control condition.</p>
@@ -52,9 +54,24 @@
 const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d'),C=CrochetConfluence,E=CrochetEncounter,L=LivingConfluence;
 let result=null,worker=null,seed='',activeRooms=12,activeRounds=30,activeCycles=6,activeMask=127,frame=0,totalFrames=0,animation=false,orbit=false,yaw=.53,pitch=.62,zoom=1,dirty=true,lastPaint=0,lastStep=0,meshes=[],meshFrame=-1,view=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- let lightOn=false,finished=false;
- function setLight(on){let ready=!!result&&frame===totalFrames&&meshes.some(m=>m.nodes.length);lightOn=!!on&&ready;$('light').disabled=!ready;$('light').textContent=lightOn?'Light on':'Light off';$('light').setAttribute('aria-pressed',String(lightOn));dirty=true}
- $('light').onclick=()=>{if(result){pause();setLight(!lightOn)}};
+ const cam=CrochetCamera.create(.53,.62);function lampURL(){let u=new URL(location.href);u.searchParams.set('lamp','1');return u.href}
+let lampMode=new URL(location.href).searchParams.get('lamp')==='1',lightOn=false,finished=false,revealStart=0,reveal=0,dim=.85,lampFit=null,picked=null,worldCloud=[],hitCloud=[],movingBulb=false;
+ document.body.classList.toggle('lamp-mode',lampMode);
+ function updateLampControls(ready){for(const id of ['moveBulb','autoBulb','focusBulb'])$(id).disabled=!ready||!lampMode}
+ function setLight(on,delay=0){let ready=!!result&&frame===totalFrames&&meshes.some(m=>m.nodes.length);lightOn=!!on&&ready&&lampMode;reveal=0;revealStart=lightOn?performance.now()+delay:0;$('light').disabled=!ready;$('light').textContent=lampMode?(lightOn?'Light on':'Light off'):'Lampshade';$('light').setAttribute('aria-pressed',String(lightOn));updateLampControls(ready);if(lampMode)$('lampStatus').textContent=ready?(lightOn?(delay?'Finished sculpture · light follows':'Lighting study'):'Finished sculpture · light off'):'Waiting for the finished sculpture';dirty=true}
+ function lampTick(t){if(lightOn&&reveal<1){let x=Math.max(0,Math.min(1,(t-revealStart)/1700)),r=x*x*(3-2*x);if(r!==reveal){if(reveal===0&&r>0){let l=getLamp();if(l&&l.bulbRadius*cam.scale<10)cam.focus(l.position,l.radius,cv.clientWidth,cv.clientHeight,true)}reveal=r;dirty=true}if(reveal===1)$('lampStatus').textContent='Light through the original stitches'}}
+ function resetLamp(){lampFit=null;picked=null;movingBulb=false;$('moveBulb').setAttribute('aria-pressed','false');$('moveBulb').textContent='Move bulb';setLight(false)}
+ function getLamp(){if(!lampFit&&worldCloud.length)lampFit=CrochetLight.focus(worldCloud,picked);return lampFit}
+ $('brightness').oninput=e=>{dim=+e.target.value/100;dirty=true};
+ $('shadows').onchange=()=>dirty=true;
+ $('moveBulb').onclick=()=>{movingBulb=!movingBulb;$('moveBulb').setAttribute('aria-pressed',String(movingBulb));$('moveBulb').textContent=movingBulb?'Tap a body':'Move bulb';$('lampStatus').textContent=movingBulb?'Tap the area you want to illuminate':'Lighting study'};
+ $('autoBulb').onclick=()=>{picked=null;lampFit=null;getLamp();dirty=true;$('lampStatus').textContent='Bulb positioned in the main sculptural mass'};
+ $('focusBulb').onclick=()=>{let l=getLamp();if(l){cam.focus(l.position,l.radius,cv.clientWidth,cv.clientHeight);dirty=true}};
+ function chooseBulb(p){if(!movingBulb||!hitCloud.length)return;let best=Infinity,idx=0;for(let j=0;j<hitCloud.length;j++){let v=hitCloud[j],d=(v[0]-p[0])**2+(v[1]-p[1])**2;if(d<best){best=d;idx=j}}picked=worldCloud[idx];lampFit=null;getLamp();movingBulb=false;$('moveBulb').setAttribute('aria-pressed','false');$('moveBulb').textContent='Move bulb';$('lampStatus').textContent='Bulb moved to selected body';dirty=true}
+ $('light').onclick=()=>{if(!lampMode){location.href=lampURL();return}pause();setLight(!lightOn)};
+ $('expandView').onclick=()=>{let wide=document.body.classList.toggle('expand-view');$('expandView').textContent=wide?'Exit full view':'Full view';dirty=true};
+
+ if(lampMode){document.title='The Living Shadow — Lampshade — WHITE ROOM';document.querySelector('.title h1').textContent='The Living Shadow — Light';$('light').textContent='Light off'}
 const KN=ShadowInputs.labels,shortK=['Lang','Topo','Bio','Tens','Shade','Mem','Rooms'];
 function controls(){let n=Number($('roomCount').value),r=Number($('roundCount').value),c=Number($('cycleCount').value);
  $('roomValue').textContent=n;$('roundValue').textContent=r;$('cycleValue').textContent=c;$('apply').disabled=n===activeRooms&&r===activeRounds&&c===activeCycles}
@@ -72,11 +89,11 @@ function openK(){
  $('kDialog').showModal();
 }
 function applyMask(mask){setURL(activeRooms,activeRounds,activeCycles,mask);load()}
-function resetView(){yaw=.53;pitch=.62;zoom=1;dirty=true}
+function resetView(){cam.fit();dirty=true}
 function load(){
  [activeRooms,activeRounds,activeCycles,activeMask]=readSettings();$('roomCount').value=activeRooms;$('roundCount').value=activeRounds;$('cycleCount').value=activeCycles;$('compare').textContent=activeMask?'K off':'K on';controls();
  if(!/^[0-9a-f]{24}$/.test(location.hash.slice(1))){fresh();return}
- seed=location.hash.slice(1);worker?.terminate();result=null;animation=false;meshes=[];view=null;meshFrame=-1;totalFrames=0;frame=0;finished=false;setLight(false);dirty=true;resetView();updateK(null);
+ seed=location.hash.slice(1);worker?.terminate();result=null;animation=false;meshes=[];view=null;meshFrame=-1;totalFrames=0;frame=0;finished=false;resetLamp();dirty=true;resetView();updateK(null);
  $('subtitle').textContent=activeRooms+' rooms · '+activeRooms*12+' LOTS · '+activeRooms+' threads · '+activeCycles+' cycles max';
  $('phase').textContent='Computing the independent rooms…';$('phase').classList.remove('error');$('metrics').textContent='0 loops · 0 bindings';$('index').textContent='0 / 0';
  $('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=true;$('timeline').value=0;$('play').textContent='Play';$('roomList').replaceChildren();$('contacts').innerHTML='<h2>Bindings</h2><div class="note">Nothing has touched.</div>';
@@ -88,7 +105,7 @@ function load(){
   result=data.result;totalFrames=result.frames.length-1;
   $('timeline').max=totalFrames;$('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=false;
   $('receipt').textContent=seed+' · '+result.roomCount+' rooms · '+result.totalLOTS+' LOTS · '+result.totalLoops.toLocaleString('en-GB')+' remaining loops · '+result.postCreated.toLocaleString('en-GB')+' loops made after binding · '+result.plan.contacts.length+' bindings · '+result.plan.groups.length+' nonempty final component(s) · '+result.cyclesCompleted+' cycles · '+result.K.count+' K inputs';
-  show(0);play();
+  if(lampMode)show(totalFrames);else{show(0);play()}
  };
  worker.onerror=()=>{$('phase').textContent='Unable to run the native LOTS interpreter.';$('phase').classList.add('error')};
  worker.postMessage({seed,rooms:activeRooms,rounds:activeRounds,cycles:activeCycles,mask:activeMask});
@@ -115,7 +132,7 @@ function show(next){
  if(!view.contacts.length){let p=document.createElement('div');p.className='note';p.textContent='Nothing has touched.';listing.append(p)}
  else view.contacts.forEach((c,i)=>{let d=document.createElement('div');d.className='contact';let b=document.createElement('b');b.textContent='R'+String(c.a.room+1).padStart(2,'0')+' ↔ R'+String(c.b.room+1).padStart(2,'0');d.append(b,document.createTextNode(' · loops '+(c.a.loop+1)+' / '+(c.b.loop+1)+(c.kind==='new-stitch'?' · new seam':'')));listing.append(d)});
  if(view.contacts.length)listing.scrollTop=listing.scrollHeight;
- if(atEnd){pause();if(!finished)setLight(loops>0)}else setLight(false);finished=atEnd;dirty=true;
+ if(atEnd){pause();if(!finished){lampFit=null;setLight(lampMode&&loops>0,1600)}}else resetLamp();finished=atEnd;dirty=true;
 }
 function paint(){
  let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;
@@ -123,20 +140,20 @@ function paint(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  if(!result||!view){ctx.fillStyle='#888';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('The rooms are preparing.',W/2,H/2);return}
  let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],n=0;
- const light=CrochetLight,lit=lightOn&&frame===totalFrames;
- const lamp=lit?light.centre((function*(){for(let i=0;i<meshes.length;i++)for(const p of meshes[i].nodes)yield C.add(p.v,view.positions[i])})()):null;
- const project=p=>{let x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),q=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw);return [x,q*Math.cos(pitch)-p[2]*Math.sin(pitch),p[2]*Math.cos(pitch)+q*Math.sin(pitch)]};
+ const light=CrochetLight,lit=lightOn&&reveal>0&&frame===totalFrames;
+ const worlds=meshes.map((m,i)=>m.nodes.map(p=>C.add(p.v,view.positions[i])));worldCloud=worlds.flat();cam.geometry(worldCloud,seed+':'+activeRooms+':'+activeRounds+':'+activeCycles+':'+activeMask+':'+meshFrame);const lamp=lit?getLamp():null;
+ const project=p=>cam.project(p);
  const ext=p=>{for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}n++};
- let points=meshes.map((m,i)=>{let pos=view.positions[i],out=m.nodes.map(p=>project(C.add(p.v,pos)));for(const p of out)ext(p);return out});
+ let points=worlds.map(row=>{let out=row.map(project);for(const p of out)ext(p);return out});
  const growth=view.kind==='independent'&&!view.contacts.length,threadPoints=[];
  if(growth){for(let i=0;i<meshes.length;i++){let p=project(view.positions[i]);ext(p);threadPoints[i]=p}}
  if(!n){ctx.fillStyle='#777';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('No sculpture was made.',W/2,H/2);return}
  // All loop positions enter the bounds. Never decimate stitches: yarn connectivity is invariant at every zoom.
- const scale=Math.max(.01,Math.min((W-45)/Math.max(3,hi[0]-lo[0]+3),(H-45)/Math.max(3,hi[1]-lo[1]+3)))*zoom;
- const screen=p=>[W/2+(p[0]-(hi[0]+lo[0])/2)*scale,H/2+(p[1]-(hi[1]+lo[1])/2)*scale,p[2]];
- const lampP=lamp?project(lamp.position):null, lampS=lampP?screen(lampP):null, bulbR=lamp?Math.min(hi[0]-lo[0]+3,hi[1]-lo[1]+3)*scale*.092:0;
- if(lampS)light.background(ctx,W,H,lampS[0],lampS[1],lamp.radius*scale*2.1);
- points=points.map(row=>row.map(screen));
+ const scale=cam.frame(W,H,lo,hi,45);
+ const screen=p=>cam.screen(p,W,H,scale);
+ const lampP=lamp?project(lamp.position):null, lampS=lampP?screen(lampP):null, bulbR=lamp?Math.max(2,lamp.bulbRadius*scale):0;
+ if(lampS)light.background(ctx,W,H,lampS[0],lampS[1],lamp.radius*scale*3,dim,reveal);
+ points=points.map(row=>row.map(screen));hitCloud=points.flat();
  let shapes=[],fine=[];
  meshes.forEach((m,r)=>m.rows.forEach((row,j)=>row.forEach((p,k)=>{
   let a=points[r][p.id],prev=points[r][row[(k-1+row.length)%row.length].id],next=points[r][row[(k+1)%row.length].id],full=j<m.completed;
@@ -151,8 +168,8 @@ function paint(){
   const shape={a,l,rr,parent,parent2,z:a[2]+parent[2],span,threadWeight:clamp(1-.085*(p.effective?.[4]??0),.76,1.24),illumination:lampS?light.strength([(a[0]-lampS[0])/scale,(a[1]-lampS[1])/scale,a[2]-lampS[2]],[0,0,0],lamp.radius):1};
   (span<2.4?fine:shapes).push(shape);
  })));
- shapes.sort((a,b)=>a.z-b.z);ctx.lineCap='round';ctx.lineJoin='round';let width=clamp(scale*.14,.48,3.6);
- function cord(path,t=width,intensity=1){ctx.beginPath();path();if(lampS){ctx.strokeStyle='rgba(19,13,9,.7)';ctx.lineWidth=t*1.5;ctx.stroke();ctx.strokeStyle=light.yarn(intensity);ctx.lineWidth=Math.max(.43,t*.83);ctx.stroke();if(t>=1.05){ctx.strokeStyle='rgba(255,245,215,'+(.2+.45*intensity)+')';ctx.lineWidth=t*.32;ctx.stroke()}return}
+ if(lampS&&$('shadows').checked)light.shadows(ctx,shapes.concat(fine),lampS,scale,W,H,lamp.radius,dim,reveal);shapes.sort((a,b)=>a.z-b.z);ctx.lineCap='round';ctx.lineJoin='round';let width=clamp(scale*.14,.48,3.6);
+ function cord(path,t=width,intensity=1){ctx.beginPath();path();if(lampS){ctx.strokeStyle='rgba(19,13,9,.7)';ctx.lineWidth=t*1.5;ctx.stroke();ctx.strokeStyle=light.yarn(intensity*dim);ctx.lineWidth=Math.max(.43,t*.83);ctx.stroke();if(t>=1.05){ctx.strokeStyle='rgba(255,245,215,'+(.2+.45*intensity*dim)+')';ctx.lineWidth=t*.32;ctx.stroke()}return}
  ctx.strokeStyle='#202020';ctx.lineWidth=t;ctx.stroke();if(t>=1.05){ctx.strokeStyle='#fdfdfd';ctx.lineWidth=t*.61;ctx.stroke()}}
  // Subpixel loops retain their entire connected outline in a single batched
  // stroke. This replaces ID-based skipping, which left visible holes in large runs.
@@ -161,7 +178,7 @@ function paint(){
    for(const o of fine){if(lampS&&((o.z>=lampS[2]*2)!==front))continue;bins[lampS?Math.min(7,Math.floor(o.illumination*8)):0].push(o)}
    bins.forEach((group,i)=>{if(!group.length)return;ctx.beginPath();for(const {a,l,rr,parent,parent2} of group){
     ctx.moveTo(l[0],l[1]);ctx.lineTo(a[0],a[1]);ctx.lineTo(rr[0],rr[1]);ctx.lineTo(parent2[0],parent2[1]);ctx.lineTo(parent[0],parent[1]);ctx.lineTo(l[0],l[1]);
-   }ctx.strokeStyle=lampS?light.yarn((i+.5)/8):'#303030';ctx.lineWidth=Math.min(width,.58);ctx.stroke()});
+   }ctx.strokeStyle=lampS?light.yarn((i+.5)/8*dim):'#303030';ctx.lineWidth=Math.min(width,.58);ctx.stroke()});
   }
   function stitchLayer(front){
   fineLayer(front);
@@ -178,7 +195,7 @@ function paint(){
    ctx.quadraticCurveTo(l[0]*.55+parent[0]*.45-bx,l[1]*.55+parent[1]*.45-by,l[0],l[1])},Math.min(width*o.threadWeight,Math.max(.48,span*.35)),o.illumination);
   if(scale>4&&span>4)cord(()=>{ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(a[0]-ex,a[1]-ey,rr[0],rr[1]);ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+parent2[0])*.5+width*.3,(a[1]+parent2[1])*.5,parent2[0],parent2[1])},width*.72,o.illumination);
  }}
- stitchLayer(false);if(lampS){light.bulb(ctx,lampS[0],lampS[1],bulbR);stitchLayer(true)}
+ stitchLayer(false);if(lampS){light.bulb(ctx,lampS[0],lampS[1],bulbR,dim,reveal);stitchLayer(true)}
  // Discrete interlocking loop contacts, not manually positioned bridges.
  for(const c of view.contacts){let a=points[c.a.room][c.a.loop],b=points[c.b.room][c.b.loop];if(!a||!b)continue;
   let x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
@@ -190,15 +207,14 @@ function paint(){
   let top=points[i].reduce((v,p)=>Math.min(v,p[1]),p[1]);ctx.fillStyle='#777';ctx.fillText('R'+String(i+1).padStart(2,'0'),p[0],Math.max(10,top-8))
  }}
 }
-function tick(t){if(animation&&t-lastStep>=(view?.kind==='approach'?70:125)){lastStep=t;show(frame+1)}if(orbit&&t-lastPaint>=(result?.totalLoops>12000?85:26)){yaw+=.017;dirty=true}if(dirty){paint();dirty=false;lastPaint=t}requestAnimationFrame(tick)}
-let fingers=new Map();cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let prior=fingers.get(e.pointerId),other=[...fingers].find(([k])=>k!==e.pointerId)?.[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);if(other)zoom=clamp(zoom*Math.hypot(e.clientX-other[0],e.clientY-other[1])/Math.max(1,Math.hypot(prior[0]-other[0],prior[1]-other[1])),.3,12);else{yaw+=(e.clientX-prior[0])*.012;pitch+=(e.clientY-prior[1])*.012}dirty=true};
-cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.3,12);dirty=true};
+function tick(t){if(animation&&t-lastStep>=(view?.kind==='approach'?70:125)){lastStep=t;show(frame+1)}lampTick(t);if(cam.advance(t))dirty=true;if(orbit&&t-lastPaint>=(result?.totalLoops>12000?85:26)){cam.spin(.017);dirty=true}if(dirty){paint();dirty=false;lastPaint=t}requestAnimationFrame(tick)}
+cam.attach(cv,()=>dirty=true,()=>{orbit=false;$('rotate').textContent='Rotate'},chooseBulb);
 function save(name,content,type){if(!result)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 $('saveTrace').onclick=()=>result&&save('Living-Organic-'+seed+'.json',JSON.stringify(result,null,2),'application/json');
 $('savePatterns').onclick=()=>{if(!result)return;let text='THE LIVING SHADOW — ORGANIC\n'+seed+'\nContinued room thread patterns (digital; untested in yarn).\n\n'+result.rooms.map(r=>'ROOM '+r.room+'\n'+r.trace.pattern).join('\n\n')+'\n\nCONTACT LEDGER\n'+result.plan.contacts.map(c=>'Room '+(c.a.room+1)+' loop '+(c.a.loop+1)+' joins room '+(c.b.room+1)+' loop '+(c.b.loop+1)+' (digital distance '+c.distance.toFixed(6)+')').join('\n');save('Living-Organic-'+seed+'-patterns.txt',text,'text/plain')};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Copy this universe link',location.href)}};
 $('roomCount').oninput=$('roundCount').oninput=$('cycleCount').oninput=controls;$('apply').onclick=()=>{setURL(Number($('roomCount').value),Number($('roundCount').value),Number($('cycleCount').value),activeMask);load()};$('new').onclick=fresh;
-$('play').onclick=()=>animation?pause():play();$('step').onclick=()=>{pause();show(frame+1)};$('final').onclick=()=>{pause();show(totalFrames);setLight(true)};$('timeline').oninput=e=>{pause();show(+e.target.value)};$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};$('fit').onclick=resetView;$('joins').onchange=()=>dirty=true;
+$('play').onclick=()=>animation?pause():play();$('step').onclick=()=>{pause();show(frame+1)};$('final').onclick=()=>{pause();show(totalFrames);if(lampMode&&!lightOn)setLight(true,1600)};$('timeline').oninput=e=>{pause();show(+e.target.value)};$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};$('fit').onclick=resetView;$('joins').onchange=()=>dirty=true;
 $('compare').onclick=()=>applyMask(activeMask?0:127);$('kPanel').onclick=openK;$('allK').onclick=()=>document.querySelectorAll('#kControls input').forEach(x=>x.checked=true);$('noK').onclick=()=>document.querySelectorAll('#kControls input').forEach(x=>x.checked=false);$('applyK').onclick=()=>{let k=0;document.querySelectorAll('#kControls input').forEach(x=>{if(x.checked)k|=1<<Number(x.dataset.bit)});$('kDialog').close();applyMask(k)};$('about').onclick=()=>$('info').showModal();$('filesBtn').onclick=()=>$('files').showModal();addEventListener('resize',()=>dirty=true);addEventListener('hashchange',load);load();requestAnimationFrame(tick);
 </script>
 </body></html>
