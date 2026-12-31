@@ -5,24 +5,24 @@
 </style></head><body>
 <header><a href="../unseen/">← THE FOURTH SHADOW</a><div class="row"><button id="langlands" disabled>Langlands</button><button id="report" disabled>Design screen</button></div></header>
 <h1>The Fourth Playground</h1><div id="sub">12 LOTS47 · 12 PLAY OBSERVATIONS · ONE COMPULSORY ENCOUNTER EACH</div>
-<div class="stage"><canvas id="canvas" aria-label="Generated three-dimensional climbing sculpture concept. Drag to rotate, pinch to zoom."></canvas><div class="float"><span id="status">Waiting for LOTS47…</span><span id="counts"></span></div><div class="lower" id="note">Climbing-frame concept · Not construction-ready</div></div>
+<div class="stage"><canvas id="canvas" aria-label="Source-derived three-dimensional playground concept. Drag to rotate, pinch to zoom."></canvas><div class="float"><span id="status">Waiting for LOTS47…</span><span id="counts"></span></div><div class="lower" id="note">Climbing-frame concept · Not construction-ready</div></div>
 <div class="controls">
-<div class="row"><button data-mode="sculpture" class="active">Sculpture</button><button data-mode="owners">12 LOTS</button><button data-mode="lattice">Lattice</button><button data-mode="screen">Conflicts</button><button id="nets" class="active">Nets</button><button id="night">Night</button></div>
+<div class="row"><button data-mode="body" class="active">Playground</button><button data-mode="sculpture">Shadow</button><button data-mode="owners">12 LOTS</button><button data-mode="lattice">Lattice</button><button data-mode="screen">Conflicts</button><button id="nets" class="active">Nets</button><button id="night">Night</button></div>
 <div class="range"><label for="proj">View</label><input id="proj" type="range" min="0" max="5" step="1" value="0"><output id="projOut">1 / 6</output></div>
 <div class="range"><label for="timeline">Growth</label><input id="timeline" type="range" min="0" max="24" step="1" value="24"><output id="timeOut">24 / 24</output></div>
 <div class="range"><label for="budget">Budget</label><input id="budget" type="range" min="1" max="100" step="1" value="24"><output id="budgetOut">24 cycles</output></div>
 <div class="row"><button id="play" disabled>Replay</button><button id="orbit">Stop orbit</button><button id="fit">Fit</button><button id="share">Copy link</button><button id="json" disabled>JSON</button><button id="glb" disabled>GLB</button><button id="fresh" class="primary">New playground</button></div>
 <div class="warn">DIGITAL CONCEPT · ENGINEERING AND PLAYGROUND SAFETY ASSESSMENT REQUIRED</div>
 </div><dialog id="dialog"><button id="close" class="dialogclose">Close ×</button><div id="panel"></div></dialog>
-<script src="model.js"></script><script src="glb.js"></script>
+<script src="model.js"></script><script src="glb.js"></script><script src="body.js"></script><script src="body-render.js"></script><script src="body-export.js"></script>
 <script>
 'use strict';const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d'),M=PlayModel;
 const palette=['#8d4944','#3e7972','#c1914d','#364b76','#a57782','#64804a','#8b6339','#539fa5','#77719b','#bd744c','#54675d','#a09840'];
-let worker,receipt,screening,screen,graph,seed='',cycles=24,cycle=24,projection=0,mode='sculpture',nets=true,night=false,playing=false,orbiting=true,yaw=.63,pitch=.23,zoom=1,pan=[0,0],dirty=true,last=0,drawn=0,playClock=0;
+let worker,receipt,screening,screen,graph,bodyDesign,seed='',cycles=24,cycle=24,projection=0,mode='body',nets=true,night=false,playing=false,orbiting=true,yaw=.63,pitch=.23,zoom=1,pan=[0,0],dirty=true,last=0,drawn=0,playClock=0;
 let transform,frames=[],faceFrames=[],pointers=new Map();
 function randomSeed(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
 function read(){const m=location.hash.match(/^#([a-f0-9]{24})-(\d{1,3})$/);if(!m){location.hash=randomSeed()+'-24';return}seed=m[1];cycles=Math.max(1,Math.min(100,+m[2]));$('budget').value=cycles;$('budgetOut').textContent=cycles+' cycles';launch()}
-function launch(){worker?.terminate();receipt=null;graph=null;frames=[];faceFrames=[];dirty=true;playing=false;$('status').textContent='LOTS47 considering possibilities…';$('counts').textContent='';$('timeline').max=cycles;$('timeline').value=cycles;$('timeOut').textContent=cycles+' / '+cycles;for(let b of ['play','json','glb','langlands','report'])$(b).disabled=true;
+function launch(){worker?.terminate();receipt=null;graph=null;bodyDesign=null;frames=[];faceFrames=[];dirty=true;playing=false;$('status').textContent='LOTS47 considering possibilities…';$('counts').textContent='';$('timeline').max=cycles;$('timeline').value=cycles;$('timeOut').textContent=cycles+' / '+cycles;for(let b of ['play','json','glb','langlands','report'])$(b).disabled=true;
  worker=new Worker('worker.js');worker.onmessage=e=>{if(e.data.error){$('status').textContent=e.data.error;return}if(e.data.progress){$('status').textContent='Creating '+e.data.progress+' / '+cycles;return}receipt=e.data.receipt;screening=e.data.screening;projection=screening.best;$('proj').value=projection;cycle=cycles;rebuild(true);for(let b of ['play','json','glb','langlands','report'])$(b).disabled=false};worker.onerror=e=>$('status').textContent='Unable to calculate · '+e.message;worker.postMessage({seed,cycles})
 }
 function normalize(p){let q=M.project(p,projection);return [(q[0]-transform.cx)*transform.s,(q[1]-transform.floor)*transform.s*.36,(q[2]-transform.cz)*transform.s]}
@@ -32,15 +32,17 @@ function establish(){
  transform={cx:(lo[0]+hi[0])/2,cz:(lo[2]+hi[2])/2,floor:lo[1],s:2.3/Math.max(1,hi[0]-lo[0],hi[2]-lo[2],(hi[1]-lo[1])*.36)}
 }
 function rebuild(refit=false){if(!receipt)return;if(refit){establish();fit()}graph=M.graph(receipt,cycle);screen=cycle===cycles?screening.options[projection]:null;
+ bodyDesign=mode==='body'?PlayBody.build(graph,projection,seed):null;
  if(mode==='screen'&&!screen)screen=M.screen(graph,projection);
  let flags=new Set(screen?.flagged||[]);
  frames=graph.edges.map(e=>({a:normalize(e.a),b:normalize(e.b),owners:e.owners,flag:flags.has(e.id),id:e.id}));faceFrames=graph.faces.map(f=>f.map(normalize));
  $('projOut').textContent=(projection+1)+' / 6';$('timeOut').textContent=cycle+' / '+cycles;$('timeline').value=cycle;$('status').textContent=receipt.glyphs.length+'/47 glyphs · '+graph.encounters+' encounters';
  $('counts').textContent=graph.edges.length.toLocaleString()+' edges · '+graph.cycles.toLocaleString()+' loops';
  $('note').textContent=mode==='screen'?(screen?screen.crossingPairs+' projected crossings · '+screen.overlapPairs+' overlaps · '+screen.vertexCoincidencePairs+' vertex coincidences':'Design screening'):(cycle===0?'Twelve origins. No compulsory creation.':graph.components+' connected components · '+graph.branch+' branching vertices');
- dirty=true
+ if(mode==='body'){$('counts').textContent=graph.edges.length.toLocaleString()+' source edges';$('note').textContent=bodyDesign.stations.length?bodyDesign.stations.length+' play stations · '+bodyDesign.links.length+' source-linked bridges · concept only':'Waiting for committed play network';}
+ $('nets').textContent=mode==='body'?'Ropes':'Nets';dirty=true
 }
-function fit(){yaw=.63;pitch=.25;zoom=1;pan=[0,0];dirty=true}
+function fit(){yaw=.63;pitch=mode==='body'?.46:.25;zoom=1;pan=[0,0];dirty=true}
 function p3(p,W,H,base,shadow=false){let [x,y,z]=p;if(shadow){x+=y*.65;z-=y*.55;y=0}
  let c=Math.cos(yaw),s=Math.sin(yaw),u=c*x-s*z,v=s*x+c*z,sp=Math.sin(pitch),cp=Math.cos(pitch),d=cp*v+sp*y,h=sp*v-cp*y;
  let f=1/(1+Math.max(-.55,Math.min(.55,d*.16)));return [W/2+pan[0]+u*base*f,H*.60+pan[1]+h*base*f,d,f]}
@@ -48,6 +50,7 @@ const stroke=(a,b,color,width,alpha=1)=>{ctx.lineWidth=width;ctx.strokeStyle=col
 function draw(){
  let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(1.65,devicePixelRatio||1);if(!W||!H)return;let ww=Math.round(W*dpr),hh=Math.round(H*dpr);if(cv.width!==ww||cv.height!==hh){cv.width=ww;cv.height=hh}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(!receipt||!graph)return;
+ if(mode==='body'){if(bodyDesign?.stations.length){const mesh=bodyDesign.mesh;PlayBodyRender.draw(ctx,nets?mesh:{faces:mesh.faces,lines:mesh.lines.filter(l=>l.c!==PlayBody.C.net)},W,H,{yaw,pitch,zoom,pan,night});}return}
  let base=Math.min(W/2.7,H/1.72)*zoom;ctx.lineCap='round';ctx.lineJoin='round';
  if(mode!=='lattice'&&mode!=='screen'){
   // Soft illustrative cast shadow on the proposed ground plane, not physical simulation.
@@ -73,7 +76,7 @@ function tick(t){let dt=Math.min(.10,(t-last)/1000||0);last=t;if(receipt){
  if(orbiting){yaw+=dt*.13;dirty=true}}
  if(dirty&&t-drawn>33){draw();dirty=false;drawn=t}requestAnimationFrame(tick)
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));rebuild()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));fit();rebuild()});
 $('nets').onclick=()=>{nets=!nets;$('nets').classList.toggle('active',nets);dirty=true};
 $('night').onclick=()=>{night=!night;document.body.classList.toggle('night',night);$('night').textContent=night?'Day':'Night';dirty=true};
 $('proj').oninput=e=>{projection=+e.target.value;rebuild(true)};
@@ -83,8 +86,8 @@ $('play').onclick=()=>{if(playing){playing=false;$('play').textContent='Continue
 $('orbit').onclick=()=>{orbiting=!orbiting;$('orbit').textContent=orbiting?'Stop orbit':'Orbit'};
 $('fit').onclick=fit;$('fresh').onclick=()=>location.hash=randomSeed()+'-'+$('budget').value;
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1200)}catch{prompt('Copy link',location.href)}};
-$('json').onclick=()=>{if(!receipt)return;let data={receipt,selectedProjection:projection,selectedCycle:cycle,projections:screening.options.map(({flagged,...s})=>s),conceptOnly:true},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Fourth-Playground-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
-$('glb').onclick=()=>{try{let bytes=PlayGLB.glb(frames,palette,mode==='owners'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));a.download='Fourth-Playground-CONCEPT-'+seed+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch(e){$('note').textContent=e.message}};
+$('json').onclick=()=>{if(!receipt)return;let layout=bodyDesign||PlayBody.build(graph,projection,seed),{mesh,...playBody}=layout;let data={receipt,playBody,selectedProjection:projection,selectedCycle:cycle,projections:screening.options.map(({flagged,...s})=>s),conceptOnly:true},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Fourth-Playground-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+$('glb').onclick=()=>{try{let bytes=mode==='body'?PlayBodyGLB.glb(bodyDesign.mesh):PlayGLB.glb(frames,palette,mode==='owners'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));a.download='Fourth-Playground-CONCEPT-'+seed+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch(e){$('note').textContent=e.message}};
 $('close').onclick=()=>$('dialog').close();
 $('langlands').onclick=()=>{if(!receipt)return;playing=false;$('play').textContent='Continue';let h='<h2>12 origins</h2><p>Each LOT receives a different finite Langlands-derived K and one play-related numerical observation. The native 47-glyph interpreter still generates, judges and chooses all candidate actions. A role is not a compulsory design task.</p><table><tr><th>LOT</th><th>Play observation</th><th>Langlands input ↗</th></tr>';
  for(let a of receipt.initial){let [line,name,desc]=receipt.kinfos[a.kid];h+='<tr><td style="color:'+palette[a.actor]+'">'+(a.actor+1)+'</td><td>'+receipt.roles[a.actor]+'</td><td><a href="'+receipt.source+line+'" target="_blank" rel="noopener">'+name+'</a><br><small>'+desc+'</small></td></tr>'}
@@ -92,7 +95,7 @@ $('langlands').onclick=()=>{if(!receipt)return;playing=false;$('play').textConte
 };
 $('report').onclick=()=>{if(!receipt)return;playing=false;$('play').textContent='Continue';let s=screen||M.screen(graph,projection),count=graph.vertices.length,low=count?Math.round(100*s.lowestFifthVertices/count):0;let html='<h2>Concept assessment</h2><p>These are exact combinatorial and projection measurements, not safety certification. Screened geometry uses integer centreline projections; displayed tube width and nets are illustrative.</p><table><tr><th>Source topology</th><th>Result</th></tr>';
  for(let [a,b] of [['Committed vertices',count],['Committed edges',graph.edges.length],['Components',graph.components],['Independent loop rank',graph.cycles],['Branch points',graph.branch],['Dead ends',graph.ends],['Lower fifth of relative height',low+'%'],['Lattice-square net candidates',graph.faces.length],['Projected coincidence pairs',s.vertexCoincidencePairs],['Non-incident crossing pairs',s.crossingPairs],['Projected overlap pairs',s.overlapPairs]])html+='<tr><td>'+a+'</td><td>'+b+'</td></tr>';
- html+='</table><p>Six projection candidates are screened. The default minimises the total of coincidence, crossing and overlap pairs; ties favour the earlier candidate. This decision is a designer-supplied interpretation, not a LOTS vote. Red conflict marks never form hidden physical joins.</p><p><strong>Not a construction drawing.</strong> No dimensions, material capacities, fall heights, clearances, human-body entrapment, accessibility, foundation, or surfacing compliance has been certified. An independent playground designer and qualified structural engineer must translate and assess it against applicable standards before any fabrication or use.</p><p><a href="README.md" target="_blank">Technical notes</a> · <a href="test-results.json" target="_blank">Runtime tests</a></p>';$('panel').innerHTML=html;$('dialog').showModal()
+ let body=bodyDesign||PlayBody.build(graph,projection,seed);html+='</table><h2>Play architecture</h2><p>The largest connected component supplies real lattice vertices for the play stations. Shortest paths in the original graph supply the bridge links. A separate, authored architectural vocabulary turns them into roofed decks, slides, rope nets, stairs, ramps and crawl tunnels; these are proposals, not 4D mathematical identities.</p><table><tr><td>Play stations</td><td>'+body.stations.length+'</td></tr><tr><td>Source-linked bridges</td><td>'+body.links.length+'</td></tr><tr><td>Source component vertices</td><td>'+body.componentSize+'</td></tr></table><p>Six projection candidates are screened. The default minimises the total of coincidence, crossing and overlap pairs; ties favour the earlier candidate. This decision is a designer-supplied interpretation, not a LOTS vote. Red conflict marks never form hidden physical joins.</p><p><strong>Not a construction drawing.</strong> No dimensions, material capacities, fall heights, clearances, human-body entrapment, accessibility, foundation, or surfacing compliance has been certified. An independent playground designer and qualified structural engineer must translate and assess it against applicable standards before any fabrication or use.</p><p><a href="README.md" target="_blank">Technical notes</a> · <a href="BODY.md" target="_blank">Body method</a> · <a href="body-test-results.json" target="_blank">Body checks</a> · <a href="test-results.json" target="_blank">Runtime tests</a></p>';$('panel').innerHTML=html;$('dialog').showModal()
 };
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);orbiting=false;$('orbit').textContent='Orbit'};
 cv.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=[...pointers.values()],[x,y]=pointers.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){yaw+=dx*.009;pitch=Math.max(-.65,Math.min(1.35,pitch+dy*.009))}else if(pointers.size===2){let n=[...pointers.values()],d=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoom=Math.max(.3,Math.min(10,zoom*d(n)/Math.max(1,d(old))));pan[0]+=dx/2;pan[1]+=dy/2}dirty=true};
