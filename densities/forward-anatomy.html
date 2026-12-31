@@ -10,7 +10,7 @@
 <section id="control"><nav><button id="play" disabled>Play</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="Development timeline"><button id="end">Done →</button></nav>
 <div class="bar"><select id="skin" aria-label="Skin visibility"><option value="0" selected>Skin off</option><option value="0.24">Translucent skin</option><option value="1">Living skin</option></select><select id="layers" aria-label="Anatomical layers"><option value="all">Full anatomy</option><option value="organs">Organs + networks</option><option value="skeleton">Skeleton only</option><option value="networks">Networks only</option></select><select id="colour" aria-label="Material"><option value="0">Natural tissue</option><option value="1">Origin colours</option><option value="2">Ivory sculpture</option></select><select id="speed" aria-label="Playback speed"><option value="1">Live</option><option value="2">Fast</option><option value=".5">Slow</option></select></div><div id="key" aria-label="Organ focus"></div>
 <footer><button id="orbit">Rotate</button><button id="torso">Torso view</button><button id="fit">Fit</button><button id="save">Save PNG</button><button id="copy">Copy link</button><button id="new">New organism</button></footer></section>
-<dialog id="reader"><button id="close" style="float:right">Close ×</button><h2>Twelve future shadows</h2><p id="summary"></p><p>Each organ is governed by one LOTS47. A different finite specialization of an actual pinned Lean definition from the Langlands-related <a href="https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474" target="_blank" rel="noopener">gln repository</a> is assigned at the start. The existing glyph interpreter executes encounters; the output controls tissue proportions, curvature, folds, branching, texture and contact affinity. The first encounter is compulsory; later action and deposition are optional.</p><p>The anatomical zones, typed ports, connection graph and skeletal construction rules are designed constraints. The glyph decisions vary tissue folds, proportions, duct widths, branching, rib count, limb length, digits and texture. Routes use source encounter bytes where available; the graph is a host constraint, not autonomous physiological discovery. Blood vessels, digestive passages, airways and urinary ducts are separately modelled. These are topological and sculptural connections, not functional medical anatomy or a mechanical skeleton. Meshes may overlap. Skin is withheld until the eleven internal organ vertices are connected. This artwork does not prove Langlands.</p><details open><summary>Organs and actual K inputs</summary><div id="evidence"></div></details><details><summary>Typed connections</summary><div id="routes"></div></details><details><summary>Encounter evidence</summary><select id="traceOrgan"></select><pre id="trace"></pre></details><button id="log">Download encounter log</button></dialog>
+<dialog id="reader"><button id="close" style="float:right">Close ×</button><h2>Twelve future shadows</h2><p id="summary"></p><p>Each organ is governed by one LOTS47. A different finite specialization of an actual pinned Lean definition from the Langlands-related <a href="https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474" target="_blank" rel="noopener">gln repository</a> is assigned at the start. The existing glyph interpreter executes encounters; the output controls tissue proportions, curvature, folds, branching, texture and contact affinity. The first encounter is compulsory; later action and deposition are optional.</p><p>The anatomical zones, typed ports, connection graph and skeletal construction rules are designed constraints. The glyph decisions vary tissue folds, proportions, duct widths, branching, rib count, limb length, digits and texture. A continuous seed-derived deformation of each horizontal slice preserves all shared port positions while bending and twisting the whole anatomy. Routes use source encounter bytes where available; the graph is a host constraint, not autonomous physiological discovery. Blood vessels, digestive passages, airways and urinary ducts are separately modelled. These are topological and sculptural connections, not functional medical anatomy or a mechanical skeleton. Meshes may overlap. Skin is withheld until the eleven internal organ vertices are connected. This artwork does not prove Langlands.</p><details open><summary>Organs and actual K inputs</summary><div id="evidence"></div></details><details><summary>Typed connections</summary><div id="routes"></div></details><details><summary>Encounter evidence</summary><select id="traceOrgan"></select><pre id="trace"></pre></details><button id="log">Download encounter log</button></dialog>
 <script>
 'use strict';
 const $=x=>document.getElementById(x),cv=$('canvas'),PI=Math.PI,TAU=PI*2;
@@ -30,6 +30,25 @@ const networkColors={arterial:'#a52c3d',venous:'#405a85',digestive:'#b07858',uri
 const mul=(a,b)=>a.map((x,i)=>x*b[i]);
 const W=(p,run)=>mul(p,[run.layout.width,run.layout.height,run.layout.depth]);
 function scaleMesh(m,s){for(let i=0;i<m.points.length;i++){let p=mul(m.points[i],s),n=U(m.n.slice(i*3,i*3+3).map((x,j)=>x/s[j]));m.points[i]=p;for(let j=0;j<3;j++){m.v[i*3+j]=p[j];m.n[i*3+j]=n[j]}}return m}
+// Every horizontal slice is a positive-scale rotation and translation.
+// Since y is unchanged, this is one-to-one and preserves connection incidence.
+function warpParams(y,run){
+ let a=run.organs[0].f,b=run.organs[11].f,c=run.organs[1].f,ph=run.organs[11].phase;
+ let t=y/run.layout.height,sign=b[10]>.5?1:-1,twist=(.37+.52*a[13])*Math.sin(t*.48+ph*.65);
+ let sx=.93+.19*Math.sin(t*.77+ph)+.16*b[6],sz=.91+.14*Math.cos(t*.57+ph)+.18*c[11];
+ let tx=sign*(.37+.68*b[12])*(Math.sin(t*.57+ph)-Math.sin(ph))+.14*(a[19]-.5)*t;
+ let tz=(.26+.45*c[17])*(Math.cos(t*.47+ph*.70)-Math.cos(ph*.70));
+ return [Math.cos(twist),Math.sin(twist),sx,sz,tx,tz]
+}
+function warpXZ(p,w){return [w[0]*w[2]*p[0]+w[1]*w[3]*p[2]+w[4],p[1],-w[1]*w[2]*p[0]+w[0]*w[3]*p[2]+w[5]]}
+function warpPoint(p,run){return warpXZ(p,warpParams(p[1],run))}
+function warpMesh(m,off,run,center=warpPoint(off,run)){
+ for(let i=0;i<m.points.length;i++){
+  let p=A(m.points[i],off),w=warpParams(p[1],run),q=warpXZ(p,w),e=.001,dy=A(warpXZ(p,warpParams(p[1]+e,run)),warpXZ(p,warpParams(p[1]-e,run)),-1).map(v=>v/(2*e));
+  let n=m.n.slice(i*3,i*3+3),nx=w[0]*n[0]/w[2]+w[1]*n[2]/w[3],nz=-w[1]*n[0]/w[2]+w[0]*n[2]/w[3],nn=U([nx,n[1]-nx*dy[0]-nz*dy[2],nz]),p0=A(q,center,-1);
+  m.points[i]=p0;for(let j=0;j<3;j++){m.v[i*3+j]=p0[j];m.n[i*3+j]=nn[j]}
+ }return m
+}
 function cat(points,u){
  let n=points.length-1,t=clamp(u,0,1)*n,i=Math.min(n-1,Math.floor(t)),f=t-i,p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(n,i+2)];
  return p1.map((v,k)=>.5*((2*v)+(-p0[k]+p2[k])*f+(2*p0[k]-5*v+4*p2[k]-p3[k])*f*f+(-p0[k]+3*v-3*p2[k]+p3[k])*f*f*f))
@@ -68,7 +87,7 @@ function makeOrgan(o,run){
   E([-.32,.38,.09],[.39,.36,.32],.065);E([.31,.35,.04],[.36,.34,.31],.06);
   T(detail,[[.15,.51,-.06],[.15,.70,-.06],[.32,.77,-.12],[.37,.55,-.23]],u=>.15-.025*u,35,18);
   T(other,[[-.28,.31,-.23],[-.33,.62,-.26],[-.29,.74,-.30]],.11,24,16);
-  for(let j=0;j<5;j++){let a=ph*.12+j*TAU/5,pts=[];for(let i=0;i<9;i++){let u=i/8,t=.48+u*2.15,b=a+.14*Math.sin(u*3+ph);pts.push([.62*Math.sin(t)*Math.cos(b)-.10*u,.75*Math.cos(t)-.10,.56*Math.sin(t)*Math.sin(b)])}T(vess,pts,u=>.028*(1-.68*u),40,10);if(j%2===0){let p=pts[4],pp=A(p,[.13,-.16,.08]);T(vess,[p,pp,A(pp,[.08,-.16,.03])],u=>.018*(1-.58*u),20,8)}}
+  for(let j=0;j<7;j++){let a=ph*.12+j*TAU/7,pts=[];for(let i=0;i<9;i++){let u=i/8,t=.48+u*2.15,b=a+.14*Math.sin(u*3+ph);pts.push([.69*Math.sin(t)*Math.cos(b)-.10*u,.77*Math.cos(t)-.10,.62*Math.sin(t)*Math.sin(b)])}T(vess,pts,u=>.035*(1-.68*u),40,10);if(j%2===0){let p=pts[4],pp=A(p,[.13,-.16,.08]);T(vess,[p,pp,A(pp,[.08,-.16,.03])],u=>.018*(1-.58*u),20,8)}}
   break}
  case 2:{
   for(let j of [-1,1]){
@@ -86,7 +105,7 @@ function makeOrgan(o,run){
   E([.40,.07,-.02],[.54,.40,.54],.06,(p,dx,dy,dz)=>[p[0],p[1]-.09*dx,p[2]]);
   E([.14,-.27,.21],[.36,.25,.30],.07);
   T(other,[[.38,-.38,.03],[.31,-.25,.13],[.0,-.13,.36]],.072,28,14);
-  for(let j=0;j<5;j++){let a=j/4,tip=[mix(-.90,.73,a),.12+.24*Math.sin(a*PI),.53*Math.sin(a*PI)+.22];T(vess,[[.03,-.1,.43],P([.03,-.1,.43],tip,.55),tip],u=>.025*(1-.65*u),27,10)}break}
+  for(let j=0;j<8;j++){let a=j/7,tip=[mix(-.93,.73,a),.12+.24*Math.sin(a*PI),.55*Math.sin(a*PI)+.28],mid=P([.03,-.1,.51],tip,.52);T(vess,[[.03,-.1,.51],mid,tip],u=>.026*(1-.65*u),27,10);T(vess,[mid,P(mid,tip,.72),A(tip,[.06,-.13,.03])],u=>.014*(1-.55*u),16,8)}break}
  case 4:{
   for(let j of [-1,1]){
    E([j*.74,0,.0],[q(2,.39,.49),q(3,.60,.72),q(4,.35,.46)],.045,(p,dx,dy,dz)=>{let notch=.19*Math.exp(-((dy-.00)**2+dz*dz)/.17);return [p[0]+j*notch*Math.max(0,-j*dx),p[1],p[2]]},32,48);
@@ -102,14 +121,14 @@ function makeOrgan(o,run){
   break}
  case 6:{
   // Independent irregular loops, with constrained inlet and ileal outlet.
-  let count=6+Math.round(f[2]*5),ps=[[.38,.70,.03]];for(let i=0;i<count;i++){let u=i/(count-1),side=i%2?1:-1;ps.push([side*q((i+4)%24,.51,.77),.61-1.27*u,Math.sin(i*2.17+ph)*q(5,.22,.41)]);ps.push([side*.33,.54-1.24*u,.22*Math.cos(i*2.5+ph)])}ps.push([-.47,-.69,.05]);
+  let count=5+Math.round(f[2]*5),ps=[[.38,.70,.03]],turns=2.5+f[8]*2.2;for(let i=0;i<count*4;i++){let u=i/(count*4-1),a=u*TAU*turns+ph;ps.push([q(4,.50,.72)*Math.sin(a)+.075*Math.sin(a*2.1),.56-1.14*u+.21*Math.cos(a*1.22),q(5,.19,.34)*Math.cos(a)+.085*Math.sin(a*1.7)])}ps.push([-.47,-.69,.05]);
   T(main,ps,u=>q(6,.105,.145)*(1+.12*Math.sin(u*TAU*count+ph)),180,18,.08);
-  for(let i=1;i<ps.length-1;i+=2){let p=ps[i],mid=P(p,[0,.05,-.28],.55);T(vess,[[0,.05,-.28],mid,p],u=>.025*(1-.73*u),17,8)}
+  for(let i=2;i<ps.length-1;i+=4){let p=ps[i],mid=P(p,[0,.05,-.28],.55);T(vess,[[0,.05,-.28],mid,p],u=>.025*(1-.73*u),17,8)}
   break}
  case 7:{
   // Caecum, ascending/transverse/descending colon and sigmoid exit.
-  let ps=[[-.85,-.65,.02],[-1.00,-.35,.09],[-1.01,.32,.02],[-.90,.71,.01],[-.40,.83,.12],[.20,.78,.17],[.82,.58,.03],[1.01,.28,.06],[.93,-.37,.05],[.78,-.63,.03],[.51,-.69,.04]];
-  let bends=12+Math.round(f[2]*13);T(main,ps,u=>q(3,.15,.22)*(1+.13*Math.cos(u*TAU*bends+ph)),155,24,.055);
+  let ps=[[-.85,-.65,.02],[-1.00,-.35,.09],[-1.02,.25+.12*f[5],.03],[-.86,.65+.13*f[9],.10],[-.40,.72+.13*f[7],.12],[.20,.77-.1*f[8],.17],[.75,.57,.16],[1.01,.25,.06],[.89,-.37,.10],[.78,-.63,.03],[.51,-.69,.04]];
+  let bends=12+Math.round(f[2]*13);T(main,ps,u=>q(3,.15,.22)*(1+.21*Math.cos(u*TAU*bends+ph)),155,24,.055);
   T(detail,[[-.85,-.65,.02],[-.81,-.88,.03],[-.67,-.97,.10]],u=>.072*(1-u*.42),25,12);
   for(let i=0;i<7;i++){let u=.05+i*.14,tip=cat(ps,u);T(vess,[[.02,.05,-.37],P([.02,.05,-.37],tip,.52),tip],u=>.020*(1-.55*u),18,8)}
   break}
@@ -156,7 +175,7 @@ function makeSkeleton(run){
   for(let j of [-1,1])for(let k=0;k<l.ribs;k++){
    let u=k/(l.ribs-1),y=2.85-u*2.42,rx=.89+(.66+.16*s[6])*Math.sin(PI*(.13+.79*u)),rz=1.08+.13*Math.sin(PI*u),length=2.43+.35*s[(k+3)%24],ps=[];
    for(let n=0;n<=16;n++){let a=length*n/16;ps.push([j*(rx*Math.sin(a)+.07*Math.sin(3*a+ph)*Math.sin(a)),y-.27*Math.sin(a*.82)-.06*u*Math.sin(a*2),-1.04+rz*(1-Math.cos(a))])}
-   B(m,ps,.067+.022*s[(k+7)%24],1);let p=ps.at(-1);E(m,p,[.094,.073,.083],.045)
+   B(m,ps,.072+.032*s[(k+7)%24],1);let p=ps.at(-1);E(m,p,[.094,.073,.083],.045);if(k<l.ribs-1){let p0=ps[6],p1=ps[10],lift=.10+.14*s[(k+11)%24];B(m,[p0,A(P(p0,p1,.53),[j*.07,-lift,.045]),A(p1,[0,-.29-.10*s[k%24],.02])],.045+.014*s[k%24],1)}
   }
   // Sternum split into small irregular plates, leaving the heart visible.
   for(let k=0;k<5;k++){let y=2.26-k*.28;E(m,[0,y,1.10-.09*k],[.12,.15,.09],.10)} 
@@ -168,8 +187,13 @@ function makeSkeleton(run){
   let nr=6+Math.floor(s[5]*4);
   for(let j=0;j<nr;j++){let a=TAU*j/nr,ps=[];for(let k=0;k<=17;k++){let t=.14+2.63*k/17;ps.push([hc[0]+1.12*Math.sin(t)*Math.cos(a),hc[1]+1.03*Math.cos(t),hc[2]+.89*Math.sin(t)*Math.sin(a)])}B(m,ps,.083+.040*s[j%24],1)}
   for(let k=0;k<3;k++){let lat=.62+k*.66,ps=[];for(let j=0;j<=22;j++){let a=TAU*j/22;ps.push([hc[0]+1.12*Math.sin(lat)*Math.cos(a),hc[1]+1.03*Math.cos(lat),hc[2]+.89*Math.sin(lat)*Math.sin(a)])}B(m,ps,.070+.015*s[(k+9)%24],1)}
-  for(let j of [-1,1]){let ps=[];for(let k=0;k<=18;k++){let a=TAU*k/18;ps.push([hc[0]+j*.45+.27*Math.cos(a),hc[1]-.28+.24*Math.sin(a),.95+.05*Math.cos(a)])}B(m,ps,.085,1);B(m,[[hc[0]+j*.83,hc[1]-.57,.25],[hc[0]+j*.51,hc[1]-1.04,.58],[hc[0],hc[1]-1.08,.82]],.093)}
-  B(m,[[hc[0]-.56,hc[1]-.61,.91],[hc[0],hc[1]-.69,1.05],[hc[0]+.56,hc[1]-.61,.91]],.083,1);
+  for(let j of [-1,1]){
+   let brow=[[hc[0]+j*.92,hc[1]-.05,.48],[hc[0]+j*.67,hc[1]+.19,.90],[hc[0]+j*.36,hc[1]+.10,1.04],[hc[0]+j*.14,hc[1]-.38,.98]];B(m,brow,.10,1);
+   B(m,[[hc[0]+j*.92,hc[1]-.18,.40],[hc[0]+j*.71,hc[1]-.67,.82],[hc[0]+j*.26,hc[1]-1.06,1.02],[hc[0],hc[1]-1.16,.92]],.102);
+   for(let k=0;k<3;k++){let u=k/2,base=[hc[0]+j*(.43+.18*u),hc[1]+.78-.13*u,-.22+.33*u],tip=A(base,[j*(.19+.18*s[(k+2)%24]),.35+.35*s[(k+15)%24],-.19-.20*u]);B(m,[base,A(P(base,tip,.60),[j*.13,0,-.11]),tip],.072+.012*s[k],1)}
+  }
+  B(m,[[hc[0],hc[1]+.83,.36],[hc[0]+.05,hc[1]+1.23,.05],[hc[0]+.18,hc[1]+1.40,-.28]],.085,1);
+
  });
  skeleton('Pelvic protection',.69,m=>{
   for(let j of [-1,1]){
@@ -180,19 +204,19 @@ function makeSkeleton(run){
  });
  let limbData=[];
  for(let j of [-1,1]){
-  let a=j*l.shoulder,as=j*l.asym,len=l.limbLength;
-  let shoulder=[a,2.78,.00],elbow=[j*(l.shoulder+.43+.40*len),1.11+(1-len)*.7,as*.3],wrist=[j*(l.shoulder+.63+.34*len),-.26-1.20*len,.30+as],hip=[j*.82,-2.68,-.13],knee=[j*(.89+.24*len+as*.20),-4.10-.48*len,.15+as],ankle=[j*(.88+.29*len),-5.78-.68*len,-.03+as];
+  let a=j*l.shoulder,as=j*l.asym,sgn=s[18]>.5?1:-1,len=l.limbLength*(1+j*sgn*(.12+.15*s[16]));
+  let shoulder=[a,2.78,.00],elbow=[j*(l.shoulder+.36+.64*len),1.11+(1-len)*.70,as+.33*Math.sin(ph+j)],wrist=[j*(l.shoulder+.40+.48*len+j*sgn*.45),-.25-1.31*len,.40+as+.38*Math.sin(ph+j*2)],hip=[j*.82,-2.68,-.13],knee=[j*(.83+.46*len+as*.20),-4.10-.48*len,.41+as],ankle=[j*(.84+.34*len+j*sgn*.12),-5.72-.72*len,-.27+as];
   limbData.push({j,shoulder,elbow,wrist,hip,knee,ankle});
   skeleton((j<0?'Right':'Left')+' arm and articulated hand',.72,m=>{
-   E(m,shoulder,[.27,.25,.28],.1);B(m,[shoulder,P(shoulder,elbow,.45),elbow],.18);E(m,elbow,[.22,.20,.22],.1);
-   for(let k of [-1,1]){let off=[k*.12,0,.06*k];B(m,[A(elbow,off),A(P(elbow,wrist,.48),off,1.4),A(wrist,off,.75)],.095);}
+   E(m,shoulder,[.27,.25,.28],.1);B(m,[shoulder,A(P(shoulder,elbow,.45),[j*.16,.06,.18]),elbow],.18);E(m,elbow,[.22,.20,.22],.1);
+   for(let k of [-1,1]){let off=[k*.12,0,.06*k];B(m,[A(elbow,off),A(A(P(elbow,wrist,.48),off,1.75),[j*.15*k,0,.13*k]),A(wrist,off,.75)],.095);}
    E(m,wrist,[.20,.17,.19],.09);let palm=A(wrist,[j*.07,-.29,.06]);B(m,[wrist,palm,A(palm,[0,-.20,.03])],.14,1);
    for(let f=0;f<l.digit;f++){let u=f/Math.max(1,l.digit-1)-.5,base=A(palm,[u*.44,-.19,.025*Math.cos(f)]),mid=A(base,[u*.34,-.31-.14*s[(f+8)%24],.06+as*.08]),tip=A(mid,[u*.18,-.31-.19*s[(f+12)%24],.11]);B(m,[base,mid,tip],.063);E(m,mid,[.073,.07,.065],.08);E(m,tip,[.047,.067,.049],.08)}
    B(m,[palm,A(palm,[-j*.31,-.09,.13]),A(palm,[-j*.40,-.32,.19])],.083);
   });
   skeleton((j<0?'Right':'Left')+' leg and articulated foot',.75,m=>{
-   E(m,hip,[.26,.26,.29],.10);B(m,[hip,P(hip,knee,.44),knee],.23);E(m,knee,[.24,.24,.25],.12);E(m,A(knee,[0,.02,.19]),[.15,.22,.10],.1);
-   for(let k of [-1,1]){let off=[k*.13,0,k*.025];B(m,[A(knee,off),A(P(knee,ankle,.55),off,1.2),A(ankle,off,.72)],k===1?.135:.095)}
+   E(m,hip,[.26,.26,.29],.10);B(m,[hip,A(P(hip,knee,.44),[j*.11,0,.14]),knee],.23);E(m,knee,[.24,.24,.25],.12);E(m,A(knee,[0,.02,.19]),[.15,.22,.10],.1);
+   for(let k of [-1,1]){let off=[k*.13,0,k*.025];B(m,[A(knee,off),A(A(P(knee,ankle,.55),off,1.45),[j*.14*k,0,.22*k]),A(ankle,off,.72)],k===1?.135:.095)}
    E(m,ankle,[.18,.17,.20],.09);let heel=A(ankle,[0,-.13,-.17]),toe=A(ankle,[j*.10,-.18,.40]);B(m,[heel,ankle,toe],.16,1);
    for(let f=0;f<l.digit;f++){let u=f/Math.max(1,l.digit-1)-.5,p=A(toe,[u*.43,-.02,.00]),tip=A(p,[u*.12,-.02,.24+.14*s[(f+17)%24]]);B(m,[p,P(p,tip,.48),tip],.066)}
   })
@@ -268,9 +292,9 @@ function fit(){cam.yaw=.20;cam.pitch=.055;cam.z=1;cam.px=cam.py=0;dirty=true}
 function start(s){
  if(worker)worker.terminate();run=null;seed=s;age=0;play(false);renderer.clear();focus=-1;torso=false;$('torso').textContent='Torso view';fit();$('time').value=0;$('empty').hidden=false;$('empty').textContent='Twelve LOTS47 are encountering their future organs…';$('status').textContent='Executing twelve Langlands K inputs';$('key').replaceChildren();$('play').disabled=true;$('info').disabled=true;history.replaceState(null,'','#'+seed);
  worker=new Worker('forward-anatomy.js?v=1');worker.onmessage=e=>{if(e.data.error){$('empty').textContent=e.data.error;$('status').textContent='Unable to develop. Try New organism.';return}if(!e.data.result)return;run=e.data.result;try{
- organObjects=run.organs.slice(0,11).map(o=>makeOrgan(o,run).map(p=>({...p,obj:renderer.upload(p.m)})));
- routeObjects=run.routes.map(r=>({...r,obj:renderer.upload(makeRoute(r))}));
- let skeleton=makeSkeleton(run);boneObjects=skeleton.parts.map(p=>({...p,obj:renderer.upload(p.m)}));skinObjects=run.skin?skeleton.skinParts.map(p=>({...p,obj:renderer.upload(p.m)})):[];
+ organObjects=run.organs.slice(0,11).map(o=>makeOrgan(o,run).map(p=>({...p,obj:renderer.upload(warpMesh(p.m,o.position,run))})));
+ routeObjects=run.routes.map(r=>({...r,obj:renderer.upload(warpMesh(makeRoute(r),[0,0,0],run,[0,0,0]))}));
+ let skeleton=makeSkeleton(run);boneObjects=skeleton.parts.map(p=>({...p,obj:renderer.upload(warpMesh(p.m,[0,0,0],run,[0,0,0]))}));skinObjects=run.skin?skeleton.skinParts.map(p=>({...p,obj:renderer.upload(warpMesh(p.m,[0,0,0],run,[0,0,0]))})):[];
  makeKey();makeEvidence();$('empty').hidden=true;$('play').disabled=false;$('info').disabled=false;play(true);dirty=true;
  }catch(e){$('empty').hidden=false;$('empty').textContent='Anatomy renderer: '+e.message;$('status').textContent='Unable to display.'}};
  worker.onerror=()=>{$('empty').textContent='Could not load the LOTS47 engine.';$('status').textContent='Try reloading.'};worker.postMessage({seed,rounds:28});dirty=true
@@ -293,16 +317,16 @@ function render(now){
  if(focus>=0&&focus<11)showOrg=true;
  for(let i=0;i<11;i++){let o=run.organs[i],start=.015+.060*o.f[5],g=smooth((age-start)/(.19+.045*o.f[6]));if(g>.02&&o.active)formed++;
  if(!o.active||!showOrg||focus!==-1&&focus!==i)continue;
- let p=focus===i?[0,0,0]:A(o.position,bodyOffset);
+ let p=focus===i?[0,0,0]:A(warpPoint(o.position,run),bodyOffset);
  for(let part of organObjects[i]){let base=part.tint&&palette===0?rgb(part.tint):col(i);items.push({obj:part.obj,off:p,scale:g,alpha:1,color:S(base,part.tone??1)})}
  }
  // Connections grow along their typed paths, not by position merging.
  for(let r of routeObjects){let g=smooth((age-r.phase)/.21);if(g>0)visibleRoutes++;if(g>=.999)linked++;
   if(showRoutes&&focus===-1&&g>.002)items.push({obj:r.obj,off:bodyOffset,scale:1,alpha:1,color:palette===2?rgb('#9a8d7e'):rgb(networkColors[r.type]),reveal:g})}
  if(showSkeleton&&focus===-1)for(let p of boneObjects){let g=smooth((age-p.stage)/.17);if(g>.001)items.push({obj:p.obj,off:bodyOffset,scale:1,alpha:1,color:rgb(palette===2?'#e3dece':'#d1c2a7'),reveal:g})}
- if(run.skin&&cover>0&&(focus===-1||focus===11)&&layers==='all'){
+ if(run.skin&&cover>0&&(focus===-1||focus===11)&&(layers==='all'||focus===11)){
   let alpha=focus===11?1:skinAlpha;if(alpha>0)for(let p of skinObjects)items.push({obj:p.obj,off:bodyOffset,scale:1,alpha:alpha*Math.min(1,cover*2),color:col(11),skin:true,reveal:cover})}
- let radius=focus>=0&&focus<11?1.6:torso?3.95*run.layout.height:Math.max(6.7,7.15*run.layout.height*run.layout.limbLength);
+ let radius=focus>=0&&focus<11?1.6:torso?4.35*run.layout.height:Math.max(7.30,7.75*run.layout.height*run.layout.limbLength);
  cam.radius=radius;cam.wiggle=age<.52?0:.20*Math.sin(now*.0015);renderer.draw(items,cam);
  let phase=age<.29?'INDIVIDUAL ORGAN GROWTH':age<.58?'TYPED CONNECTIONS EXTENDING':age<.87?'PROTECTIVE SKELETON GROWING':age<.999?'SKIN ARRIVING':'ANATOMY COMPLETE';if(!run.skin&&age>.87)phase='INCOMPLETE ANATOMY · SKIN WITHHELD';
  $('time').value=Math.round(age*1000);let label=phase+' · '+formed+'/11 organs · '+linked+'/'+run.routes.length+' routes'+(age>.58?' · skeleton '+Math.round(growBone*100)+'%':'')+(cover>0&&run.skin?' · skin '+Math.round(cover*100)+'%':'');if($('status').textContent!==label)$('status').textContent=label;
