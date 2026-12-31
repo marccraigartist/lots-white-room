@@ -1,0 +1,9 @@
+/* Shared visible mode selector. No sculpture or LOTS47 code. */
+.crochet-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(100%,760px);align-self:center;padding:5px 12px 7px;flex:none;box-sizing:border-box}
+.crochet-modes a,.crochet-modes a:visited{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:0;padding:6px 5px;border:1px solid #d7d7d7;border-radius:8px;background:#fff;color:#111;text-decoration:none;line-height:1.15;text-align:center;font:600 12px/1.15 Arial,Helvetica,sans-serif;white-space:normal}
+.crochet-modes a small{display:block;font:400 10px/1.15 Arial,Helvetica,sans-serif;color:#666;letter-spacing:0}
+.crochet-modes a:hover{background:#f0f0f0;text-decoration:none}
+.crochet-modes a.is-current,.crochet-modes a.is-current:visited{background:#111;color:#fff;border-color:#111}
+.crochet-modes a.is-current small{color:#dedede}
+.crochet-modes a:focus-visible{outline:2px solid #111;outline-offset:2px}
+@media(max-width:600px){.crochet-modes{padding:4px 6px 6px;gap:3px}.crochet-modes a{font-size:11px;min-height:44px;padding:6px 3px}.crochet-modes a small{font-size:9px}}
