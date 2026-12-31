@@ -78,7 +78,31 @@
       "file": "assets/recordings/universe-05-2026-12-28.json",
       "sha256": "3422753e638a6619055748fbe1c7fe8f0525cc9d552622faf30134e639b3d410",
       "ledger_head": "2a07fbb7ee0b8ec84a973fb4ac2a5befb2ac8503bb6bffa1806c8e6a2feb7405"
+    },
+    {
+      "id": "universe-07-2026-12-30",
+      "kind": "multi-room",
+      "independent": true,
+      "universe": 7,
+      "recorded_utc": "2026-12-30",
+      "release_utc": "2026-12-31",
+      "release_at_utc": "2026-12-31T18:00:00Z",
+      "name": "The White Rooms · Universe 7",
+      "file": "assets/recordings/universe-07-2026-12-30.json",
+      "sha256": "6061801f1f84ed643eff95e87d48be14063181023ba6503e14ddf132045b899e",
+      "ledger_head": "d79a7d7fa28cd430677b9289f836de8333e35cf8f6fe468f76fbb4dbfddf2bab",
+      "archive_note": "Scheduled for 31 December 2026 at 18:00 GMT · Publication delayed"
     }
   ],
-  "archives": []
+  "archives": [],
+  "unavailable": [
+    {
+      "unavailable": true,
+      "universe": 6,
+      "recorded_utc": "2026-12-29",
+      "release_utc": "2026-12-30",
+      "release_at_utc": "2026-12-30T18:00:00Z",
+      "archive_note": "Recording interrupted after four of five rounds · No verified replay available"
+    }
+  ]
 }

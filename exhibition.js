@@ -24,7 +24,7 @@ const icons={prev:'M5 5v14M18 5L8 12l10 7Z',next:'M19 5v14M6 5l10 7-10 7Z',pause
 const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'" stroke-width="'+(name==='pause'?3:1.7)+'" fill="'+(['prev','next','play'].includes(name)?'currentColor':'none')+'"/></svg>'
 for(const id of ['previous','next','expand'])$(id).innerHTML=icon(id==='previous'?'prev':id)
 $('emblem').innerHTML=Array.from({length:12},(_,i)=>'<ellipse rx="21" ry="9.5" transform="rotate('+15*i+')" fill="none" stroke="currentColor" stroke-width="1.45"/>').join('')
-let catalog=[],canon={},record,index=0,entered=false,playing=false,elapsed=0,speed=1,frame=0,last=0,mode='room',autoResume=false,sculpture,stack=[],focused=false,view
+let catalog=[],archiveGaps=[],canon={},record,index=0,entered=false,playing=false,elapsed=0,speed=1,frame=0,last=0,mode='room',autoResume=false,sculpture,stack=[],focused=false,view
 let noticeTimer
 function notice(s){$('notice').hidden=false;$('notice').textContent=s;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3800)}
 const sound=soundButton($('sound'),notice)
@@ -261,6 +261,7 @@ async function init(){
  try{
   const [cat,art,atlas]=await Promise.all([json('assets/exhibitions.json').catch(()=>({daily:[]})),json('assets/GLYPH_CANON.json'),json('assets/glyph-atlas.json').catch(()=>({}))])
   catalog=cat.daily.filter(e=>released(e)).sort((a,b)=>b.release_utc.localeCompare(a.release_utc))
+  archiveGaps=(cat.unavailable||[]).filter(e=>released(e))
   canon=Object.fromEntries(art.glyphs.map(g=>[g.token,{...g,asset:atlas[g.token]?'data:image/svg+xml;base64,'+atlas[g.token]:g.asset}]))
   const preview=!p.has('date')&&(p.get('preview')==='12'||firstVisit&&p.get('test')==='1'||!demo&&date==='2026-12-24'&&!p.has('watch')&&page!=='universe')
   const entry=demo||preview?research:catalog.find(e=>e.release_utc===date)||(!p.has('date')?catalog.find(e=>e.kind==='multi-room')||catalog[0]:null)
@@ -654,13 +655,14 @@ function renderPanel(key,arg){
  else if(key==='rehearsalProblem')rehearsalProblem()
  else if(key==='archive'){
   setTitle('Archive')
-  const series=catalog.filter(c=>c.kind==='multi-room'&&c.release_utc>='2026-12-25'&&c.release_utc<='2027-01-01')
+  const series=[...catalog.filter(c=>c.kind==='multi-room'),...archiveGaps].filter(c=>c.release_utc>='2026-12-25'&&c.release_utc<='2027-01-01').sort((a,b)=>b.release_utc.localeCompare(a.release_utc))
   if(!series.length)add(p('The archive opens on Christmas Day with the five rounds recorded on Christmas Eve.'))
   else add(p('Choose a day to see the drawing and the five rounds that formed it. Dates are the days the LOTS met.'))
   for(const c of series){
    const day=c.recorded_utc||new Date(Date.parse(c.release_utc+'T00:00:00Z')-86400000).toISOString().slice(0,10)
    const occasion={'2026-12-24':'Christmas Eve','2026-12-25':'Christmas Day','2026-12-26':'Boxing Day','2026-12-31':'New Year’s Eve'}[day]
-   add(row(occasion||fmt(day),'Recorded '+fmt(day)+' · Shown '+fmt(c.release_utc)+(c.release_at_utc?' at 18:00 GMT':'')+(c.independent?' · Independent universe':''),replayURL(c)))
+   if(c.unavailable){const entry=el('div',occasion||fmt(day),'row');entry.append(el('span',c.archive_note,'minor'));add(entry);continue}
+   add(row(occasion||fmt(day),'Recorded '+fmt(day)+' · '+(c.archive_note||('Shown '+fmt(c.release_utc)+(c.release_at_utc?' at 18:00 GMT':'')))+(c.independent?' · Independent universe':''),replayURL(c)))
   }
  }else if(key==='glyphs'){
    setTitle('The 47 glyphs','LOTS · Alphabet')
