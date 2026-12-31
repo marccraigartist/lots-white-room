@@ -1,0 +1,314 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Invented Crease · WHITE ROOM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));font:14px Arial;color:#111}header,nav,footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,button{background:white;color:inherit;padding:11px;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation}header a,small,output{font:11px monospace;letter-spacing:1px;text-align:center}h1{font:clamp(24px,3vw,40px) Georgia;text-align:center;margin:8px 0}main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}button.on,#fresh{color:white;background:#111;border-radius:30px;padding-inline:18px}label{margin:8px auto;display:flex;gap:12px;align-items:center;font:12px monospace}input{accent-color:black;width:min(54vw,410px)}dialog{max-height:87dvh;width:min(540px,95vw);border:1px solid;padding:22px;line-height:1.5;overflow:auto}dialog::backdrop{background:#fffe}dialog a{text-decoration:underline;padding:0}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;font-size:12px}#stats{text-align:center;font:16px Georgia;margin:6px 0}#help{color:#666;font:12px Arial;margin:2px 0 8px;text-align:center}@media(max-width:540px){body{padding-inline:1vw;font-size:12px}nav,footer{gap:1px}button,header a{padding:10px 7px}button.on,#fresh{padding-inline:11px}#stats{font-size:14px}}@media(max-height:510px){h1,#help,small{display:none}button,header a{padding-block:5px}}
+</style>
+<header><a id=back>← WHITE ROOM</a><small>MARC CRAIG</small><button id=notes>12 LOTS ＋</button></header>
+<h1>The Invented Crease</h1>
+<output id=status>OPENING THE ROOM</output>
+<main><canvas aria-label="Drag to rotate. Pinch to zoom."></canvas></main>
+<div id=stats></div><div id=help>Drag to rotate · Pinch to zoom</div>
+<style>select{background:white;border:0;font:inherit}label{margin:3px auto}#bar{width:min(50vw,360px)}#th{width:110px}button{padding:9px}#controls{display:none}#help{text-align:center}</style>
+<nav><button class=on id=upload>Photo ＋</button><input hidden type=file accept="image/*" id=file><select id=sample aria-label="Example"><option>Hare</option><option>Vessel</option><option>Leaf</option></select><button id=how>Audit</button><button id=plan>Pattern</button><button id=save>SVG ↓</button></nav>
+<label id=controls>Background<input type=range id=th min=3 max=255 value=58><button id=invert>Invert</button></label>
+<label>Flat<input id=bar type=range min=0 max=1000 value=0>Folded</label>
+<footer><button id=spin>Rotate</button><button id=fit>Fit</button><button id=replay>Replay</button><button id=fresh>New folds</button></footer>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close ×</button><article></article></dialog>
+<script src="create.js"></script><script src="tree12.js"></script><script>(()=>{
+const rules=[
+ [782,'Half sum · ρ','(n−1)/2 − a'],
+ [794,'Real character','sgn(x)ᵉ |x|ᵘ'],
+ [796,'Complex character','r²ᵘ cos(kθ)'],
+ [798,'Rotation','x cos θ + y sin θ'],
+ [830,'Holomorphic exponent','u + k/2'],
+ [832,'Conjugate exponent','u − k/2'],
+ [4050,'Isobaric rank','Σ ranks'],
+ [4055,'Satake shift','z · 2⁻ˣ'],
+ [4058,'Infinitesimal shift','z + x'],
+ [4081,'Euler polynomial','∏(1 − zᵢ X)'],
+ [4083,'Tensor products','{aᵢ bⱼ}'],
+ [4085,'Local power','2⁻ˢ']
+]
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
+const cl=x=>min(1,max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x))
+let data,age,last=0,yaw,pitch,zoom,dx,dy,spin=false,see=false,orbit=true,t=-1,res,seed
+function reset(){yaw=-.55;pitch=.34;zoom=1;dx=dy=0}
+const N=400,b=document.createElement('canvas'),g=b.getContext('2d',{willReadFrequently:true})
+b.width=b.height=N
+let checked=false,ratio=1,raw,inv=false,photo=false,mask,outline=[],bounds,angle,panels=[],flat=false,manual=false
+const shapes=[
+'M38 321 Q13 304 29 278 Q37 265 56 278 C49 215 99 155 172 166 Q202 123 244 123 Q238 109 202 82 Q155 49 151 13 Q206 18 263 101 Q234 25 267 5 Q300 40 283 109 Q324 108 345 138 L374 163 Q371 183 338 185 L303 185 Q300 217 280 240 L289 302 L320 335 Q331 350 312 350 L276 350 L238 295 L210 276 Q198 301 165 315 L228 328 Q252 345 232 354 L85 354 Q57 353 38 321Z',
+'M143 24 L257 24 L235 46 Q208 137 304 167 C365 218 308 307 241 348 L253 372 L147 372 L159 348 C92 307 35 218 96 167 Q192 137 165 46Z',
+'M30 380 Q100 305 67 243 Q11 138 98 53 L102 158 L130 37 L222 17 L166 121 L266 22 L365 12 L344 126 L231 184 L340 159 L315 245 L182 251 L279 277 Q183 355 104 313 L44 390Z']
+function example(){
+ ratio=1;photo=false;inv=false;$('controls').style.display='none'
+ g.fillStyle='white';g.fillRect(0,0,N,N);g.fillStyle='black';g.fill(new Path2D(shapes[$('sample').selectedIndex]))
+ raw=g.getImageData(0,0,N,N).data;trace()
+}
+function trace(){serial++;busy=false;
+ let cols=[[],[],[]]
+ for(let j=1;j<399;j+=3)for(let i of [j,N*j+1,N*j+398,399*N+j])for(let k=0;k<3;k++)cols[k].push(raw[i*4+k])
+ let bg=cols.map(a=>a.sort((x,y)=>x-y)[a.length>>1])
+ let m=new Uint8Array(N*N),cut=photo?+$('th').value:30
+ for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+ let i=y*N+x,j=i*4
+ m[i]=(hypot(raw[j]-bg[0],raw[j+1]-bg[1],raw[j+2]-bg[2])>cut)!==inv?1:0
+ }
+ let best=[],queue=[]
+ for(let i=0;i<m.length;i++)if(m[i]){
+ queue=[i];m[i]=0
+ for(let a=0;a<queue.length;a++)for(let d of [-1,1,N,-N]){let q=queue[a]+d;if(m[q]){m[q]=0;queue.push(q)}}
+ if(queue.length>best.length)best=queue
+ }
+ if(best.length<50){outline=[];$('stats').textContent='No clear outline · adjust Background or try another photo';panels=[];return}
+ mask=m;for(let i of best)m[i]=1
+ let i=best[0],x=i%N,y=Math.floor(i/N),dir=0,pts=[]
+ let X=[1,0,-1,0],Y=[0,1,0,-1]
+ do{
+ pts.push([x,y]);x+=X[dir];y+=Y[dir]
+ let j=y*N+x,inside=[m[j],m[j-1],m[j-1-N],m[j-N]]
+ dir=[(dir+3)%4,dir,(dir+1)%4,(dir+2)%4].find(d=>inside[d])
+ }while((x!==i%N||y!==Math.floor(i/N))&&pts.length<640000)
+ function simplify(p){
+ let [x,y]=p[0],[u,v]=p.at(-1),k=0,dist=1.55
+ for(let i=1;i<p.length-1;i++){
+ let [a,b]=p[i],t=cl(((a-x)*(u-x)+(b-y)*(v-y))/((u-x)**2+(v-y)**2||1)),d=hypot(a-x-t*(u-x),b-y-t*(v-y))
+ if(d>dist){dist=d;k=i}
+ }
+ return k?simplify(p.slice(0,k+1)).slice(0,-1).concat(simplify(p.slice(k))):[p[0],p.at(-1)]
+ }
+ pts.push(pts[0]);outline=simplify(pts).slice(0,-1)
+ outline=outline.map(([x,y])=>[x*ratio,y]);let xs=outline.map(p=>p[0]),ys=outline.map(p=>p[1])
+ bounds=[(min(...xs)+max(...xs))/2,(min(...ys)+max(...ys))/2,max(max(...xs)-min(...xs),max(...ys)-min(...ys))]
+ outline=outline.map(([x,y])=>[(x-bounds[0])/bounds[2],(y-bounds[1])/bounds[2]])
+ start()
+}
+$('sample').onchange=example
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return
+ let img=new Image(),url=URL.createObjectURL(f)
+ try{
+ img.src=url;await img.decode()
+ let w=400*img.width/max(img.width,img.height),h=w*img.height/img.width
+ g.fillStyle='white';g.fillRect(0,0,N,N);g.drawImage(img,0,0,400,400);ratio=img.width/img.height
+ raw=g.getImageData(0,0,N,N).data;photo=true;inv=false;$('controls').style.display='flex';$('sample').selectedIndex=-1
+ trace()
+ }catch(err){$('stats').textContent='Try a JPEG or PNG'}finally{URL.revokeObjectURL(url);e.target.value=''}
+}
+$('th').onchange=trace
+$('invert').onclick=()=>{inv=!inv;trace()}
+function reset(){yaw=-.38;pitch=.31;zoom=1;dx=dy=0}
+function rot2([x,y],a){return [x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)]}
+function start(){
+ if(!outline.length)return
+ seed=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(seed))return fresh()
+ $('back').href='expressions.html'
+ reset();age=0;t=-1;res=null
+ let deck=Deal12.order(seed),glyphs=new Set()
+ let people=seed.match(/../g).map((s,i)=>{let a=artist(parseInt(s,16),i);a.tape=bootstrap(a);a.mail=a.memory;return a})
+ function propose(n){
+ let mail=people.map(a=>a.mail)
+ return people.map((a,i)=>{
+ let l=mail[(i+11)%12],r=mail[(i+1)%12],w=Deal12.pulse(deck[i],a.memory,l,r)
+ let run=execute(a.tape,[a.memory,l,r,Math.round(127*(w+1)),a.loss??60,a.load??30,n,a.mail])
+ for(let s of run.steps)for(let o of s.path)glyphs.add(language.names[o.g])
+ let v=run.r.map(x=>x/255)
+ a.tape=run.next;a.mail=run.stream.at(-1);a.memory=crossWord(a.memory,run.r[3])
+ return {v,w,i}
+ })
+ }
+ people.forEach((a,i)=>{
+ let region=outline.filter(([x])=>Math.floor((x+.5)*12)===i)
+ a.loss=min(255,region.length*9);a.load=region.length?Math.round(255*(max(...region.map(p=>p[1]))-min(...region.map(p=>p[1])))):0
+ a.memory=crossWord(a.memory,a.loss^a.load)
+ })
+ propose(0);propose(1)
+ manual=false;flat=false;$('plan').textContent='Pattern'
+ data={deck,glyphs:glyphs.size}
+ panels=[square];folds=[];busy=true
+ let tag=++serial
+ target=raster([outline])
+ let measured=metric(panels),initial=measured.fit,step=0
+ $('stats').textContent='Reading the silhouette…'
+ function search(){
+ if(tag!==serial)return
+ let best=null,score=measured.score
+ for(let {v,w,i} of propose(step+2)){
+ let sorted=panels.slice().sort((a,b)=>area(b)-area(a))
+ let face=sorted[Math.floor((v[0]*.999)**2*sorted.length)]
+ let edges=face.map((p,j)=>[p,face[(j+1)%face.length]]).filter(([a,b])=>a.some((x,k)=>abs(x)===.5&&x===b[k])&&len(sub(a,b))>.055)
+ if(edges.length<2)continue
+ let j=Math.floor(v[1]*.999*edges.length)
+ let pick=([a,b],u)=>add(a,mul(sub(b,a),.12+.76*u))
+ let a=pick(edges.splice(j,1)[0],v[2]),b=pick(edges[Math.floor(v[3]*.999*edges.length)],v[4])
+ let parts=[clip(face,a,b),clip(face,b,a)]
+ if(side(a,b,[0,0])>0){[a,b]=[b,a];parts.reverse()}
+ if(min(area(parts[0]),area(parts[1]))<.0025)continue
+ let trial=panels.filter(p=>p!==face).concat(parts)
+ let fold={cap:area(clip(square,a,b)),a,b,axis:unit(sub(b,a)),theta:(v[5]<.5?-1:1)*(.42+1.98*v[6]+.33*w),i}
+ folds.push(fold)
+ let result=metric(trial)
+ if(result.score>score+1e-5&&safe(trial,60)){
+ best={trial,fold,result};score=result.score
+ }
+ folds.pop()
+ }
+ if(best){folds.push(best.fold);panels=best.trial;measured=best.result}
+ for(let [i,p] of people.entries()){
+ p.loss=Math.round(255*(1-measured.fit));p.load=(best?.fold.i===i?128:0)+folds.length;p.memory=crossWord(p.memory,p.loss^p.load)
+ }
+ data.glyphs=glyphs.size
+ $('stats').textContent='Round '+(++step)+' / 32　·　'+folds.length+' creases'
+ if(step<32)return requestAnimationFrame(search)
+ while(folds.length&&!safe(panels,240)){folds.pop();panels=rebuild()}
+ measured=metric(panels)
+ let err=0
+ for(let f of [0,.25,.5,.75,1])for(let face of panels){
+ let q=pose(face,f)
+ face.forEach((a,i)=>face.forEach((b,j)=>err=max(err,abs(len(sub(a,b))-len(sub(q[i],q[j]))))))
+ }
+ data={deck,glyphs:glyphs.size,initial,fit:measured.fit,err}
+ $('stats').textContent=folds.length?folds.length+' creases · '+panels.length+' faces · '+Math.round(100*measured.fit)+'% overlap':'No improvement found · try New folds'
+ $('help').textContent='Drag to turn · Pinch to zoom · Audit for checks'
+ busy=false;age=0
+ }
+ requestAnimationFrame(search)
+}
+let serial=0,busy=false,folds=[]
+const square=[[-.5,-.5,0],[.5,-.5,0],[.5,.5,0],[-.5,.5,0]]
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>hypot(...a),unit=a=>mul(a,1/len(a)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x]
+function side(a,b,p){return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])}
+function area(q){return abs(q.reduce((s,p,i)=>s+side([0,0],p,q[(i+1)%q.length]),0)/2)}
+function clip(q,a,b){
+ let out=[]
+ q.forEach((p,j)=>{
+ let r=q[(j+1)%q.length],u=side(a,b,p),v=side(a,b,r)
+ if(u>=0)out.push(p)
+ if(u*v<0)out.push(add(p,mul(sub(r,p),u/(u-v))))
+ })
+ return out
+}
+function rebuild(){
+ let q=[square]
+ for(let {a,b} of folds)q=q.flatMap(p=>[clip(p,a,b),clip(p,b,a)].filter(x=>area(x)>1e-9))
+ return q
+}
+function pose(face,f){
+ let q=face
+ for(let item of folds.slice().sort((a,b)=>a.cap-b.cap)){
+ let {a,b,axis:u,theta}=item
+ if(!face.some(p=>side(a,b,p)>1e-9))continue
+ let c=cos(theta*f),s=sin(theta*f)
+ q=q.map(p=>{let d=sub(p,a);return add(a,add(mul(d,c),add(mul(cross(u,d),s),mul(u,dot(u,d)*(1-c)))))})
+ }
+ return q
+}
+function safe(faces,n){
+ for(let t=1;t<=n;t++){
+ let polys=faces.map(p=>pose(p,t/n)),seen=new Map();for(let i=0;i<faces.length;i++)for(let j=0;j<faces[i].length;j++){let key=faces[i][j].join(","),pos=polys[i][j];if(seen.has(key)&&len(sub(pos,seen.get(key)))>1e-8)return false;seen.set(key,pos)}
+ for(let i=0;i<polys.length;i++)for(let j=0;j<i;j++){
+ let A=polys[i],B=polys[j]
+ if(faces[i].filter(p=>faces[j].some(q=>len(sub(p,q))<1e-8)).length>=2)continue
+ function apart(u){
+ if(len(u)<1e-10)return false
+ u=unit(u)
+ let a=A.map(p=>dot(u,p)),b=B.map(p=>dot(u,p))
+ return max(...a)<min(...b)-1e-8||max(...b)<min(...a)-1e-8
+ }
+ if(apart([1,0,0])||apart([0,1,0])||apart([0,0,1]))continue
+ let edges=p=>p.map((v,k)=>sub(v,p[(k+1)%p.length])),a=edges(A),b=edges(B)
+ if(!apart(cross(a[0],a[1]))&&!apart(cross(b[0],b[1]))&&!a.some(u=>b.some(v=>apart(cross(u,v)))))return false
+ }
+ }
+ return true
+}
+let tmp=document.createElement('canvas');tmp.width=tmp.height=96
+let pen=tmp.getContext('2d',{willReadFrequently:true}),target
+function raster(polys){
+ pen.clearRect(0,0,96,96)
+ for(let q of polys){pen.beginPath();for(let [x,y] of q)pen.lineTo(48+80*x,48+80*y);pen.fill()}
+ return pen.getImageData(0,0,96,96).data
+}
+function metric(p){
+ let q=p.map(face=>pose(face,1)),bits=raster(q),same=0,total=0
+ for(let i=3;i<bits.length;i+=4){let a=bits[i]>127,b=target[i]>127;if(a||b)total++;if(a&&b)same++}
+ let fit=same/total,z=q.flat().map(p=>p[2])
+ return {fit,score:fit+.07*min(.4,max(...z)-min(...z))-.0008*folds.length}
+}
+function pattern(){
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="270mm" viewBox="-95 -95 190 270"><rect x="-90" y="-90" width="180" height="180" fill="white" stroke="black" stroke-width=".2"/>'
+ folds.forEach(({a,b,theta,i},j)=>{
+ let x=(a[0]+b[0])*90,y=(a[1]+b[1])*90
+ svg+='<path d="M'+180*a[0]+' '+180*a[1]+'L'+180*b[0]+' '+180*b[1]+'" stroke="black" stroke-dasharray="'+(theta>0?'1 1':'4 1')+'" stroke-width=".25"/><text font-size="3" x="'+x+'" y="'+y+'">'+(j+1)+'</text><text font-size="3" x="'+(-90+60*Math.floor(j/11))+'" y="'+(106+5*(j%11))+'">'+(j+1)+' · LOT '+(i+1)+' · '+(theta>0?'V':'M')+' '+abs(theta*180/PI).toFixed(1)+'°</text>'
+ })
+ return svg+'<text x="-90" y="98" font-size="3">One square · angles from flat · short dashes valley · long mountain · bend together</text></svg>'
+}
+$('how').onclick=()=>{
+ if(busy||!panels.length)return
+ let branches=panels.filter(p=>p.filter((v,i)=>!v.some((x,k)=>abs(x)===.5&&x===p[(i+1)%p.length][k])).length>2).length
+ article.innerHTML='<h2>One uncut square</h2><p>'+folds.length+' hinges · '+branches+' face(s) with three or more neighbours. Total flat area '+panels.reduce((s,q)=>s+area(q),0).toFixed(8)+' squares.</p><p>Silhouette overlap from the front '+(100*data.initial).toFixed(1)+'% → '+(100*data.fit).toFixed(1)+'% on a 96 × 96 grid. The score also rewards depth and slightly penalises extra folds.</p><p>Maximum change in within-face distances at five poses, in sheet widths, '+data.err.toExponential(2)+'. Separate faces tested at 240 fold positions. Sampling can miss collisions. Zero thickness assumed.</p><p>Transfer the lines to a square. Bend all creases gradually together. SVG numbers identify hinges, not steps. Physical folding is unverified.</p><p><a href="square.html">Earlier outline relief</a></p>'
+ dialog.showModal()
+}
+$('save').onclick=()=>{
+ if(!panels.length||busy)return
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pattern()],{type:'image/svg+xml'}));a.download='Fold-'+seed+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function plan(v){flat=v;$('plan').textContent=v?'Sculpture':'Pattern'}
+$('plan').onclick=()=>plan(!flat)
+$('bar').oninput=()=>{manual=true;plan(false)}
+function fresh(){location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
+$('notes').onclick=()=>{
+ article.innerHTML='<h2>Twelve LOTS</h2><p>Each LOT reads its neighbours and the outline. Its glyph program uses one numerical translation of a Lean definition to propose hinge endpoints, face choice and signed angle. The room permits noncrossing chords between sheet edges. Each of 32 rounds retains at most one improvement. Photos stay on this device. Only the largest outer contour is used.</p>'+data.deck.map((k,i)=>{let [line,name,f]=rules[k];return '<p>'+(i+1)+' · <a target="_blank" rel="noopener" href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L'+line+'">'+name+'</a>　'+f+'</p>'}).join('')+'<p>'+data.glyphs+' distinct glyphs used so far.</p>'
+ dialog.showModal()
+}
+$('spin').onclick=()=>{$('spin').textContent=(spin=!spin)?'Stop':'Rotate'}
+$('fit').onclick=reset;$('fresh').onclick=fresh;$('replay').onclick=start
+let pts=new Map(),origin
+canvas.style.touchAction='none'
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);origin=pts.size===1?e:null}
+canvas.onpointermove=e=>{
+ let p=pts.get(e.pointerId);if(!p)return
+ let x=e.clientX-p.clientX,y=e.clientY-p.clientY
+ if(pts.size===2){
+ let q=[...pts.values()].find(v=>v!==p),dist=v=>Math.max(1,Math.hypot(q.clientX-v.clientX,q.clientY-v.clientY))
+ zoom=Math.max(.25,Math.min(10,zoom*dist(e)/dist(p)));dx+=x/2;dy+=y/2
+ }else if(orbit){yaw-=x*.012;if(t<0)pitch+=y*.012}
+ pts.set(e.pointerId,e)
+}
+canvas.onpointercancel=e=>{pts.delete(e.pointerId);origin=null}
+canvas.onpointerup=canvas.onpointercancel
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(10,zoom*Math.exp(-e.deltaY*.002)))}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,d=min(2,devicePixelRatio)
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=W*d;canvas.height=H*d}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H)
+ if(!panels.length)return
+ if(!manual)$('bar').value=busy?0:1000*cl((age-.4)/6)
+ let f=flat?0:ease(+$('bar').value/1000),s=min(W,H)*.72*zoom
+ c.translate(W/2+dx,H/2+dy);c.scale(s,s)
+ let cy=cos(flat?0:yaw),sy=sin(flat?0:yaw),cp=cos(flat?0:pitch),sp=sin(flat?0:pitch)
+ function project([x,y,z]){let l=x*sy+z*cy;return [x*cy-z*sy,l*sp+y*cp,l*cp-y*sp]}
+ function path(q){c.beginPath();for(let [x,y] of q)c.lineTo(x,y);c.closePath()}
+ let list=panels.map(p=>{
+ let q=pose(p,f).map(project),normal=unit(cross(sub(q[1],q[0]),sub(q[2],q[0])))
+ return {q,z:q.reduce((s,p)=>s+p[2],0)/q.length,col:flat?255:Math.round(158+97*abs(dot(normal,[-.35,.25,.9])))}
+ })
+ c.lineJoin='round'
+ for(let {q,col} of list.sort((a,b)=>a.z-b.z)){
+ path(q);c.fillStyle='rgb('+[col,col,col]+')';c.fill();c.lineWidth=(flat?.25:1.2)/s;c.stroke()
+ }
+ if(flat||busy||f<.28){
+ path(outline.map(([x,y])=>project([x,y,0])));c.fillStyle='#0001';c.fill()
+ c.setLineDash([.009,.009]);c.lineWidth=.9/s;c.stroke();c.setLineDash([])
+ }
+ if(flat)for(let {a,b,theta} of folds){c.setLineDash(theta>0?[.006,.006]:[.022,.006]);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineWidth=1.3/s;c.stroke()}
+ $('status').textContent=busy?'I　/　SEARCHING':flat?'DOTTED OUTLINE IS A GUIDE · NO CUTS':f<1?'II　/　FOLDING':'III　/　ONE SHEET'
+}
+function tick(now){
+ requestAnimationFrame(tick);if(now-last<30)return
+ let dt=min(.08,(now-last)/1000);last=now
+ if(dialog.open)return;if(!data){if(raw)draw();return}
+ age+=dt;if(spin&&!flat)yaw+=dt*.55;draw()
+}
+onhashchange=start;example();requestAnimationFrame(tick)
+})()</script></html>
