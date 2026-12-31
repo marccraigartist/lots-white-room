@@ -1,0 +1,178 @@
+{
+  "status": "passed",
+  "runs": 10,
+  "glbChecks": 4,
+  "scope": "Native geometry, anchor provenance, connected route graph, room types, triangle finiteness and GLB bounds. No full physical collision, usability, access or structural validation.",
+  "results": [
+    {
+      "seed": "ab9ea8411efddefc7c32f51a0748de27",
+      "rounds": 36,
+      "langlands": true,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 62,
+      "routeSteps": 323,
+      "heightRange": [
+        -2.27628614240429,
+        5.024392456968932
+      ],
+      "triangles": 30546,
+      "hash": "8de31b9d311f214d51688a76d871ccfdbca61fa91949b80ebbceaa93265f4415"
+    },
+    {
+      "seed": "ab9ea8411efddefc7c32f51a0748de27",
+      "rounds": 36,
+      "langlands": false,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 77,
+      "routeSteps": 387,
+      "heightRange": [
+        -0.25688349455109555,
+        4.537537066071407
+      ],
+      "triangles": 32228,
+      "hash": "b9966268bae6af1f51ae9755d49458f7a78e50548a375c6333d0b44f248cb95c"
+    },
+    {
+      "seed": "770339b091231bc9af2a77f2c65cff30",
+      "rounds": 48,
+      "langlands": true,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 67,
+      "routeSteps": 371,
+      "heightRange": [
+        -0.3483577981784273,
+        5.037173387700479
+      ],
+      "triangles": 32988,
+      "hash": "ac58e67de353be173e2972aafa70cb65dffb65bad179730a5ff30189b34d55ef"
+    },
+    {
+      "seed": "770339b091231bc9af2a77f2c65cff30",
+      "rounds": 48,
+      "langlands": false,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 50,
+      "routeSteps": 415,
+      "heightRange": [
+        -0.5675079826358047,
+        5.9252091466170835
+      ],
+      "triangles": 32920,
+      "hash": "bd87c567c00fd8b235133d7df1e3582af4427c6b4569ecac1cabdfbe540d30df"
+    },
+    {
+      "seed": "c6eab2b876cd6ffdaa0f54aa45c8fc75",
+      "rounds": 72,
+      "langlands": true,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 96,
+      "routeSteps": 416,
+      "heightRange": [
+        0.5525747514580897,
+        6.049396041613912
+      ],
+      "triangles": 34932,
+      "hash": "ccbe7a01e0768a332c3b3484292aa763b7719302f934a501cff805c3a132fb86"
+    },
+    {
+      "seed": "c6eab2b876cd6ffdaa0f54aa45c8fc75",
+      "rounds": 72,
+      "langlands": false,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 87,
+      "routeSteps": 417,
+      "heightRange": [
+        -0.11861014618099103,
+        5.638058911638332
+      ],
+      "triangles": 33612,
+      "hash": "6ecbdcecab4ef1563eef435ff003c4d1e92d3f09c2d71d6fefb7fe49e26baf20"
+    },
+    {
+      "seed": "2d5abad2f1cd00cf38c97288efcf6304",
+      "rounds": 100,
+      "langlands": true,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 119,
+      "routeSteps": 722,
+      "heightRange": [
+        -0.32674797714931564,
+        12.460091516038933
+      ],
+      "triangles": 46142,
+      "hash": "c45e69fbb29a8afffe58ddbf28595b0752f2a82d7a49ccf18a69363e8c9abaac"
+    },
+    {
+      "seed": "2d5abad2f1cd00cf38c97288efcf6304",
+      "rounds": 100,
+      "langlands": false,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 110,
+      "routeSteps": 483,
+      "heightRange": [
+        1.011969078078316,
+        8.93568966933359
+      ],
+      "triangles": 36982,
+      "hash": "f133f3bc00042d288046371faaa5f4935c6d179d08a5d369fedfd130787c87f6"
+    },
+    {
+      "seed": "0faa873a9a7c49dd16ca970baae888b8",
+      "rounds": 72,
+      "langlands": true,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 111,
+      "routeSteps": 523,
+      "heightRange": [
+        1.0365649737094913,
+        8.742412862431154
+      ],
+      "triangles": 39326,
+      "hash": "25765585545546665e27f4d47eb39d7f2e49cda3229c9b02ca0c4de1cc3c33bc"
+    },
+    {
+      "seed": "0faa873a9a7c49dd16ca970baae888b8",
+      "rounds": 72,
+      "langlands": false,
+      "rooms": 12,
+      "privateSuites": 4,
+      "graftRoutes": 12,
+      "reachableRooms": 12,
+      "entryStairs": 97,
+      "routeSteps": 429,
+      "heightRange": [
+        0.2007502025908384,
+        5.238396563315439
+      ],
+      "triangles": 34116,
+      "hash": "782873787675c4ef6ea071eabdc9ca22165e52c4bd2f88aa0b1c4550bc8c43d9"
+    }
+  ]
+}

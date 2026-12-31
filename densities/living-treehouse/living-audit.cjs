@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto'),{TextEncoder}=require('util'),c=vm.createContext({console,TextEncoder});
+vm.runInContext(['lots47-vm.js','weave.js','treehouse.js','plate.js','glb.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n')+'\nthis.G=growWeave;this.P=WeavePlate;this.T=Treehouse;this.E=makeWeaveGLB;',c);
+const rows=[];
+for(let i=0;i<5;i++){let seed=crypto.createHash('sha256').update('living-treehouse-'+i).digest('hex').slice(0,32),rounds=[36,48,72,100,72][i],hashes=[];
+ for(let langlands of [true,false]){let r=c.G(seed,{rounds,langlands}),v=new c.P({getContext:()=>({})}),p=c.T.plan(r);assert.equal(p.length,12);assert.equal(new Set(p.map(x=>x.owner)).size,12);assert.equal(new Set(r.channels.map(x=>x.name)).size,12);
+ for(let a of p){let g=r.rings[a.anchor];assert.equal(g.owner,a.owner);assert(g.born<=r.soloRounds);assert.equal(JSON.stringify(a.output),JSON.stringify(r.history[r.soloRounds-1].batch[a.owner].output));}
+ let native=JSON.stringify(v.geometry(r,r.rounds+2).tubes.map(t=>[t.a.world,t.b.world])),h=c.T.make(v,r,r.rounds+2);assert.equal(h.rooms.length,12);assert.equal(h.rooms.filter(x=>x.use==='suite').length,4);assert.equal(h.links.length,12);assert.equal(h.stairs.length,1);assert(h.stairs[0].completion===1);assert(h.stairs[0].points.length>2);assert.equal(h.rooms.find(x=>x.use==='lookout').owner,p.slice().sort((a,b)=>b.anchorPos[1]-a.anchorPos[1])[0].owner);
+ const graph=new Map(h.rooms.map(x=>[x.owner,[]]));for(let a of h.links){assert(a.completion===1&&a.points.length>1);graph.get(a.from).push(a.to);graph.get(a.to).push(a.from);let g=r.grafts[a.graft];assert.equal(a.from,g.owner);assert.equal(a.to,g.other);}
+ let q=[h.stairs[0].owner],seen=new Set(q);while(q.length)for(let b of graph.get(q.pop()))if(!seen.has(b)){seen.add(b);q.push(b);}assert.equal(seen.size,12);
+ for(const f of h.faces)assert(f.p.flat().every(Number.isFinite));
+ v.treehouse=true;assert.equal(JSON.stringify(v.geometry(r,r.rounds+2).tubes.map(t=>[t.a.world,t.b.world])),native);
+ v.houseInterior=true;v.houseFocus=p.find(x=>x.use==='suite').owner;let cut=c.T.make(v,r,r.rounds+2);assert(cut.faces.some(f=>f.kind==='ensuite partition'&&f.owner===v.houseFocus));assert(!cut.faces.some(f=>f.kind==='canopy'&&f.owner===v.houseFocus));
+ v.houseInterior=false;v.houseFocus=-1;v.isolate=3;assert.equal(c.T.make(v,r,r.rounds+2).rooms.length,1);v.isolate=-1;
+ if(i===0||i===3){let {buffer,json}=c.E(v,r,r.rounds+2,{layer:'treehouse'}),d=new DataView(buffer);assert.equal(d.getUint32(0,true),0x46546c67);assert.equal(d.getUint32(8,true),buffer.byteLength);assert.equal(json.extras.architecture.rooms.length,12);assert.equal(json.extras.architecture.bridges.length,12);let names=json.meshes.map(n=>n.name);for(let k of ['stair tread','stair riser','furniture','ensuite partition','canopy','entry landing'])assert(names.includes('Treehouse — '+k));let bo=20+d.getUint32(12,true);for(let m of json.meshes)for(let prim of m.primitives){let a=json.accessors[prim.attributes.POSITION],idx=json.accessors[prim.indices],bv=json.bufferViews[idx.bufferView];assert(new Uint32Array(buffer,bo+8+bv.byteOffset,idx.count).every(i=>i<a.count));}}
+ let hash=crypto.createHash('sha256').update(JSON.stringify(p)).digest('hex');hashes.push(hash);rows.push({seed,rounds,langlands,rooms:h.rooms.length,privateSuites:4,graftRoutes:h.links.length,reachableRooms:seen.size,entryStairs:h.stairs[0].steps,routeSteps:h.links.reduce((s,v)=>s+v.steps,0),heightRange:[Math.min(...h.rooms.map(v=>v.c[1])),Math.max(...h.rooms.map(v=>v.c[1]))],triangles:h.faces.length,hash});
+ }
+ assert.notEqual(hashes[0],hashes[1]);
+}
+let out={status:'passed',runs:rows.length,glbChecks:4,scope:'Native geometry, anchor provenance, connected route graph, room types, triangle finiteness and GLB bounds. No full physical collision, usability, access or structural validation.',results:rows};console.log(JSON.stringify(out,null,2));fs.writeFileSync(__dirname+'/living-audit.json',JSON.stringify(out,null,2)+'\n');
