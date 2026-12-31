@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Living Shadow — Organic — WHITE ROOM</title>
+<meta name="crochet-renderer" content="organic-4.0">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff;color:#151515;font:13px/1.45 Arial,Helvetica,sans-serif}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}button,input{font:inherit}button,a{color:inherit}button{cursor:pointer;background:white;border:1px solid #d7d7d7;border-radius:22px;padding:9px 13px;white-space:nowrap}button:hover{background:#eee}button:disabled{opacity:.35;cursor:default}a{text-decoration:none}a:hover{text-decoration:underline}header{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-bottom:1px solid #eee;gap:10px}header strong{font-size:11px;letter-spacing:.14em}.links{display:flex;align-items:center;gap:12px}.links button{font-size:11px}.layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 294px;min-height:0}.stage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}.stagehead{display:flex;justify-content:space-between;align-items:flex-start;padding:15px 24px 3px;gap:12px;flex-wrap:wrap}.title h1{font-size:21px;font-weight:400;letter-spacing:-.035em;margin:0}.title p{font-size:11px;color:#777;margin:3px 0 0}.settings{display:grid;grid-template-columns:auto minmax(95px,150px) 35px auto;gap:4px 8px;align-items:center;font-size:11px;color:#555}.settings label{white-space:nowrap}.settings input{width:100%;accent-color:#111}.settings output{font-size:13px;color:#111;text-align:right;font-weight:bold;font-variant-numeric:tabular-nums}.settings button{grid-column:4;grid-row:1/4;font-size:11px;padding:7px 12px}canvas{width:100%;flex:1;min-height:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stagefoot{padding:3px 12px 12px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}.dark{background:#111;color:white;border-color:#111}.dark:hover{background:#333}.check{display:flex;align-items:center;gap:4px;color:#666;font-size:10px;white-space:nowrap}.check input{accent-color:#111}.sidebar{border-left:1px solid #eee;background:#fafafa;display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px}.phase{font-size:15px;font-weight:500}.metrics{font-size:11px;color:#555;font-variant-numeric:tabular-nums}.timeline{display:flex;align-items:center;gap:8px;font-size:10px}.timeline input{accent-color:#111;width:100%}.timeline span{white-space:nowrap}.roomList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0;overflow:auto}.room{font-size:10px;border:1px solid #e5e5e5;padding:7px 8px;background:#fff;min-width:0}.room strong{font-size:11px;font-weight:500;display:flex;align-items:center;gap:4px}.room span{color:#666;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dot{display:inline-block!important;width:8px;height:8px;border:1px solid #666;border-radius:50%;flex:none}.room.material .dot{background:#111;border-color:#111}.room.joining{border-color:#111}.room.empty{border-style:dashed}.contacts{border-top:1px solid #ddd;padding-top:10px;flex:1;min-height:32px;overflow:auto}.contacts h2{font-size:11px;font-weight:500;margin:0 0 5px}.contact{padding:6px 0;border-bottom:1px solid #e7e7e7;font:10px/1.4 monospace;color:#333}.contact b{font-weight:600}.note{font-size:10px;color:#888}.error{color:#990808}dialog{width:min(94vw,570px);max-height:87dvh;overflow:auto;border:1px solid #999;padding:22px;color:#111;background:white}dialog::backdrop{background:#fffd}dialog h2{font-weight:400;font-size:20px;margin:0 0 8px}dialog p{font-size:13px;line-height:1.6}dialog .close{float:right}dialog a{text-decoration:underline}pre{white-space:pre-wrap;font:10px/1.4 monospace}.exportbuttons{display:flex;flex-wrap:wrap;gap:6px}.exportbuttons button{font-size:11px}
+@media(max-width:760px){header{padding:9px 12px}header strong{font-size:10px}.links{gap:7px}.links button{padding:7px 9px}.layout{grid-template-columns:1fr;grid-template-rows:minmax(240px,1fr) minmax(225px,34dvh)}.stagehead{padding:8px 12px 3px;gap:7px}.title h1{font-size:17px}.title p{font-size:10px}.settings{grid-template-columns:auto 95px 24px auto;font-size:10px;gap:2px 6px}.settings output{font-size:11px}.settings button{font-size:10px;padding:5px 9px}.stagefoot{padding:3px 6px 7px;gap:5px}.stagefoot button{padding:7px 10px;font-size:11px}.sidebar{border-left:0;border-top:1px solid #eee;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:6px 10px}.phase,.metrics{font-size:11px}.metrics{text-align:right}.timeline{grid-column:1/3}.roomList{grid-column:1;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.room{padding:4px;font-size:9px}.room strong{font-size:10px}.contacts{grid-column:2;grid-row:3;padding:3px 0 0}.note{display:none}.contact{padding:4px 0;font-size:9px}.check{font-size:9px}}
+@media(max-width:390px){.stagehead{display:block}.settings{margin-top:5px;grid-template-columns:auto 110px 24px auto}.links{gap:5px}}
+.kPanel{border-radius:4px;text-align:left;padding:8px;white-space:normal;display:block;flex:none;width:100%}.kHeader{display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px}.kHeader span:last-child{color:#666}.kBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.kCell{min-width:0;text-align:center;font:9px monospace;color:#444}.kCell b{display:block;font-weight:500;font-size:10px}.kCell i{display:block;height:3px;background:#eee;margin:3px 0}.kCell i em{display:block;background:#111;height:3px}.kCell.off{opacity:.32}.kCell small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}.kControls{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kControls label{font-size:12px;border:1px solid #ddd;padding:8px}.kControls input{accent-color:#111}.kCurrent{font-size:12px;padding:10px 0}.cycleLedger{width:100%;border-collapse:collapse;font:11px monospace}.cycleLedger th,.cycleLedger td{padding:7px 4px;text-align:right;border-bottom:1px solid #ddd}.cycleLedger th:first-child,.cycleLedger td:first-child{text-align:left}.mutedSmall{font-size:11px;color:#666}
+@media(max-width:760px){.sidebar{grid-template-rows:auto auto auto minmax(0,1fr)}.kPanel{grid-column:1/3;grid-row:3;padding:4px 6px}.kHeader{margin-bottom:1px;font-size:9px}.kCell i{margin:1px 0}.roomList,.contacts{grid-row:4}.kCell small{font-size:8px}.kCell b{font-size:9px}.settings button{grid-row:1/4}.stagefoot button{padding:6px 8px}.metrics{font-size:10px}.sidebar{gap:4px 8px}}
+</style>
+</head><body>
+<header><strong>WHITE ROOM / MARC CRAIG</strong><div class="links"><a href="crochet-living-shadow.html">Living Shadow</a><button id="about">About</button><button id="filesBtn">Trace &amp; patterns</button></div></header>
+<div class="layout">
+<main class="stage">
+ <div class="stagehead"><div class="title"><h1>The Living Shadow — Organic</h1><p id="subtitle">12 rooms · 144 LOTS · 12 threads</p></div>
+ <div class="settings"><label for="roomCount">White rooms</label><input id="roomCount" type="range" min="1" max="12" value="12" aria-label="White rooms"><output id="roomValue">12</output>
+ <label for="roundCount">Rounds per cycle</label><input id="roundCount" type="range" min="1" max="100" value="30" aria-label="Maximum rounds per room per growth cycle"><output id="roundValue">30</output><label for="cycleCount">Growth cycles</label><input id="cycleCount" type="range" min="1" max="12" value="6" aria-label="Growth cycles"><output id="cycleValue">6</output><button id="apply" disabled>Apply</button></div></div>
+ <canvas id="canvas" aria-label="Three-dimensional crochet sculptures binding and continuing to grow"></canvas>
+ <div class="stagefoot"><button id="play" disabled>Play</button><button id="step" disabled>Step</button><button id="final" disabled>Final form</button><button id="rotate">Rotate</button><button id="compare">K off</button><button id="fit">Fit</button><button id="new" class="dark">New universe</button><label class="check"><input id="joins" type="checkbox" checked> Mark joins</label></div>
+</main>
+<aside class="sidebar">
+ <div id="phase" class="phase" role="status">Preparing the rooms…</div><div class="metrics" id="metrics">0 loops · 0 bindings</div>
+ <div class="timeline"><input type="range" id="timeline" min="0" max="0" value="0" disabled aria-label="Encounter and contact timeline"><span id="index">0 / 0</span></div>
+ <button id="kPanel" class="kPanel" aria-label="View seven K inputs"><div class="kHeader"><span>Live K inputs</span><span id="kCount">0 inputs</span></div><div id="kBars" class="kBars"></div></button><div id="roomList" class="roomList"></div>
+ <div id="contacts" class="contacts"><h2>Bindings</h2><div class="note">Nothing has touched.</div></div><div class="note">Room-graph cycles count independent binding paths, not physical knots.</div>
+</aside></div>
+<dialog id="info"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>The Living Shadow — Organic</h2>
+<p>Up to twelve White Rooms, each with twelve LOTS and one continuous working thread. Each LOTS has exactly one compulsory encounter. After contact, a live agent may return, wait until a later growth cycle, or withdraw permanently. Waiting agents only enter again if their own native decision accepts an invitation.</p>
+<p>Seven K channels are measured at each encounter: a room-specific numerical analogue of a pinned Langlands definition, binding topology, biology-inspired growth signals, geometric tension proxies, projected negative space, memory, and an opaque fingerprint derived from a separate White Room research record. Seven separate bytes enter seven native registers. The unchanged LOTS47 interpreter scores the legal actions and future consent. There is no target shape or reward for complexity.</p>
+<p>When a LOTS chooses to create material, its native tape independently scores five signed settings for each of six geometric freedoms: direction and curvature, expansion and contraction, folding and twisting, asymmetry, tension, and neighbour influence. The neighbour profile is the latest material decision from a directly bound room. Zero is neutral; negative neighbour influence can oppose the neighbouring profile. New stitches use their actual parents and inherited local frame; existing stitches do not move as a row grows. Geometric measurements feed back into the seven K bytes. These are bounded digital material laws, not a physical yarn simulator. No shape presets.</p><p>Tap the K strip to inspect the current input and enable or disable each channel. K off replays the same universe seed, capacity and cycle limit with the seven inputs removed. A new K measurement is generated before and after each encounter, and during voluntary invitations. Contact and local messages remain in the control condition.</p>
+<p>Growth cycles extend the cumulative per-room round ceiling: up to 100 rounds per cycle, up to twelve cycles. Each cycle offers up to four optional sweeps of the active LOTS. A finite 32-gesture opening encounter and a per-room safety ceiling of at most 24,000 loops keep this browser experiment bounded. It can end earlier if everyone withdraws. A room may do nothing.</p>
+<p>Bindings are permanent measured contacts between stitch-centres; subsequent new cross-room stitch contacts can reinforce them. Each room keeps its own thread. The tension, biology and shadow channels are artistic computational proxies, not measured physical or biological processes. Room-level graph cycle count is E−V+C, not the number of physical knots. Langlands channels are numerical analogues, not theorem executions. Private White Room reports are not published.</p>
+<p><a href="https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean">Pinned Langlands source</a> · <a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/crochet-organic-core.js">Feedback engine</a> · <a href="https://github.com/marccraigartist/lots-white-room/blob/main/densities/test-crochet-organic.cjs">Reproducible audit</a></p></dialog>
+<dialog id="kDialog"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>Seven K inputs</h2><p>Each channel is a live measurement or source transform, not a prescribed shape. Change channels to replay this seed.</p><div id="kControls" class="kControls"></div><div class="exportbuttons"><button id="allK">All on</button><button id="noK">All off</button><button id="applyK" class="dark">Replay with selection</button></div><div class="kCurrent" id="kCurrent">No encounter yet.</div><h2>Latest material encounter</h2><div id="shapeCurrent" class="kCurrent">No material decision yet.</div><h2>Growth cycles</h2><table class="cycleLedger"><thead><tr><th>Cycle</th><th>Loops</th><th>Visits</th><th>K</th><th>Joins</th></tr></thead><tbody id="cycleLedger"></tbody></table><p class="mutedSmall">Cycle records show completed computational cycles, even if a LOTS chooses to wait or withdraw.</p><h2>Mathematical source assignments</h2><div id="kSources"></div></dialog><dialog id="files"><button class="close" onclick="this.closest('dialog').close()">Close</button><h2>Universe record</h2><p id="receipt">Waiting for the rooms.</p><div class="exportbuttons"><button id="saveTrace">Full JSON trace</button><button id="savePatterns">Room patterns + contact ledger</button><button id="copy">Copy universe link</button></div><p class="note">Every visible stitch is drawn at all zoom levels; very small loops use simplified connected outlines. The contact ledger gives discrete joining loop addresses, not a tested single-thread assembly pattern.</p></dialog>
+<script src="crochet-organic-geometry.js?v=4"></script><script src="crochet-organic-inputs.js?v=4"></script><script src="crochet-organic-room.js?v=4"></script><script src="crochet-confluence-core.js"></script><script src="crochet-organic-core.js?v=4"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d'),C=CrochetConfluence,E=CrochetEncounter,L=LivingConfluence;
+let result=null,worker=null,seed='',activeRooms=12,activeRounds=30,activeCycles=6,activeMask=127,frame=0,totalFrames=0,animation=false,orbit=false,yaw=.53,pitch=.62,zoom=1,dirty=true,lastPaint=0,lastStep=0,meshes=[],meshFrame=-1,view=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const KN=ShadowInputs.labels,shortK=['Lang','Topo','Bio','Tens','Shade','Mem','Rooms'];
+function controls(){let n=Number($('roomCount').value),r=Number($('roundCount').value),c=Number($('cycleCount').value);
+ $('roomValue').textContent=n;$('roundValue').textContent=r;$('cycleValue').textContent=c;$('apply').disabled=n===activeRooms&&r===activeRounds&&c===activeCycles}
+function readSettings(){let u=new URL(location.href),n=Number(u.searchParams.get('rooms')??12),r=Number(u.searchParams.get('rounds')??30),c=Number(u.searchParams.get('cycles')??6),k=Number(u.searchParams.get('k')??127);return [Number.isInteger(n)&&n>=1&&n<=12?n:12,Number.isInteger(r)&&r>=1&&r<=100?r:30,Number.isInteger(c)&&c>=1&&c<=12?c:6,Number.isInteger(k)&&k>=0&&k<=127?k:127]}
+function setURL(n,r,c,k){let u=new URL(location.href);u.searchParams.set('rooms',n);u.searchParams.set('rounds',r);u.searchParams.set('cycles',c);u.searchParams.set('k',k);history.replaceState(null,'',u)}
+function fresh(){setURL(Number($('roomCount').value),Number($('roundCount').value),Number($('cycleCount').value),activeMask);location.hash=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
+function updateK(k){$('kCount').textContent=view?view.kCount.toLocaleString('en-GB')+' K events':'0 K events';$('kBars').replaceChildren();for(let i=0;i<7;i++){let d=document.createElement('div'),v=k?.vector[i]??0;d.className='kCell'+((activeMask>>i)&1?'':' off');d.innerHTML='<b>'+v+'</b><i><em style="width:'+(v/255*100)+'%"></em></i><small>'+shortK[i]+'</small>';$('kBars').append(d)}}
+function openK(){
+ $('kControls').replaceChildren();KN.forEach((name,i)=>{let l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=!!((activeMask>>i)&1);x.dataset.bit=i;l.append(x,' '+name);$('kControls').append(l)});
+ let k=view?.lastK;$('kCurrent').textContent=k?'Encounter '+k.sequence+' · Room '+(k.room+1)+' · LOTS '+(k.who+1)+' · '+k.stage+' · '+KN.map((n,i)=>n+' '+k.vector[i]).join(' / '):'No encounter yet.';
+ const latest=result?.rooms.flatMap((r,i)=>r.trace.events.slice(0,view?.counts[i]??0).filter(e=>e.geometry).map(e=>({room:i,event:e}))).sort((a,b)=>b.event.K.sequence-a.event.K.sequence)[0];
+ $('shapeCurrent').textContent=latest?'Room '+(latest.room+1)+' · LOTS '+(latest.event.who+1)+' · '+OrganicGeometry.axes.map((name,i)=>name+': '+(latest.event.geometry.shape[i]>0?'+':'')+latest.event.geometry.shape[i]).join(' / '):'No material decision yet.';
+ $('cycleLedger').replaceChildren();for(const item of result?.cycleRecords??[]){let tr=document.createElement('tr');for(const t of [item.cycle,item.loops.toLocaleString('en-GB'),item.encounters,item.kInputs,item.newBindings]){let td=document.createElement('td');td.textContent=t;tr.append(td)}$('cycleLedger').append(tr)}
+ $('kSources').replaceChildren();ShadowInputs.rules.slice(0,activeRooms).forEach((rule,i)=>{let p=document.createElement('p'),a=document.createElement('a');a.href=ShadowInputs.source+'#L'+rule[0];a.target='_blank';a.rel='noopener';a.textContent='R'+String(i+1).padStart(2,'0')+' · '+rule[1];p.append(a,document.createTextNode(' · '+ShadowInputs.topics[i]+' fingerprint '+ShadowInputs.fingerprints[i]));$('kSources').append(p)});
+ $('kDialog').showModal();
+}
+function applyMask(mask){setURL(activeRooms,activeRounds,activeCycles,mask);load()}
+function resetView(){yaw=.53;pitch=.62;zoom=1;dirty=true}
+function load(){
+ [activeRooms,activeRounds,activeCycles,activeMask]=readSettings();$('roomCount').value=activeRooms;$('roundCount').value=activeRounds;$('cycleCount').value=activeCycles;$('compare').textContent=activeMask?'K off':'K on';controls();
+ if(!/^[0-9a-f]{24}$/.test(location.hash.slice(1))){fresh();return}
+ seed=location.hash.slice(1);worker?.terminate();result=null;animation=false;meshes=[];view=null;meshFrame=-1;totalFrames=0;frame=0;dirty=true;resetView();updateK(null);
+ $('subtitle').textContent=activeRooms+' rooms · '+activeRooms*12+' LOTS · '+activeRooms+' threads · '+activeCycles+' cycles max';
+ $('phase').textContent='Computing the independent rooms…';$('phase').classList.remove('error');$('metrics').textContent='0 loops · 0 bindings';$('index').textContent='0 / 0';
+ $('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=true;$('timeline').value=0;$('play').textContent='Play';$('roomList').replaceChildren();$('contacts').innerHTML='<h2>Bindings</h2><div class="note">Nothing has touched.</div>';
+ for(let i=0;i<activeRooms;i++){let d=document.createElement('div');d.className='room';d.innerHTML='<strong><i class="dot"></i>ROOM '+String(i+1).padStart(2,'0')+'</strong><span>Unworked thread</span><span>12 LOTS</span>';$('roomList').append(d)}
+ worker=new Worker('crochet-organic-worker.js?v=4');
+ worker.onmessage=({data})=>{
+  if(data.error){$('phase').textContent=data.error;$('phase').classList.add('error');return}
+  if(data.progress){let p=data.progress;$('phase').textContent=p.phase==='initial'?'Independent encounters '+p.complete+' / 12':p.phase==='binding'?'Binding the rooms…':'Growth cycle '+p.cycle+' / '+p.total+' · '+p.kCount+' K inputs';return}
+  result=data.result;totalFrames=result.frames.length-1;
+  $('timeline').max=totalFrames;$('timeline').disabled=$('play').disabled=$('step').disabled=$('final').disabled=false;
+  $('receipt').textContent=seed+' · '+result.roomCount+' rooms · '+result.totalLOTS+' LOTS · '+result.totalLoops.toLocaleString('en-GB')+' remaining loops · '+result.postCreated.toLocaleString('en-GB')+' loops made after binding · '+result.plan.contacts.length+' bindings · '+result.plan.groups.length+' nonempty final component(s) · '+result.cyclesCompleted+' cycles · '+result.K.count+' K inputs';
+  show(0);play();
+ };
+ worker.onerror=()=>{$('phase').textContent='Unable to run the native LOTS interpreter.';$('phase').classList.add('error')};
+ worker.postMessage({seed,rooms:activeRooms,rounds:activeRounds,cycles:activeCycles,mask:activeMask});
+}
+function play(){if(!result)return;if(frame>=totalFrames)show(0);animation=true;lastStep=performance.now();$('play').textContent='Pause'}
+function pause(){animation=false;$('play').textContent='Play'}
+function show(next){
+ if(!result)return;
+ frame=clamp(Math.round(next),0,totalFrames);view=L.stateAt(result,frame);
+ const atEnd=frame===totalFrames,cacheKey=view.counts.join(',')+'|'+view.contactCount;
+ if(meshFrame!==cacheKey){meshes=result.rooms.map((_,i)=>L.viewMesh(result,i,view));meshFrame=cacheKey}
+ let loops=0,active=new Set(view.moving??[]),bound=new Set(view.contacts.flatMap(c=>[c.a.room,c.b.room]));
+ result.rooms.forEach((room,i)=>{
+  const k=view.counts[i],e=room.trace.events[k-1],s=e?.after??{count:0,rounds:0};
+  loops+=s.count;
+  let el=$('roomList').children[i];el.className='room'+(s.count?' material':'')+(active.has(i)?' joining':'')+(!s.count&&k===room.trace.events.length?' empty':'');
+  el.children[1].textContent=s.count.toLocaleString('en-GB')+' loops · '+s.rounds+' rounds';
+  el.children[2].textContent=active.has(i)?(view.kind==='binding'?'Bound':'Approaching contact'):atEnd?s.count?(bound.has(i)?'In living confluence':'Thread complete'):'No sculpture':e?('L'+String(e.who+1).padStart(2,'0')+' · '+e.action.toUpperCase()+(e.external?' ← R'+String(e.external.room+1).padStart(2,'0'):'')):'12 LOTS waiting';
+ });
+ $('phase').textContent=atEnd?(result.plan.nonempty?(result.plan.groups.length===1?'One connected sculpture · growth ended':'Threads resting'):'Nothing was made'):view.kind==='independent'?'Independent encounters':view.kind==='approach'?'Approaching first contact':view.kind==='binding'?'Contact · now bound':view.kind==='continued'?'Crocheting after contact':view.kind==='seam'?'New seam · new K':view.kind==='cycle-start'?'New growth cycle':view.kind==='cycle-end'?'Cycle settled':'Living confluence';
+ $('metrics').textContent=loops.toLocaleString('en-GB')+' loops · '+view.contacts.length+' binds · '+view.cycleRank+' graph cycles · growth '+view.cycle+'/'+activeCycles+' · '+view.people.ready+' ready / '+view.people.waiting+' waiting';updateK(view.lastK);
+ $('timeline').value=frame;$('index').textContent=frame+' / '+totalFrames;
+ const listing=$('contacts');listing.replaceChildren();let h=document.createElement('h2');h.textContent='Bindings';listing.append(h);
+ if(!view.contacts.length){let p=document.createElement('div');p.className='note';p.textContent='Nothing has touched.';listing.append(p)}
+ else view.contacts.forEach((c,i)=>{let d=document.createElement('div');d.className='contact';let b=document.createElement('b');b.textContent='R'+String(c.a.room+1).padStart(2,'0')+' ↔ R'+String(c.b.room+1).padStart(2,'0');d.append(b,document.createTextNode(' · loops '+(c.a.loop+1)+' / '+(c.b.loop+1)+(c.kind==='new-stitch'?' · new seam':'')));listing.append(d)});
+ if(view.contacts.length)listing.scrollTop=listing.scrollHeight;
+ if(atEnd)pause();dirty=true;
+}
+function paint(){
+ let W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(!result||!view){ctx.fillStyle='#888';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('The rooms are preparing.',W/2,H/2);return}
+ let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],n=0;
+ const project=p=>{let x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),q=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw);return [x,q*Math.cos(pitch)-p[2]*Math.sin(pitch),p[2]*Math.cos(pitch)+q*Math.sin(pitch)]};
+ const ext=p=>{for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}n++};
+ let points=meshes.map((m,i)=>{let pos=view.positions[i],out=m.nodes.map(p=>project(C.add(p.v,pos)));for(const p of out)ext(p);return out});
+ const growth=view.kind==='independent'&&!view.contacts.length,threadPoints=[];
+ if(growth){for(let i=0;i<meshes.length;i++){let p=project(view.positions[i]);ext(p);threadPoints[i]=p}}
+ if(!n){ctx.fillStyle='#777';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('No sculpture was made.',W/2,H/2);return}
+ // All loop positions enter the bounds. Never decimate stitches: yarn connectivity is invariant at every zoom.
+ const scale=Math.max(.01,Math.min((W-45)/Math.max(3,hi[0]-lo[0]+3),(H-45)/Math.max(3,hi[1]-lo[1]+3)))*zoom;
+ const screen=p=>[W/2+(p[0]-(hi[0]+lo[0])/2)*scale,H/2+(p[1]-(hi[1]+lo[1])/2)*scale,p[2]];
+ points=points.map(row=>row.map(screen));
+ let shapes=[],fine=[];
+ meshes.forEach((m,r)=>m.rows.forEach((row,j)=>row.forEach((p,k)=>{
+  let a=points[r][p.id],prev=points[r][row[(k-1+row.length)%row.length].id],next=points[r][row[(k+1)%row.length].id],full=j<m.completed;
+  if(!full&&k===0)prev=a;if(!full&&k===row.length-1)next=a;
+  let l=[(a[0]+prev[0])*.5,(a[1]+prev[1])*.5],rr=[(a[0]+next[0])*.5,(a[1]+next[1])*.5];
+  let parent=p.parents.length?points[r][p.parents[0]]:[a[0],a[1]+Math.max(1.2,scale*.37),a[2]];
+  let parent2=p.parents.length>1?points[r][p.parents[1]]:parent;
+  if(Math.max(a[0],l[0],rr[0],parent[0],parent2[0])<-20||Math.min(a[0],l[0],rr[0],parent[0],parent2[0])>W+20||Math.max(a[1],l[1],rr[1],parent[1],parent2[1])<-20||Math.min(a[1],l[1],rr[1],parent[1],parent2[1])>H+20)return;
+  // Crown touches its actual stitch centre (a), both shared rim endpoints
+  // and every actual parent. Even at subpixel size no stitch is omitted.
+  const span=Math.max(Math.hypot(l[0]-a[0],l[1]-a[1]),Math.hypot(rr[0]-a[0],rr[1]-a[1]),Math.hypot(a[0]-parent[0],a[1]-parent[1]),Math.hypot(a[0]-parent2[0],a[1]-parent2[1]));
+  const shape={a,l,rr,parent,parent2,z:a[2]+parent[2],span,threadWeight:clamp(1-.085*(p.effective?.[4]??0),.76,1.24)};
+  (span<2.4?fine:shapes).push(shape);
+ })));
+ shapes.sort((a,b)=>a.z-b.z);ctx.lineCap='round';ctx.lineJoin='round';let width=clamp(scale*.14,.48,3.6);
+ function cord(path,t=width){ctx.beginPath();path();ctx.strokeStyle='#202020';ctx.lineWidth=t;ctx.stroke();if(t>=1.05){ctx.strokeStyle='#fdfdfd';ctx.lineWidth=t*.61;ctx.stroke()}}
+ // Subpixel loops retain their entire connected outline in a single batched
+ // stroke. This replaces ID-based skipping, which left visible holes in large runs.
+ if(fine.length){ctx.beginPath();for(const {a,l,rr,parent,parent2} of fine){
+  ctx.moveTo(l[0],l[1]);ctx.lineTo(a[0],a[1]);ctx.lineTo(rr[0],rr[1]);ctx.lineTo(parent2[0],parent2[1]);ctx.lineTo(parent[0],parent[1]);ctx.lineTo(l[0],l[1]);
+ }ctx.strokeStyle='#303030';ctx.lineWidth=Math.min(width,.58);ctx.stroke()}
+ for(const o of shapes){let {a,l,rr,parent,parent2,span}=o,ex=(a[0]-parent[0])*.14,ey=(a[1]-parent[1])*.14;
+  // Rounded loop shoulders, with exact shared endpoints retained.
+  const lx=rr[0]-l[0],ly=rr[1]-l[1],ln=Math.hypot(lx,ly)||1,shoulder=Math.min(span*.13,ln*.28),bx=lx/ln*shoulder,by=ly/ln*shoulder;
+  // The crown passes through a, rather than hovering near it. Child loops
+  // interlock at that exact point; neighbouring crowns share rim midpoints.
+  cord(()=>{ctx.moveTo(l[0],l[1]);
+   ctx.quadraticCurveTo((l[0]+a[0])*.5+ex,(l[1]+a[1])*.5+ey,a[0],a[1]);
+   ctx.quadraticCurveTo((a[0]+rr[0])*.5+ex,(a[1]+rr[1])*.5+ey,rr[0],rr[1]);
+   ctx.quadraticCurveTo(rr[0]*.55+parent2[0]*.45+bx,rr[1]*.55+parent2[1]*.45+by,parent2[0],parent2[1]);
+   ctx.quadraticCurveTo((parent[0]+parent2[0])*.5-ex*.25,(parent[1]+parent2[1])*.5-ey*.25,parent[0],parent[1]);
+   ctx.quadraticCurveTo(l[0]*.55+parent[0]*.45-bx,l[1]*.55+parent[1]*.45-by,l[0],l[1])},Math.min(width*o.threadWeight,Math.max(.48,span*.35)));
+  if(scale>4&&span>4)cord(()=>{ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(a[0]-ex,a[1]-ey,rr[0],rr[1]);ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+parent2[0])*.5+width*.3,(a[1]+parent2[1])*.5,parent2[0],parent2[1])},width*.72);
+ }
+ // Discrete interlocking loop contacts, not manually positioned bridges.
+ for(const c of view.contacts){let a=points[c.a.room][c.a.loop],b=points[c.b.room][c.b.loop];if(!a||!b)continue;
+  let x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+  cord(()=>{ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(x,y+Math.max(1,width*.6),b[0],b[1])},Math.max(1,width));
+  if($('joins').checked){ctx.beginPath();ctx.arc(x,y,Math.max(2.4,width*1.8),0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(x,y,1.15,0,Math.PI*2);ctx.fillStyle='#111';ctx.fill()}
+ }
+ if(growth){ctx.font='10px Arial';ctx.textAlign='center';for(let i=0;i<meshes.length;i++){
+  let p=screen(threadPoints[i]);if(!meshes[i].nodes.length){ctx.beginPath();ctx.moveTo(p[0]-7,p[1]);ctx.quadraticCurveTo(p[0],p[1]-4,p[0]+7,p[1]);ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.stroke()}
+  let top=points[i].reduce((v,p)=>Math.min(v,p[1]),p[1]);ctx.fillStyle='#777';ctx.fillText('R'+String(i+1).padStart(2,'0'),p[0],Math.max(10,top-8))
+ }}
+}
+function tick(t){if(animation&&t-lastStep>=(view?.kind==='approach'?70:125)){lastStep=t;show(frame+1)}if(orbit&&t-lastPaint>=(result?.totalLoops>12000?85:26)){yaw+=.017;dirty=true}if(dirty){paint();dirty=false;lastPaint=t}requestAnimationFrame(tick)}
+let fingers=new Map();cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let prior=fingers.get(e.pointerId),other=[...fingers].find(([k])=>k!==e.pointerId)?.[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);if(other)zoom=clamp(zoom*Math.hypot(e.clientX-other[0],e.clientY-other[1])/Math.max(1,Math.hypot(prior[0]-other[0],prior[1]-other[1])),.3,12);else{yaw+=(e.clientX-prior[0])*.012;pitch+=(e.clientY-prior[1])*.012}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.3,12);dirty=true};
+function save(name,content,type){if(!result)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('saveTrace').onclick=()=>result&&save('Living-Organic-'+seed+'.json',JSON.stringify(result,null,2),'application/json');
+$('savePatterns').onclick=()=>{if(!result)return;let text='THE LIVING SHADOW — ORGANIC\n'+seed+'\nContinued room thread patterns (digital; untested in yarn).\n\n'+result.rooms.map(r=>'ROOM '+r.room+'\n'+r.trace.pattern).join('\n\n')+'\n\nCONTACT LEDGER\n'+result.plan.contacts.map(c=>'Room '+(c.a.room+1)+' loop '+(c.a.loop+1)+' joins room '+(c.b.room+1)+' loop '+(c.b.loop+1)+' (digital distance '+c.distance.toFixed(6)+')').join('\n');save('Living-Organic-'+seed+'-patterns.txt',text,'text/plain')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Copy this universe link',location.href)}};
+$('roomCount').oninput=$('roundCount').oninput=$('cycleCount').oninput=controls;$('apply').onclick=()=>{setURL(Number($('roomCount').value),Number($('roundCount').value),Number($('cycleCount').value),activeMask);load()};$('new').onclick=fresh;
+$('play').onclick=()=>animation?pause():play();$('step').onclick=()=>{pause();show(frame+1)};$('final').onclick=()=>{pause();show(totalFrames)};$('timeline').oninput=e=>{pause();show(+e.target.value)};$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};$('fit').onclick=resetView;$('joins').onchange=()=>dirty=true;
+$('compare').onclick=()=>applyMask(activeMask?0:127);$('kPanel').onclick=openK;$('allK').onclick=()=>document.querySelectorAll('#kControls input').forEach(x=>x.checked=true);$('noK').onclick=()=>document.querySelectorAll('#kControls input').forEach(x=>x.checked=false);$('applyK').onclick=()=>{let k=0;document.querySelectorAll('#kControls input').forEach(x=>{if(x.checked)k|=1<<Number(x.dataset.bit)});$('kDialog').close();applyMask(k)};$('about').onclick=()=>$('info').showModal();$('filesBtn').onclick=()=>$('files').showModal();addEventListener('resize',()=>dirty=true);addEventListener('hashchange',load);load();requestAnimationFrame(tick);
+</script>
+</body></html>
