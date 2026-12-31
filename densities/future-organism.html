@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff"><title>WHITE ROOM · THE FORWARD BODY</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#fff;color:#161616;font:14px Arial,sans-serif;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column}header,footer,nav,.bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}header{padding:max(7px,env(safe-area-inset-top)) 3% 0;justify-content:space-between}header b{font:600 10px Arial;letter-spacing:1.5px}button,a,select{font:inherit;color:inherit;background:white;border:0;padding:9px 12px;border-radius:24px;cursor:pointer;text-decoration:none;min-height:36px}button:hover,a:hover,select:hover{background:#f2f2f2}button:disabled{opacity:.4}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #333;outline-offset:2px}h1{font:normal clamp(27px,5vw,44px) Georgia,serif;letter-spacing:-.04em;text-align:center;margin:8px 8px 0}.sub{font:10px monospace;letter-spacing:1.4px;text-align:center;color:#666;margin:5px 10px 7px}main{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font:12px monospace;color:#5d5d5d;pointer-events:none}#hint{position:absolute;bottom:7px;text-align:center;width:100%;font-size:11px;color:#777;pointer-events:none}#full{position:absolute;right:10px;top:3px;background:#fff9;font-size:11px}#status{border-top:1px solid #eee;font:11px/1.45 monospace;text-align:center;padding:5px;min-height:26px;color:#555}#control{padding:2px 8px max(3px,env(safe-area-inset-bottom));border-top:1px solid #eee}nav input{width:min(52vw,460px);accent-color:#111}#play,#new{background:#171717;color:white}select{border:1px solid #ddd;padding:5px 9px;min-height:31px;max-width:47vw}#key{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:4px 3px}#key button{font:10px monospace;border:1px solid #eee;border-radius:4px;min-height:23px;padding:3px 5px;display:flex;gap:4px;align-items:center}#key i{width:8px;height:8px;border-radius:50%;display:inline-block}#key button.selected{border-color:#171717;background:#f3f3f3}footer button{font-size:12px;padding:7px 10px}dialog{max-width:min(740px,94vw);max-height:88dvh;overflow:auto;border:1px solid #ddd;border-radius:8px;padding:20px;color:#222}dialog::backdrop{background:#1115}dialog h2{font:26px Georgia;margin:0 0 8px}dialog p{line-height:1.55}dialog button{border:1px solid #ccc}#evidence article{padding:10px 0;border-top:1px solid #ddd}#evidence a{padding:0;font-size:12px;text-decoration:underline;min-height:0}#evidence code{display:block;margin:6px 0;font-size:12px;overflow-wrap:anywhere}#trace{font:11px/1.5 monospace;white-space:pre-wrap;max-height:180px;overflow:auto}body.gallery header,body.gallery h1,body.gallery .sub,body.gallery #status,body.gallery #control{display:none}@media(max-width:520px){#key button{font-size:9px;padding:3px 4px}header a,header button{font-size:12px;padding:7px 5px}#hint{font-size:10px}#key button i{width:6px;height:6px}footer{gap:3px}footer button{padding:5px 8px;min-height:33px}.bar{gap:4px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<header><a href="shadow-colony.html">← Shadow Fossils</a><b>MARC CRAIG · LOTS47</b><button id="info">Origins ＋</button></header>
+<h1>The Forward Body</h1><div class="sub">TWELVE ORGANS · TWELVE FUTURE SHADOWS · ONE LIVING FORM</div>
+<main><canvas id="canvas" aria-label="Rotatable three-dimensional soft organism. Twelve tissues develop, bind, and become enclosed by skin."></canvas><div id="empty">The organs are waiting to come into being.</div><button id="full">Full screen</button><div id="hint">Drag to turn · Pinch to zoom · Two fingers to move</div></main>
+<output id="status" aria-live="polite">Entering the White Room…</output>
+<section id="control"><nav><button id="play" disabled>Play</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="Development timeline"><button id="end">Done →</button></nav>
+<div class="bar"><select id="skin" aria-label="Skin visibility"><option value="0.28">Translucent skin</option><option value="0">Internal organs</option><option value="1">Living skin</option></select><select id="colour" aria-label="Material"><option value="0">Natural tissue</option><option value="1">Origin colours</option><option value="2">Ivory sculpture</option></select><select id="speed" aria-label="Playback speed"><option value="1">Live</option><option value="2">Fast</option><option value=".5">Slow</option></select></div><div id="key" aria-label="Organ focus"></div>
+<footer><button id="orbit">Rotate</button><button id="fit">Fit</button><button id="save">Save PNG</button><button id="copy">Copy link</button><button id="new">New organism</button></footer></section>
+<dialog id="reader"><button id="close" style="float:right">Close ×</button><h2>Twelve future shadows</h2><p id="summary"></p><p>Each organ is governed by one LOTS47. A different finite specialization of an actual pinned Lean definition from the Langlands-related <a href="https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474" target="_blank" rel="noopener">gln repository</a> is assigned at the start. The existing glyph interpreter executes encounters; the output controls tissue proportions, curvature, folds, branching, texture and contact affinity. The first encounter is compulsory; later action and deposition are optional.</p><p>The twelve anatomical tissue grammars, soft-body contact model and skin envelope are designed constraints, not independently learned anatomy or medical simulation. Skin appears only after all eleven active internal organs bind. Contact is checked on numerical attachment cores; surrounding surfaces may overlap. The connections represent abstract tissue communication, not a functional circulatory system. This artwork does not prove Langlands.</p><details open><summary>Organs and actual K inputs</summary><div id="evidence"></div></details><details><summary>Encounter evidence</summary><select id="traceOrgan"></select><pre id="trace"></pre></details><button id="log">Download encounter log</button></dialog>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),cv=$('canvas'),PI=Math.PI,TAU=PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},A=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k),S=(a,k)=>a.map(x=>x*k),D=(a,b)=>a.reduce((z,x,i)=>z+x*b[i],0),L=a=>Math.hypot(...a),U=a=>S(a,1/(L(a)||1)),X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],P=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
+const natural=['#bda5a0','#a44d55','#d18f91','#99574b','#b77460','#ce9d85','#b88973','#b39a83','#d7b58b','#85576d','#dbc0a1','#d5b2a0'],lineage=['#b57dc5','#cb334c','#ef8f97','#b96b24','#357cbe','#e7b73f','#4ca578','#318d98','#dc7e39','#765ac4','#75a43e','#e6cfaf'];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+let meshQuality=1;
+function mesh(){return {v:[],n:[],tris:[],points:[]}}
+function surface(m,fn,rows=22,cols=36){
+ rows=Math.max(6,Math.round(rows*meshQuality));cols=Math.max(8,Math.round(cols*meshQuality));
+ const base=m.points.length;for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){let u=i/rows,v=j/cols,p=fn(u,v);m.points.push(p);let du=A(fn(Math.min(1,u+.001),v),fn(Math.max(0,u-.001),v),-1),dv=A(fn(u,(v+.001)%1),fn(u,(v+.999)%1),-1);let n=U(X(dv,du));if(L(n)<.1)n=U(p);m.v.push(...p);m.n.push(...n)}
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){let a=base+i*(cols+1)+j,b=a+cols+1;m.tris.push(a,a+1,b,b,a+1,b+1)}
+}
+function ell(m,c,r,phase,rough=.05,mode=0,theta=0){
+ const cs=Math.cos(theta),sn=Math.sin(theta);
+ surface(m,(u,v)=>{let t=u*PI,p=v*TAU,a=Math.sin(t)*Math.cos(p),b=Math.cos(t),z=Math.sin(t)*Math.sin(p);
+  let wave=Math.sin((3+mode%5)*p+phase+2.1*Math.cos(t))*Math.sin(t)**2+.6*Math.sin((5+mode%6)*t+phase+2*p);
+  let d=1+rough*wave;
+  if(mode===1)d+=.075*Math.cos(21*p+4*Math.sin(4*t)+phase)*Math.sin(t)**2+.044*Math.cos(25*t+4*Math.sin(5*p));
+  if(mode===2)d+=.15*Math.sin(2*p+phase)*Math.sin(t)**2;
+  let xx=a*r[0]*d,yy=b*r[1]*d,zz=z*r[2]*d;
+  return [c[0]+cs*xx-sn*yy,c[1]+sn*xx+cs*yy,c[2]+zz];
+ },mode===1?34:25,mode===1?55:40)
+}
+function tube(m,curve,rfun,phase,steps=70,sides=12){
+ surface(m,(u,v)=>{let p=curve(u),dir=U(A(curve(Math.min(1,u+.001)),curve(Math.max(0,u-.001)),-1)),side=U(X(dir,Math.abs(dir[2])>.88?[0,1,0]:[0,0,1])),up=U(X(dir,side)),a=TAU*v;let r=rfun(u)*(1+.045*Math.cos(9*u*TAU+phase)+.025*Math.sin(3*a+phase));return A(A(p,side,Math.cos(a)*r),up,Math.sin(a)*r)},steps,sides)
+}
+function organShape(o){
+ let m=mesh(),f=o.f,s=o.scale,ph=o.phase,q=(i,a,b)=>mix(a,b,f[i]),turn=q(6,-.48,.48),wr=q(7,.025,.095);
+ const E=(c,r,phase=ph,rough=wr,mode=0,theta=turn)=>ell(m,S(c,s),S(r,s),phase,rough,mode,theta);
+ const T=(fun,r,n=65)=>tube(m,u=>S(fun(u),s),u=>s*r(u),ph,n,14);
+ switch(o.id){
+ case 0:
+  E([-.43,0,0],[q(2,.57,.78),q(3,.68,.87),q(4,.65,.91)],ph,.054,1);
+  E([.43,.015,.02],[q(5,.57,.77),q(8,.65,.83),q(9,.65,.88)],ph+1,.06,1);E([0,-.52,.12],[.65,.29,.47],ph+3,.06,1);break;
+ case 1:
+  E([0,-.17,0],[q(2,.68,.91),q(3,.88,1.19),q(4,.55,.74)],ph,.075,2,-.26+turn);
+  E([-.25,.53,.05],[.51,.5,.44]);E([.36,.43,.04],[.45,.48,.40]);
+  for(let j=0;j<3;j++)T(u=>[.19*(j-1)+.24*Math.sin(u*PI+ph+j),.42+.75*u,.13+.13*j+.14*Math.sin(u*TAU)],u=>.14*(1-.24*u),38);break;
+ case 2:
+  for(let j of [-1,1]){E([j*.62,0,0],[q(2,.47,.65),q(3,1.0,1.29),q(4,.48,.67)],ph+j,.073,2,j*.25+turn);E([j*.68,-.50,.14],[.53,.59,.43],ph+j+1,.045,2);T(u=>[j*.73*u,.78-.82*u,.21+.12*Math.sin(PI*u)],u=>.13*(1-.32*u),35)}E([0,.5,.19],[.23,.53,.24]);break;
+ case 3:
+  E([-.38,0,.08],[q(2,.91,1.12),q(3,.46,.69),q(4,.58,.82)],ph,.095,2,turn+.15);
+  E([.56,.10,-.06],[.74,.47,.61],ph+2,.085,2,turn-.35);E([.29,-.39,.16],[.35,.26,.3],ph+2,.06);break;
+ case 4:
+  for(let j of [-1,1]){E([j*.56,0,0],[q(2,.48,.65),q(3,.82,1.04),q(4,.45,.61)],ph+j,.08,2,j*-.33+turn);E([j*.28,-.18,.16],[.29,.35,.26]);T(u=>[j*(.48-.32*u),-.12-.88*u,.10+.16*Math.sin(u*PI)],u=>.095*(1-.3*u),35)}break;
+ case 5:
+  T(u=>{let a=-1.3+u*3.7;return [.68*Math.cos(a)-.04,.69*Math.sin(a),.18*Math.sin(2*a+ph)]},u=>.17+q(2,.31,.56)*Math.sin(PI*u)**.75,70);
+  E([.15,-.03,.05],[.56,.54,.42],ph,.065,2,turn);break;
+ case 6:{
+  let coils=2+Math.round(f[2]*3),spread=q(3,.55,.78),v=q(4,.62,.96);
+  T(u=>{let a=u*TAU*coils+ph;return [spread*Math.sin(a)+.18*Math.sin(a*.47),v*(2*u-1)+.23*Math.cos(a*1.03),.51*Math.cos(a)+.09*Math.sin(2*a)]},u=>q(9,.16,.23)*(1+.12*Math.sin(u*TAU*coils)),142);break}
+ case 7:{
+  let b=q(2,.79,1.04);
+  T(u=>{let a=.13+u*TAU*.90+ph*.07;return [b*Math.sin(a),.74*Math.cos(a)+.13*Math.sin(3*a+ph),.30*Math.sin(2*a+ph)+.14*Math.cos(a)]},u=>q(3,.24,.32)*(1+.10*Math.sin(u*TAU*11)),88);break}
+ case 8:
+  for(let j=0;j<8;j++){let u=j/7;E([1.56*(u-.5),.18*Math.sin(PI*u+ph),.11*Math.sin(TAU*u+ph)],[.24+.10*f[(j+3)%24],.28+.12*Math.sin(PI*u),.30],ph+j,.06,0,turn)}break;
+ case 9:
+  E([0,0,0],[q(2,.50,.73),q(3,.84,1.16),q(4,.32,.49)],ph,.08,2,turn-.4);
+  E([.18,-.31,.07],[.37,.38,.28],ph+1,.065,0,turn);break;
+ case 10:
+  E([0,.04,0],[q(2,.65,.83),q(3,.65,.88),q(4,.53,.71)],ph,.05,2,turn);
+  T(u=>[.07*Math.sin(u*PI+ph),-.43-.44*u,.05*Math.sin(u*TAU)],u=>.19*(1-.48*u),32);break;
+ }
+ // Soft attachment hilum, no bone or fixed scaffold.
+ E([0,0,0],[.32,.29,.29],ph,.035);return m
+}
+function bindingShape(j,run){
+ let a=run.final[j.a],b=run.final[j.b],mid=P(a,b,.5),diff=A(b,a,-1),side=U(X(diff,[0,0,1]));let m=mesh();
+ let f=run.organs[j.a].f,g=run.organs[j.b].f;
+ tube(m,u=>A(S(diff,u-.5),side,.16*Math.sin(PI*u)*(f[13]-.5)),u=>(.16+.10*f[8]+.07*g[8])*(.7+.3*Math.sin(PI*u)),f[0]*TAU,24,14);
+ return {m,mid}
+}
+function skinShape(run,meshes){
+ let pts=[];for(let i=0;i<11;i++)if(run.organs[i].active){let p=run.final[i];for(let j=0;j<meshes[i].points.length;j+=meshQuality<1?6:23)pts.push(A(meshes[i].points[j],p))}
+ const center=[0,0,0];for(let p of pts)for(let k=0;k<3;k++)center[k]+=p[k]/pts.length;
+ const rel=pts.map(p=>A(p,center,-1)),f=run.organs[11].f,ph=run.organs[11].phase,m=mesh();
+ surface(m,(u,v)=>{let a=PI*u,b=TAU*v,d=[Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)],support=-Infinity;
+ for(let p of rel)support=Math.max(support,d[0]*p[0]+d[1]*p[1]+d[2]*p[2]);
+ let r=support+.19+.13*f[3]+.045*Math.sin(5*b+ph)*Math.sin(a)**2;
+ return A(center,d,r);
+ },42,70);return m
+}
+class Renderer{
+ constructor(){this.gl=cv.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});this.objects=[];if(!this.gl){this.ctx=cv.getContext('2d');return}
+ let g=this.gl,vs='attribute vec3 p,n;uniform vec3 off;uniform float scale,wiggle,angX,angY,zoom,aspect;uniform vec2 pan;varying vec3 norm,pos;vec3 rot(vec3 a){float c=cos(angX),s=sin(angX),d=cos(angY),e=sin(angY); vec3 b=vec3(c*a.x+s*a.z,a.y,-s*a.x+c*a.z);return vec3(b.x,d*b.y-e*b.z,e*b.y+d*b.z);}void main(){vec3 q=p*scale+off; q.x+=wiggle*.12*sin(q.y*1.4+q.z*.7);q.y+=wiggle*.13*sin(q.x*.8+q.z); vec3 a=rot(q);norm=rot(n);pos=a;gl_Position=vec4(a.x*zoom/aspect+pan.x,a.y*zoom+pan.y,-a.z*.04,1.);}',fs='precision mediump float;uniform vec3 tint;uniform float alpha;varying vec3 norm,pos;void main(){vec3 n=normalize(norm);if(!gl_FrontFacing)n=-n;vec3 light=normalize(vec3(-.45,.8,1.));float d=max(.0,dot(n,light));float fill=max(.0,dot(n,normalize(vec3(.8,-.2,.6))));float s=pow(max(.0,dot(reflect(-light,n),vec3(0.,0.,1.))),24.);vec3 c=tint*(.40+.65*d+.14*fill)+vec3(.20)*s+vec3(.035);gl_FragColor=vec4(c,alpha);}';
+ function shader(type,src){let x=g.createShader(type);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x}
+ this.program=g.createProgram();g.attachShader(this.program,shader(g.VERTEX_SHADER,vs));g.attachShader(this.program,shader(g.FRAGMENT_SHADER,fs));g.linkProgram(this.program);if(!g.getProgramParameter(this.program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(this.program));g.useProgram(this.program);
+ this.loc={};for(let k of ['p','n'])this.loc[k]=g.getAttribLocation(this.program,k);for(let k of ['off','scale','wiggle','angX','angY','zoom','aspect','pan','tint','alpha'])this.loc[k]=g.getUniformLocation(this.program,k);
+ }
+ upload(m){if(!this.gl)return {m};let g=this.gl;let data=new Float32Array(m.tris.length*6);let n=0;for(let i of m.tris){data.set(m.v.slice(i*3,i*3+3),n);data.set(m.n.slice(i*3,i*3+3),n+3);n+=6}let buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);let obj={buf,length:m.tris.length,m};this.objects.push(obj);return obj}
+ clear(){if(this.gl)for(let o of this.objects)this.gl.deleteBuffer(o.buf);this.objects=[]}
+ size(){let w=Math.max(1,cv.clientWidth),h=Math.max(1,cv.clientHeight),d=Math.min(1.7,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}return [cv.width,cv.height]}
+ draw(list,cam){let [w,h]=this.size(),g=this.gl;let factor=cam.z*Math.min(1,w/h)/cam.radius;
+ if(g){g.viewport(0,0,w,h);g.clearColor(1,1,1,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.useProgram(this.program);let l=this.loc;g.uniform1f(l.angX,cam.yaw);g.uniform1f(l.angY,cam.pitch);g.uniform1f(l.zoom,factor);g.uniform1f(l.aspect,w/h);g.uniform2f(l.pan,cam.px*2/w,-cam.py*2/h);g.uniform1f(l.wiggle,cam.wiggle);g.enableVertexAttribArray(l.p);g.enableVertexAttribArray(l.n);
+ for(let a of list){if(a.alpha<=.001||a.scale<.005)continue;if(a.alpha<.999){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.enable(g.CULL_FACE);g.cullFace(g.BACK)}else{g.disable(g.BLEND);g.depthMask(true);g.disable(g.CULL_FACE)}
+ g.bindBuffer(g.ARRAY_BUFFER,a.obj.buf);g.vertexAttribPointer(l.p,3,g.FLOAT,false,24,0);g.vertexAttribPointer(l.n,3,g.FLOAT,false,24,12);g.uniform3fv(l.off,a.off);g.uniform1f(l.scale,a.scale);g.uniform3fv(l.tint,a.color);g.uniform1f(l.alpha,a.alpha);g.drawArrays(g.TRIANGLES,0,Math.floor(a.obj.length*(a.reveal??1)/3)*3);
+ }
+ g.depthMask(true);g.disable(g.BLEND);g.disable(g.CULL_FACE);return}
+ // Software triangle painter for browsers without WebGL; same geometry.
+ let c=this.ctx;if(!c)return;c.fillStyle='#fff';c.fillRect(0,0,w,h);let faces=[],cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);let rot=a=>{let x=cy*a[0]+sy*a[2],z=-sy*a[0]+cy*a[2];return [x,cp*a[1]-sp*z,sp*a[1]+cp*z]},k=h*.5*factor;
+ for(let a of list){if(a.alpha<=.001||a.scale<.005)continue;let m=a.obj.m,ps=m.points.map(p=>{let x=A(S(p,a.scale),a.off);x[0]+=cam.wiggle*.12*Math.sin(x[1]*1.4+x[2]*.7);x[1]+=cam.wiggle*.13*Math.sin(x[0]*.8+x[2]);let r=rot(x);return [w/2+r[0]*k+cam.px,h/2-r[1]*k+cam.py,r[2]]});let limit=Math.floor(m.tris.length*(a.reveal??1)/3)*3;for(let i=0;i<limit;i+=3){let p=m.tris.slice(i,i+3).map(j=>ps[j]),n=rot(U(m.n.slice(m.tris[i]*3,m.tris[i]*3+3)));if(n[2]<-.07)continue;let l=.39+.70*Math.max(0,D(n,[-.35,.5,.78]));let color=a.color.map(v=>Math.round(255*clamp(v*l+.045,0,1)));faces.push({p,z:(p[0][2]+p[1][2]+p[2][2])/3,color,alpha:a.alpha,skin:a.skin})}}
+ faces.sort((a,b)=>a.z-b.z);for(let f of faces){c.fillStyle='rgba('+f.color.join(',')+','+f.alpha+')';c.beginPath();c.moveTo(f.p[0][0],f.p[0][1]);c.lineTo(f.p[1][0],f.p[1][1]);c.lineTo(f.p[2][0],f.p[2][1]);c.closePath();c.fill();if(f.alpha===1){c.strokeStyle=c.fillStyle;c.lineWidth=.5;c.stroke()}}
+ }
+}
+let renderer;try{renderer=new Renderer();meshQuality=renderer.gl?1:.45}catch(e){$('empty').textContent='Renderer: '+e.message;throw e}
+let run=null,worker=null,meshes=[],organObjects=[],bindObjects=[],skinObj=null,age=0,seed='',playing=false,orbit=false,focus=-1,last=0,dirty=true,skinAlpha=.28,palette=0,cam={yaw:.38,pitch:.16,z:1,px:0,py:0,radius:5.8,wiggle:0};
+const fresh=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function play(v){playing=v;last=performance.now();$('play').textContent=v?'Pause':age>=1?'Replay':'Play'}
+function fit(){cam.yaw=.38;cam.pitch=.16;cam.z=1;cam.px=cam.py=0;dirty=true}
+function start(s){
+ if(worker)worker.terminate();run=null;seed=s;age=0;play(false);renderer.clear();focus=-1;fit();$('time').value=0;$('empty').hidden=false;$('empty').textContent='Twelve LOTS47 are encountering their future organs…';$('status').textContent='Executing twelve Langlands K inputs';$('key').replaceChildren();$('play').disabled=true;$('info').disabled=true;history.replaceState(null,'','#'+seed);
+ worker=new Worker('future-organism.js?v=1');worker.onmessage=e=>{if(e.data.error){$('empty').textContent=e.data.error;$('status').textContent='Unable to develop. Try New organism.';return}if(!e.data.result)return;run=e.data.result;try{
+ meshes=run.organs.slice(0,11).map(organShape);organObjects=meshes.map(m=>renderer.upload(m));bindObjects=run.joins.map(j=>{let b=bindingShape(j,run);return {...b,obj:renderer.upload(b.m)}});
+ skinObj=run.skin?renderer.upload(skinShape(run,meshes)):null;makeKey();makeEvidence();$('empty').hidden=true;$('play').disabled=false;$('info').disabled=false;play(true);dirty=true;
+ }catch(e){$('empty').hidden=false;$('empty').textContent='Tissue renderer: '+e.message;$('status').textContent='Unable to display.'}};
+ worker.onerror=()=>{$('empty').textContent='Could not load the LOTS47 engine.';$('status').textContent='Try reloading.'};worker.postMessage({seed,rounds:28});dirty=true
+}
+function col(i){return rgb(palette===1?lineage[i]:palette===2?'#e2ddcf':natural[i])}
+function makeKey(){if(!run)return;$('key').replaceChildren();for(let o of run.organs){let b=document.createElement('button'),dot=document.createElement('i');dot.style.background=palette===1?lineage[o.id]:palette===2?'#b8b2a7':natural[o.id];b.append(dot,document.createTextNode(o.name));b.className=focus===o.id?'selected':'';b.onclick=()=>{focus=focus===o.id?-1:o.id;fit();makeKey();dirty=true};$('key').append(b)}}
+function makeEvidence(){
+ $('summary').textContent=run.encounters.length+' executed encounters · '+run.encounters.filter(e=>e.compulsory).length+' compulsory · '+run.joins.length+' irreversible bindings · '+(run.skin?'skin allowed':'skin withheld')+'. Universe '+run.seed;
+ $('evidence').replaceChildren();$('traceOrgan').replaceChildren();
+ for(let o of run.organs){let e=document.createElement('article'),b=document.createElement('b'),k=document.createElement('code'),p=document.createElement('p'),a=document.createElement('a');b.textContent=o.name+' — '+o.input.name;k.textContent=o.input.equation;p.textContent=o.input.model+' '+o.decisions+' accepted growth decisions; output '+o.outputHash+'.';a.href=o.input.url;a.target='_blank';a.rel='noopener';a.textContent='Pinned Lean source · line '+o.input.line;e.append(b,k,p,a);$('evidence').append(e);$('traceOrgan').append(new Option(o.name,o.id))}
+ updateTrace()
+}
+function updateTrace(){if(!run)return;let e=run.encounters.find(e=>e.organ===+$('traceOrgan').value);$('trace').textContent=e?'Encounter 1 · '+run.organs[e.organ].name+' ↔ '+run.organs[e.peer].name+'\nCompulsory: '+e.compulsory+'\nInput bytes: '+e.input.join(', ')+'\nLanglands toy values: '+e.field.map(x=>x.toFixed(4)).join(', ')+'\nGlyphs: '+e.glyphs.join(' → ')+'\nOutput: '+e.output.join(', '):'No encounter'}
+function positions(t){let u=clamp((t-.29)/.44,0,1)*(run.frames.length-1),i=Math.floor(u),j=Math.min(run.frames.length-1,i+1),s=u-i;return {p:run.frames[i].p.map((p,k)=>P(p,run.frames[j].p[k],s)),frame:u,components:run.frames[i].components,bonds:run.frames[i].bonds}}
+function render(now){
+ if(!run){renderer.draw([],cam);return}
+ let state=positions(age),items=[],formed=0;
+ for(let i=0;i<11;i++){let o=run.organs[i],start=.014+.07*o.f[5],g=smooth((age-start)/(.20+.04*o.f[6]));if(g>.02&&o.active)formed++;
+ if(!o.active||focus!==-1&&focus!==i)continue;
+ let sz=g*(1+.06*smooth((age-.52)/.24));let p=focus===i?[0,0,0]:state.p[i];items.push({obj:organObjects[i],off:p,scale:sz,alpha:1,color:col(i)})}
+ if(focus===-1)for(let i=0;i<run.joins.length;i++){let j=run.joins[i];if(state.frame<j.frame)continue;let b=bindObjects[i],p=P(state.p[j.a],state.p[j.b],.5),g=.35+.65*smooth((state.frame-j.frame+1)/4);items.push({obj:b.obj,off:p,scale:g,alpha:1,color:P(col(j.a),col(j.b),.5)})}
+ let cover=smooth((age-.74)/.23);
+ if(skinObj&&cover>0&&(focus===-1||focus===11)){let alpha=focus===11?1:skinAlpha;if(alpha>0)items.push({obj:skinObj,off:[0,0,0],scale:1.01,alpha:alpha* Math.min(1,cover*2),color:col(11),skin:true,reveal:cover})}
+ let target=focus>=0&&focus<11?1.75:mix(6.2,3.8,smooth((age-.30)/.46));cam.radius=target;cam.wiggle=age<.70?0:.55*Math.sin(now*.0015);
+ renderer.draw(items,cam);
+ let phase=age<.28?'ORGAN DEVELOPMENT':age<.73?'BINDING':age<.97?'SKIN ARRIVING':'ONE SOFT BODY';
+ if(!run.skin&&age>.73)phase='INCOMPLETE BODY · SKIN WITHHELD';
+ $('time').value=Math.round(age*1000);let label=phase+' · '+formed+'/11 internal organs · '+state.components+' '+(state.components===1?'body':'bodies')+' · '+state.bonds+' bindings'+(cover>0&&run.skin?' · skin '+Math.round(cover*100)+'%':'');if($('status').textContent!==label)$('status').textContent=label;
+}
+function tick(t){if(run&&playing){age=clamp(age+Math.min(70,t-last)/33000*+$('speed').value,0,1);dirty=true;if(age===1)play(false)}if(run&&orbit){cam.yaw+=Math.min(60,t-last)*.00032;dirty=true}last=t;if(dirty||run&&age>.70&&playing){render(t);dirty=false}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!run)return;if(!playing&&age>=1)age=0;play(!playing);dirty=true};$('time').oninput=e=>{age=+e.target.value/1000;play(false);dirty=true};$('end').onclick=()=>{if(run){age=1;play(false);dirty=true}};$('new').onclick=()=>start(fresh());$('fit').onclick=()=>{orbit=false;$('orbit').textContent='Rotate';fit()};$('orbit').onclick=()=>{orbit=!orbit;$('orbit').textContent=orbit?'Stop':'Rotate';dirty=true};$('skin').onchange=e=>{skinAlpha=+e.target.value;dirty=true};$('colour').onchange=e=>{palette=+e.target.value;makeKey();dirty=true};$('full').onclick=()=>{document.body.classList.toggle('gallery');$('full').textContent=document.body.classList.contains('gallery')?'Exit':'Full screen';dirty=true};
+$('save').onclick=()=>{if(!run)return;render(performance.now());let a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='LOTS47-Forward-Body-'+seed+'.png';a.click()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1200)}catch{prompt('Copy this universe link',location.href)}};$('info').onclick=()=>{if(run){play(false);$('reader').showModal()}};$('close').onclick=()=>$('reader').close();$('traceOrgan').onchange=updateTrace;$('log').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));a.href=url;a.download='LOTS47-Forward-Body-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const fingers=new Map();function pair(){let [a,b]=[...fingers.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1])||1,(a[0]+b[0])/2,(a[1]+b[1])/2]}
+cv.onpointerdown=e=>{orbit=false;$('orbit').textContent='Rotate';cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let old=fingers.get(e.pointerId),before=fingers.size>1?pair():null;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(before){let n=pair();cam.z=clamp(cam.z*n[0]/before[0],.2,8);cam.px+=(n[1]-before[1])*cv.width/cv.clientWidth;cam.py+=(n[2]-before[2])*cv.height/cv.clientHeight}else{cam.yaw+=(e.clientX-old[0])*.009;cam.pitch=clamp(cam.pitch+(e.clientY-old[1])*.009,-1.57,1.57)}dirty=true};cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();cam.z=clamp(cam.z*Math.exp(-e.deltaY*.001),.2,8);dirty=true};new ResizeObserver(()=>dirty=true).observe(cv);
+start(/^[0-9a-f]{24}$/.test(location.hash.slice(1))?location.hash.slice(1):fresh());requestAnimationFrame(tick)
+</script></body></html>
