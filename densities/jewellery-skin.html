@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WHITE ROOM — The Space Between · Skin</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#fff;color:#171717;font:14px/1.4 Arial,sans-serif}body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9e9e9;padding:10px 4vw;gap:8px}header strong{font-size:11px;letter-spacing:.18em}header small{font-size:10px;letter-spacing:.08em;color:#888}header nav{display:flex;gap:5px;align-items:center}#zone{border:1px solid #ddd;font-weight:600;padding:7px 10px}#territoryTitle{font:11px/1.2 monospace;text-transform:uppercase;letter-spacing:.15em;color:#777;margin-top:4px}button,a,select{color:inherit;font:inherit;text-decoration:none;border:1px solid transparent;background:#fff;cursor:pointer;padding:8px 12px;border-radius:999px;white-space:nowrap}button:hover,a:hover{background:#f3f3f3}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #333;outline-offset:2px}button.primary{background:#171717;color:white}button:disabled{opacity:.37;cursor:not-allowed}
+#stage{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#title{position:absolute;left:4vw;top:15px;pointer-events:none;max-width:55vw}#title b{font-weight:400;font-size:clamp(20px,3vw,34px);letter-spacing:-.04em;display:block}#status{font-size:11px;color:#777;letter-spacing:.06em;margin-top:4px}
+#metrics{position:absolute;right:4vw;top:17px;pointer-events:none;text-align:right;font:11px/1.7 monospace;color:#666}#metrics strong{color:#222;font-size:13px;font-weight:400}
+#bodyLabels{position:absolute;left:4vw;bottom:14px;font:10px/1.8 monospace;color:#777;pointer-events:none}#bodyLabels b{color:#111;font-weight:500}
+#activity{padding:9px 4vw 6px;border-top:1px solid #eee;min-height:68px}#people{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}.person{display:grid;place-content:center;width:24px;height:24px;border:1px solid #ddd;border-radius:50%;font:10px monospace;color:#999}.person.current{background:#111;color:white;border-color:#111}.person.peer{border-color:#111;color:#111}.person.left{border-style:dashed;color:#bbb}#message{font-size:12px;min-height:17px}#trace{font:10px monospace;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#timelineRow{padding:3px 4vw;display:flex;align-items:center;gap:10px}#timeline{flex:1;min-width:0;accent-color:#111}#counter{font:10px monospace;color:#777;min-width:58px;text-align:right}
+#controls{padding:7px 4vw max(10px,env(safe-area-inset-bottom));border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}#controls>div{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.toggle[aria-pressed=true]{background:#eee}#kInput{width:70px;accent-color:#111}#kLabel{font-size:11px;color:#555;display:flex;align-items:center;gap:5px}#math{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}#math input{accent-color:#111}#settings{gap:9px!important}#settings button{font-size:11px}
+dialog{border:1px solid #bbb;border-radius:12px;padding:20px;width:min(92vw,660px);max-height:86dvh;overflow:auto;line-height:1.6;color:#161616}dialog::backdrop{background:#fffe}dialog h2{font-size:21px;font-weight:400;margin:0 0 8px}dialog p{margin:7px 0}dialog button{border-color:#ddd;font-size:12px;margin:4px 4px 4px 0}#closeBook{float:right}#ledgerText{font:10px/1.6 monospace;overflow:auto;max-height:30vh;white-space:pre-wrap;border-top:1px solid #ddd;padding-top:8px}
+@media(max-width:600px){header{padding:8px 10px}header small{display:none}header a,header button{font-size:11px;padding:7px 9px}#title{left:12px;top:10px}#metrics{right:12px;top:10px;font-size:9px}#metrics strong{font-size:11px}#bodyLabels{left:12px;bottom:7px;font-size:9px}#controls{padding:4px 8px max(7px,env(safe-area-inset-bottom));gap:2px}#controls>div{gap:1px}button{padding:7px 8px;font-size:11px}#activity{padding:5px 10px;min-height:62px}.person{width:22px;height:22px}#people{gap:4px}#timelineRow{padding:2px 10px}#kInput{width:56px}#settings{gap:5px!important}}
+#stageInfo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 4vw 3px;flex:none}#title,#metrics{position:static;max-width:none}#title{min-width:0}#title b{font-size:clamp(19px,2.6vw,30px);line-height:1.1}#metrics{flex:none}#stage{overflow:hidden}#bodyLabels{display:none}@media(max-width:600px){#stageInfo{padding:9px 12px 3px;gap:5px}#title b{font-size:18px;line-height:1.1}#title{flex:1}#status{font-size:10px;letter-spacing:0}#metrics{font-size:9px;max-width:40%}#territoryTitle{font-size:9px}}
+#loadingModel{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:#777;font-size:13px;pointer-events:none;text-align:center;padding:20px}#loadingModel[hidden]{display:none!important}</style></head><body>
+<header><div><strong>WHITE ROOM</strong><small> / MARC CRAIG</small></div><nav><select id="zone" aria-label="Body territory"><option value="hand">Hand</option><option value="arm">Arm</option><option value="neck">Neck</option><option value="ear">Ear</option><option value="head">Head / Crown</option></select><button id="ledger">Ledger</button></nav></header>
+<div id="stageInfo"><div id="title"><b>The Space Between · Skin</b><div id="territoryTitle">NECK</div><div id="status">Preparing the first encounters…</div></div><div id="metrics"><strong id="stock">180 / 180 metal</strong><br><span id="void">FIT —</span><br><span id="count">No material yet</span></div></div>
+<div id="stage"><canvas id="studio" aria-label="Three-dimensional body territory and emerging jewellery. Drag to rotate. Pinch to zoom."></canvas><canvas id="overlay" aria-hidden="true" style="pointer-events:none"></canvas><div id="loadingModel" role="status">Preparing the model…</div></div>
+<div id="activity"><div id="people"></div><div id="message" aria-live="polite">The body is present. No jewellery has been made.</div><div id="trace"></div></div>
+<div id="timelineRow"><input id="timeline" type="range" min="0" max="0" value="0" aria-label="Encounter history"><span id="counter">0 / 0</span></div>
+<div id="controls"><div><button id="play" disabled>Pause</button><button id="rotate">Rotate</button><button id="bodyToggle" class="toggle" aria-pressed="true">Body</button><button id="scarToggle" class="toggle" aria-pressed="false" hidden>Scars</button><button id="voidToggle" class="toggle" aria-pressed="false">Void</button><button id="focus">Focus</button><button id="finalView" disabled>Final</button></div><div id="settings"><label id="kLabel">K <input id="kInput" type="range" min="0" max="100" value="55" aria-label="Encounter input"><span id="kValue">55</span></label><button id="sourceInputs" aria-label="View the twelve Langlands source files">12 sources</button><button id="copy">Copy link</button><button class="primary" id="fresh">New room</button></div></div>
+<dialog id="book"><button id="closeBook">Close ×</button><h2>The Space Between · Skin</h2>
+<p><b>BODY A</b> is the anatomical surface. <b>BODY X</b> is the shared jewellery. <b>VOID</b> is their space between. The body remains in a fixed pose; every new or reshaped strand must remain outside its mesh, with clearance along its full length.</p>
+<p>Twelve LOTS receive twelve distinct, pinned Lean source files from the public Langlands formalisation project. File fingerprints and lexical measures seed their 47-glyph tapes and local K inputs. Each first encounters the body, then participates in all eleven rounds: every one of the 66 pairs meets, and both LOTS act. Each must initially contribute a strand. Later encounters may grow, wrap, weave, branch, bridge or reshape the shared material; unsafe proposals are rejected, but the encounter still changes the tape. The geometry joins at shared nodes.</p>
+<p>The host sets compulsory participation, the 180-token stock, material operations, the round-robin schedule, and the collision rule. The LOTS47 interpreter selects proposals within these boundaries. The code-to-geometry mapping is artistic, not a Lean execution or proof of Langlands. The mesh is derived from the CC0 MakeHuman hm08 base and skin atlas (<a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md" target="_blank" rel="noopener">source licence</a>). Clearance is in abstract model units, not a medical or wearability certification; the metal is not checked for self-intersections. The Void overlay illustrates an approximate field, rather than the exact mesh clearance. The original anatomical mesh is also the skin obstacle; no separate hair geometry is present. The scalp is bald, with no hair geometry. Its colour is an editorial blend of the photographed skin and a seamless scalp tone. The finished style is fixed before the first visible frame. The bald skin shading, editorial lighting, painted satin display surface and cosmetics are presentation only, not outputs of LOTS47. The anatomy and LOTS47 decision process are preserved. The new material interface seats shared anchors at the exact skin surface plus a small conservative margin, and tests swept metal capsules against the actual anatomical triangles. Raised portions remain possible. This is not a physical-wearability guarantee.</p>
+<h3 style="font-size:14px;margin:18px 0 5px;font-weight:500">The twelve source inputs</h3><ol id="sourceList" style="font-size:11px;padding-left:22px;line-height:1.6"></ol>
+<p id="summary"></p><button id="export" disabled>Export complete trace</button><button id="final" disabled>View final state</button><div id="ledgerText"></div></dialog>
+<script src="jewellery-skin-territory.js"></script>
+<script src="jewellery-skin-style.js"></script>
+<script>
+/* Depth-buffered, textured software renderer for browsers without WebGL 2.
+   Same mesh, same material paths, same camera. No server, no dependencies. */
+const HumanSoftware=(()=>{
+'use strict';
+const T=Territory;
+function make(canvas,onDirty){
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('This browser could not initialise the anatomy renderer.');
+ let body=null,eyes=[],metal=[],photo=null,tw=0,th=0,frame=null,depth=null;
+ let resolvePhoto;const imageReady=new Promise(resolve=>resolvePhoto=resolve);const image=new Image();image.onload=()=>{const c=document.createElement('canvas');c.width=image.width;c.height=image.height;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);photo=g.getImageData(0,0,c.width,c.height).data;tw=c.width;th=c.height;resolvePhoto(true);onDirty()};image.onerror=()=>{resolvePhoto(false);onDirty('Skin photograph could not load')};image.src='human-skin.jpg';
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sat=x=>clamp(x,0,1),key=T.unit([-.73,.92,1.12]),fill=T.unit([.75,.12,.84]),rim=T.unit([.45,.70,-1]),halfKey=T.unit(T.add(key,[0,0,1])),halfFill=T.unit(T.add(fill,[0,0,1]));
+ function sphere(c,r){let p=[],n=[],ix=[],colors=[],l=36,w=64;for(let i=0;i<=l;i++){let y=Math.cos(i*Math.PI/l),rr=Math.sin(i*Math.PI/l);for(let j=0;j<=w;j++){let a=j*Math.PI*2/w,nn=[rr*Math.cos(a),y,rr*Math.sin(a)];n.push(...nn);p.push(...T.add(c,T.mul(nn,r)));let rho=Math.hypot(nn[0],nn[1]),theta=Math.atan2(nn[1],nn[0]);let color=[230,229,222];if(nn[2]>.60&&rho<.47){let f=.5+.25*Math.sin(theta*49+rho*44)+.13*Math.sin(theta*87-rho*23);color=[57+54*f,61+48*f,43+39*f];if(rho>.37)color=color.map(x=>x*.5);if(rho<.18)color=[14,10,9]}colors.push(...color);}}
+ for(let i=0;i<l;i++)for(let j=0;j<w;j++){let k=i*(w+1)+j;ix.push(k,k+1,k+w+1,k+1,k+w+2,k+w+1)}
+ return {positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix),colors:new Float32Array(colors),mode:2};}
+ function setBody(d,style=null){body={...Editorial.renderMesh(d,style),mode:0};eyes=d.eyes.map(e=>sphere(e.c,e.r*.995));}
+ function setMetal(edges){metal=edges.map(({rings,color})=>{let p=[],n=[],ix=[],s=rings[0].length;for(let ring of rings){let c=T.mul(ring.reduce(T.add),1/s);for(let v of ring){p.push(...v);n.push(...T.unit(T.sub(v,c)));}}for(let i=0;i<rings.length-1;i++)for(let j=0;j<s;j++){let a=i*s+j,b=i*s+(j+1)%s,c=a+s,d=b+s;ix.push(a,c,b,b,c,d)}for(let j=1;j<s-1;j++){ix.push(0,j+1,j);let a=(rings.length-1)*s;ix.push(a,a+j,a+j+1)}return {positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix),color,mode:1};})}
+ function clear(){body=null;eyes=[];metal=[];}
+ function render({W,H,dpr,yaw,pitch,viewCenter,viewSpan,scaleFactor,pan,bodyVisible}){
+  const pixelScale=Math.min(dpr,1.35,1100/Math.max(W,H)),w=Math.max(1,Math.round(W*pixelScale)),h=Math.max(1,Math.round(H*pixelScale));if(canvas.width!==w||canvas.height!==h||!frame){canvas.width=w;canvas.height=h;frame=ctx.createImageData(w,h);depth=new Float32Array(w*h)}const pix=frame.data;pix.fill(255);depth.fill(-Infinity);
+  let sc=Math.min(H,W*1.5)*.88/viewSpan*scaleFactor*pixelScale,c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cx=w/2+pan[0]*pixelScale,cy=h/2+pan[1]*pixelScale;
+  const rotate=(x,y,z)=>[c*x-s*z,y*cp-(s*x+c*z)*sp,y*sp+(s*x+c*z)*cp];
+  function raster(m){
+   let p=m.positions,nrm=m.normals,N=p.length/3,xx=new Float32Array(N),yy=new Float32Array(N),zz=new Float32Array(N),L=new Float32Array(N*3),S=new Float32Array(N*3),uv=m.texcoords,cap=m.caps,cols=m.colors,rest=m.restPositions??p;
+   for(let k=0;k<N;k++){let j=3*k,v=rotate(p[j]-viewCenter[0],p[j+1]-viewCenter[1],p[j+2]-viewCenter[2]),n=T.unit(rotate(nrm[j],nrm[j+1],nrm[j+2]));
+    xx[k]=cx+sc*v[0];yy[k]=cy-sc*v[1];zz[k]=v[2];
+    let d=sat(T.dot(n,key)),f=sat(T.dot(n,fill)),r=sat(T.dot(n,rim)),nv=sat(n[2]),spec=Math.pow(sat(T.dot(n,halfKey)),18)*.06+Math.pow(sat(T.dot(n,halfFill)),42)*.024;
+    if(m.mode===0||m.mode===4){
+     // Smooth per-vertex lighting with per-pixel UV texture sampling.
+     L[j]=Math.pow(.35+.76*d+.29*f+.20*r,1/2.2);L[j+1]=Math.pow(.35+.73*d+.34*f+.22*r,1/2.2);L[j+2]=Math.pow(.35+.69*d+.39*f+.25*r,1/2.2);let ss=255*Math.pow(spec,1/2.2)*.18;S[j]=S[j+1]=S[j+2]=ss;
+    }else if(m.mode===1){
+     let D=[2*n[2]*n[0],2*n[2]*n[1],2*n[2]*n[2]-1],a=Math.atan2(D[1],D[0]),panel1=Math.exp(-(((D[0]+.49)/.26)**2))*sat((D[1]+.78)/.36)*(1-sat((D[1]-.66)/.29)),panel2=Math.exp(-(((D[0]-.68)/.22)**2))*sat((D[1]+.7)/.4),panel3=Math.exp(-(((D[1]-.82)/.20)**2)),strips=(.5+.5*Math.sin(a*2.6+D[2]*2.7))**3,sky=.20+.22*sat(D[1])+.12*strips+1.16*panel1+.66*panel2+.58*panel3;
+     let lum=Math.pow(sky*(.52+.48*d),1/2.2),hi=255*Math.pow(.10*(1-nv)**4+.09*Math.pow(sat(T.dot(n,halfKey)),70),1/2.2)*.36;
+     for(let q=0;q<3;q++)L[j+q]=clamp(m.color[q]*lum+hi,0,255);
+    }else{let lum=Math.pow(.52+.48*d+.18*f,1/2.2),spc=255*Math.pow(.18*Math.pow(sat(T.dot(n,halfKey)),85)+.07*Math.pow(sat(T.dot(n,halfFill)),50),1/2.2)*.7;for(let q=0;q<3;q++)L[j+q]=clamp(cols[j+q]*lum+spc,0,255);}
+   }
+   let idx=m.indices;
+   for(let k=0;k<idx.length;k+=3){
+     let a=idx[k],b=idx[k+1],c0=idx[k+2],ax=xx[a],ay=yy[a],bx=xx[b],by=yy[b],dx=xx[c0],dy=yy[c0],den=(by-dy)*(ax-dx)+(dx-bx)*(ay-dy);
+     if(Math.abs(den)<.001)continue;
+     let minx=Math.max(0,Math.ceil(Math.min(ax,bx,dx)-.5)),maxx=Math.min(w-1,Math.floor(Math.max(ax,bx,dx)-.5)),miny=Math.max(0,Math.ceil(Math.min(ay,by,dy)-.5)),maxy=Math.min(h-1,Math.floor(Math.max(ay,by,dy)-.5));if(maxx<minx||maxy<miny)continue;
+     let inv=1/den,ia=3*a,ib=3*b,ic=3*c0,tex=m.mode===0&&photo&&(!cap||cap[a]===0&&cap[b]===0&&cap[c0]===0);
+     for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
+       let px=x+.5,py=y+.5,wa=((by-dy)*(px-dx)+(dx-bx)*(py-dy))*inv,wb=((dy-ay)*(px-dx)+(ax-dx)*(py-dy))*inv,wc=1-wa-wb;if(wa<-.00005||wb<-.00005||wc<-.00005)continue;
+       let z=wa*zz[a]+wb*zz[b]+wc*zz[c0],id=y*w+x;if(z<=depth[id])continue;depth[id]=z;let j=id*4;
+       if(m.mode===0||m.mode===4){
+         let rr=197,gg=153,bb=129;if(tex){let uu=wa*uv[a*2]+wb*uv[b*2]+wc*uv[c0*2],vv=wa*uv[a*2+1]+wb*uv[b*2+1]+wc*uv[c0*2+1],tx=clamp(Math.round(uu*(tw-1)),0,tw-1),ty=clamp(Math.round((1-vv)*(th-1)),0,th-1),q=(ty*tw+tx)*4;rr=photo[q];gg=photo[q+1];bb=photo[q+2]}
+         let base=[rr,gg,bb];let hair=0,fabric=0;if(m.editorial){let wx=wa*rest[ia]+wb*rest[ib]+wc*rest[ic],wy=wa*rest[ia+1]+wb*rest[ib+1]+wc*rest[ic+1],wz=wa*rest[ia+2]+wb*rest[ib+2]+wc*rest[ic+2];let shade=Editorial.stylize(wx,wy,wz,base,m.zone,!!(cap&&(cap[a]||cap[b]||cap[c0])));base=shade.color;hair=shade.hair;fabric=shade.fabric;}for(let q=0;q<3;q++){let li=wa*L[ia+q]+wb*L[ib+q]+wc*L[ic+q],sp=wa*S[ia+q]+wb*S[ib+q]+wc*S[ic+q];pix[j+q]=clamp(base[q]*li+sp*(1-.63*hair-.45*fabric)+hair*sp*1.25*fabric,0,255);}
+       }else for(let q=0;q<3;q++)pix[j+q]=clamp(wa*L[ia+q]+wb*L[ib+q]+wc*L[ic+q],0,255);
+     }
+   }
+  }
+  if(bodyVisible&&body){raster(body);for(let e of eyes)raster(e)}for(let e of metal)raster(e);
+  ctx.putImageData(frame,0,0);
+ }
+ return {setBody,setMetal,render,clear,imageReady};
+}
+return {make};
+})();
+
+</script>
+<script>
+/* Real-time anatomical studio renderer. Smooth mesh/UV skin, depth-tested polished metal.
+   All shading is local; no third-party runtime or API. */
+const HumanStudio=(()=>{
+'use strict';
+const VS=`#version 300 es
+precision highp float;
+in vec3 aPos;in vec3 aRest;in vec3 aNorm;in vec2 aUV;in float aCap;
+uniform mat3 uRot;uniform vec3 uCenter;uniform vec2 uScale;uniform vec2 uPan;
+out vec3 vNorm;out vec3 vWorldNorm;out vec3 vPos;out vec3 vRest;out vec2 vUV;out float vCap;
+void main(){vec3 p=uRot*(aPos-uCenter);gl_Position=vec4(p.xy*uScale+uPan,-p.z*.045,1.);vNorm=normalize(uRot*aNorm);vWorldNorm=normalize(aNorm);vPos=aPos;vRest=aRest;vUV=aUV;vCap=aCap;}`;
+const FS=`#version 300 es
+precision highp float;
+in vec3 vNorm;in vec3 vWorldNorm;in vec3 vPos;in vec3 vRest;in vec2 vUV;in float vCap;
+uniform sampler2D uTex;uniform int uMode;uniform int uZone;uniform mat3 uRot;uniform vec3 uColor;uniform vec3 uEye;uniform float uRadius;
+out vec4 frag;
+float sat(float x){return clamp(x,0.,1.);}
+float noise(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
+
+float sq(float x){return x*x;}
+float scalpWeight(vec3 p){
+ float front=smoothstep(-.55,1.08,p.z),line=.25+1.23*front,above=smoothstep(line-.28,line+.26,p.y);
+ return above*(1.-.92*smoothstep(.94,1.11,abs(p.x))*(1.-smoothstep(1.36,1.64,p.y))*smoothstep(-.35,.14,p.z));
+}
+float fabric(vec3 p){
+ if(uZone==1){float line=-1.87-.18*cos(p.x*.9)+.12*sin(p.x*.87)+.14*(1.-smoothstep(-1.,.3,p.z));return 1.-smoothstep(line-.025,line+.025,p.y);}
+ if(uZone==2)return 1.-smoothstep(-1.08,-.97,p.y);
+ return 0.;
+}
+vec3 editorial(vec3 p,vec3 raw){
+ float face=smoothstep(.53,1.15,p.z),ax=abs(p.x),bald=scalpWeight(p);
+ float cheek=exp(-sq((ax-.64)/.38)-sq((p.y-.47)/.27))*face,contour=exp(-sq((ax-.77)/.23)-sq((p.y-.29)/.25))*face;
+ float texNoise=.5*sin(p.x*277.+p.y*191.+p.z*83.)+.5*sin(p.x*511.-p.y*419.+p.z*317.);
+ float shade=3.2*sin(p.x*4.+p.y*2.5+p.z*1.8)+2.5*cos(p.x*5.-p.z*3.);
+ vec3 target=vec3(229.+shade+texNoise,191.+shade+texNoise*.8,163.+shade+texNoise*.7)/255.;
+ vec3 color=mix(raw,target,bald*.98);
+ vec3 base=color*vec3(.965,.985,1.035)+vec3(6.+cheek*5.-contour*3.,2.-cheek*3.-contour*5.,1.+cheek-contour*5.)/255.;
+ float bx=(ax-.43)/.31,by=1.166+.057*exp(-sq((bx-.25)/.67))-.025*bx;
+ float brow=exp(-sq((p.y-by)/.040))*(1.-smoothstep(.68,1.04,abs(bx)))*face*(.48+.34*sq(sin(p.x*197.+p.y*72.)));
+ float eyeX=(ax-.43)/.31,eyeY=.967+.075*(1.-sq(eyeX))+.021*eyeX;
+ float liner=exp(-sq((p.y-eyeY)/.034))*(1.-smoothstep(.72,1.20,abs(eyeX)))*face,smoke=exp(-sq((ax-.57)/.27)-sq((p.y-1.018)/.062))*face;
+ float lip=smoothstep(15.,29.,(raw.r-raw.g)*255.)*exp(-sq((p.y+.13)/.19)-sq(sq(p.x/.43)))*face;
+ base.r=mix(base.r,color.r*.91+8./255.,lip*.34);base.g-=lip*11./255.;base.b+=lip*4./255.;
+ base=mix(base,vec3(61.,42.,38.)/255.,brow*.58);
+ base=mix(base,vec3(52.,38.,42.)/255.,min(.45,liner*.25+smoke*.13));
+ return base;
+}
+
+void main(){
+ vec3 N=normalize(vNorm),V=vec3(0,0,1);
+ vec3 L=normalize(vec3(-.73,.92,1.12)),F=normalize(vec3(.75,.12,.84)),R=normalize(vec3(.45,.70,-1.));
+ float key=sat(dot(N,L)),fill=sat(dot(N,F)),rim=sat(dot(N,R)),nv=sat(dot(N,V));
+ vec3 result;
+ if(uMode==0||uMode==3||uMode==4){
+   // SRGB texture is converted to linear light. Broad key and fill simulate a white studio.
+   vec3 raw=texture(uTex,vUV).rgb;
+   float cloth=0.;if(uMode==3){cloth=vCap>.5?1.:fabric(vRest);raw=editorial(vRest,raw);}
+   if(vCap>.5&&uMode==0)raw=vec3(.74,.58,.49);
+   float crease=sin(vRest.x*7.+vRest.z*3.)*.012+sin(vRest.x*21.+vRest.z*8.)*.008;
+   raw=mix(raw,vec3(.092,.096,.11)+crease,cloth);
+   vec3 skin=pow(clamp(raw,0.,1.),vec3(2.2));
+   float detail=noise(floor(vUV*2100.))-.5;skin*=1.+detail*.045;
+   vec3 light=vec3(.35)+key*vec3(.76,.73,.69)+fill*vec3(.29,.34,.39)+rim*vec3(.20,.22,.25);
+   float broad=pow(sat(dot(N,normalize(L+V))),20.)*.040;
+   float glint=pow(sat(dot(N,normalize(F+V))),52.)*.013;
+   float scatter=pow(1.-nv,2.5)*.029*key;
+   vec3 skinResult=skin*light+vec3(broad+glint)+vec3(scatter,.40*scatter,.19*scatter);
+   vec3 halfL=normalize(L+V);vec3 clothResult=skin*(.50+.55*key+.37*fill)+vec3(.025,.028,.035)*pow(sat(dot(N,halfL)),10.);
+   result=mix(skinResult,clothResult,cloth);
+ }else if(uMode==2){
+   vec3 direction=normalize(vPos-uEye);
+   float rr=length(direction.xy);float front=direction.z;
+   // An anatomically seated eye with a radial iris, dark limbal ring and damp specular highlights.
+   float iris=(1.-smoothstep(.445,.47,rr))*step(.60,front);
+   float pupil=(1.-smoothstep(.176,.19,rr))*iris;
+   float theta=atan(direction.y,direction.x);
+   float fleck=.5+.25*sin(theta*49.+rr*44.)+.13*sin(theta*87.-rr*23.);
+   vec3 amber=mix(vec3(.048,.059,.031),vec3(.18,.19,.10),fleck);
+   amber*=1.-.65*smoothstep(.35,.46,rr);
+   vec3 sclera=vec3(.80,.79,.74)*(1.-.18*smoothstep(.58,1.,rr));
+   vec3 c=mix(sclera,amber,iris);c=mix(c,vec3(.008,.006,.005),pupil);
+   result=c*(.52+.48*key+.18*fill)+vec3(.18*pow(sat(dot(N,normalize(L+V))),85.)+.07*pow(sat(dot(N,normalize(F+V))),50.));
+ }else{
+   // Reflective studio panels, polished metallic reflectance and Fresnel.
+   vec3 D=reflect(-V,N);
+   float a=atan(D.y,D.x);
+   float panel1=exp(-pow((D.x+.49)/.26,2.))*smoothstep(-.78,-.42,D.y)*(1.-smoothstep(.66,.95,D.y));
+   float panel2=exp(-pow((D.x-.68)/.22,2.))*smoothstep(-.7,-.3,D.y);
+   float panel3=exp(-pow((D.y-.82)/.20,2.));
+   float strips=pow(.5+.5*sin(a*2.6+D.z*2.7),3.);
+   float sky=.20+.22*sat(D.y)+.12*strips+1.16*panel1+.66*panel2+.58*panel3;
+   vec3 metal=pow(uColor,vec3(2.2));
+   float fres=pow(1.-nv,4.);
+   result=metal*sky*(.52+.48*key)+vec3(.10*fres+.09*pow(sat(dot(N,normalize(L+V))),70.));
+ }
+ // Filmic but non-crushing: preserve bright metal and subtle skin tones.
+ result=clamp(result,0.,1.);
+ frag=vec4(pow(result,vec3(1./2.2)),1.);
+}`;
+const T=Territory;
+function make(canvas,onDirty){
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,preserveDrawingBuffer:false});
+ if(!gl)return HumanSoftware.make(canvas,onDirty);
+ function shader(t,s){let q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q;}
+ const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ const a={},u={};for(let x of ['aPos','aRest','aNorm','aUV','aCap'])a[x]=gl.getAttribLocation(program,x);for(let x of ['uRot','uCenter','uScale','uPan','uTex','uMode','uZone','uColor','uEye','uRadius'])u[x]=gl.getUniformLocation(program,x);
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(1,1,1,1);
+ const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([197,153,129,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ let resolvePhoto;const imageReady=new Promise(resolve=>resolvePhoto=resolve);const photo=new Image();photo.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,photo);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);resolvePhoto(true);onDirty();};photo.onerror=()=>{resolvePhoto(false);onDirty('Skin photograph could not load')};photo.src='human-skin.jpg';
+ let body=null,eyeBuffers=[],bodyMode=0,bodyZone=0,metal=[];
+ function dispose(b){if(!b)return;for(let x of b.buffers)gl.deleteBuffer(x);gl.deleteVertexArray(b.vao);}
+ function bufferMesh(m){
+   let vao=gl.createVertexArray();gl.bindVertexArray(vao);let buffers=[];
+   function attrib(name,arr,count){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.enableVertexAttribArray(a[name]);gl.vertexAttribPointer(a[name],count,arr instanceof Uint8Array?gl.UNSIGNED_BYTE:gl.FLOAT,false,0,0);}
+   const n=m.positions.length/3;attrib('aPos',m.positions,3);attrib('aRest',m.restPositions??m.positions,3);attrib('aNorm',m.normals,3);attrib('aUV',m.texcoords??new Float32Array(n*2),2);attrib('aCap',m.caps??new Uint8Array(n),1);
+   const ib=gl.createBuffer();buffers.push(ib);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
+   return {vao,buffers,count:m.indices.length,type:m.indices instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT};
+ }
+ function sphere(c,r){let p=[],n=[],ix=[],l=30,w=48;for(let i=0;i<=l;i++){let y=Math.cos(i*Math.PI/l),rr=Math.sin(i*Math.PI/l);for(let j=0;j<=w;j++){let t=j*Math.PI*2/w,nn=[rr*Math.cos(t),y,rr*Math.sin(t)];n.push(...nn);p.push(...T.add(c,T.mul(nn,r)));}}
+ for(let i=0;i<l;i++)for(let j=0;j<w;j++){let k=i*(w+1)+j;ix.push(k,k+1,k+w+1,k+1,k+w+2,k+w+1);}
+ return bufferMesh({positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix)});}
+ function setBody(d,style=null){dispose(body);eyeBuffers.forEach(e=>dispose(e.buf));body=bufferMesh(Editorial.renderMesh(d,style));bodyMode=Editorial.head(d)?3:0;bodyZone=d.zone==="neck"?1:Editorial.head(d)?2:0;eyeBuffers=d.eyes.map(e=>({...e,buf:sphere(e.c,e.r*.995)}));}
+ function setMetal(edges){
+   metal.forEach(e=>dispose(e.buf));metal=[];
+   for(let edge of edges){const {rings,color}=edge,p=[],n=[],ix=[],sides=rings[0].length;
+     for(let i=0;i<rings.length;i++){const ring=rings[i],cent=T.mul(ring.reduce(T.add),1/sides);for(let j=0;j<sides;j++){const pt=ring[j];p.push(...pt);n.push(...T.unit(T.sub(pt,cent)));}}
+     for(let i=0;i<rings.length-1;i++)for(let j=0;j<sides;j++){let a=i*sides+j,b=i*sides+(j+1)%sides,c=a+sides,d=b+sides;ix.push(a,c,b,b,c,d);}
+     // End caps
+     for(let j=1;j<sides-1;j++){ix.push(0,j+1,j);let a=(rings.length-1)*sides;ix.push(a,a+j,a+j+1);}
+     metal.push({color,buf:bufferMesh({positions:new Float32Array(p),normals:new Float32Array(n),indices:new Uint16Array(ix)})});
+   }
+ }
+ function drawMesh(buf,mode,color,eye,radius){gl.uniform1i(u.uMode,mode);gl.uniform1i(u.uZone,mode===3?bodyZone:0);gl.uniform3fv(u.uColor,color??[1,1,1]);gl.uniform3fv(u.uEye,eye??[0,0,0]);gl.uniform1f(u.uRadius,radius??0);gl.bindVertexArray(buf.vao);gl.drawElements(gl.TRIANGLES,buf.count,buf.type,0);}
+ function render(opt){const {W,H,dpr,yaw,pitch,viewCenter,viewSpan,scaleFactor,pan,bodyVisible}=opt;
+ let dw=Math.max(1,Math.round(W*dpr)),dh=Math.max(1,Math.round(H*dpr));if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh;}
+ gl.viewport(0,0,dw,dh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ let c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);gl.uniformMatrix3fv(u.uRot,false,new Float32Array([c,-sp*s,cp*s,0,cp,sp,-s,-sp*c,cp*c]));gl.uniform3fv(u.uCenter,viewCenter);
+ let S=Math.min(H,W*1.5)*.88/viewSpan*scaleFactor;gl.uniform2fv(u.uScale,[2*S/W,2*S/H]);gl.uniform2fv(u.uPan,[2*pan[0]/W,-2*pan[1]/H]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(u.uTex,0);
+ if(bodyVisible&&body){drawMesh(body,bodyMode);for(let e of eyeBuffers)drawMesh(e.buf,2,null,e.c,e.r);}
+ for(let e of metal)drawMesh(e.buf,1,e.color.map(x=>x/255));
+ gl.bindVertexArray(null);
+ }
+ function clear(){dispose(body);body=null;eyeBuffers.forEach(e=>dispose(e.buf));eyeBuffers=[];setMetal([]);}
+ return {setBody,setMetal,render,clear,imageReady};
+}
+return {make};
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+const T=Territory,$=id=>document.getElementById(id),cv=$('studio'),overlay=$('overlay'),ctx=overlay.getContext('2d'),slider=$('timeline');
+let worker,result=null,idx=0,playing=false,orbit=false,bodyVisible=true,scarsVisible=false,voidVisible=false,focusMode=false,last=0,lastSpin=0,dirty=true,K=.55,langlands=true,zone='neck',seed='',yaw=.35,pitch=.08,scaleFactor=1,pan=[0,0],viewCenter=[-.1,-.15,0],viewSpan=7.1,cacheKey='',bodyKey='',faces=[],bodyFaces=[],scarPaths=[],voidPaths=[],parts=null,drag=new Map(),loadVersion=0;
+let studio;try{studio=HumanStudio.make(cv,(error)=>{dirty=true;if(error)$('status').textContent=error})}catch(e){$('status').textContent=e.message;$('message').textContent='Could not start either rendering mode.';return}
+const empty={edges:[],scars:[],metal:180,active:12,round:0,alloy:0};
+let cells=Array.from({length:12},(_,i)=>{let s=document.createElement('span');s.className='person';s.textContent=String(i+1).padStart(2,'0');$('people').append(s);return s});
+const state=()=>result&&idx?result.events[idx-1].state:empty;
+function hash(s,k,l,z=zone){return s+'~'+Math.round(k*100)+'~'+(l?1:0)+'~'+z}
+function resetView(){const v=T.territory(zone);viewCenter=v.center.slice();viewSpan=v.span*(zone==="head"?1.0:zone==="neck"?1.0:1);yaw=zone==="neck"?.34:v.yaw;pitch=zone==="neck"?-.015:v.pitch;scaleFactor=1;pan=[0,0];focusMode=false;$('focus').textContent='Focus'}
+function fresh(){let s=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');location.hash=hash(s,K,langlands)}
+async function load(){
+ const version=++loadVersion;
+ let [s,k,l,z]=location.hash.slice(1).split('~');if(!/^[a-f0-9]{24}$/.test(s)){location.hash=hash(Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join(''),K,langlands);return}seed=s;K=/^\d{1,3}$/.test(k||'')?T.clamp(+k/100,0,1):.55;langlands=true;zone=['hand','arm','neck','ear','head'].includes(z)?z:'neck';$('zone').value=zone;$('territoryTitle').textContent=T.territory(zone).label+(zone==='head'?' / Crown':'');$('kInput').value=Math.round(K*100);$('kValue').textContent=Math.round(K*100);
+ worker?.terminate();result=null;idx=0;playing=false;slider.max=0;slider.value=0;cacheKey=bodyKey='';resetView();$('play').disabled=true;$('export').disabled=true;$('final').disabled=true;$('finalView').disabled=true;$('status').textContent='Preparing the first encounters…';$('message').textContent='Preparing the body before the first encounter.';$('trace').textContent='';dirty=true;
+ parts=null;$('loadingModel').hidden=false;$('loadingModel').textContent='Preparing the model…';studio.clear();$('status').textContent='Loading the anatomical surface…';dirty=true;
+ try{const d=await T.load(zone);if(version!==loadVersion)return;parts=T.body(K,0,zone);$('status').textContent='Preparing the clearance-checked model…';dirty=true;}catch(e){if(version===loadVersion){$('status').textContent='Could not load anatomy';$('loadingModel').textContent='Could not load the model. Reload or open a new room.';$('message').textContent=e.message;}return;}
+  worker=new Worker('jewellery-skin-worker.js');
+ worker.onerror=()=>{if(version!==loadVersion)return;$('status').textContent='Could not open the room';$('loadingModel').textContent='Could not prepare the model.';$('message').textContent='Reload or open a new room.'};
+ worker.onmessage=async e=>{if(version!==loadVersion)return;if(!e.data.ok){$('status').textContent='Run failed';$('loadingModel').textContent='Could not prepare the model.';$('message').textContent=e.data.error;return}
+   // Never show a temporary, unstyled body. Freeze the final clearance-checked mesh
+   // once, with the entire encounter history available, before displaying frame zero.
+   try{await studio.imageReady;if(version!==loadVersion)return;
+     const readyResult=e.data,style=null;
+     studio.setBody(parts.data,style);result=readyResult;
+   }catch(error){if(version===loadVersion){$('status').textContent='Could not prepare the body';$('loadingModel').textContent='Could not prepare the model.';$('message').textContent=error.message;}return;}
+   slider.max=result.events.length;$('play').disabled=false;$('export').disabled=false;$('final').disabled=false;$('finalView').disabled=false;
+   $('summary').textContent=T.territory(zone).label+' · '+result.events.length+' events · '+result.roundCount+' compulsory rounds · '+result.stop+' · '+result.final.edges.length+' joined strands · K '+Math.round(K*100)+' · 12 source inputs · '+result.geometry.rejected+' unsafe proposals rejected'+' · seed '+seed;
+   $('sourceList').replaceChildren(...result.sources.map(src=>{let li=document.createElement('li'),a=document.createElement('a');a.href=src.url;a.target='_blank';a.rel='noopener';a.style.padding='0';a.style.textDecoration='underline';a.textContent=src.path.split('/').at(-1);li.append('LOTS '+String(src.lot).padStart(2,'0')+' · ',a,' · K '+src.localK.toFixed(3));return li}));
+   $('ledgerText').textContent=result.events.map(e=>'R'+e.round+' · LOTS '+String(e.lot).padStart(2,'0')+(e.peer?' ↔ '+String(e.peer).padStart(2,'0'):'')+' · '+e.action+(e.glyph?' / '+e.glyph:'')+(e.change?' → '+e.change.result:'')).join('\n');
+   $('loadingModel').hidden=true;playing=true;last=performance.now()+950;$('play').textContent='Pause';update();};
+ worker.postMessage({seed,K,langlands,zone});update();
+}
+function update(){
+ let s=state(),e=idx&&result?result.events[idx-1]:null;slider.value=idx;$('counter').textContent=idx+' / '+(result?.events.length||0);$('stock').textContent=s.metal+' / 180 metal';$('count').textContent=s.edges.length+' joined strands';
+ let gone=new Set();if(result)for(let i=0;i<idx;i++){let z=result.events[i];if(z.action==='declined further participation'||z.change?.result==='withdrew'||z.change?.withdrawal)gone.add(z.lot)}
+ cells.forEach((p,i)=>{p.className='person'+(gone.has(i+1)?' left':'')+(e?.lot===i+1?' current':'')+(e?.peer===i+1?' peer':'')});
+ if(e){$('status').textContent=idx===result.events.length?'Room closed · '+result.stop:(e.round===0?'First encounters':'Round '+e.round)+' · '+s.active+' active';
+ $('message').textContent='LOTS '+String(e.lot).padStart(2,'0')+(e.peer?' ↔ '+String(e.peer).padStart(2,'0'):'')+' · '+e.action+(e.change?' · '+e.change.result:'');
+ $('trace').textContent=(e.glyph?'Selected: '+e.glyph+' · ':'')+e.trace.slice(0,7).join(' · ')+(e.trace.length>16?' …':'')+' · '+result.sources[e.lot-1].label+' × '+result.sources[e.peer-1].label;
+ }else if(result){$('status').textContent='Before the encounter';$('message').textContent='The body is present. No jewellery has been made.';$('trace').textContent=''}
+ dirty=true;
+}
+const palette=[[223,179,77],[211,220,231],[223,168,151],[89,104,123]];
+function rebuild(){
+ if(!parts)return;
+ const s=state(),key=zone+JSON.stringify(s.edges)+JSON.stringify(s.scars);if(key===cacheKey)return;cacheKey=key;faces=[];scarPaths=[];voidPaths=[];let gap=0,n=0,metals=[];
+ for(let e of s.edges){let m=T.materialRings(e,parts);if(!m.valid)continue;
+   metals.push({rings:m.rings,color:palette[e.alloy]});faces.push({p:m.rings.flat()});
+   for(let p of [m.path[0],m.path.at(-1)]){gap+=Math.max(0,T.exactDistance(p,parts)-m.radius);n++;}
+   for(let f of [.25,.5,.75]){let p=m.path[Math.floor(f*(m.path.length-1))],d=T.distance(p,parts);voidPaths.push([p,T.sub(p,T.mul(T.gradient(p,parts),d))]);}}
+ for(let e of s.scars.slice(-30))scarPaths.push(T.curve(e,parts));
+ studio.setMetal(metals);$('void').textContent=n?'FIT · mean anchor envelope '+(gap/n).toFixed(3)+' u':'FIT · no metal';
+}
+function camera(p){let v=T.sub(p,viewCenter),c=Math.cos(yaw),s=Math.sin(yaw),a=v[0]*c-v[2]*s,b=v[0]*s+v[2]*c,cp=Math.cos(pitch),sp=Math.sin(pitch);return [a,v[1]*cp-b*sp,v[1]*sp+b*cp]}
+function project(p,W,H){let a=camera(p),s=Math.min(H,W*1.5)*.88/viewSpan*scaleFactor;return [W/2+pan[0]+a[0]*s,H/2+pan[1]-a[1]*s,a[2],s]}
+function render(){
+ let W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;let dpr=Math.min(2,devicePixelRatio||1);
+ if(overlay.width!==Math.round(W*dpr)||overlay.height!==Math.round(H*dpr)){overlay.width=Math.round(W*dpr);overlay.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
+ if(parts)rebuild();studio.render({W,H,dpr,yaw,pitch,viewCenter,viewSpan,scaleFactor,pan,bodyVisible});
+ if(!parts)return;
+ if(voidVisible){ctx.save();ctx.strokeStyle='rgba(20,108,151,.78)';ctx.fillStyle='rgba(20,108,151,.8)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);for(let [a,b] of voidPaths){let p=project(a,W,H),q=project(b,W,H);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,Math.PI*2);ctx.fill()}ctx.restore()}
+ if(scarsVisible){ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(130,75,62,.65)';ctx.lineWidth=1.1;for(let path of scarPaths){let p=path.map(v=>project(v,W,H));ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke()}ctx.restore()}
+ // The current encounter marker identifies the observed site, not a material trace.
+ let event=idx&&result?result.events[idx-1]:null,site=event?.site||event?.change?.siteA||event?.change?.site;if(site&&idx<result.events.length){let v=project(T.sitePoint(site,parts),W,H);ctx.save();ctx.strokeStyle='rgba(25,25,25,.75)';ctx.fillStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.arc(v[0],v[1],6,0,Math.PI*2);ctx.stroke();ctx.font='10px monospace';ctx.fillText(String(event.lot).padStart(2,'0'),v[0]+9,v[1]-8);ctx.restore()}
+}
+function fitArtwork(){
+ if(!parts)return;rebuild();let p=faces.flatMap(f=>f.p);if(!p.length)return;let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let v of p)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}viewCenter=T.lerp(lo,hi,.5);let radius=0;for(let v of p)radius=Math.max(radius,T.norm(T.sub(v,viewCenter)));viewSpan=Math.max(1.4,2*radius)*1.12;scaleFactor=1;pan=[0,0];
+}
+function tick(t){
+ if(playing&&result&&t-last>155){last=t;if(idx<result.events.length){idx++;update()}else{playing=false;$('play').textContent='Replay'}}
+ if(orbit&&t-lastSpin>65){lastSpin=t;yaw+=.012;dirty=true}
+ if(dirty){render();dirty=false}requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(!result)return;if(playing){playing=false;$('play').textContent='Resume'}else{if(idx===result.events.length){idx=0;resetView();update()}playing=true;last=performance.now()+(idx===0?950:0);$('play').textContent='Pause'}};
+$('rotate').onclick=()=>{orbit=!orbit;$('rotate').textContent=orbit?'Stop rotation':'Rotate'};
+$('bodyToggle').onclick=()=>{bodyVisible=!bodyVisible;$('bodyToggle').setAttribute('aria-pressed',bodyVisible);dirty=true};
+$('scarToggle').onclick=()=>{scarsVisible=!scarsVisible;$('scarToggle').setAttribute('aria-pressed',scarsVisible);dirty=true};
+$('voidToggle').onclick=()=>{voidVisible=!voidVisible;$('voidToggle').setAttribute('aria-pressed',voidVisible);dirty=true};
+$('finalView').onclick=()=>{if(!result)return;idx=result.events.length;playing=false;update();$('play').textContent='Replay'};
+$('focus').onclick=()=>{if(focusMode){resetView()}else{focusMode=true;fitArtwork();$('focus').textContent='Whole body'}dirty=true};
+$('fresh').onclick=fresh;$('zone').onchange=()=>{location.hash=hash(seed,K,langlands,$('zone').value)};slider.oninput=()=>{playing=false;idx=+slider.value;$('play').textContent='Resume';update()};
+$('kInput').oninput=()=>{$('kValue').textContent=$('kInput').value};$('kInput').onchange=()=>{location.hash=hash(seed,+$('kInput').value/100,langlands)};
+$('ledger').onclick=()=>{playing=false;$('play').textContent='Resume';$('book').showModal()};$('closeBook').onclick=()=>$('book').close();$('sourceInputs').onclick=$('ledger').onclick;
+$('final').onclick=()=>{idx=result.events.length;playing=false;update();$('play').textContent='Replay';$('book').close()};
+$('export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LOTS47-Space-Between-'+zone+'-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1100)}catch{prompt('Copy room link',location.href)}};
+function pinch(){let [a,b]=drag.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+cv.onpointerdown=e=>{orbit=false;$('rotate').textContent='Rotate';cv.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!drag.has(e.pointerId))return;let p=drag.get(e.pointerId),old=drag.size>1?pinch():0;drag.set(e.pointerId,[e.clientX,e.clientY]);if(old)scaleFactor=T.clamp(scaleFactor*pinch()/old,.3,8);else{yaw+=(e.clientX-p[0])*.009;pitch+=(e.clientY-p[1])*.009}dirty=true};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>drag.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();scaleFactor=T.clamp(scaleFactor*Math.exp(-e.deltaY*.001),.3,8);dirty=true};
+window.onresize=()=>dirty=true;window.onhashchange=load;load();requestAnimationFrame(tick);
+})();
+</script></body></html>
+
