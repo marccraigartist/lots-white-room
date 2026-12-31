@@ -77,6 +77,7 @@ function makeMask(trace){
  return c
 }
 const gl=cv.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true})
+const soft=gl?null:cv.getContext('2d',{alpha:true});let maskPixels=null,maskW=0,maskH=0
 const vs=`attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUV;
 uniform vec2 uAngle;uniform vec2 uScale;uniform vec2 uPan;
 varying vec3 vN;varying vec2 vUV;varying vec3 vP;
@@ -102,7 +103,7 @@ gl_FragColor=vec4(mix(porcelain,black,ink),1.);
 let program,maskTex,loc={}
 function shader(kind,code){let s=gl.createShader(kind);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 function initGL(){
- if(!gl)throw Error('WebGL unavailable on this browser')
+ if(!gl){if(!soft)throw Error('No compatible graphics context');return}
  program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program)
  for(let k of ['aPos','aNorm','aUV'])loc[k]=gl.getAttribLocation(program,k)
  for(let k of ['uAngle','uScale','uPan','uMask','uMasked','uMode'])loc[k]=gl.getUniformLocation(program,k)
@@ -110,7 +111,7 @@ function initGL(){
  maskTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 }
-function texture(c){gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+function texture(c){if(!gl){maskW=c.width;maskH=c.height;maskPixels=c.getContext('2d').getImageData(0,0,maskW,maskH).data;return}gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
 // Smooth parametric surface with numerical normals and indexed triangles.
 function surface(fn,N,M,masked,orient=1,uv=(u,v)=>[u,v]){
  let vertices=[],indices=[]
@@ -124,7 +125,7 @@ function surface(fn,N,M,masked,orient=1,uv=(u,v)=>[u,v]){
  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices),masked}
 }
 function geometry(d){
- let {h,R,wall,radial,at,handleAngle,F}=d,N=144,M=56,outer=(u,v)=>at(u*T,v)
+ let {h,R,wall,radial,at,handleAngle,F}=d,N=gl?144:96,M=gl?56:40,outer=(u,v)=>at(u*T,v)
  let inner=(u,v)=>at(u*T,.075+.925*v,true)
  let mesh=[surface(outer,N,M,1),surface(inner,N,M,0,-1)]
  // Round lip: joins the exterior and interior wall at the same coordinates.
@@ -142,10 +143,10 @@ function geometry(d){
   let r=R*(.098+.037*F(7,5))*(.79+.21*sin(PI*v)+.13*cos(T*v))
   return add(add(q,n,r*cos(angle)),ta,r*(.85+.22*F(9,1))*sin(angle))
  }
- mesh.push(surface(handle,44,64,0))
+ mesh.push(surface(handle,gl?44:28,gl?64:44,0))
  return mesh
 }
-function installMesh(mesh){for(let o of parts){gl.deleteBuffer(o.v);gl.deleteBuffer(o.i)}parts=mesh.map(o=>{
+function installMesh(mesh){if(!gl){parts=mesh;return}for(let o of parts){gl.deleteBuffer(o.v);gl.deleteBuffer(o.i)}parts=mesh.map(o=>{
  let v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,o.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,o.indices,gl.STATIC_DRAW);return {v,i,n:o.indices.length,masked:o.masked}
  })}
 function fresh(n){location.hash=n+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
@@ -155,7 +156,7 @@ function start(){
  if(!m)return fresh(0)
  index=+m[1];p=papers[index];seed=m[2];$('paper').selectedIndex=index;data=null;design=null;reveal=0;setMode(2)
  $('status').textContent='READING THE PAPER';$('hint').textContent=p.where;$('evidence').disabled=true
- if(!gl){$('status').textContent='3D rendering requires WebGL';return}
+ if(!gl&&!soft){$('status').textContent='No compatible 3D renderer';return}
  job?.terminate();let id=++runId;job=new Worker('cup-kiln.js')
  job.onmessage=ev=>{if(id!==runId)return;if(ev.data.error){$('status').textContent='Unable to form · Recast';$('hint').textContent=ev.data.error;return}
   try{data=ev.data;design=designCup(p,data,seed);design.trace=fracture(p,data,seed,design.root);installMesh(geometry(design));texture(makeMask(design.trace));fit();$('evidence').disabled=false;setMode(2);dirty=true}catch(e){$('status').textContent='Unable to form · Recast';$('hint').textContent=String(e)}
@@ -164,12 +165,64 @@ function start(){
  job.postMessage({seed,p})
 }
 function setMode(m){mode=m;buttons.forEach((b,i)=>b.classList.toggle('active',i===m));if(design){$('status').textContent=['I  /  THE PAPER BECOMES PORCELAIN','II  /  ONE ORIGINATING FRACTURE','III  /  BLACK INLAY'][m];$('hint').textContent=[p.field,p.where,p.where+' · '+p.bad+' → '+p.fix][m]}dirty=true}
-function render(){if(!gl)return;let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio);if(W<1||H<1)return
+function render(){if(!gl){renderSoft();return;}let W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio);if(W<1||H<1)return
  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
  gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!design)return
  let aspect=W/H,maxWidth=design.R*3.15,scale=zoom*1.59/Math.max(design.h+.35,maxWidth/aspect)
  gl.useProgram(program);gl.uniform2f(loc.uAngle,yaw,pitch);gl.uniform2f(loc.uScale,scale/aspect,scale);gl.uniform2f(loc.uPan,dx,dy);gl.uniform1f(loc.uMode,mode);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.uniform1i(loc.uMask,0)
  for(let o of parts){gl.uniform1f(loc.uMasked,o.masked);gl.bindBuffer(gl.ARRAY_BUFFER,o.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.i);for(let [k,n,off] of [['aPos',3,0],['aNorm',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],n,gl.FLOAT,false,32,off)}gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_SHORT,0)}
+}
+// Portable software triangle rasterizer. Same geometry, normals, UV mask and
+// three modes as WebGL; a per-pixel depth buffer preserves the hollow cup.
+let depthBuffer=null,imageBuffer=null
+function renderSoft(){
+ if(!soft)return
+ let CW=cv.clientWidth,CH=cv.clientHeight,d=Math.min(1.4,900/Math.max(CW,CH)),W=Math.max(1,Math.round(CW*d)),H=Math.max(1,Math.round(CH*d))
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;imageBuffer=null}
+ if(!design){soft.clearRect(0,0,W,H);return}
+ if(!imageBuffer){imageBuffer=soft.createImageData(W,H);depthBuffer=new Float32Array(W*H)}
+ let pixels=imageBuffer.data;pixels.fill(0);depthBuffer.fill(-Infinity)
+ let aspect=W/H,scale=zoom*1.59/Math.max(design.h+.35,design.R*3.15/aspect)
+ let ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+ const L=unit([-.45,.68,.86]),B=unit([.9,-.26,.55]),Q=unit(add(L,[0,0,1]))
+ function transform(x,y,z){let a=ca*x+sa*z,b=-sa*x+ca*z;return [a,cp*y-sp*b,sp*y+cp*b]}
+ for(let o of parts){
+  const v=o.vertices,ind=o.indices,P=new Float32Array(v.length),masked=o.masked&&mode>0
+  for(let i=0;i<v.length;i+=8){
+   let a=transform(v[i],v[i+1],v[i+2]),n=transform(v[i+3],v[i+4],v[i+5])
+   P[i]=(a[0]*scale/aspect+dx+1)*W*.5;P[i+1]=(1-a[1]*scale-dy)*H*.5;P[i+2]=a[2]
+   P[i+3]=n[0];P[i+4]=n[1];P[i+5]=n[2];P[i+6]=v[i+6];P[i+7]=v[i+7]
+  }
+  for(let t=0;t<ind.length;t+=3){
+   let a=ind[t]*8,b=ind[t+1]*8,c=ind[t+2]*8
+   let ax=P[a],ay=P[a+1],bx=P[b],by=P[b+1],cx=P[c],cy=P[c+1]
+   let area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+   if(Math.abs(area)<.00001)continue
+   let x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)))
+   let ia=1/area,waX=(by-cy)*ia,waY=(cx-bx)*ia,wbX=(cy-ay)*ia,wbY=(ax-cx)*ia,sign=area>0?-1:1
+   for(let y=y0;y<=y1;y++){
+    let wa=(x0+.5-cx)*waX+(y+.5-cy)*waY,wb=(x0+.5-cx)*wbX+(y+.5-cy)*wbY
+    for(let x=x0;x<=x1;x++,wa+=waX,wb+=wbX){
+     let wc=1-wa-wb;if(wa<-.0001||wb<-.0001||wc<-.0001)continue
+     let k=y*W+x,z=wa*P[a+2]+wb*P[b+2]+wc*P[c+2];if(z<=depthBuffer[k])continue
+     let ink=0
+     if(masked&&maskPixels){
+      let u=wa*P[a+6]+wb*P[b+6]+wc*P[c+6],vv=wa*P[a+7]+wb*P[b+7]+wc*P[c+7],mx=(u-Math.floor(u))*maskW-.5,my=(1-cl(vv))*(maskH-1),ix=Math.floor(mx),iy=Math.floor(my),f=mx-ix,g=my-iy
+      let xx=(ix+maskW)%maskW,xx2=(xx+1)%maskW,yy2=Math.min(maskH-1,iy+1),m00=maskPixels[(iy*maskW+xx)*4],m10=maskPixels[(iy*maskW+xx2)*4],m01=maskPixels[(yy2*maskW+xx)*4],m11=maskPixels[(yy2*maskW+xx2)*4]
+      let m=(mix(m00,m10,f)*(1-g)+mix(m01,m11,f)*g)/255
+      if(mode===1&&m>.43)continue
+      if(mode===2){let q=cl((m-.2)/.6);ink=q*q*(3-2*q)}
+     }
+     let nx=sign*(wa*P[a+3]+wb*P[b+3]+wc*P[c+3]),ny=sign*(wa*P[a+4]+wb*P[b+4]+wc*P[c+4]),nz=sign*(wa*P[a+5]+wb*P[b+5]+wc*P[c+5]),nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl
+     let diffuse=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),bounce=Math.max(0,nx*B[0]+ny*B[1]+nz*B[2]),gloss=Math.max(0,nx*Q[0]+ny*Q[1]+nz*Q[2])**42,rim=(1-Math.max(0,nz))**3
+     let light=.52+.43*diffuse+.13*bounce,shiny=.22*gloss+.035*rim,black=.005+.013*diffuse+.015*gloss
+     let white=.95*light+shiny,warm=.935*light+shiny,i=k*4
+     pixels[i]=pixels[i+1]=Math.min(255,255*mix(white,black,ink));pixels[i+2]=Math.min(255,255*mix(warm,black,ink));pixels[i+3]=255;depthBuffer[k]=z
+    }
+   }
+  }
+ }
+ soft.putImageData(imageBuffer,0,0)
 }
 function tick(t){let dt=Math.min(.08,(t-last)/1000);last=t;if(spin&&design){yaw+=dt*.36;dirty=true}if(reveal){let s=(t-reveal)/1000;let m=s<2?0:s<4?1:2;if(m!==mode)setMode(m);if(s>4){reveal=0;$('play').textContent='Reveal'}}if(dirty){render();dirty=false}requestAnimationFrame(tick)}
 const names=['Half sum · ρ','Real character','Complex character','Rotation','Holomorphic exponent','Conjugate exponent','Isobaric rank','Satake shift','Infinitesimal shift','Euler polynomial','Tensor products','Local power']
